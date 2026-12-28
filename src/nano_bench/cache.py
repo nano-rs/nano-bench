@@ -311,6 +311,12 @@ class ResultCache:
             if path.name.startswith("."):
                 continue
             try:
+                rel_parts = path.relative_to(root).parts
+            except ValueError:
+                rel_parts = path.parts
+            if "decision_gate" in rel_parts:
+                continue
+            try:
                 loaded = RunResult.model_validate_json(path.read_text(encoding="utf-8"))
             except Exception as exc:  # noqa: BLE001
                 logger.warning("Skipping unreadable cached result %s: %s", path, exc)

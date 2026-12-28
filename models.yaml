@@ -282,3 +282,18 @@ models:
     input_per_1m: 0.35
     output_per_1m: 0.75
     notes: "OpenAI open-weight 120B reasoning model on Cloudflare Workers AI."
+
+  # ── Cloudflare Workers AI Decision AI (Tier-1 Non-Autoregressive Classifier) ──
+  - id: "workers-ai/@cf/cloudflare/clef"
+    slug: "cf-clef-27b"
+    display_name: "Cloudflare CLEF 27B (Decision AI)"
+    provider: "workers-ai"
+    family: "CLEF"
+    tier: "decision"
+    enabled: false
+    context_window: 32768
+    max_tokens: 1024
+    supports_temperature: false
+    input_per_1m: 0.24
+    output_per_1m: 0.00
+    notes: "Cloudflare Workers AI CLEF 27B non-autoregressive Decision AI pre-screen gate ($0.24/1M input = 21,818 neurons/1M, $0 output; disabled for Main AI 4-track runs)."

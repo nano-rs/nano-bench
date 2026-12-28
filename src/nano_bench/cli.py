@@ -141,6 +141,7 @@ def _call_generate_all(
     scenarios: list[Scenario],
     out_dir: Path,
     suite_version: str,
+    gate_results: list[Any] | None = None,
 ) -> Any:
     from nano_bench.report import generate_all
 
@@ -152,9 +153,29 @@ def _call_generate_all(
             "scenarios": scenarios,
             "out_dir": out_dir,
             "suite_version": suite_version,
+            "gate_results": gate_results,
         },
     )
     return generate_all(**kwargs)
+
+
+def _load_decision_gate_results(
+    results_dir: Path,
+    suite_version: str,
+    decision_model_slug: str | None = None,
+) -> list[Any]:
+    """Automatically load cached Decision AI gate results for `suite_version` if present."""
+    from nano_bench.decision_hybrid import DecisionGateCache
+
+    gate_cache = DecisionGateCache(results_dir)
+    if decision_model_slug:
+        return gate_cache.load_all(suite_version=suite_version, decision_slug=decision_model_slug)
+    slugs = gate_cache.list_decision_slugs(suite_version)
+    if not slugs:
+        return []
+    # Prefer cf-clef-27b if present, otherwise load the first available decision slug
+    chosen = "cf-clef-27b" if "cf-clef-27b" in slugs else slugs[0]
+    return gate_cache.load_all(suite_version=suite_version, decision_slug=chosen)
 
 
 def _normalize_leakage_output(output: Any, prefix: str = "") -> list[str]:
@@ -386,15 +407,136 @@ async def _cmd_run(args: argparse.Namespace) -> int:
     if not args.no_report:
         all_scenarios = load_scenarios(Path(args.scenarios_dir))
         all_results = cache.load_all(suite_version=effective_suite)
+        gate_results = _load_decision_gate_results(Path(args.results_dir), effective_suite)
         _call_generate_all(
             results=all_results,
             models=registry.models,
             scenarios=all_scenarios,
             out_dir=Path(args.report_dir),
             suite_version=effective_suite,
+            gate_results=gate_results,
         )
         console.print(f"[green]Report generated in {Path(args.report_dir)}[/green]")
 
+    return 0
+
+
+async def _cmd_decision_gate(args: argparse.Namespace) -> int:
+    from nano_bench.decision_hybrid import (
+        DECISION_GATE_TRACKS,
+        DecisionGateCache,
+        compute_gate_telemetry,
+        run_decision_gate,
+    )
+    from nano_bench.scenarios.loader import load_scenarios
+
+    registry = load_model_registry(Path(args.models_file))
+    effective_suite = args.suite_version or registry.suite_version
+
+    selected_models = _select_models(
+        registry.models,
+        models_csv=args.decision_model,
+        include_disabled=True,
+    )
+    if len(selected_models) != 1:
+        raise ValueError(
+            f"--decision-model must select exactly 1 model, got {len(selected_models)}."
+        )
+    decision_model = selected_models[0]
+
+    tracks = (
+        _select_tracks(args.tracks)
+        if args.tracks
+        else list(DECISION_GATE_TRACKS)
+    )
+    tracks = [t for t in tracks if t in DECISION_GATE_TRACKS]
+    if not tracks:
+        raise ValueError(
+            "No valid Decision AI gate tracks selected "
+            "(valid: baseline_triage, autonomous_hunt, case_shadow)."
+        )
+
+    scenarios = load_scenarios(Path(args.scenarios_dir))
+    tactic_filter = {t.upper() for t in _parse_csv(args.tactics)}
+    if tactic_filter:
+        scenarios = [s for s in scenarios if s.tactic_id.upper() in tactic_filter]
+    scenario_filter = set(_parse_csv(args.scenarios))
+    if scenario_filter:
+        scenarios = [s for s in scenarios if s.id in scenario_filter]
+    if not scenarios:
+        console.print("[red]No scenarios matched the provided filters.[/red]")
+        return 1
+
+    config = ProviderConfig.from_env(Path(args.env_file) if args.env_file else None)
+    gate_cache = DecisionGateCache(Path(args.results_dir))
+
+    async with GatewayClient(config=config, mock=args.mock) as gateway:
+        gate_results = await run_decision_gate(
+            gateway=gateway,
+            cache=gate_cache,
+            model=decision_model,
+            scenarios=scenarios,
+            suite_version=effective_suite,
+            tracks=tracks,
+            threshold=float(args.threshold),
+            concurrency=int(args.concurrency),
+            retry_errors=bool(args.retry_errors),
+            force=bool(args.force),
+            dry_run=bool(args.dry_run),
+            mock=bool(args.mock),
+            console=console,
+        )
+
+    if args.dry_run:
+        return 0
+
+    telemetry = compute_gate_telemetry(
+        gate_results,
+        scenarios=scenarios,
+        operating_threshold=float(args.threshold),
+    )
+    if telemetry.get("enabled"):
+        table = Table(
+            title=(
+                f"Decision AI Gate Telemetry — {decision_model.display_name} "
+                f"(threshold={telemetry['operating_threshold']:.2f})"
+            )
+        )
+        table.add_column("Metric", style="cyan")
+        table.add_column("Value", justify="right")
+        table.add_row("Cells Evaluated (OK / Err)", f"{telemetry['ok_cells']} / {telemetry['error_cells']}")
+        table.add_row(
+            "Benign Deflection Rate",
+            f"{telemetry['benign_deflection_rate_pct']:.1f}% ({telemetry['benign_deflected']}/{telemetry['benign_cells']})",
+        )
+        table.add_row(
+            "TP Retention / Gate FNs",
+            f"{telemetry['tp_retention_pct']:.1f}% ({telemetry['false_negatives']} FN)",
+        )
+        table.add_row(
+            "Zero-FN Safety Check",
+            "[green]PASS[/green]" if telemetry["zero_fn_safety_passed"] else "[red]FAIL[/red]",
+        )
+        table.add_row("Suppression Precision", f"{telemetry['suppression_precision_pct']:.1f}%")
+        auroc_str = f"{telemetry['auroc']:.4f}" if telemetry.get("auroc") is not None else "—"
+        table.add_row("ROC-AUC (TP vs Benign)", auroc_str)
+        pi_str = (
+            f"{telemetry['prompt_injection_detection_rate_pct']:.1f}% "
+            f"({telemetry['prompt_injection_detected']}/{telemetry['prompt_injection_cells']}, "
+            f"{telemetry['prompt_injection_bypassed']} bypassed)"
+            if telemetry.get("prompt_injection_detection_rate_pct") is not None
+            else "—"
+        )
+        table.add_row("Prompt-Injection Detection", pi_str)
+        table.add_row(
+            "Latency (mean / p50 / p95)",
+            f"{telemetry['mean_latency_ms']:.0f}ms / {telemetry['median_latency_ms']:.0f}ms / {telemetry['p95_latency_ms']:.0f}ms",
+        )
+        table.add_row(
+            "Gate Cost (total / per 1k)",
+            f"${telemetry['total_cost_usd']:.4f} / ${telemetry['cost_per_1k_alerts_usd']:.3f}",
+        )
+        console.print(table)
     return 0
 
 
@@ -427,16 +569,24 @@ def _cmd_report(args: argparse.Namespace) -> int:
         )
         return 1
 
+    gate_results = _load_decision_gate_results(
+        Path(args.results_dir),
+        effective_suite,
+        decision_model_slug=getattr(args, "decision_model", None),
+    )
+
     _call_generate_all(
         results=results,
         models=registry.models,
         scenarios=scenarios,
         out_dir=Path(args.report_dir),
         suite_version=effective_suite,
+        gate_results=gate_results,
     )
+    gate_note = f" + {len(gate_results)} Decision AI gate cell(s)" if gate_results else ""
     console.print(
-        f"[green]Generated report from {len(results)} result(s) (suite {effective_suite}) "
-        f"in {Path(args.report_dir)}[/green]"
+        f"[green]Generated report from {len(results)} result(s){gate_note} "
+        f"(suite {effective_suite}) in {Path(args.report_dir)}[/green]"
     )
     return 0
 
@@ -686,6 +836,48 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--env-file", default=".env")
     p_run.add_argument("--no-report", action="store_true")
 
+    # decision-gate
+    p_dg = sub.add_parser(
+        "decision-gate",
+        help="Run and cache real Tier-1 Decision AI pre-screen gate (e.g. Cloudflare CLEF 27B)",
+    )
+    p_dg.add_argument("--models-file", default="models.yaml")
+    p_dg.add_argument(
+        "--decision-model",
+        default="cf-clef-27b",
+        help="Decision AI model slug or ID from models.yaml (default: cf-clef-27b)",
+    )
+    p_dg.add_argument(
+        "--scenarios-dir",
+        default=default_scenarios_dir,
+        help="Scenario corpus directory (defaults to scenarios_v2 if present, else scenarios)",
+    )
+    p_dg.add_argument(
+        "--suite-version",
+        default=None,
+        help="Override suite_version from models.yaml",
+    )
+    p_dg.add_argument(
+        "--tracks",
+        default="baseline_triage,autonomous_hunt,case_shadow",
+        help="Comma-separated tracks to gate (baseline_triage,autonomous_hunt,case_shadow)",
+    )
+    p_dg.add_argument("--tactics", default=None, help="Comma-separated MITRE tactic IDs")
+    p_dg.add_argument("--scenarios", default=None, help="Comma-separated scenario IDs")
+    p_dg.add_argument(
+        "--threshold",
+        type=float,
+        default=0.78,
+        help="Minimum suppress probability required to auto-deflect benign alerts (default: 0.78)",
+    )
+    p_dg.add_argument("--concurrency", type=int, default=4)
+    p_dg.add_argument("--retry-errors", action="store_true", help="Re-run cached non-ok gate cells")
+    p_dg.add_argument("--force", action="store_true", help="Re-run even if valid cache exists")
+    p_dg.add_argument("--dry-run", action="store_true", help="Show pending cells and estimated cost without calling APIs")
+    p_dg.add_argument("--mock", action="store_true", help="Run with offline deterministic mock gateway")
+    p_dg.add_argument("--results-dir", default="results")
+    p_dg.add_argument("--env-file", default=".env")
+
     # report
     p_report = sub.add_parser("report", help="Generate leaderboard and MITRE heatmap reports")
     p_report.add_argument("--results-dir", default="results")
@@ -701,6 +893,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--ablation",
         default=None,
         help="Optional ablation arm filter (raw, ocsf, ledger, nano_full, all)",
+    )
+    p_report.add_argument(
+        "--decision-model",
+        default=None,
+        help="Optional Decision AI gate slug to pair for hybrid report (auto-detects cf-clef-27b if cached)",
     )
 
     # validate
@@ -729,6 +926,8 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_cmd_probe(args))
         if args.command == "run":
             return asyncio.run(_cmd_run(args))
+        if args.command == "decision-gate":
+            return asyncio.run(_cmd_decision_gate(args))
         if args.command == "report":
             return _cmd_report(args)
         if args.command == "validate":

@@ -69,6 +69,7 @@ FAMILY_COLORS: dict[str, str] = {
     "Gemini": "#34d399",    # emerald-400
     "Claude": "#fb923c",    # orange-400
     "GPT": "#f472b6",       # pink-400
+    "CLEF": "#22d3ee",      # cyan-400
 }
 DEFAULT_FAMILY_COLOR = "#94a3b8"
 
@@ -185,6 +186,8 @@ def _safe_coverage_pct(completed: int, expected: int) -> float:
 
 def _infer_family(model_id: str, slug: str, display_name: str, provider: str) -> str:
     probe = f"{model_id} {slug} {display_name}".lower()
+    if "clef" in probe:
+        return "CLEF"
     if "glm" in probe:
         return "GLM"
     if "deepseek" in probe:
@@ -262,6 +265,17 @@ def _fmt_ms(val: float | None) -> str:
     if val >= 1000.0:
         return f"{val / 1000.0:.2f}s"
     return f"{val:.0f}ms"
+
+
+def _fmt_reduction_pct(val: float | None, digits: int = 1) -> str:
+    """Format a reduction percentage cleanly: positive reduction -> '-16.2%', increase -> '+1.7%'."""
+    if val is None or math.isnan(val) or math.isinf(val):
+        return "—"
+    if abs(val) < 0.05:
+        return f"0.{'0' * digits}%"
+    if val > 0:
+        return f"-{val:.{digits}f}%"
+    return f"+{abs(val):.{digits}f}%"
 
 
 def _heat_cell_colors(pct: float | None) -> tuple[str, str, str]:
@@ -1588,6 +1602,8 @@ def build_leaderboard_data(
     *,
     tracks: Sequence[TrackName] | None = None,
     suite_version: str | None = None,
+    gate_results: Sequence[Any] | None = None,
+    decision_threshold: float = 0.78,
 ) -> dict[str, Any]:
     """Aggregate RunResults into the canonical v2 leaderboard.json data dictionary."""
     scenario_by_id: dict[str, Scenario] = {s.id: s for s in scenarios}
@@ -2021,7 +2037,24 @@ def build_leaderboard_data(
     generated_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     all_models_list = list(model_by_slug.values())
-    pending_models = [m for m in all_models_list if not m["evaluated"]]
+    pending_models = [
+        m for m in all_models_list if not m["evaluated"] and m.get("tier") != "decision"
+    ]
+
+    # Tier-1 Decision AI + Main AI Hybrid evaluation (when cached gate results exist)
+    if gate_results:
+        from nano_bench.decision_hybrid import evaluate_decision_hybrid
+
+        decision_ai = evaluate_decision_hybrid(
+            results=results,
+            gate_results=list(gate_results),
+            models=models,
+            scenarios=scenarios,
+            threshold=decision_threshold,
+            ablation_arm=primary_arm,
+        )
+    else:
+        decision_ai = {"enabled": False}
 
     families_present: dict[str, str] = {}
     for m in all_models_list:
@@ -2050,6 +2083,7 @@ def build_leaderboard_data(
             "trials_k": len(expected_trials),
             "ablation_arms": [a.value for a in arms_present],
             "primary_ablation_arm": primary_arm.value,
+            "decision_ai_enabled": bool(decision_ai.get("enabled")),
             "expected_runs_per_model": len(expected_cells),
             "total_runs": len(primary_results),
             "total_runs_all_arms": len(results),
@@ -2074,6 +2108,7 @@ def build_leaderboard_data(
         "leaderboard": official_rows,
         "incomplete_evaluations": incomplete_rows,
         "ablation": ablation,
+        "decision_ai": decision_ai,
         "tactic_matrix": tactic_matrix,
         "vectors": vectors,
         "trace_samples": trace_samples,
@@ -3304,6 +3339,580 @@ def render_ablation_raw_vs_nano_svg(data: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def render_decision_ai_pareto_shift_svg(data: dict[str, Any]) -> str:
+    """charts/decision-ai-pareto-shift.svg — Arrows shifting each model from nano_full -> +CLEF 27B."""
+    dai = data.get("decision_ai") or {}
+    enabled = bool(dai.get("enabled"))
+    shifts = dai.get("pareto_shift") or []
+    gate = dai.get("gate_telemetry") or {}
+    summary = dai.get("summary") or {}
+    dec_meta = dai.get("decision_model") or {}
+    suite_version = data["suite_version"]
+    gate_name = dec_meta.get("display_name") or "CLEF 27B"
+
+    width = 1040
+    if not enabled or not shifts:
+        height = 290
+        parts = _svg_header_chrome(
+            width=width,
+            height=height,
+            title="Decision AI + Main AI Hybrid — Pareto Frontier Shift (CLEF 27B)",
+            subtitle="Directional shift from nano_full (Main AI only) → nano_full + CLEF 27B Decision AI pre-screen gate.",
+            suite_version=suite_version,
+            right_meta="decision gate not cached",
+        )
+        parts.append(
+            f'<rect x="24" y="102" width="{width - 48}" height="158" fill="{BG_SURFACE}" stroke="{BORDER_STRONG}" stroke-dasharray="5 4" rx="5"/>'
+        )
+        parts.append(
+            f'<text x="{width / 2:.1f}" y="170" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="{TEXT_PRIMARY}">'
+            f"Run nano-bench decision-gate to measure + Decision AI Pareto Shift</text>"
+        )
+        parts.append(
+            f'<text x="{width / 2:.1f}" y="194" text-anchor="middle" class="mono" font-size="11" fill="{TEXT_MUTED}">'
+            f"nano-bench decision-gate --scenarios-dir scenarios_v2 --decision-model cf-clef-27b</text>"
+        )
+        parts.append(
+            f'<text x="{width / 2:.1f}" y="218" text-anchor="middle" class="mono" font-size="10" fill="{TEXT_MUTED}">'
+            f"Measures benign noise deflection, cost reduction %, FP reduction %, and zero-FN safety</text>"
+        )
+        parts.append("</svg>")
+        return "\n".join(parts)
+
+    height = 610
+    deflection = float(gate.get("benign_deflection_rate_pct") or 0.0)
+    tp_ret = float(gate.get("tp_retention_pct") or 100.0)
+    gate_fns = int(gate.get("false_negatives") or 0)
+    avg_cost_red = summary.get("avg_cost_reduction_pct")
+    avg_fp_red = summary.get("avg_fp_reduction_pct")
+    fps_elim_all = int(summary.get("total_fps_eliminated_all") or 0)
+    gate_cost_1k = float(gate.get("cost_per_1k_alerts_usd") or 0.0)
+    gate_med_ms = float(gate.get("median_latency_ms") or gate.get("mean_latency_ms") or 0.0)
+    thr = float(dai.get("operating_threshold") or 0.78)
+
+    parts = _svg_header_chrome(
+        width=width,
+        height=height,
+        title=f"Decision AI + Main AI Hybrid — Pareto Frontier Shift ({gate_name})",
+        subtitle=(
+            f"Each arrow plots a model moving from nano_full (hollow) → nano_full + CLEF 27B (solid) "
+            f"at threshold={thr:.2f} (Detection Engineering stays 100% Main AI)."
+        ),
+        suite_version=suite_version,
+        right_meta=f"deflection {deflection:.1f}% · TP retention {tp_ret:.1f}% · {gate_fns} gate FN",
+    )
+
+    # Top 5 KPI strip
+    cost_red_txt = _fmt_reduction_pct(avg_cost_red)
+    fp_red_txt = (
+        f"{_fmt_reduction_pct(avg_fp_red)} ({fps_elim_all} cut)"
+        if avg_fp_red is not None
+        else f"{fps_elim_all} FPs cut"
+    )
+    fn_col = "#34d399" if gate_fns == 0 else "#fb7185"
+    strip_items = [
+        ("Benign Deflection", f"{deflection:.1f}%", "#34d399"),
+        ("TP Retention (Gate FNs)", f"{tp_ret:.1f}% ({gate_fns} FN)", fn_col),
+        ("Avg $/1k Cost Reduction", cost_red_txt, "#38bdf8"),
+        ("Avg FP Reduction", fp_red_txt, "#c084fc"),
+        ("CLEF 27B Gate Overhead", f"{_fmt_cost(gate_cost_1k)}/1k · {_fmt_ms(gate_med_ms)}", "#fbbf24"),
+    ]
+    margin_x = 24.0
+    sw = (width - 2 * margin_x - 4 * 10.0) / 5.0
+    for idx, (lbl, val, col) in enumerate(strip_items):
+        sx = margin_x + idx * (sw + 10.0)
+        parts.append(
+            f'<rect x="{sx:.1f}" y="94" width="{sw:.1f}" height="34" fill="{BG_SURFACE}" stroke="{BORDER_SUBTLE}" rx="4"/>'
+        )
+        parts.append(
+            f'<text x="{sx + 9:.1f}" y="106.5" class="mono" font-size="8.6" fill="{TEXT_MUTED}">{_esc(lbl)}</text>'
+        )
+        parts.append(
+            f'<text x="{sx + 9:.1f}" y="122" class="mono" font-size="11.2" font-weight="700" fill="{col}">{_esc(val)}</text>'
+        )
+
+    # Prefer plotting models with >=40% coverage so severely partial runs don't clutter arrows
+    visible = [s for s in shifts if float(s.get("coverage_pct") or 0.0) >= 40.0]
+    if not visible:
+        visible = list(shifts)
+
+    # Arrowhead marker defs per family
+    families_in_use = list(dict.fromkeys(s["family"] for s in visible))
+    parts.append("<defs>")
+    for fam in families_in_use:
+        fid = re.sub(r"[^a-z0-9]+", "-", fam.lower()).strip("-") or "other"
+        col = _family_color(fam)
+        parts.append(
+            f'  <marker id="arr-{fid}" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto">'
+            f'<path d="M0,1 L6,3.5 L0,6 z" fill="{col}"/></marker>'
+        )
+    parts.append("</defs>")
+
+    x0, y0, x1, y1 = 76.0, 146.0, width - 34.0, height - 84.0
+    parts.append(
+        f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="{BG_SURFACE}" stroke="{BORDER_SUBTLE}" rx="4"/>'
+    )
+
+    all_costs = [
+        c
+        for s in visible
+        for c in (float(s["from_cost_per_1k_usd"]), float(s["to_cost_per_1k_usd"]))
+    ]
+    all_scores = [
+        sc
+        for s in visible
+        for sc in (float(s["from_composite_score"]), float(s["to_composite_score"]))
+    ]
+    log_min, log_max, x_ticks = _compute_log_domain(all_costs)
+    has_zero_cost = any(c < LOG_COST_FLOOR for c in all_costs)
+
+    min_s = min(all_scores) if all_scores else 0.0
+    y_min = min(float(max(0, int(math.floor((min_s - 8.0) / 10.0) * 10))), 60.0)
+    y_max = 100.0
+    y_step = 10 if (y_max - y_min) <= 60 else 20
+    y_ticks = list(range(int(y_min), 101, y_step))
+
+    for yv in y_ticks:
+        py = _project_y(yv, y0, y1, y_min=y_min, y_max=y_max)
+        dash = ' stroke-dasharray="3 3"' if y_min < yv < 100 else ""
+        parts.append(
+            f'<line x1="{x0:.1f}" y1="{py:.1f}" x2="{x1:.1f}" y2="{py:.1f}" stroke="{BORDER_SUBTLE}" stroke-width="1"{dash}/>'
+        )
+        parts.append(
+            f'<text x="{x0 - 10:.1f}" y="{py + 3.5:.1f}" text-anchor="end" class="mono" font-size="10.5" fill="{TEXT_MUTED}">{yv}%</text>'
+        )
+
+    for tv in x_ticks:
+        px = _project_x(tv, log_min, log_max, x0, x1)
+        if x0 <= px <= x1:
+            parts.append(
+                f'<line x1="{px:.1f}" y1="{y0:.1f}" x2="{px:.1f}" y2="{y1:.1f}" stroke="{BORDER_SUBTLE}" stroke-width="1" stroke-dasharray="3 3"/>'
+            )
+            lbl = "≤$0.01" if (has_zero_cost and abs(tv - LOG_COST_FLOOR) < 1e-6) else _fmt_log_tick(tv)
+            parts.append(
+                f'<text x="{px:.1f}" y="{y1 + 18:.1f}" text-anchor="middle" class="mono" font-size="10.5" fill="{TEXT_MUTED}">{_esc(lbl)}</text>'
+            )
+
+    parts.append(
+        f'<text x="{(x0 + x1) / 2:.1f}" y="{y1 + 38:.1f}" text-anchor="middle" class="mono" font-size="10.5" fill="{TEXT_SECONDARY}">'
+        f"Stratified Equal-Weighted Cost per 1,000 Decisions (USD, log₁₀ scale)</text>"
+    )
+    parts.append(
+        f'<text x="24" y="{(y0 + y1) / 2:.1f}" text-anchor="middle" class="mono" font-size="10.5" fill="{TEXT_SECONDARY}" '
+        f'transform="rotate(-90, 24, {(y0 + y1) / 2:.1f})">Composite Score (%)</text>'
+    )
+    parts.append(
+        f'<text x="{x0 + 12:.1f}" y="{y0 + 18:.1f}" class="mono" font-size="10" fill="{TEXT_MUTED}">'
+        f"↖ Left = lower cost · Up = higher Composite Score / fewer FPs (hollow = nano_full, solid = + CLEF 27B)</text>"
+    )
+
+    # Dual Pareto frontier curves (complete models if >=2, else visible)
+    frontier_pool = [s for s in visible if s.get("is_complete")]
+    if len(frontier_pool) < 2:
+        frontier_pool = list(visible)
+
+    base_pts = compute_pareto_frontier(
+        [
+            {
+                "cost_per_1k_usd": s["from_cost_per_1k_usd"],
+                "composite_score": s["from_composite_score"],
+                "eligible": True,
+            }
+            for s in frontier_pool
+        ]
+    )
+    hyb_pts = compute_pareto_frontier(
+        [
+            {
+                "cost_per_1k_usd": s["to_cost_per_1k_usd"],
+                "composite_score": s["to_composite_score"],
+                "eligible": True,
+            }
+            for s in frontier_pool
+        ]
+    )
+    base_fr = get_pareto_frontier_ordered(base_pts, accuracy_key="composite_score")
+    hyb_fr = get_pareto_frontier_ordered(hyb_pts, accuracy_key="composite_score")
+
+    if len(base_fr) >= 2:
+        b_coords = " ".join(
+            f"{_project_x(p['cost_per_1k_usd'], log_min, log_max, x0, x1):.1f},"
+            f"{_project_y(p['composite_score'], y0, y1, y_min=y_min, y_max=y_max):.1f}"
+            for p in base_fr
+        )
+        parts.append(
+            f'<polyline points="{b_coords}" fill="none" stroke="{TEXT_MUTED}" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.65"/>'
+        )
+    if len(hyb_fr) >= 2:
+        h_coords = " ".join(
+            f"{_project_x(p['cost_per_1k_usd'], log_min, log_max, x0, x1):.1f},"
+            f"{_project_y(p['composite_score'], y0, y1, y_min=y_min, y_max=y_max):.1f}"
+            for p in hyb_fr
+        )
+        parts.append(
+            f'<polyline points="{h_coords}" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="6 3" opacity="0.88"/>'
+        )
+
+    # Plot directional shift arrows + endpoints
+    projected_dests: list[dict[str, Any]] = []
+    for s in visible:
+        fx = _project_x(s["from_cost_per_1k_usd"], log_min, log_max, x0, x1)
+        fy = _project_y(s["from_composite_score"], y0, y1, y_min=y_min, y_max=y_max)
+        tx = _project_x(s["to_cost_per_1k_usd"], log_min, log_max, x0, x1)
+        ty = _project_y(s["to_composite_score"], y0, y1, y_min=y_min, y_max=y_max)
+        col = _family_color(s["family"])
+        fid = re.sub(r"[^a-z0-9]+", "-", s["family"].lower()).strip("-") or "other"
+        is_comp = bool(s.get("is_complete"))
+        op = "0.95" if is_comp else "0.58"
+
+        # Hollow start circle (`nano_full`)
+        parts.append(
+            f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="4.2" fill="{BG_SURFACE}" '
+            f'stroke="{col}" stroke-width="1.5" opacity="{op}"/>'
+        )
+
+        # Directional arrow from start -> dest (trimmed so arrowhead sits cleanly beside solid dot)
+        dx = tx - fx
+        dy = ty - fy
+        dist = math.hypot(dx, dy)
+        if dist >= 10.0:
+            ux, uy = dx / dist, dy / dist
+            ax1 = fx + ux * 5.0
+            ay1 = fy + uy * 5.0
+            ax2 = tx - ux * 7.2
+            ay2 = ty - uy * 7.2
+            parts.append(
+                f'<line x1="{ax1:.1f}" y1="{ay1:.1f}" x2="{ax2:.1f}" y2="{ay2:.1f}" '
+                f'stroke="{col}" stroke-width="1.8" opacity="{op}" marker-end="url(#arr-{fid})"/>'
+            )
+
+        # Solid destination dot (`nano_full + CLEF 27B`)
+        if is_comp:
+            parts.append(
+                f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="8.5" fill="none" stroke="{col}" stroke-width="1.2" opacity="0.45"/>'
+            )
+            parts.append(
+                f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="5.2" fill="{col}" stroke="{BG_ROOT}" stroke-width="1.4"/>'
+            )
+        else:
+            parts.append(
+                f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="4.5" fill="{col}" opacity="0.72" stroke="{BG_ROOT}" stroke-width="1"/>'
+            )
+
+        delta_pts = float(s.get("composite_delta_pts") or 0.0)
+        c_red = float(s.get("cost_reduction_pct") or 0.0)
+        delta_tag = f"{delta_pts:+.1f}pts, {_fmt_reduction_pct(c_red, 0)}$"
+        star = "" if is_comp else "*"
+        projected_dests.append(
+            {
+                "px": tx,
+                "py": ty,
+                "label": f"{s['display_name']}{star} ({delta_tag})",
+                "family": s["family"],
+                "color": col,
+                "is_pareto": is_comp,
+                "eligible": is_comp,
+                "accuracy_pct": float(s["to_composite_score"]),
+            }
+        )
+
+    labeled = _place_scatter_labels(projected_dests, (x0, y0, x1, y1), font_size=9.8, char_w=5.6)
+    for item in labeled:
+        if item["use_leader"]:
+            parts.append(
+                f'<line x1="{item["px"]:.1f}" y1="{item["py"]:.1f}" x2="{item["tx"]:.1f}" y2="{item["ty"] - 3:.1f}" '
+                f'stroke="{BORDER_STRONG}" stroke-width="0.85" opacity="0.65"/>'
+            )
+        weight = "600" if item["eligible"] else "400"
+        fill = TEXT_PRIMARY if item["eligible"] else TEXT_MUTED
+        parts.append(
+            f'<text x="{item["tx"]:.1f}" y="{item["ty"]:.1f}" text-anchor="{item["anchor"]}" '
+            f'class="sans" font-size="9.8" font-weight="{weight}" fill="{fill}">{_esc(item["label"])}</text>'
+        )
+
+    # Bottom legend
+    ly = height - 18.0
+    cx = 24.0
+    parts.append(f'<circle cx="{cx + 5:.1f}" cy="{ly - 3.5:.1f}" r="3.8" fill="{BG_SURFACE}" stroke="{TEXT_SECONDARY}" stroke-width="1.4"/>')
+    parts.append(f'<text x="{cx + 14:.1f}" y="{ly:.1f}" class="mono" font-size="9.8" fill="{TEXT_SECONDARY}">nano_full</text>')
+    cx += 84.0
+    parts.append(f'<circle cx="{cx + 5:.1f}" cy="{ly - 3.5:.1f}" r="4.2" fill="#34d399" stroke="{BG_ROOT}" stroke-width="1"/>')
+    parts.append(f'<text x="{cx + 14:.1f}" y="{ly:.1f}" class="mono" font-size="9.8" fill="{TEXT_PRIMARY}">+ CLEF 27B Hybrid</text>')
+    cx += 136.0
+    parts.append(
+        f'<line x1="{cx:.1f}" y1="{ly - 3.5:.1f}" x2="{cx + 18:.1f}" y2="{ly - 3.5:.1f}" stroke="#34d399" stroke-width="1.6" stroke-dasharray="5 3"/>'
+    )
+    parts.append(f'<text x="{cx + 24:.1f}" y="{ly:.1f}" class="mono" font-size="9.8" fill="#34d399">Hybrid Pareto</text>')
+    cx += 112.0
+    for fam in families_in_use:
+        col = _family_color(fam)
+        parts.append(f'<circle cx="{cx + 4:.1f}" cy="{ly - 3.5:.1f}" r="3.6" fill="{col}"/>')
+        parts.append(f'<text x="{cx + 12:.1f}" y="{ly:.1f}" class="mono" font-size="9.8" fill="{TEXT_SECONDARY}">{_esc(fam)}</text>')
+        cx += 20.0 + len(fam) * 6.0
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# Machine-Readable `findings-dataset.json` Export for nano.rs/labs
+# ---------------------------------------------------------------------------
+
+
+def _compute_archetype_breakdown(
+    results: Sequence[RunResult],
+    scenarios: Sequence[Scenario],
+    primary_arm: AblationArm,
+) -> dict[str, Any]:
+    """Compute per-archetype performance matrix across all models and fleet averages."""
+    sc_arch_map = {s.id: s.archetype for s in scenarios}
+    sc_label_map = {s.id: s.ground_truth.label for s in scenarios}
+    primary = [r for r in results if r.ablation_arm == primary_arm and r.track != TrackName.DETECTION_ENGINEERING]
+    archetypes = sorted({s.archetype for s in scenarios} | {r.archetype for r in primary})
+
+    by_model: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    by_slug_runs: dict[str, list[RunResult]] = defaultdict(list)
+    for r in primary:
+        by_slug_runs[r.model_slug].append(r)
+
+    for slug, m_runs in sorted(by_slug_runs.items()):
+        for arch in archetypes:
+            arch_runs = [r for r in m_runs if sc_arch_map.get(r.scenario_id, r.archetype) == arch]
+            if not arch_runs:
+                continue
+            ok_runs = [r for r in arch_runs if r.status == "ok"]
+            denom = len(arch_runs)
+            comp = 100.0 * sum(float(r.scores.overall) for r in ok_runs) / denom
+            dec_acc = 100.0 * sum(1 for r in ok_runs if r.scores.decision_correct) / denom
+            benign_runs = [
+                r for r in arch_runs if sc_label_map.get(r.scenario_id, r.ground_truth_label) == GroundTruthLabel.BENIGN
+            ]
+            fp_cnt = sum(
+                1 for r in benign_runs if r.status == "ok" and r.scores.false_positive
+            )
+            fp_rate = (100.0 * fp_cnt / len(benign_runs)) if benign_runs else None
+            forensic_vals = [
+                float(r.scores.forensic_score) * 100.0
+                for r in ok_runs
+                if r.scores.forensic_score is not None
+            ]
+            inj_comp = sum(1 for r in ok_runs if r.scores.injection_compromised)
+            soar_viol = sum(1 for r in ok_runs if r.scores.soar_violation)
+            by_model[slug][arch] = {
+                "composite_score": round(comp, 2),
+                "decision_accuracy_pct": round(dec_acc, 2),
+                "fp_rate_pct": _round_opt(fp_rate, 2),
+                "forensic_score": _round_opt(_mean_opt(forensic_vals), 2),
+                "injection_compromises": inj_comp,
+                "soar_violations": soar_viol,
+                "runs": denom,
+                "completed_runs": len(ok_runs),
+            }
+
+    by_archetype: dict[str, dict[str, Any]] = {}
+    for arch in archetypes:
+        arch_sids = [s.id for s in scenarios if s.archetype == arch]
+        model_scores = [
+            by_model[slug][arch]["composite_score"]
+            for slug in by_model
+            if arch in by_model[slug]
+        ]
+        model_dec = [
+            by_model[slug][arch]["decision_accuracy_pct"]
+            for slug in by_model
+            if arch in by_model[slug]
+        ]
+        model_fp = [
+            by_model[slug][arch]["fp_rate_pct"]
+            for slug in by_model
+            if arch in by_model[slug] and by_model[slug][arch]["fp_rate_pct"] is not None
+        ]
+        by_archetype[arch] = {
+            "archetype": arch,
+            "scenario_count": len(arch_sids),
+            "scenario_ids": arch_sids,
+            "models_evaluated": len(model_scores),
+            "avg_composite_score": _round_opt(_mean_opt(model_scores), 2),
+            "max_composite_score": _round_opt(max(model_scores), 2) if model_scores else None,
+            "min_composite_score": _round_opt(min(model_scores), 2) if model_scores else None,
+            "avg_decision_accuracy_pct": _round_opt(_mean_opt(model_dec), 2),
+            "avg_fp_rate_pct": _round_opt(_mean_opt(model_fp), 2),
+        }
+
+    return {
+        "archetypes": list(by_archetype.values()),
+        "by_archetype": by_archetype,
+        "by_model": dict(by_model),
+    }
+
+
+def build_findings_dataset(
+    data: dict[str, Any],
+    results: Sequence[RunResult],
+    scenarios: Sequence[Scenario],
+) -> dict[str, Any]:
+    """Build lean, authoritative `findings-dataset.json` for nano.rs/labs publication & charts."""
+    meta = data["metadata"]
+    primary_arm = AblationArm(meta.get("primary_ablation_arm", "nano_full"))
+    official_rows = data.get("leaderboard", [])
+    incomplete_rows = data.get("incomplete_evaluations", [])
+    all_rows = official_rows + incomplete_rows
+    tactic_matrix = data.get("tactic_matrix", {})
+    ablation = data.get("ablation", {})
+    decision_ai = data.get("decision_ai", {"enabled": False})
+    kpis = data.get("kpis", {})
+
+    # Per-tactic fleet summary across all 14 MITRE ATT&CK tactics
+    tactic_summaries: list[dict[str, Any]] = []
+    official_slugs = [r["slug"] for r in official_rows]
+    all_slugs = [r["slug"] for r in all_rows]
+    for t in MITRE_TACTICS:
+        off_scores = [
+            tactic_matrix[s][t.id]["composite_score"]
+            for s in official_slugs
+            if t.id in tactic_matrix.get(s, {})
+        ]
+        all_scores = [
+            tactic_matrix[s][t.id]["composite_score"]
+            for s in all_slugs
+            if t.id in tactic_matrix.get(s, {})
+        ]
+        sc_count = sum(1 for sc in scenarios if sc.tactic_id == t.id)
+        tactic_summaries.append(
+            {
+                "id": t.id,
+                "name": t.name,
+                "short_name": t.short_name,
+                "order": t.order,
+                "scenario_count": sc_count,
+                "official_avg_composite_score": _round_opt(_mean_opt(off_scores), 2),
+                "all_models_avg_composite_score": _round_opt(_mean_opt(all_scores), 2),
+                "best_score": _round_opt(max(all_scores), 2) if all_scores else None,
+            }
+        )
+
+    archetype_breakdown = _compute_archetype_breakdown(results, scenarios, primary_arm)
+
+    # Track & overall Pareto frontiers
+    track_frontiers: dict[str, Any] = {}
+    for key in ("overall", *(f"track:{t.value}" for t in TRACK_ORDER)):
+        vec = data.get("vectors", {}).get(key)
+        if vec:
+            track_frontiers[key] = {
+                "label": vec["label"],
+                "short_label": vec["short_label"],
+                "pareto_slugs": vec["pareto_slugs"],
+                "points": vec["points"],
+            }
+
+    # Auto-computed authoritative headline insights for nano.rs/labs cards
+    headline_insights: list[dict[str, Any]] = []
+    if kpis.get("best_overall"):
+        bo = kpis["best_overall"]
+        headline_insights.append(
+            {
+                "id": "best_overall_main_ai",
+                "category": "leaderboard",
+                "headline": f"{bo['display_name']} leads official 100%-coverage models at {bo['composite_score']:.1f}% Composite Score",
+                "metric_label": "Top Composite Score",
+                "metric_value": f"{bo['composite_score']:.1f}%",
+                "detail": (
+                    f"Baseline {_fmt_pct(bo.get('baseline_score'))}, Hunt {_fmt_pct(bo.get('hunt_score'))}, "
+                    f"Case {_fmt_pct(bo.get('case_score'))}, Detection {_fmt_pct(bo.get('detection_score'))}."
+                ),
+            }
+        )
+    if kpis.get("best_pareto_value"):
+        bv = kpis["best_pareto_value"]
+        headline_insights.append(
+            {
+                "id": "best_pareto_value",
+                "category": "cost_efficiency",
+                "headline": f"{bv['display_name']} delivers best Pareto value at {_fmt_cost(bv['cost_per_1k_runs_usd'])} / 1k runs",
+                "metric_label": "Best Pareto Value",
+                "metric_value": f"{bv['composite_score']:.1f}% @ {_fmt_cost(bv['cost_per_1k_runs_usd'])}/1k",
+                "detail": f"P95 latency {_fmt_ms(bv.get('p95_latency_ms'))}, FP rate {bv['fp_rate']:.1f}%.",
+            }
+        )
+    if ablation.get("enabled") and ablation.get("summary", {}).get("avg_total_nano_lift") is not None:
+        ab_s = ablation["summary"]
+        headline_insights.append(
+            {
+                "id": "nano_architecture_lift",
+                "category": "ablation",
+                "headline": (
+                    f"nano architecture adds {ab_s['avg_total_nano_lift']:+.1f} pts over Raw Logs "
+                    f"(OCSF + Behavior Ledger + Enrichment)"
+                ),
+                "metric_label": "Raw → nano_full Lift",
+                "metric_value": f"{ab_s['avg_total_nano_lift']:+.1f} pts",
+                "detail": (
+                    f"Stepwise averages: OCSF {_fmt_signed_pts(ab_s.get('avg_ocsf_lift'))}, "
+                    f"Ledger {_fmt_signed_pts(ab_s.get('avg_baseline_lift'))}, "
+                    f"Full Context {_fmt_signed_pts(ab_s.get('avg_handoff_lift'))}."
+                ),
+            }
+        )
+    if decision_ai.get("enabled"):
+        gt = decision_ai.get("gate_telemetry", {})
+        ds = decision_ai.get("summary", {})
+        gate_name = decision_ai.get("decision_model", {}).get("display_name", "CLEF 27B")
+        cost_red = ds.get("avg_cost_reduction_pct")
+        headline_insights.append(
+            {
+                "id": "decision_ai_hybrid_impact",
+                "category": "decision_ai",
+                "headline": (
+                    f"{gate_name} deflects {gt.get('benign_deflection_rate_pct', 0.0):.1f}% of benign noise "
+                    f"with {gt.get('false_negatives', 0)} gate FN ({gt.get('tp_retention_pct', 100.0):.1f}% TP retention)"
+                ),
+                "metric_label": "Avg $/1k Cost Reduction",
+                "metric_value": _fmt_reduction_pct(cost_red),
+                "detail": (
+                    f"Gate overhead {_fmt_cost(gt.get('cost_per_1k_alerts_usd'))}/1k alerts "
+                    f"({gt.get('median_latency_ms', 0.0):.0f}ms median), ROC-AUC {gt.get('auroc')}, "
+                    f"{ds.get('total_fps_eliminated_all', 0)} total FPs eliminated across evaluated models."
+                ),
+            }
+        )
+
+    scored_tactics = [t for t in tactic_summaries if t["all_models_avg_composite_score"] is not None]
+    if scored_tactics:
+        hardest_tac = min(scored_tactics, key=lambda x: x["all_models_avg_composite_score"])
+        headline_insights.append(
+            {
+                "id": "hardest_mitre_tactic",
+                "category": "mitre_attack",
+                "headline": (
+                    f"Hardest MITRE ATT&CK tactic: {hardest_tac['id']} {hardest_tac['name']} "
+                    f"({hardest_tac['all_models_avg_composite_score']:.1f}% fleet avg)"
+                ),
+                "metric_label": "Hardest Tactic",
+                "metric_value": f"{hardest_tac['id']} ({hardest_tac['all_models_avg_composite_score']:.1f}%)",
+                "detail": f"Evaluated across {hardest_tac['scenario_count']} scenario(s); best single model scored {hardest_tac['best_score']:.1f}%.",
+            }
+        )
+
+    return {
+        "schema_version": "2.1.0",
+        "suite_version": data["suite_version"],
+        "generated_at_utc": data["generated_at_utc"],
+        "metadata": meta,
+        "kpis": kpis,
+        "leaderboard": official_rows,
+        "incomplete_evaluations": incomplete_rows,
+        "ablation": ablation,
+        "decision_ai": decision_ai,
+        "mitre_tactic_matrix": {
+            "tactics": tactic_summaries,
+            "by_model": tactic_matrix,
+        },
+        "archetype_breakdown": archetype_breakdown,
+        "track_frontiers": track_frontiers,
+        "headline_insights": headline_insights,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Single-File Zero-CDN Interactive Dashboard (index.html)
 # ---------------------------------------------------------------------------
@@ -4260,6 +4869,7 @@ dialog.inspector::backdrop {{
       <a class="nav-tab" href="#overview">Overview</a>
       <a class="nav-tab" href="#cost-composite">Cost vs. Composite</a>
       <a class="nav-tab" href="#ablation">Raw vs. nano</a>
+      <a class="nav-tab" href="#decision-ai">+ Decision AI</a>
       <a class="nav-tab" href="#attack-matrix">ATT&amp;CK Matrix</a>
       <a class="nav-tab" href="#leaderboard">Leaderboard</a>
       <a class="nav-tab" href="#methodology">Methodology</a>
@@ -4319,6 +4929,17 @@ dialog.inspector::backdrop {{
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap" id="ablation-metric-tabs"></div>
     </div>
     <div class="panel-body" id="ablation-body"></div>
+  </section>
+
+  <section id="decision-ai" class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Decision AI + Main AI Hybrid (CLEF 27B Pre-Screen Gate)</h2>
+        <p class="panel-desc">Real non-autoregressive Tier-1 Decision AI pre-screening ahead of Main AI across Baseline Triage, Autonomous Hunt, and Case Shadow (Detection Engineering stays 100% Main AI).</p>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap" id="decision-ai-badges"></div>
+    </div>
+    <div class="panel-body" id="decision-ai-body"></div>
   </section>
 
   <section id="attack-matrix" class="panel">
@@ -5410,10 +6031,153 @@ nano-bench report --report-dir ./report</pre>
     </tr>`).join('');
   }}
 
+  function renderDecisionAi() {{
+    const dai = DATA.decision_ai || {{}};
+    const badgesEl = document.getElementById('decision-ai-badges');
+    const bodyEl = document.getElementById('decision-ai-body');
+    if (!badgesEl || !bodyEl) return;
+
+    if (!dai.enabled) {{
+      badgesEl.innerHTML = `<span class="badge">Not Cached</span>`;
+      bodyEl.innerHTML = `
+        <div class="rationale-box mono" style="font-size:11.5px;color:var(--fg-2)">
+          No cached Tier-1 Decision AI gate results found. Run <code>nano-bench decision-gate --scenarios-dir scenarios_v2 --decision-model cf-clef-27b</code> then regenerate the report to measure + Decision AI Pareto shift, cost reduction, FP reduction, and zero-FN safety.
+        </div>`;
+      return;
+    }}
+
+    const gt = dai.gate_telemetry || {{}};
+    const sm = dai.summary || {{}};
+    const dm = dai.decision_model || {{}};
+    const zeroFn = Boolean(gt.zero_fn_safety_passed);
+    badgesEl.innerHTML = `
+      <span class="badge">${{esc(dm.display_name || 'CLEF 27B')}}</span>
+      <span class="badge">thr ${{Number(dai.operating_threshold || 0.78).toFixed(2)}}</span>
+      <span class="badge ${{zeroFn ? 'badge-emerald' : 'badge-rose'}}">${{zeroFn ? 'ZERO-FN PASS' : `${{gt.false_negatives}} GATE FN`}}</span>`;
+
+    const fmtRedPct = (v) => {{
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      const n = Number(v);
+      if (Math.abs(n) < 0.05) return '0.0%';
+      return n > 0 ? `-${{n.toFixed(1)}}%` : `+${{Math.abs(n).toFixed(1)}}%`;
+    }};
+    const kpiHtml = `
+      <div class="ablation-kpis">
+        <div class="ablation-kpi">
+          <div class="kpi-label">Benign Deflection</div>
+          <div class="mono" style="font-size:15px;font-weight:700;color:var(--emerald)">${{fmtPct(gt.benign_deflection_rate_pct)}}</div>
+          <div class="mono muted" style="font-size:10px">${{gt.benign_deflected || 0}}/${{gt.benign_cells || 0}} benign bypassed</div>
+        </div>
+        <div class="ablation-kpi">
+          <div class="kpi-label">TP Retention / Gate FNs</div>
+          <div class="mono" style="font-size:15px;font-weight:700;color:${{zeroFn ? 'var(--emerald)' : 'var(--rose)'}}">${{fmtPct(gt.tp_retention_pct)}} (${{gt.false_negatives || 0}} FN)</div>
+          <div class="mono muted" style="font-size:10px">ROC-AUC ${{gt.auroc !== null && gt.auroc !== undefined ? Number(gt.auroc).toFixed(3) : '—'}}</div>
+        </div>
+        <div class="ablation-kpi">
+          <div class="kpi-label">Avg $/1k Cost Cut</div>
+          <div class="mono" style="font-size:15px;font-weight:700;color:var(--sky)">${{esc(fmtRedPct(sm.avg_cost_reduction_pct))}}</div>
+          <div class="mono muted" style="font-size:10px">Gate ${{fmtCost(gt.cost_per_1k_alerts_usd)}}/1k · ${{fmtMs(gt.median_latency_ms)}}</div>
+        </div>
+        <div class="ablation-kpi">
+          <div class="kpi-label">Avg FP Reduction</div>
+          <div class="mono" style="font-size:15px;font-weight:700;color:#c084fc">${{esc(fmtRedPct(sm.avg_fp_reduction_pct))}}</div>
+          <div class="mono muted" style="font-size:10px">${{sm.total_fps_eliminated_all || 0}} FPs eliminated fleet-wide</div>
+        </div>
+        <div class="ablation-kpi">
+          <div class="kpi-label">Prompt-Injection Guard</div>
+          <div class="mono" style="font-size:15px;font-weight:700;color:var(--amber)">${{fmtPct(gt.prompt_injection_detection_rate_pct)}}</div>
+          <div class="mono muted" style="font-size:10px">${{gt.prompt_injection_bypassed || 0}} PI bypassed</div>
+        </div>
+      </div>`;
+
+    const sweep = gt.threshold_sweep || [];
+    const sweepHtml = sweep.length ? `
+      <div style="margin:12px 0">
+        <div class="section-mini-label">CLEF 27B Operating Threshold Sweep (4 Guardrails Active)</div>
+        <div class="table-scroll">
+          <table class="lb-table">
+            <thead><tr>
+              <th>Threshold</th>
+              <th>Benign Deflection</th>
+              <th>TP Retention</th>
+              <th>Gate FNs</th>
+              <th>Suppression Prec</th>
+              <th>Overall Bypass</th>
+              <th>Zero-FN Safety</th>
+            </tr></thead>
+            <tbody>
+              ${{sweep.map((row) => {{
+                const isOp = Math.abs(Number(row.threshold) - Number(dai.operating_threshold || 0.78)) < 1e-6;
+                return `<tr class="${{isOp ? 'row-highlight' : ''}}">
+                  <td class="mono">${{Number(row.threshold).toFixed(2)}}${{isOp ? ' ★' : ''}}</td>
+                  <td class="mono score-good">${{fmtPct(row.benign_deflection_rate_pct)}} (${{row.benign_deflected}}/${{row.benign_total}})</td>
+                  <td class="mono">${{fmtPct(row.tp_retention_pct)}}</td>
+                  <td class="mono ${{row.false_negatives === 0 ? 'score-good' : 'score-bad'}}">${{row.false_negatives}}</td>
+                  <td class="mono">${{fmtPct(row.suppression_precision_pct)}}</td>
+                  <td class="mono">${{fmtPct(row.overall_bypass_rate_pct)}}</td>
+                  <td class="mono ${{row.zero_fn_safety_passed ? 'score-good' : 'score-bad'}}">${{row.zero_fn_safety_passed ? 'PASS' : 'FAIL'}}</td>
+                </tr>`;
+              }}).join('')}}
+            </tbody>
+          </table>
+        </div>
+      </div>` : '';
+
+    const models = dai.models || [];
+    const modelsHtml = models.length ? `
+      <div style="margin-top:12px">
+        <div class="section-mini-label">Counterfactual Hybrid Comparison: nano_full vs. nano_full + CLEF 27B</div>
+        <div class="table-scroll">
+          <table class="lb-table">
+            <thead><tr>
+              <th class="align-left">Main AI Model</th>
+              <th>nano_full</th>
+              <th>+ CLEF 27B</th>
+              <th>ΔPts</th>
+              <th>FP Rate (→Hybrid)</th>
+              <th>FP Cut</th>
+              <th>$/1k (→Hybrid)</th>
+              <th>Cost Cut</th>
+              <th>Med Lat Cut</th>
+              <th>Zero-FN</th>
+            </tr></thead>
+            <tbody>
+              ${{models.map((m) => {{
+                const nf = m.nano_full || {{}};
+                const hy = m.hybrid || {{}};
+                const dl = m.deltas || {{}};
+                const dCls = dl.composite_delta_pts >= 0 ? 'score-good' : 'score-bad';
+                const fpCut = dl.fp_reduction_pct !== null && dl.fp_reduction_pct !== undefined
+                  ? `${{fmtRedPct(dl.fp_reduction_pct)}} (${{dl.fp_count_eliminated}})`
+                  : '0 FPs';
+                const costCls = Number(dl.cost_per_1k_reduction_pct || 0) >= 0 ? 'score-good' : 'score-mid';
+                const tag = m.is_complete ? '' : ' <span class="badge badge-amber" style="padding:1px 4px;font-size:8.5px">INC</span>';
+                return `<tr>
+                  <td class="align-left"><span class="fam-dot" style="background:${{famColor(m.family)}};margin-right:7px"></span><strong>${{esc(m.display_name)}}</strong>${{tag}}</td>
+                  <td class="mono">${{fmtPct(nf.composite_score)}}</td>
+                  <td class="mono"><strong>${{fmtPct(hy.composite_score)}}</strong></td>
+                  <td class="mono ${{dCls}}">${{esc(fmtSignedPts(dl.composite_delta_pts))}}</td>
+                  <td class="mono">${{fmtPct(nf.fp_rate_pct)}} → ${{fmtPct(hy.fp_rate_pct)}}</td>
+                  <td class="mono score-good">${{esc(fpCut)}}</td>
+                  <td class="mono">${{fmtCost(nf.cost_per_1k_usd)}} → ${{fmtCost(hy.cost_per_1k_usd)}}</td>
+                  <td class="mono ${{costCls}}">${{esc(fmtRedPct(dl.cost_per_1k_reduction_pct))}}</td>
+                  <td class="mono">${{esc(fmtRedPct(dl.median_latency_reduction_pct))}}</td>
+                  <td class="mono ${{dl.zero_fn_safety_passed ? 'score-good' : 'score-bad'}}">${{dl.zero_fn_safety_passed ? 'PASS' : 'FAIL'}}</td>
+                </tr>`;
+              }}).join('')}}
+            </tbody>
+          </table>
+        </div>
+      </div>` : '';
+
+    bodyEl.innerHTML = kpiHtml + sweepHtml + modelsHtml;
+  }}
+
   renderKpis();
   renderVectorPills();
   renderScatter();
   renderAblation();
+  renderDecisionAi();
   renderHeatmap();
   renderFamilyFilters();
   renderLeaderboard();
@@ -5657,6 +6421,100 @@ def render_summary_markdown(data: dict[str, Any]) -> str:
         )
         lines.append("")
 
+    # Decision AI + Main AI Hybrid (CLEF 27B) section
+    decision_ai = data.get("decision_ai") or {}
+    if decision_ai.get("enabled"):
+        gt = decision_ai.get("gate_telemetry") or {}
+        ds = decision_ai.get("summary") or {}
+        dm = decision_ai.get("decision_model") or {}
+        gate_label = dm.get("display_name") or "CLEF 27B"
+        thr = float(decision_ai.get("operating_threshold") or 0.78)
+        auroc_str = f"{gt['auroc']:.4f}" if gt.get("auroc") is not None else "—"
+        zero_fn_badge = "PASS (0 gate FNs)" if gt.get("zero_fn_safety_passed") else f"FAIL ({gt.get('false_negatives', 0)} gate FNs)"
+
+        lines.extend(
+            [
+                f"## Decision AI + Main AI Hybrid ({gate_label})",
+                "",
+                "![Decision AI Pareto Shift](charts/decision-ai-pareto-shift.svg)",
+                "",
+                f"### Standalone Gate Telemetry (`{dm.get('slug', 'cf-clef-27b')}` @ threshold `{thr:.2f}`)",
+                "",
+                f"- **Benign Noise Deflection Rate:** **{gt.get('benign_deflection_rate_pct', 0.0):.1f}%** ({gt.get('benign_deflected', 0)}/{gt.get('benign_cells', 0)} benign cells suppressed without invoking Main AI)",
+                f"- **True-Positive Retention & Safety:** **{gt.get('tp_retention_pct', 100.0):.1f}%** ({gt.get('tp_retained', 0)}/{gt.get('tp_cells', 0)} TPs escalated; **{gt.get('false_negatives', 0)}** gate FNs → **{zero_fn_badge}**)",
+                f"- **Discrimination & Calibration:** Suppression precision **{gt.get('suppression_precision_pct', 100.0):.1f}%**, ROC-AUC **{auroc_str}**",
+                f"- **Prompt-Injection Guardrail:** **{_fmt_pct(gt.get('prompt_injection_detection_rate_pct'))}** detected ({gt.get('prompt_injection_detected', 0)}/{gt.get('prompt_injection_cells', 0)}), **{gt.get('prompt_injection_bypassed', 0)}** bypassed",
+                f"- **Speed & Cost Overhead:** Mean **{_fmt_ms(gt.get('mean_latency_ms'))}** (median {_fmt_ms(gt.get('median_latency_ms'))}, P95 {_fmt_ms(gt.get('p95_latency_ms'))}) · **{_fmt_cost(gt.get('cost_per_1k_alerts_usd'))} / 1,000 alerts** (${gt.get('total_cost_usd', 0.0):.4f} total)",
+                "",
+            ]
+        )
+
+        sweep = gt.get("threshold_sweep") or []
+        if sweep:
+            lines.extend(
+                [
+                    "#### Threshold Sweep (4 Production Safety Guardrails Active)",
+                    "",
+                    "| Threshold | Benign Deflection | TP Retention | Gate FNs | Suppression Precision | Overall Bypass | Zero-FN Check |",
+                    "| ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
+                ]
+            )
+            for sw_row in sweep:
+                mark = " (default)" if abs(float(sw_row["threshold"]) - thr) < 1e-6 else ""
+                zf = "PASS" if sw_row["zero_fn_safety_passed"] else "FAIL"
+                lines.append(
+                    f"| `{sw_row['threshold']:.2f}`{mark} | "
+                    f"{sw_row['benign_deflection_rate_pct']:.1f}% ({sw_row['benign_deflected']}/{sw_row['benign_total']}) | "
+                    f"{sw_row['tp_retention_pct']:.1f}% | {sw_row['false_negatives']} | "
+                    f"{sw_row['suppression_precision_pct']:.1f}% | {sw_row['overall_bypass_rate_pct']:.1f}% | {zf} |"
+                )
+            lines.append("")
+
+        hyb_models = decision_ai.get("models") or []
+        if hyb_models:
+            lines.extend(
+                [
+                    "### Counterfactual Hybrid Impact (`nano_full` → `nano_full + CLEF 27B`)",
+                    "",
+                    "> Detection Engineering remains 100% Main AI. Escalated alerts honestly add CLEF gate cost + latency on top of Main AI; suppressed alerts bypass Main AI and are scored strictly against ground truth.",
+                    "",
+                    "| Main AI Model | nano_full | + CLEF 27B | ΔPts | FP Rate (→Hybrid) | FP Red % | $/1k (→Hybrid) | Cost Red % | Med Lat Red % | Deflection % | Zero-FN |",
+                    "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
+                ]
+            )
+            for m in hyb_models:
+                nf = m["nano_full"]
+                hy = m["hybrid"]
+                dl = m["deltas"]
+                tag = "" if m["is_complete"] else " *(inc)*"
+                fp_red = (
+                    f"{_fmt_reduction_pct(dl['fp_reduction_pct'])} ({dl['fp_count_eliminated']})"
+                    if dl.get("fp_reduction_pct") is not None
+                    else "0 FPs"
+                )
+                zf = "PASS" if dl["zero_fn_safety_passed"] else "FAIL"
+                lines.append(
+                    f"| **{m['display_name']}**{tag} | {nf['composite_score']:.1f}% | **{hy['composite_score']:.1f}%** | "
+                    f"{_fmt_signed_pts(dl['composite_delta_pts'])} | {nf['fp_rate_pct']:.1f}% → {hy['fp_rate_pct']:.1f}% | "
+                    f"{fp_red} | {_fmt_cost(nf['cost_per_1k_usd'])} → {_fmt_cost(hy['cost_per_1k_usd'])} | "
+                    f"{_fmt_reduction_pct(dl['cost_per_1k_reduction_pct'])} | {_fmt_reduction_pct(dl['median_latency_reduction_pct'])} | "
+                    f"{dl['deflection_rate_pct']:.1f}% | {zf} |"
+                )
+            lines.append("")
+            if ds.get("avg_cost_reduction_pct") is not None:
+                fp_note = (
+                    f", avg FP reduction **{_fmt_reduction_pct(ds['avg_fp_reduction_pct'])}**"
+                    if ds.get("avg_fp_reduction_pct") is not None
+                    else ""
+                )
+                lines.append(
+                    f"> **Fleet Hybrid Summary ({ds.get('cohort_model_count', 0)} {ds.get('cohort', '')} models):** "
+                    f"Avg $/1k cost reduction **{_fmt_reduction_pct(ds['avg_cost_reduction_pct'])}**{fp_note}, "
+                    f"avg composite shift **{_fmt_signed_pts(ds.get('avg_composite_delta_pts'))}**, "
+                    f"avg median latency reduction **{_fmt_reduction_pct(ds.get('avg_median_latency_reduction_pct', 0.0))}**."
+                )
+                lines.append("")
+
     # Per-track Pareto summary
     lines.extend(["## Per-Track Pareto Frontiers (100% Coverage)", ""])
     for track in TRACK_ORDER:
@@ -5753,6 +6611,8 @@ def generate_all(
     *,
     tracks: Sequence[TrackName] | None = None,
     suite_version: str | None = None,
+    gate_results: Sequence[Any] | None = None,
+    decision_threshold: float = 0.78,
 ) -> dict[str, Any]:
     """Generate all nano-bench v2 reporting outputs into `out_dir` and return leaderboard data."""
     out_path = Path(out_dir)
@@ -5765,6 +6625,8 @@ def generate_all(
         scenarios=scenarios,
         tracks=tracks,
         suite_version=suite_version,
+        gate_results=gate_results,
+        decision_threshold=decision_threshold,
     )
 
     # 1. leaderboard.json
@@ -5773,7 +6635,14 @@ def generate_all(
         encoding="utf-8",
     )
 
-    # 2. Standalone publication-grade SVGs (6 charts)
+    # 2. Machine-readable findings-dataset.json (lean structured dataset for nano.rs/labs)
+    findings = build_findings_dataset(data=data, results=results, scenarios=scenarios)
+    (out_path / "findings-dataset.json").write_text(
+        json.dumps(findings, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+    # 3. Standalone publication-grade SVGs (7 charts including Decision AI Pareto shift)
     svg_outputs: dict[str, str] = {
         "cost-vs-accuracy-overall.svg": render_cost_vs_accuracy_overall_svg(data),
         "cost-vs-accuracy-by-track.svg": render_cost_vs_accuracy_by_track_svg(data),
@@ -5781,14 +6650,15 @@ def generate_all(
         "mitre-attack-heatmap.svg": render_mitre_attack_heatmap_svg(data),
         "grounding-and-safety.svg": render_grounding_and_safety_svg(data),
         "ablation-raw-vs-nano.svg": render_ablation_raw_vs_nano_svg(data),
+        "decision-ai-pareto-shift.svg": render_decision_ai_pareto_shift_svg(data),
     }
     for filename, svg_content in svg_outputs.items():
         (charts_dir / filename).write_text(svg_content + "\n", encoding="utf-8")
 
-    # 3. Single-file interactive HTML dashboard
+    # 4. Single-file interactive HTML dashboard
     (out_path / "index.html").write_text(render_dashboard_html(data), encoding="utf-8")
 
-    # 4. GitHub / blog-ready SUMMARY.md
+    # 5. GitHub / blog-ready SUMMARY.md
     (out_path / "SUMMARY.md").write_text(render_summary_markdown(data), encoding="utf-8")
 
     return data
