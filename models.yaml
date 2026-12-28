@@ -97,17 +97,17 @@ models:
 
   - id: "google-ai-studio/gemini-4-argon"
     slug: "gemini-4-argon"
-    display_name: "Gemini 4 Argon"
+    display_name: "Gemini 4 Argon (Retired)"
     provider: "google-ai-studio"
     family: "Gemini"
     tier: "standard"
-    enabled: true
+    enabled: false
     context_window: 1048576
     max_tokens: 8192
     temperature: 0.2
     input_per_1m: 0.60
     output_per_1m: 3.50
-    notes: "Google Gemini 4 Argon mid-tier reasoning model."
+    notes: "Retired Dec 15, 2026 (auto-routed to gemini-4-carbon); replaced by Carbon / Neon / Helium / Hydrogen."
 
   - id: "google-ai-studio/gemini-4-helium"
     slug: "gemini-4-helium"
