@@ -1714,7 +1714,8 @@ class TestGateway:
         assert payload_multi_tool["messages"][2]["role"] == "user"
         assert len(payload_multi_tool["messages"][2]["content"]) == 2
 
-        # 2. Anthropic & OpenAI via CF GW BYOK (no provider key -> /compat/chat/completions, no Authorization)
+        # 2. Anthropic via CF GW BYOK uses native /anthropic/v1/messages (for prompt caching),
+        #    non-Responses OpenAI uses /compat/chat/completions; neither sets Authorization
         byok_gw = GatewayClient(
             ProviderConfig(
                 cloudflare_ai_gateway_url="https://gateway.ai.cloudflare.com/v1/acc/gw",
@@ -1722,9 +1723,13 @@ class TestGateway:
             )
         )
         r_ant_byok = byok_gw._resolve_route(claude)
-        assert r_ant_byok.url == "https://gateway.ai.cloudflare.com/v1/acc/gw/compat/chat/completions"
-        assert r_ant_byok.wire_model == "anthropic/claude-sonnet-5"
+        assert r_ant_byok.url == "https://gateway.ai.cloudflare.com/v1/acc/gw/anthropic/v1/messages"
+        assert r_ant_byok.protocol == "anthropic"
+        assert r_ant_byok.wire_model == "claude-sonnet-5"
+        assert r_ant_byok.headers["anthropic-version"] == ANTHROPIC_VERSION
         assert "Authorization" not in r_ant_byok.headers
+        assert "x-api-key" not in r_ant_byok.headers
+        assert payload_multi_tool["cache_control"] == {"type": "ephemeral"}
 
         gpt = _make_model(
             model_id="openai/gpt-5.6-sol",

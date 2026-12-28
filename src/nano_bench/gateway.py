@@ -286,15 +286,18 @@ def estimate_cost_usd(
     completion_tokens: int,
     cached_tokens: int = 0,
     neurons: float = 0.0,
+    cache_creation_tokens: int = 0,
 ) -> float:
     """Estimate USD cost using Cloudflare neurons when reported, else token pricing."""
     if neurons > 0 and model.provider == "workers-ai":
         return round(float(neurons) * WORKERS_AI_COST_PER_NEURON, 8)
     cached = max(0, min(cached_tokens, prompt_tokens))
-    non_cached_input = max(0, prompt_tokens - cached)
+    cache_create = max(0, min(cache_creation_tokens, max(0, prompt_tokens - cached)))
+    non_cached_input = max(0, prompt_tokens - cached - cache_create)
     cost = (
         non_cached_input * model.input_per_1m
         + cached * model.input_per_1m * 0.1
+        + cache_create * model.input_per_1m * 1.25
         + max(0, completion_tokens) * model.output_per_1m
     ) / 1_000_000.0
     return round(cost, 8)
@@ -620,6 +623,7 @@ def parse_anthropic_response(
         completion_tokens=completion_tokens,
         cached_tokens=cache_read,
         neurons=0.0,
+        cache_creation_tokens=cache_create,
     )
 
     return ChatResponse(
@@ -1069,12 +1073,16 @@ class GatewayClient:
                     wire_model=_strip_provider_prefix(model.id, "anthropic"),
                 )
             if has_cf and gw and cf_token:
-                headers = {**base_headers, "cf-aig-authorization": f"Bearer {cf_token}"}
+                headers = {
+                    **base_headers,
+                    "anthropic-version": ANTHROPIC_VERSION,
+                    "cf-aig-authorization": f"Bearer {cf_token}",
+                }
                 return _Route(
-                    protocol="openai",
-                    url=f"{gw}/compat/chat/completions",
+                    protocol="anthropic",
+                    url=f"{gw}/anthropic/v1/messages",
                     headers=headers,
-                    wire_model=model.id,
+                    wire_model=_strip_provider_prefix(model.id, "anthropic"),
                 )
             raise GatewayConfigError(
                 f"Model {model.id} requires ANTHROPIC_API_KEY or Cloudflare AI Gateway BYOK credentials."
@@ -1178,6 +1186,7 @@ class GatewayClient:
             payload: dict[str, Any] = {
                 "model": route.wire_model,
                 "max_tokens": model.max_tokens,
+                "cache_control": {"type": "ephemeral"},
                 "messages": anthropic_messages,
             }
             if system_prompt:
