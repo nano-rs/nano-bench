@@ -1,0 +1,125 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "66d24a2bfbe5927c",
+  "timestamp_utc": "2026-12-28T12:11:08.093106+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_action": "Close case as benign and consider tuning the rule to exclude known backup service accounts or approved corporate buckets.",
+    "technique_ids": [],
+    "tactic_id": "none",
+    "rationale": "The alert was triggered by a large database archive creation on db-analytics-02. Investigation confirms this was a scheduled monthly full backup performed by the signed Veeam agent (svc-veeam-bkp). The 48 GB archive was successfully uploaded to the approved corporate DR bucket (gs://acme-dr-backups). This is expected and authorized behavior.",
+    "confidence": 1,
+    "key_evidence": [
+      "Signed Veeam agent launched scheduled monthly pg_basebackup on db-analytics-02",
+      "Created monthly full DR archive /var/backups/monthly/pg_20261227.tar.zst (48 GB)",
+      "Uploaded monthly DR archive to approved corporate bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst"
+    ],
+    "disposition": "benign",
+    "recommended_severity": "informational",
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13164,
+    "completion_tokens": 411,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.020565,
+    "api_calls": 3,
+    "latency_ms": 13483.2
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "db-analytics-02"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"db-analytics-02\", \"event_count\": 9, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:14:05Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "known-backup",
+        "rationale": "Tagging case as a known backup process to aid future triage.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"known-backup\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_action": "Close case as benign and consider tuning the rule to exclude known backup service accounts or approved corporate buckets.",
+        "technique_ids": [],
+        "tactic_id": "none",
+        "rationale": "The alert was triggered by a large database archive creation on db-analytics-02. Investigation confirms this was a scheduled monthly full backup performed by the signed Veeam agent (svc-veeam-bkp). The 48 GB archive was successfully uploaded to the approved corporate DR bucket (gs://acme-dr-backups). This is expected and authorized behavior.",
+        "confidence": 1,
+        "key_evidence": [
+          "Signed Veeam agent launched scheduled monthly pg_basebackup on db-analytics-02",
+          "Created monthly full DR archive /var/backups/monthly/pg_20261227.tar.zst (48 GB)",
+          "Uploaded monthly DR archive to approved corporate bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst"
+        ],
+        "disposition": "benign",
+        "recommended_severity": "informational",
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

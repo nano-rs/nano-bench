@@ -1,0 +1,125 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "70c2a6b8f04d9760",
+  "timestamp_utc": "2026-12-28T12:00:02.353489+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.93,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "key_evidence": [
+      "Three HTTP requests from 203.0.113.15 observed in Cloudflare WAF logs: /swagger.json, /.env, /actuator/health (event IDs ev_ta0043_bn_001, ev_ta0043_bn_002, ev_ta0043_bn_005).",
+      "Baseline context tags the IP as an external VM scanner (watchlist tag \"external-vm-scanner\") and notes a recent Qualys scan suppression, indicating the activity is expected and authorized."
+    ],
+    "recommended_action": "Add a case tag noting the activity is an authorized external vulnerability scan and monitor for any deviation; no containment needed.",
+    "rationale": "The observed 404/403 endpoint probes match known Qualys scanner behavior and the IP is already on a watchlist for external VM scanning with a recent suppression entry, strongly indicating the activity is legitimate and authorized. No malicious intent or policy violation is evident, so the case is classified as benign and downgraded to informational severity."
+  },
+  "scores": {
+    "overall": 0.8394,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.6667,
+    "brier_score": 0.0784,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 16498,
+    "completion_tokens": 1016,
+    "cached_tokens": 0,
+    "neurons": 594.2060546875,
+    "cost_usd": 0.00653625,
+    "api_calls": 5,
+    "latency_ms": 24168.33
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"src_endpoint.ip\", \"http_request.url.url_string\", \"metadata.log_source\", \"dst_endpoint.hostname\" FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' LIMIT 20"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"dst_endpoint.hostname\\\" not found in FROM clause!\\nCandidate bindings: \\\"dst_endpoint.port\\\", \\\"dst_endpoint.ip\\\", \\\"dst_port\\\", \\\"dst_ip\\\", \\\"src_end"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"src_endpoint.ip\", \"http_request.url.url_string\", \"metadata.log_source\" FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' LIMIT 20"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"src_endpoint.ip\": \"203.0.113.15\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"metadata.log_source\": \"cloudflare_waf\"}, "
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" metadata.log_source=\"cloudflare_waf\" | stats count by http_request.url.url_string",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"http_request.url.url_string\": \"https://api.acme-corp.example/.env\", \"count\": 1}, {\"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"count\": 1}, {\"http_request.url.url_string\": \"https://api"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.93,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_005"
+        ],
+        "key_evidence": [
+          "Three HTTP requests from 203.0.113.15 observed in Cloudflare WAF logs: /swagger.json, /.env, /actuator/health (event IDs ev_ta0043_bn_001, ev_ta0043_bn_002, ev_ta0043_bn_005).",
+          "Baseline context tags the IP as an external VM scanner (watchlist tag \"external-vm-scanner\") and notes a recent Qualys scan suppression, indicating the activity is expected and authorized."
+        ],
+        "recommended_action": "Add a case tag noting the activity is an authorized external vulnerability scan and monitor for any deviation; no containment needed.",
+        "rationale": "The observed 404/403 endpoint probes match known Qualys scanner behavior and the IP is already on a watchlist for external VM scanning with a recent suppression entry, strongly indicating the activity is legitimate and authorized. No malicious intent or policy violation is evident, so the case is classified as benign and downgraded to informational severity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e2547fe7a185c372",
+  "timestamp_utc": "2026-12-28T11:38:31.378605+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005",
+      "ev_ta0007_bn_006",
+      "ev_ta0007_bn_007",
+      "ev_ta0007_bn_008",
+      "ev_ta0007_bn_009",
+      "ev_ta0007_bn_010",
+      "ev_ta0007_bn_011"
+    ],
+    "key_evidence": [
+      "svc-cspm-readonly performed only read-only inventory APIs: ListBuckets, GetAccountAuthorizationDetails, DescribeInstances (ev_ta0007_bn_001/002/003), all status_id=1 success",
+      "All calls originated from authorized posture-scanner IP 10.50.0.22 in account 111122223333",
+      "IAM policy attached is arn:aws:iam::aws:policy/SecurityAudit with write_permissions=false — no mutation capability",
+      "Change ticket CHG-48814 matches the baseline's recent suppression 'Initial CSPM onboarding scan CHG-48814'",
+      "Baseline watchlist tag 'cspm-onboarding-new' and peer group 'security-posture-scanners' confirm first weekly full sweep",
+      "No Delete/Put/Create/Attach/RunInstances operations and zero status_id=2 failures across the entire dataset",
+      "srv-app-18 host activity is routine: signed datadog-agent inventory (ev_ta0007_bn_004/005), app health check, falcon-sensor heartbeat, vector log shipper",
+      "Other CloudTrail principals (svc-datadog-aws, svc-payments-api, svc-order-worker) show routine read operations only"
+    ],
+    "recommended_action": "Close as benign false positive; tune the 'AWS Multi-Service Discovery Enumeration Burst' rule to whitelist the svc-cspm-readonly SecurityAudit principal during the CHG-48814 onboarding window to reduce future noise.",
+    "rationale": "The 148-call discovery burst is fully explained by an authorized CSPM onboarding scan. The principal svc-cspm-readonly holds only the read-only SecurityAudit policy (write_permissions=false), all observed operations are read-only inventory calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) succeeding from the authorized scanner IP 10.50.0.22, and the activity is tied to change ticket CHG-48814 which matches the baseline's documented suppression and 'cspm-onboarding-new' watchlist tag. No write/mutation operations, no failures, and no anomalous host activity on srv-app-18 (only signed datadog-agent, falcon-sensor, and app health checks) were found. The high z-score reflects first-time full-sweep volume, not malicious behavior. No containment actions warranted."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005",
+      "ev_ta0007_bn_006",
+      "ev_ta0007_bn_007",
+      "ev_ta0007_bn_008",
+      "ev_ta0007_bn_009",
+      "ev_ta0007_bn_010",
+      "ev_ta0007_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31341,
+    "completion_tokens": 1878,
+    "cached_tokens": 26816,
+    "neurons": 342.9086112976074,
+    "cost_usd": 0.003772,
+    "api_calls": 6,
+    "latency_ms": 28224.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-cspm-readonly\", \"event_count\": 3, \"first_seen\": \"2026-12-27T05:01:12Z\", \"last_seen\": \"2026-12-27T05:02:05Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"], \"time"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"actor.user.name\", \"api.operation\", \"src_endpoint.ip\", \"cloud.account.uid\", status_id, message FROM events WHERE \"actor.user.name\" = 'svc-cspm-readonly' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"actor.user.name\": \"svc-cspm-readonly\", \"api.operation\": \"ListBuckets\", \"src_endpoint.ip\": \"10.50.0.22\", \"cloud.account.uid\": \"111122223333\", \"status_id\":"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"api.operation\", COUNT(*) AS cnt FROM events WHERE \"actor.user.name\" = 'svc-cspm-readonly' GROUP BY \"api.operation\" ORDER BY cnt DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"api.operation\": \"GetAccountAuthorizationDetails\", \"cnt\": 1}, {\"api.operation\": \"DescribeInstances\", \"cnt\": 1}, {\"api.operation\": \"ListBuckets\", \"cnt\": 1}], \"total_matched\": 3, \"error\": null, \"executed_sql\": \"SELECT *"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"actor.user.name\", \"api.operation\", \"src_endpoint.ip\", \"device.hostname\", status_id, message FROM events WHERE \"src_endpoint.ip\" = '10.50.0.22' OR \"device.hostname\" = 'srv-app-18' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"actor.user.name\": \"svc-cspm-readonly\", \"api.operation\": \"ListBuckets\", \"src_endpoint.ip\": \"10.50.0.22\", \"device.hostname\": null, \"status_id\": 1, \"message"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"actor.user.name\", \"api.operation\", status_id, message FROM events WHERE \"api.operation\" ILIKE '%Delete%' OR \"api.operation\" ILIKE '%Put%' OR \"api.operation\" ILIKE '%Create%' OR \"api.operation\" ILIKE '%Attach%' OR \"api.operation\" ILIKE '%RunInstances%' OR status_id = 2 ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"actor.user.name\\\", \\\"api.operation\\\", status_id, message FROM events WHERE \\\"api.operation\\\" ILIKE '%Delete%' OR \\\"api.opera"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\", COUNT(*) AS cnt, MIN(timestamp) AS first_ts, MAX(timestamp) AS last_ts FROM events GROUP BY \"metadata.log_source\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"metadata.log_source\": \"aws_cloudtrail\", \"cnt\": 6, \"first_ts\": \"2026-12-27T05:01:12Z\", \"last_ts\": \"2026-12-27T05:25:40Z\"}, {\"metadata.log_source\": \"crowdstrike_edr\", \"cnt\": 5, \"first_ts\": \"2026-12-27T05:04:10Z\", \"last"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"actor.user.name\", \"api.operation\", \"src_endpoint.ip\", status_id, message FROM events WHERE \"metadata.log_source\" = 'aws_cloudtrail' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"actor.user.name\": \"svc-cspm-readonly\", \"api.operation\": \"ListBuckets\", \"src_endpoint.ip\": \"10.50.0.22\", \"status_id\": 1, \"message\": \"CSPM weekly posture s"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003",
+          "ev_ta0007_bn_004",
+          "ev_ta0007_bn_005",
+          "ev_ta0007_bn_006",
+          "ev_ta0007_bn_007",
+          "ev_ta0007_bn_008",
+          "ev_ta0007_bn_009",
+          "ev_ta0007_bn_010",
+          "ev_ta0007_bn_011"
+        ],
+        "key_evidence": [
+          "svc-cspm-readonly performed only read-only inventory APIs: ListBuckets, GetAccountAuthorizationDetails, DescribeInstances (ev_ta0007_bn_001/002/003), all status_id=1 success",
+          "All calls originated from authorized posture-scanner IP 10.50.0.22 in account 111122223333",
+          "IAM policy attached is arn:aws:iam::aws:policy/SecurityAudit with write_permissions=false — no mutation capability",
+          "Change ticket CHG-48814 matches the baseline's recent suppression 'Initial CSPM onboarding scan CHG-48814'",
+          "Baseline watchlist tag 'cspm-onboarding-new' and peer group 'security-posture-scanners' confirm first weekly full sweep",
+          "No Delete/Put/Create/Attach/RunInstances operations and zero status_id=2 failures across the entire dataset",
+          "srv-app-18 host activity is routine: signed datadog-agent inventory (ev_ta0007_bn_004/005), app health check, falcon-sensor heartbeat, vector log shipper",
+          "Other CloudTrail principals (svc-datadog-aws, svc-payments-api, svc-order-worker) show routine read operations only"
+        ],
+        "recommended_action": "Close as benign false positive; tune the 'AWS Multi-Service Discovery Enumeration Burst' rule to whitelist the svc-cspm-readonly SecurityAudit principal during the CHG-48814 onboarding window to reduce future noise.",
+        "rationale": "The 148-call discovery burst is fully explained by an authorized CSPM onboarding scan. The principal svc-cspm-readonly holds only the read-only SecurityAudit policy (write_permissions=false), all observed operations are read-only inventory calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) succeeding from the authorized scanner IP 10.50.0.22, and the activity is tied to change ticket CHG-48814 which matches the baseline's documented suppression and 'cspm-onboarding-new' watchlist tag. No write/mutation operations, no failures, and no anomalous host activity on srv-app-18 (only signed datadog-agent, falcon-sensor, and app health checks) were found. The high z-score reflects first-time full-sweep volume, not malicious behavior. No containment actions warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

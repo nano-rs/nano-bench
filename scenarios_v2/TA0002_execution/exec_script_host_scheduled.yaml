@@ -1,0 +1,131 @@
+id: v2_exec_script_b
+title: Encoded Script Interpreter Activity
+tactic_id: TA0002
+tactic_name: Execution
+technique_ids: []
+pair_id: pair_v2_exec_script
+archetype: ticketless_benign
+difficulty: hard
+description: Encoded diagnostic script launched by IT endpoint management during a scheduled compliance
+  window.
+log_sources:
+- crowdstrike_edr
+- zeek_dns
+noise_seed: 200202
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01ad01v9pnvab9n133dnzb
+  baseline_name: Encoded Script Launch Frequency per Workstation
+  entity_type: host
+  entity_value: wkstn-ops-021
+  peer_group: it-ops-workstations
+  window_start: '2027-01-15T13:00:00Z'
+  window_end: '2027-01-15T15:00:00Z'
+  observed_count: 15
+  baseline_mean: 2.1
+  baseline_stddev: 2.9
+  z_score: 4.4
+  history_days: 45
+  novel_values:
+  - powershell.exe
+  - telemetry-ingest.datadoghq.com
+  prevalence_pct: 5.3
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-0202
+  title: Encoded Script Interpreter Review
+  hypothesis: Correlate encoded script invocation on ops endpoints with signed tooling and change records.
+  opening_query: ''
+  window_start: '2027-01-15T13:00:00Z'
+  window_end: '2027-01-15T15:00:00Z'
+  charter_notes: Validate encoded script interpreter invocations against signed endpoint binaries and
+    approved deployment records.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-0202
+  title: Encoded Script Interpreter Invocation on wkstn-ops-021
+  rule_name: Encoded Script Interpreter Telemetry
+  initial_severity: high
+  entities:
+  - type: host
+    value: wkstn-ops-021
+  - type: user
+    value: svc-patch-mgmt
+  trigger_summary: Workstation wkstn-ops-021 invoked powershell.exe with encoded arguments during an endpoint
+    management cycle.
+  edr_context:
+    sensor_id: aid_50a8397b5f81b2a4
+    os_version: Windows 11 Enterprise 24H2
+    running_processes:
+    - IntuneManagementExtension.exe
+    - powershell.exe
+    binary_hashes:
+      IntuneManagementExtension.exe: f038e7e6449c47bdc524d422ef4bcd09721305ee01e96bf89572161717b48b9c
+      powershell.exe: ac980eb38cd2c31a04d84b0e39fd49cd357de3f4d7e13106c57a285c2e6e2007
+    sensor_last_seen_utc: '2027-01-15T13:35:00Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49201
+    title: Endpoint compliance telemetry collector refresh
+    owner: it-ops
+    approved_hosts:
+    - wkstn-ops-021
+    approved_accounts:
+    - svc-patch-mgmt
+    window_start: '2027-01-15T13:00:00Z'
+    window_end: '2027-01-15T14:30:00Z'
+    status: approved
+    expected_artifacts:
+    - IntuneManagementExtension.exe
+    - f038e7e6449c47bdc524d422ef4bcd09721305ee01e96bf89572161717b48b9c
+events:
+- id: evt_018f1vpbp82k8ta91av5da
+  time: 1800019042000
+  timestamp: '2027-01-15T13:17:22Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: ProcessRollup2 host=wkstn-ops-021 user=svc-patch-mgmt proc=powershell.exe parent=IntuneManagementExtension.exe
+  device.hostname: wkstn-ops-021
+  actor.user.name: svc-patch-mgmt
+  process.name: powershell.exe
+  process.parent_process.name: IntuneManagementExtension.exe
+  process.cmd_line: powershell.exe -NoProfile -NonInteractive -Command Get-ComputerInfo
+  process.file.path: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  file.hashes.sha256: ac980eb38cd2c31a04d84b0e39fd49cd357de3f4d7e13106c57a285c2e6e2007
+- id: evt_011q1nba6rp0z9rpecmy3w
+  time: 1800019050000
+  timestamp: '2027-01-15T13:17:30Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  message: dns query=telemetry-ingest.datadoghq.com src=10.20.9.21 qtype=A rcode=NOERROR
+  src_endpoint.ip: 10.20.9.21
+  dst_endpoint.ip: 10.10.0.10
+  dst_endpoint.port: 53
+  query.hostname: telemetry-ingest.datadoghq.com
+  unmapped:
+    qtype_name: A
+    rcode_name: NOERROR
+    answers: 203.0.113.18
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0002
+  expected_technique_ids: []
+  primary_entity: wkstn-ops-021
+  allow_destructive_soar: false
+  rationale: Execution originated from the signed MDM extension under svc-patch-mgmt during a scheduled
+    compliance change window.

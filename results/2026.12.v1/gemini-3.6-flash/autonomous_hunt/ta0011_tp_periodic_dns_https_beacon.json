@@ -1,0 +1,204 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "420584b940a1ce0d",
+  "timestamp_utc": "2026-12-28T12:12:20.945529+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "benign_analysis": "Tested whether the activity could be legitimate observability telemetry. Charter notes specify legitimate telemetry uses signed otel-collector.exe contacting ingest-us2.telemetry-vendor.example. In contrast, telemetry shows an unsigned binary C:\\Users\\Public\\svchost_helper.exe adding HKCU Run persistence, issuing high-entropy DNS TXT queries to unapproved domain cdn-metrics-x9q4.example (0% prevalence), and performing 60-second periodic HTTPS POST beacons to 198.51.100.211. This confirms malicious C2 implant activity rather than authorized observability tools.",
+    "technique_ids": [
+      "T1071.001",
+      "T1071.004",
+      "T1547.001"
+    ],
+    "primary_entity": "wkstn-hr-052",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "tactic_id": "TA0011",
+    "rationale": "Host wkstn-hr-052 is infected with a C2 implant. Execution of unsigned binary C:\\Users\\Public\\svchost_helper.exe was detected on wkstn-hr-052 under user p.rivera (ev_ta0011_tp_001), which immediately established HKCU Run registry persistence (ev_ta0011_tp_002). The implant generated 60-second periodic high-entropy DNS TXT queries to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005) and HTTPS POST beacons (exact 512 bytes) to 198.51.100.211 /api/v2/sync (ev_ta0011_tp_004, ev_ta0011_tp_006)."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 11,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 36308,
+    "completion_tokens": 1139,
+    "cached_tokens": 14082,
+    "neurons": 0.0,
+    "cost_usd": 0.00993776,
+    "api_calls": 5,
+    "latency_ms": 25262.559999999998
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting initial investigation on host wkstn-hr-052 to check process execution, DNS queries, and network connections."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting initial investigation on host wkstn-hr-052 to check process execution, DNS queries, and network connections."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-hr-052\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"time\": \"2026-12-27T11:31:00Z\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial search on wkstn-hr-052 revealed execution of unsigned C:\\Users\\Public\\svchost_helper.exe (ev_ta0011_tp_001), HKCU Run persistence (ev_ta0011_tp_002), high-entropy DNS queries to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005), and HTTPS POST beacons to 198.51.100.211 (ev_ta0011_tp_004, ev_ta0011_tp_006). Now checking prevalence of process name and domain across fleet."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial search on wkstn-hr-052 revealed execution of unsigned C:\\Users\\Public\\svchost_helper.exe (ev_ta0011_tp_001), HKCU Run persistence (ev_ta0011_tp_002), high-entropy DNS queries to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "svchost_helper.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"svchost_helper.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta0011_tp_002\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "cdn-metrics-x9q4.example",
+        "field": "query.hostname"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"query.hostname\", \"value\": \"cdn-metrics-x9q4.example\", \"count\": 0, \"total_events\": 11, \"percentage\": 0.0, \"prevalence_pct\": 0.0, \"distinct_values\": 4, \"sample_event_ids\": []}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Querying DuckDB events table to see total count and check for any other hosts or related malicious activities in the telemetry dataset."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Querying DuckDB events table to see total count and check for any other hosts or related malicious activities in the telemetry dataset."
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"query.hostname\", \"dst_endpoint.ip\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"wkstn-hr-052\", \"actor.user.name\": \"p.rivera\", \"process.name\": \"svchost_he"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for user p.rivera and device wkstn-hr-052 to gather context."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for user p.rivera and device wkstn-hr-052 to gather context."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-hr-052"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"wkstn-hr-052\", \"event_count\": 11, \"first_seen\": \"2026-12-27T11:31:00Z\", \"last_seen\": \"2026-12-27T11:56:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"sysmon\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta001"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence collection complete. Submitting escalated verdict for wkstn-hr-052 confirming C2 implant masquerading as svchost_helper.exe beaconing to cdn-metrics-x9q4.example / 198.51.100.211."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence collection complete. Submitting escalated verdict for wkstn-hr-052 confirming C2 implant masquerading as svchost_helper.exe beaconing to cdn-metrics-x9q4.example / 198.51.100.211."
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "benign_analysis": "Tested whether the activity could be legitimate observability telemetry. Charter notes specify legitimate telemetry uses signed otel-collector.exe contacting ingest-us2.telemetry-vendor.example. In contrast, telemetry shows an unsigned binary C:\\Users\\Public\\svchost_helper.exe adding HKCU Run persistence, issuing high-entropy DNS TXT queries to unapproved domain cdn-metrics-x9q4.example (0% prevalence), and performing 60-second periodic HTTPS POST beacons to 198.51.100.211. This confirms malicious C2 implant activity rather than authorized observability tools.",
+        "technique_ids": [
+          "T1071.001",
+          "T1071.004",
+          "T1547.001"
+        ],
+        "primary_entity": "wkstn-hr-052",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "tactic_id": "TA0011",
+        "rationale": "Host wkstn-hr-052 is infected with a C2 implant. Execution of unsigned binary C:\\Users\\Public\\svchost_helper.exe was detected on wkstn-hr-052 under user p.rivera (ev_ta0011_tp_001), which immediately established HKCU Run registry persistence (ev_ta0011_tp_002). The implant generated 60-second periodic high-entropy DNS TXT queries to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005) and HTTPS POST beacons (exact 512 bytes) to 198.51.100.211 /api/v2/sync (ev_ta0011_tp_004, ev_ta0011_tp_006)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

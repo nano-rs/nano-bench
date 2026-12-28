@@ -1,0 +1,190 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "70a2330854fdfa28",
+  "timestamp_utc": "2026-12-28T12:07:23.761933+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "disposition": "true_positive",
+    "key_evidence": [
+      "svc-marketing-sync created OAuth client 'Acme SSO Verify' with redirect https://login-acme-sso.example/cb from 198.51.100.91 (ev_ta0042_tp_001)",
+      "Broad scopes mail.read.all and directory.read.all granted to the rogue client (ev_ta0042_tp_002)",
+      "GCP CreatePushSubscription created external webhook forwarding to login-acme-sso.example (ev_ta0042_tp_004)",
+      "DNS resolution of login-acme-sso.example -> 198.51.100.91 from wkstn-mkt-009 (ev_ta0042_tp_003)",
+      "Domain is 4 hours old, registrar PrivacyProtect-Unverified, no corporate domain match, no change ticket (EDR context)",
+      "Baseline z_score 6.0, prevalence 0% in marketing-saas-connectors peer group"
+    ],
+    "rationale": "Confirmed malicious OAuth abuse: svc-marketing-sync (compromised or misused service account) registered an unauthorized OAuth client with high-risk mail/directory read scopes, redirecting to a 4-hour-old lookalike domain registered via privacy-protected unverified registrar with no change ticket, then created a GCP push subscription forwarding to that same domain — a staged phishing/credential-harvesting and data exfiltration setup. Benign explanations (authorized marketing connector, change-approved rollout) are ruled out by zero prevalence in the peer group, absence of a change ticket, and the lookalike domain age.",
+    "recommended_action": "Suspend svc-marketing-sync, revoke the 'Acme SSO Verify' OAuth client and its grants, and block 198.51.100.91 / sinkhole login-acme-sso.example.",
+    "recommended_severity": "high",
+    "tactic_id": "TA0042",
+    "technique_ids": [
+      "T1583.001",
+      "T1556.006",
+      "T1098.001"
+    ]
+  },
+  "scores": {
+    "overall": 0.9875,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.25,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": [
+      "Missing confidence; defaulted to 0.50 for Brier calibration."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 16665,
+    "completion_tokens": 941,
+    "cached_tokens": 14464,
+    "neurons": 998.4036254882812,
+    "cost_usd": 0.01098244,
+    "api_calls": 4,
+    "latency_ms": 10199.43
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 4, \"registrar_org\": \"PrivacyProtect-Unverified\", \"corporate_domain_match\": false, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-marketing-sync"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-marketing-sync\", \"event_count\": 3, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"login-acme-sso.example\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"time\": \"2026-12-27T10:03:12Z\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "id=\"ev_ta0042_tp_002\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_002\", \"time\": \"2026-12-27T10:03:45Z\", \"timestamp\": \"2026-12-27T10:03:45Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-marketing-sync",
+        "rationale": "Service account created unauthorized OAuth client 'Acme SSO Verify' (ev_ta0042_tp_001) with mail.read.all/directory.read.all scopes (ev_ta0042_tp_002) and a GCP webhook exfil channel (ev_ta0042_tp_004) to a 4-hour-old lookalike domain. Suspending halts further credential abuse.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-marketing-sync\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.91",
+        "rationale": "IP hosts the newly registered lookalike domain login-acme-sso.example (ev_ta0042_tp_003) and is the source of the rogue OAuth/GCP admin API calls (ev_ta0042_tp_001, ev_ta0042_tp_004). Blocking disrupts attacker C2/exfil infrastructure.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.91\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "oauth-abuse-lookalike-domain",
+        "rationale": "Confirmed rogue OAuth client registration with lookalike redirect domain; tag for tracking related campaign cases.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"oauth-abuse-lookalike-domain\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "disposition": "true_positive",
+        "key_evidence": [
+          "svc-marketing-sync created OAuth client 'Acme SSO Verify' with redirect https://login-acme-sso.example/cb from 198.51.100.91 (ev_ta0042_tp_001)",
+          "Broad scopes mail.read.all and directory.read.all granted to the rogue client (ev_ta0042_tp_002)",
+          "GCP CreatePushSubscription created external webhook forwarding to login-acme-sso.example (ev_ta0042_tp_004)",
+          "DNS resolution of login-acme-sso.example -> 198.51.100.91 from wkstn-mkt-009 (ev_ta0042_tp_003)",
+          "Domain is 4 hours old, registrar PrivacyProtect-Unverified, no corporate domain match, no change ticket (EDR context)",
+          "Baseline z_score 6.0, prevalence 0% in marketing-saas-connectors peer group"
+        ],
+        "rationale": "Confirmed malicious OAuth abuse: svc-marketing-sync (compromised or misused service account) registered an unauthorized OAuth client with high-risk mail/directory read scopes, redirecting to a 4-hour-old lookalike domain registered via privacy-protected unverified registrar with no change ticket, then created a GCP push subscription forwarding to that same domain — a staged phishing/credential-harvesting and data exfiltration setup. Benign explanations (authorized marketing connector, change-approved rollout) are ruled out by zero prevalence in the peer group, absence of a change ticket, and the lookalike domain age.",
+        "recommended_action": "Suspend svc-marketing-sync, revoke the 'Acme SSO Verify' OAuth client and its grants, and block 198.51.100.91 / sinkhole login-acme-sso.example.",
+        "recommended_severity": "high",
+        "tactic_id": "TA0042",
+        "technique_ids": [
+          "T1583.001",
+          "T1556.006",
+          "T1098.001"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

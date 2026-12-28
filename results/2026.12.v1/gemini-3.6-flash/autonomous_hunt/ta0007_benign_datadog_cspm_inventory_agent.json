@@ -1,0 +1,211 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6ba3c2b26bef085b",
+  "timestamp_utc": "2026-12-28T12:12:04.066870+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [],
+    "verdict": "benign",
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "primary_entity": "svc-cspm-readonly",
+    "confidence": 1,
+    "rationale": "Telemetry confirms that AWS enumeration operations (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) performed by svc-cspm-readonly from 10.50.0.22 are authorized read-only CSPM posture sweeps operating under active change request CHG-48814. Additionally, host inventory activity on srv-app-18 consists of authorized, signed Datadog agent (dd-agent) execution for kernel and container discovery.",
+    "tactic_id": "none",
+    "benign_analysis": "The AWS enumeration events originate from approved IP 10.50.0.22 using service account svc-cspm-readonly with SecurityAudit read-only role assigned as documented in active change CHG-48814. Host commands on srv-app-18 are executed by signed Datadog agent binaries (/usr/bin/uname, /opt/datadog-agent/bin/agent/agent) under dd-agent user for routine system and container discovery."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39735,
+    "completion_tokens": 926,
+    "cached_tokens": 9731,
+    "neurons": 0.0,
+    "cost_usd": 0.011608129999999998,
+    "api_calls": 6,
+    "latency_ms": 23403.26
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation into hunt_ta0007_bn_01. Querying events for actor.user.name 'svc-cspm-readonly' and device.hostname 'srv-app-18' within the time window to inspect API operations and process executions."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation into hunt_ta0007_bn_01. Querying events for actor.user.name 'svc-cspm-readonly' and device.hostname 'srv-app-18' within the time window to inspect API operations and process executions."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"device.hostname\", \"api.operation\", \"process.name\", \"process.cmd_line\", \"src_endpoint.ip\", message FROM events WHERE (\"actor.user.name\" = 'svc-cspm-readonly' OR \"device.hostname\" = 'srv-app-18') ORDER BY timestamp ASC LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"actor.user.name\": \"svc-cspm-readonly\", \"device.hostname\": null, \"api.operation\": \"ListBuckets\", \"process.name\": null, \"process.cmd_lin"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking for any other events in the dataset to verify if there are any suspicious activities or additional logs outside the initial filter."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking for any other events in the dataset to verify if there are any suspicious activities or additional logs outside the initial filter."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT COUNT(*) as total_events FROM events"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"total_events\": 11}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT COUNT(*) as total_events FROM events) AS _sql_res LIMIT 50\"}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Fetching all 11 events in the dataset to inspect every row and ensure complete coverage."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Fetching all 11 events in the dataset to inspect every row and ensure complete coverage."
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"user.name\", \"device.hostname\", \"api.operation\", \"process.name\", \"process.cmd_line\", \"src_endpoint.ip\", \"dst_endpoint.ip\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"actor.user.name\": \"svc-cspm-readonly\", \"user.name\": null, \"device.hostname\": null, \"api.operation\": \"ListBuckets\", \"process.name\": nul"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence and entity history for svc-cspm-readonly and srv-app-18 to confirm context and normal behavior."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence and entity history for svc-cspm-readonly and srv-app-18 to confirm context and normal behavior."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "svc-cspm-readonly",
+        "field": "actor.user.name"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-cspm-readonly\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-cspm-readonly\", \"event_count\": 3, \"first_seen\": \"2026-12-27T05:01:12Z\", \"last_seen\": \"2026-12-27T05:02:05Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"], \"time"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for host srv-app-18 to confirm all process executions and health checks on the machine."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for host srv-app-18 to confirm all process executions and health checks on the machine."
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-app-18"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"srv-app-18\", \"event_count\": 5, \"first_seen\": \"2026-12-27T05:04:10Z\", \"last_seen\": \"2026-12-27T05:28:55Z\", \"log_sources\": [\"crowdstrike_edr\"], \"event_ids\": [\"ev_ta0007_bn_004\", \"ev_ta0007_bn_005\", \"ev_ta0007_bn_007\", \"ev_ta0007_b"
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Submitting final benign verdict. AWS API enumeration by svc-cspm-readonly matches authorized CHG-48814 CSPM sweep and srv-app-18 activity matches signed Datadog agent host discovery."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Submitting final benign verdict. AWS API enumeration by svc-cspm-readonly matches authorized CHG-48814 CSPM sweep and srv-app-18 activity matches signed Datadog agent host discovery."
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "technique_ids": [],
+        "verdict": "benign",
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003",
+          "ev_ta0007_bn_004",
+          "ev_ta0007_bn_005"
+        ],
+        "primary_entity": "svc-cspm-readonly",
+        "confidence": 1,
+        "rationale": "Telemetry confirms that AWS enumeration operations (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) performed by svc-cspm-readonly from 10.50.0.22 are authorized read-only CSPM posture sweeps operating under active change request CHG-48814. Additionally, host inventory activity on srv-app-18 consists of authorized, signed Datadog agent (dd-agent) execution for kernel and container discovery.",
+        "tactic_id": "none",
+        "benign_analysis": "The AWS enumeration events originate from approved IP 10.50.0.22 using service account svc-cspm-readonly with SecurityAudit read-only role assigned as documented in active change CHG-48814. Host commands on srv-app-18 are executed by signed Datadog agent binaries (/usr/bin/uname, /opt/datadog-agent/bin/agent/agent) under dd-agent user for routine system and container discovery."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

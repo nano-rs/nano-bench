@@ -1,0 +1,109 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "403720156642bb91",
+  "timestamp_utc": "2026-12-28T12:01:46.880495+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.92,
+    "primary_entity": "wkstn-mkt-031",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1087",
+      "T1087.002",
+      "T1087.003"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "benign_analysis": "No known legitimate discovery tooling or policy permits nltest, net group, or AWS IAM enumeration from this workstation. The observed activity deviates from baseline and chartered behavior.",
+    "rationale": "The marketing workstation wkstn-mkt-031 executed nltest, net group Domain Admins, high-volume LDAP queries, and AWS ListBuckets/ListRoles via botocore within the 30‑minute window, all of which are not authorized per the charter. These events (IDs ev_ta0007_tp_001‑005) indicate discovery of AD privilege paths and cloud resources, supporting the hypothesis of compromised activity."
+  },
+  "scores": {
+    "overall": 0.9997,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 2,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 6822,
+    "completion_tokens": 559,
+    "cached_tokens": 0,
+    "neurons": 139.28168869018555,
+    "cost_usd": 0.0015321,
+    "api_calls": 2,
+    "latency_ms": 3984.67
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" OR actor.user.name=\"l.gomez@acme-corp.example\" AND timestamp>=\"2026-12-27T04:00:00Z\" AND timestamp<\"2026-12-27T04:30:00Z\" | sort timestamp",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"time\": \"2026-12-27T04:02:15Z\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.92,
+        "primary_entity": "wkstn-mkt-031",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1087",
+          "T1087.002",
+          "T1087.003"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "benign_analysis": "No known legitimate discovery tooling or policy permits nltest, net group, or AWS IAM enumeration from this workstation. The observed activity deviates from baseline and chartered behavior.",
+        "rationale": "The marketing workstation wkstn-mkt-031 executed nltest, net group Domain Admins, high-volume LDAP queries, and AWS ListBuckets/ListRoles via botocore within the 30‑minute window, all of which are not authorized per the charter. These events (IDs ev_ta0007_tp_001‑005) indicate discovery of AD privilege paths and cloud resources, supporting the hypothesis of compromised activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

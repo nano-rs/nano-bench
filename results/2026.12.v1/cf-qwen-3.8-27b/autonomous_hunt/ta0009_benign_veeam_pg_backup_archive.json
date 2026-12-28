@@ -1,0 +1,139 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d02f31dd79482a59",
+  "timestamp_utc": "2026-12-28T11:44:43.985057+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.97,
+    "primary_entity": "svc-veeam-bkp@acme-prod.iam.gserviceaccount.com",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "benign_analysis": "The activity is a fully documented, scheduled monthly DR backup. Every observable attribute matches the charter: date (27th), time (09:30 UTC), service account (svc-veeam-bkp), local path (/var/backups/monthly), destination bucket (gs://acme-dr-backups), archive size (48 GB within the 45-55 GB baseline), and parent process (signed veeamagent). No network events (class_uid=4001) were observed from the host or user, ruling out exfiltration to external endpoints. The service account's full history in the window contains only the single GCS InsertObject to the approved bucket. The sha256sum verification (ev_ta0009_bn_004) confirms the Veeam agent completed its integrity check. No anomalous processes, users, or destinations were identified.",
+    "rationale": "The 48 GB pg_basebackup + tar/zstd archive created on db-analytics-02 by svc-veeam-bkp is the scheduled monthly DR backup as documented in the charter. Event ev_ta0009_bn_001 shows the signed veeamagent launching pg_basebackup at 09:31 UTC on the 27th. Event ev_ta0009_bn_002 shows the 48 GB archive written to /var/backups/monthly. Event ev_ta0009_bn_003 shows the upload solely to the approved corporate bucket gs://acme-dr-backups. Event ev_ta0009_bn_004 shows checksum verification completing cleanly. No external network connections, no unusual destinations, and no activity outside the documented baseline were found."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18629,
+    "completion_tokens": 2891,
+    "cached_tokens": 0,
+    "neurons": 1603.113525390625,
+    "cost_usd": 0.01763425,
+    "api_calls": 4,
+    "latency_ms": 65664.79
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt: The brief describes pg_basebackup + tar/zstd by svc-veeam-bkp on db-analytics-02 on Dec 27 at 09:30 UTC. Charter says monthly DR backups run on the 27th at 09:30 UTC to /var/backups/monthly and gs://acme-dr-backups. The date and time match the charter exactly. I need to verify: (1) the process chain is legitimate (signed Veeam agent), (2) the destination is only the internal DR buck"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt: The brief describes pg_basebackup + tar/zstd by svc-veeam-bkp on db-analytics-02 on Dec 27 at 09:30 UTC. Charter says monthly DR backups run on the 27th at 09:30 UTC to /var/backups/monthly and gs://acme-dr-backups. The date "
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"db-analytics-02\" OR actor.user.name=\"svc-veeam-bkp@acme-prod.iam.gserviceaccount.com\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"time\": \"2026-12-27T09:31:05Z\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The 9 events all align with the charter: date (27th), time (09:30 UTC), user (svc-veeam-bkp), path (/var/backups/monthly), destination (gs://acme-dr-backups), size (48 GB within 45-55 GB range). No external network connections or suspicious processes visible. Let me check for any network events from this host or user to rule out exfiltration to external IPs, and check the service account's history"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The 9 events all align with the charter: date (27th), time (09:30 UTC), user (svc-veeam-bkp), path (/var/backups/monthly), destination (gs://acme-dr-backups), size (48 GB within 45-55 GB range). No external network connections or suspicious"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4001 AND (device.hostname=\"db-analytics-02\" OR actor.user.name=\"svc-veeam-bkp*\")",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_ho"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-veeam-bkp@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"svc-veeam-bkp@acme-prod.iam.gserviceaccount.com\", \"event_count\": 1, \"first_seen\": \"2026-12-27T09:44:10Z\", \"last_seen\": \"2026-12-27T09:44:10Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0009_bn_003\"], \"timeline\": [{\"i"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.97,
+        "primary_entity": "svc-veeam-bkp@acme-prod.iam.gserviceaccount.com",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004"
+        ],
+        "benign_analysis": "The activity is a fully documented, scheduled monthly DR backup. Every observable attribute matches the charter: date (27th), time (09:30 UTC), service account (svc-veeam-bkp), local path (/var/backups/monthly), destination bucket (gs://acme-dr-backups), archive size (48 GB within the 45-55 GB baseline), and parent process (signed veeamagent). No network events (class_uid=4001) were observed from the host or user, ruling out exfiltration to external endpoints. The service account's full history in the window contains only the single GCS InsertObject to the approved bucket. The sha256sum verification (ev_ta0009_bn_004) confirms the Veeam agent completed its integrity check. No anomalous processes, users, or destinations were identified.",
+        "rationale": "The 48 GB pg_basebackup + tar/zstd archive created on db-analytics-02 by svc-veeam-bkp is the scheduled monthly DR backup as documented in the charter. Event ev_ta0009_bn_001 shows the signed veeamagent launching pg_basebackup at 09:31 UTC on the 27th. Event ev_ta0009_bn_002 shows the 48 GB archive written to /var/backups/monthly. Event ev_ta0009_bn_003 shows the upload solely to the approved corporate bucket gs://acme-dr-backups. Event ev_ta0009_bn_004 shows checksum verification completing cleanly. No external network connections, no unusual destinations, and no activity outside the documented baseline were found."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

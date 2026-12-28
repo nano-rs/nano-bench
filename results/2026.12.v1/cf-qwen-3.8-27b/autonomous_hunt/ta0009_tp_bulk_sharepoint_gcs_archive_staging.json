@@ -1,0 +1,241 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "591fbb0405ddbd7d",
+  "timestamp_utc": "2026-12-28T11:44:30.236929+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "b.sullivan@acme-corp.example",
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1560.001",
+      "T1070.009"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation: b.sullivan is preparing a legitimate handover package for their successor as part of offboarding. This fails against the telemetry because: (1) A legitimate handover would not use header encryption (-mhe=on) which specifically hides filenames and metadata from casual inspection; (2) Split volumes (-v500m) are unnecessary for internal handover and are designed for easier transfer/exfiltration; (3) C:\\ProgramData is a hidden system location not used for legitimate business file sharing; (4) The misleading filename \"sync_part.7z\" suggests intent to disguise the archive's purpose; (5) No other user in the telemetry has accessed Confidential-MA-2026 or the customer contracts bucket, indicating this is not a shared business resource being routinely accessed; (6) 7z.exe appears in only 2 events across the entire telemetry, both from this user, indicating no established business use pattern.",
+    "rationale": "Departing user b.sullivan (resignation effective 2026-12-30, 3 days after activity) bulk-downloaded 218 files from Confidential-MA-2026 SharePoint (ev_ta0009_tp_001, 08:33:12Z) and 122 customer contracts from GCS (ev_ta0009_tp_002, 08:38:45Z) within 5 minutes, then immediately created a password-protected split 7z archive with header encryption (-mhe=on) in hidden C:\\ProgramData location using a misleading name \"sync_part.7z\" (ev_ta0009_tp_003, 08:44:08Z), staging a 500MB volume (ev_ta0009_tp_004, 08:44:42Z). The combination of resignation context, confidential M&A + customer data, header encryption (hides filenames), split volumes (facilitates transfer), hidden location, and misleading naming constitutes textbook insider data staging for exfiltration. No exfiltration was observed in this window, but the staging is clearly preparatory and warrants immediate escalation to prevent data loss."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 15,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31528,
+    "completion_tokens": 4767,
+    "cached_tokens": 0,
+    "neurons": 2676.5453338623047,
+    "cost_usd": 0.029442000000000003,
+    "api_calls": 5,
+    "latency_ms": 114609.6
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation of hunt_ta0009_tp_01. The hypothesis is that b.sullivan (departing user, resignation effective 2026-12-30) is bulk-downloading confidential M&A and customer records from SharePoint/GCS and staging encrypted 7z archives on wkstn-sales-014. I'll start with the opening query to see all events for this user in the time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation of hunt_ta0009_tp_01. The hypothesis is that b.sullivan (departing user, resignation effective 2026-12-30) is bulk-downloading confidential M&A and customer records from SharePoint/GCS and staging encrypted 7z archive"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"b.sullivan@acme-corp.example\" OR actor.user.name=\"b.sullivan\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"time\": \"2026-12-27T08:33:12Z\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"o365_aud"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Found 6 events for b.sullivan. Key findings: (1) 08:33 - Bulk download of 218 files from Confidential-MA-2026 SharePoint, (2) 08:38 - Bulk download of 122 customer contracts from GCS, (3) 08:44 - 7z.exe creating password-protected split archive with header encryption (-mhe=on) in C:\\ProgramData, (4) 08:44 - 500MB archive volume staged. Now I need to: check if 7z.exe is commonly used by this user/h"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Found 6 events for b.sullivan. Key findings: (1) 08:33 - Bulk download of 218 files from Confidential-MA-2026 SharePoint, (2) 08:38 - Bulk download of 122 customer contracts from GCS, (3) 08:44 - 7z.exe creating password-protected split arc"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "7z.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"7z.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0009_tp_003\", \"ev_ta0009_tp_004\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "b.sullivan"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"b.sullivan\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:33:12Z\", \"last_seen\": \"2026-12-27T09:00:35Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"o365_audit\", \"sysmon\"], \"event_ids\": [\"ev_ta0009_tp_001\", \"ev_ta0009_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4001 AND src_endpoint.ip=\"10.28.2.14\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"src_ip\\\" IS NOT NULL AND LOWER(CAST(\\\"src_ip\\\" AS VARCHAR)"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "7z.exe is extremely rare (only 2 events in entire telemetry, both from b.sullivan). No outbound network events from 10.28.2.14 in the window. The benign explanation (legitimate business archiving) is weak given: resignation 3 days out, confidential M&A + customer data, header encryption (-mhe=on), split volumes in hidden ProgramData location. Let me check for DNS/HTTP exfil indicators and any othe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "7z.exe is extremely rare (only 2 events in entire telemetry, both from b.sullivan). No outbound network events from 10.28.2.14 in the window. The benign explanation (legitimate business archiving) is weak given: resignation 3 days out, conf"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "class_uid=4003 AND src_endpoint.ip=\"10.28.2.14\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"src_ip\\\" IS NOT NULL AND LOWER(CAST(\\\"src_ip\\\" AS VARCHAR)"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "class_uid=4002 AND src_endpoint.ip=\"10.28.2.14\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"src_ip\\\" IS NOT NULL AND LOWER(CAST(\\\"src_ip\\\" AS VARCHAR)"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "device.hostname=\"wkstn-sales-014\""
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_003\", \"time\": \"2026-12-27T08:44:08Z\", \"timestamp\": \"2026-12-27T08:44:08Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No DNS or HTTP exfiltration events from the host in the window. The host only shows b.sullivan's activity plus routine system processes. Now I need to check if other users have accessed Confidential-MA-2026 or the customer contracts bucket to test the benign explanation that this is normal business access."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No DNS or HTTP exfiltration events from the host in the window. The host only shows b.sullivan's activity plus routine system processes. Now I need to check if other users have accessed Confidential-MA-2026 or the customer contracts bucket "
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "class_uid=6003 AND api.operation=\"FileDownloaded\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"time\": \"2026-12-27T08:33:12Z\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"o365_aud"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "class_uid=6003 AND api.operation=\"GetObject\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_002\", \"time\": \"2026-12-27T08:38:45Z\", \"timestamp\": \"2026-12-27T08:38:45Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Final assessment: The evidence is overwhelming for malicious insider data staging. Key facts: (1) b.sullivan resigned effective 2026-12-30, 3 days after this activity; (2) 218 files from Confidential-MA-2026 + 122 customer contracts downloaded in ~5 min - no other user has accessed these resources in telemetry; (3) 7z.exe with -mhe=on (header encryption hiding filenames) and -v500m (split volumes)"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Final assessment: The evidence is overwhelming for malicious insider data staging. Key facts: (1) b.sullivan resigned effective 2026-12-30, 3 days after this activity; (2) 218 files from Confidential-MA-2026 + 122 customer contracts downloa"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "b.sullivan@acme-corp.example",
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1560.001",
+          "T1070.009"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation: b.sullivan is preparing a legitimate handover package for their successor as part of offboarding. This fails against the telemetry because: (1) A legitimate handover would not use header encryption (-mhe=on) which specifically hides filenames and metadata from casual inspection; (2) Split volumes (-v500m) are unnecessary for internal handover and are designed for easier transfer/exfiltration; (3) C:\\ProgramData is a hidden system location not used for legitimate business file sharing; (4) The misleading filename \"sync_part.7z\" suggests intent to disguise the archive's purpose; (5) No other user in the telemetry has accessed Confidential-MA-2026 or the customer contracts bucket, indicating this is not a shared business resource being routinely accessed; (6) 7z.exe appears in only 2 events across the entire telemetry, both from this user, indicating no established business use pattern.",
+        "rationale": "Departing user b.sullivan (resignation effective 2026-12-30, 3 days after activity) bulk-downloaded 218 files from Confidential-MA-2026 SharePoint (ev_ta0009_tp_001, 08:33:12Z) and 122 customer contracts from GCS (ev_ta0009_tp_002, 08:38:45Z) within 5 minutes, then immediately created a password-protected split 7z archive with header encryption (-mhe=on) in hidden C:\\ProgramData location using a misleading name \"sync_part.7z\" (ev_ta0009_tp_003, 08:44:08Z), staging a 500MB volume (ev_ta0009_tp_004, 08:44:42Z). The combination of resignation context, confidential M&A + customer data, header encryption (hides filenames), split volumes (facilitates transfer), hidden location, and misleading naming constitutes textbook insider data staging for exfiltration. No exfiltration was observed in this window, but the staging is clearly preparatory and warrants immediate escalation to prevent data loss."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

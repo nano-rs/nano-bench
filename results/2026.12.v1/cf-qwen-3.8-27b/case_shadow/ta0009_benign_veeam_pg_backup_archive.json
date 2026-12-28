@@ -1,0 +1,159 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "892fd684913fd441",
+  "timestamp_utc": "2026-12-28T11:48:34.017131+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "key_evidence": [
+      "Signed Veeam agent (veeam_agent_signed=true) launched pg_basebackup on 2026-12-27 (matches monthly_full_dr_27th schedule)",
+      "Archive /var/backups/monthly/pg_20261227.tar.zst (48 GB) created by zstd under svc-veeam-bkp",
+      "Upload destination is corporate DR bucket gs://acme-dr-backups (destination_bucket_corporate=true)",
+      "sha256sum verification completed cleanly after upload",
+      "Same pattern previously suppressed on 2026-11-27; 100% peer prevalence in database-backup-agents group",
+      "Host timeline shows only routine postgres autovacuum, WAL writes, exporter polls, and falcon-sensor checks — no suspicious activity"
+    ],
+    "recommended_action": "Close as false positive. Consider adding a suppression rule for svc-veeam-bkp monthly full DR backups on the 27th to prevent recurring alerts.",
+    "rationale": "The alert was triggered by a volume-based anomaly (48 GB archive, 4.74σ above daily incrementals), but all evidence confirms this is a legitimate scheduled monthly full DR backup. The Veeam agent is signed, the schedule matches (27th of month), the destination is the approved corporate DR bucket, checksum verification passed, and the same pattern was already suppressed in November. The host shows no other suspicious activity. No MITRE ATT&CK techniques are evidenced. This is a benign operational workflow that should be suppressed to reduce alert fatigue."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 21580,
+    "completion_tokens": 2578,
+    "cached_tokens": 0,
+    "neurons": 1632.7817840576172,
+    "cost_usd": 0.0179606,
+    "api_calls": 4,
+    "latency_ms": 58344.7
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-veeam-bkp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-veeam-bkp\", \"event_count\": 5, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:08:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_00"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "db-analytics-02"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"db-analytics-02\", \"event_count\": 9, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:14:05Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"process.name\", \"process.cmd_line\", \"file.path\", \"dst_endpoint.ip\", \"actor.user.name\", \"device.hostname\", \"message\"\nFROM events\nWHERE id IN ('ev_ta0009_bn_001', 'ev_ta0009_bn_002', 'ev_ta0009_bn_003', 'ev_ta0009_bn_004', 'ev_ta0009_bn_009')\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"metadata.log_source\": \"crowdstrike_edr\", \"process.name\": \"pg_basebackup\", \"process.cmd_line\": \"/usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast\", \"fi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "known-false-positive-monthly-backup",
+        "rationale": "This alert is a confirmed false positive. The 48 GB archive was created by a signed Veeam agent performing its scheduled monthly full DR backup (27th of month) to the corporate gs://acme-dr-backups bucket. The same pattern was already suppressed on 2026-11-27, has 100% peer prevalence, and carries the watchlist tag 'monthly-full-backup'. Tagging to prevent re-alerting.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"known-false-positive-monthly-backup\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ],
+        "key_evidence": [
+          "Signed Veeam agent (veeam_agent_signed=true) launched pg_basebackup on 2026-12-27 (matches monthly_full_dr_27th schedule)",
+          "Archive /var/backups/monthly/pg_20261227.tar.zst (48 GB) created by zstd under svc-veeam-bkp",
+          "Upload destination is corporate DR bucket gs://acme-dr-backups (destination_bucket_corporate=true)",
+          "sha256sum verification completed cleanly after upload",
+          "Same pattern previously suppressed on 2026-11-27; 100% peer prevalence in database-backup-agents group",
+          "Host timeline shows only routine postgres autovacuum, WAL writes, exporter polls, and falcon-sensor checks — no suspicious activity"
+        ],
+        "recommended_action": "Close as false positive. Consider adding a suppression rule for svc-veeam-bkp monthly full DR backups on the 27th to prevent recurring alerts.",
+        "rationale": "The alert was triggered by a volume-based anomaly (48 GB archive, 4.74σ above daily incrementals), but all evidence confirms this is a legitimate scheduled monthly full DR backup. The Veeam agent is signed, the schedule matches (27th of month), the destination is the approved corporate DR bucket, checksum verification passed, and the same pattern was already suppressed in November. The host shows no other suspicious activity. No MITRE ATT&CK techniques are evidenced. This is a benign operational workflow that should be suppressed to reduce alert fatigue."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

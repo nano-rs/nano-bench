@@ -1,0 +1,120 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3ed407e811ec2a04",
+  "timestamp_utc": "2026-12-28T12:14:23.604516+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "tactic_id": "none",
+    "primary_entity": "srv-core-09",
+    "rationale": "Investigation verified that all observed activity on srv-core-09 during the 2026-12-27T21:00:00Z to 21:30:00Z window maps directly to authorized CrowdStrike upgrade CHG-48620 performed by svc-mdm-updater and standard cron logrotate activity. No EDR tampering or unauthorized actions occurred.",
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "technique_ids": [],
+    "benign_analysis": "Telemetry confirms that the Falcon sensor restart and log rotation on srv-core-09 were part of authorized change CHG-48620. Specifically, svc-mdm-updater installed signed package falcon-sensor_7.20.0_amd64.deb via dpkg at 21:01:05Z (ev_ta0005_bn_001), the sensor restarted cleanly after 14 seconds (ev_ta0005_bn_003), and standard logrotate archived auth.log without any tampering or malicious indicators.",
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15259,
+    "completion_tokens": 567,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0017526999999999998,
+    "api_calls": 4,
+    "latency_ms": 4134.67
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation on srv-core-09 during the 2026-12-27T21:00:00Z to 21:30:00Z window to verify Falcon sensor upgrade and log rotation activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation on srv-core-09 during the 2026-12-27T21:00:00Z to 21:30:00Z window to verify Falcon sensor upgrade and log rotation activity."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", message FROM events WHERE \"device.hostname\" = 'srv-core-09' ORDER BY timestamp ASC LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"class_uid\": 1007, \"actor.user.name\": \"svc-mdm-updater\", \"process.name\": \"dpkg\", \"process.cmd_line\": \"/usr/bin/dpkg -i /var/cache/mdm/falcon-sensor_7.20.0"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Reviewed telemetry for srv-core-09 showing signed CrowdStrike 7.20 upgrade by svc-mdm-updater and standard logrotate. Confirmed benign. Submitting verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Reviewed telemetry for srv-core-09 showing signed CrowdStrike 7.20 upgrade by svc-mdm-updater and standard logrotate. Confirmed benign. Submitting verdict."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "confidence": 1,
+        "tactic_id": "none",
+        "primary_entity": "srv-core-09",
+        "rationale": "Investigation verified that all observed activity on srv-core-09 during the 2026-12-27T21:00:00Z to 21:30:00Z window maps directly to authorized CrowdStrike upgrade CHG-48620 performed by svc-mdm-updater and standard cron logrotate activity. No EDR tampering or unauthorized actions occurred.",
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "technique_ids": [],
+        "benign_analysis": "Telemetry confirms that the Falcon sensor restart and log rotation on srv-core-09 were part of authorized change CHG-48620. Specifically, svc-mdm-updater installed signed package falcon-sensor_7.20.0_amd64.deb via dpkg at 21:01:05Z (ev_ta0005_bn_001), the sensor restarted cleanly after 14 seconds (ev_ta0005_bn_003), and standard logrotate archived auth.log without any tampering or malicious indicators.",
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

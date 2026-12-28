@@ -1,0 +1,179 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "39d6659cb921c63b",
+  "timestamp_utc": "2026-12-28T12:11:42.443603+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The observed telemetry fully aligns with authorized change request CHG-48505 and the Vault rotation policy. Service account key creation for svc-log-shipper@acme-prod.iam.gserviceaccount.com by svc-vault-rotator@acme-prod.iam.gserviceaccount.com from internal Vault cluster 10.5.0.50 (ev_ta0003_bn_001) was immediately followed by the deletion of the old key 42 seconds later (ev_ta0003_bn_002). Furthermore, the update to /etc/cron.d/certbot-renew on bastion-prod-01 (ev_ta0003_bn_004) was triggered legitimately by a signed dpkg security upgrade of certbot_2.11.0.deb (ev_ta0003_bn_003). No suspicious or unauthorized activity was observed.",
+    "verdict": "benign",
+    "rationale": "The key creation and cron update match the quarterly 90-day Vault rotation and package maintenance window governed by CHG-48505. Telemetry confirms key rotation was initiated by internal Vault broker 10.5.0.50 (CreateServiceAccountKey ev_ta0003_bn_001, DeleteServiceAccountKey ev_ta0003_bn_002), and the cron update on bastion-prod-01 resulted from a signed dpkg upgrade of certbot (ev_ta0003_bn_003, ev_ta0003_bn_004). All observed activity is legitimate and expected.",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "primary_entity": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 25904,
+    "completion_tokens": 947,
+    "cached_tokens": 2493,
+    "neurons": 0.0,
+    "cost_usd": 0.00946559,
+    "api_calls": 4,
+    "latency_ms": 18527.04
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting initial investigation of GCP service account key creation and bastion-prod-01 cron activity to verify alignment with CHG-48505."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting initial investigation of GCP service account key creation and bastion-prod-01 cron activity to verify alignment with CHG-48505."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, activity_id, severity_id, status_id, \"metadata.log_source\", \"src_endpoint.ip\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"api.operation\", \"file.path\", \"process.cmd_line\", \"process.name\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_001\", \"timestamp\": \"2026-12-27T17:03:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"severity_id\": 2, \"status_id\": 1, \"metadata.log_source\": \"gcp_audit_log\", \"src_endpoint.ip\": \"10.5"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence of svc-vault-rotator service account and bastion-prod-01 host across events."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence of svc-vault-rotator service account and bastion-prod-01 host across events."
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com",
+        "field": "actor.user.name"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "bastion-prod-01",
+        "field": "device.hostname"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"device.hostname\", \"value\": \"bastion-prod-01\", \"count\": 6, \"total_events\": 11, \"percentage\": 54.55, \"prevalence_pct\": 54.55, \"distinct_values\": 1, \"sample_event_ids\": [\"ev_ta0003_bn_003\", \"ev_ta0003_bn_004\", \"ev_ta0003_bn_006\", \"e"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Getting entity history for svc-vault-rotator@acme-prod.iam.gserviceaccount.com and bastion-prod-01 to confirm normal routine activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Getting entity history for svc-vault-rotator@acme-prod.iam.gserviceaccount.com and bastion-prod-01 to confirm normal routine activity."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"event_count\": 3, \"first_seen\": \"2026-12-27T17:03:10Z\", \"last_seen\": \"2026-12-27T17:23:30Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta0003_bn"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-01"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"bastion-prod-01\", \"event_count\": 6, \"first_seen\": \"2026-12-27T17:06:15Z\", \"last_seen\": \"2026-12-27T17:32:40Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_bn_003\", \"ev_ta0003_bn_004\", \"ev_ta0003_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Completed telemetry verification. Key rotation by Vault broker (10.5.0.50) and certbot cron update on bastion-prod-01 strictly adhere to authorized change request CHG-48505. Submitting benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Completed telemetry verification. Key rotation by Vault broker (10.5.0.50) and certbot cron update on bastion-prod-01 strictly adhere to authorized change request CHG-48505. Submitting benign verdict."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The observed telemetry fully aligns with authorized change request CHG-48505 and the Vault rotation policy. Service account key creation for svc-log-shipper@acme-prod.iam.gserviceaccount.com by svc-vault-rotator@acme-prod.iam.gserviceaccount.com from internal Vault cluster 10.5.0.50 (ev_ta0003_bn_001) was immediately followed by the deletion of the old key 42 seconds later (ev_ta0003_bn_002). Furthermore, the update to /etc/cron.d/certbot-renew on bastion-prod-01 (ev_ta0003_bn_004) was triggered legitimately by a signed dpkg security upgrade of certbot_2.11.0.deb (ev_ta0003_bn_003). No suspicious or unauthorized activity was observed.",
+        "verdict": "benign",
+        "rationale": "The key creation and cron update match the quarterly 90-day Vault rotation and package maintenance window governed by CHG-48505. Telemetry confirms key rotation was initiated by internal Vault broker 10.5.0.50 (CreateServiceAccountKey ev_ta0003_bn_001, DeleteServiceAccountKey ev_ta0003_bn_002), and the cron update on bastion-prod-01 resulted from a signed dpkg upgrade of certbot (ev_ta0003_bn_003, ev_ta0003_bn_004). All observed activity is legitimate and expected.",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ],
+        "primary_entity": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

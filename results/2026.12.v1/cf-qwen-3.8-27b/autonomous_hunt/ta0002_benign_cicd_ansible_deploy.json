@@ -1,0 +1,156 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "22152fa340c4de32",
+  "timestamp_utc": "2026-12-28T11:42:26.022134+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "app-web-12",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "benign_analysis": "The strongest benign explanation is that this is the scheduled Ansible release v4.18.2 under change ticket CHG-48411, as documented in known_memory and charter_notes. Every element of the telemetry confirms this: (1) SSH publickey authentication from the authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001), (2) python3 execution under svc-deploy with the command line explicitly referencing CHG-48411 (ev_ta0002_bn_002), (3) HTTP GET to internal artifacts.corp.internal for the signed release tarball (ev_ta0002_bn_003), (4) tar extraction to the expected release path /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004), (5) graceful systemctl reload of the web service (ev_ta0002_bn_005), and (6) clean SSH session close (ev_ta0002_bn_011). No suspicious outbound network connections were found, no privilege escalation, no unusual processes, and the timeline is tight and logical (15:02:01–15:02:35 for core deploy operations).",
+    "rationale": "All 11 events on app-web-12 in the 15:00–15:30 UTC window are consistent with the scheduled Ansible release v4.18.2 under CHG-48411. The SSH session originated from the known Ansible controller 10.5.0.15 using publickey auth for svc-deploy. The python3 process (parent: sshd) ran the deploy script with explicit CHG-48411 ticket reference. The artifact was fetched from internal artifacts.corp.internal over HTTPS (port 443, HTTP 200). The release was deployed to the expected path and the service was gracefully reloaded. No lateral movement, data exfiltration, privilege escalation, or unauthorized network connections were observed. The entity history for svc-deploy shows only these 5 deployment-related events with a clean session close."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15638,
+    "completion_tokens": 2581,
+    "cached_tokens": 0,
+    "neurons": 1390.5726318359375,
+    "cost_usd": 0.015296299999999999,
+    "api_calls": 3,
+    "latency_ms": 77692.4
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for app-web-12 shell/python execution. The hypothesis is whether this is malicious RCE or the scheduled Ansible release CHG-48411. The pivot summary suggests benign (sshd from 10.5.0.15, svc-deploy, artifacts.corp.internal). I need to verify against actual telemetry. Running the opening query first."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for app-web-12 shell/python execution. The hypothesis is whether this is malicious RCE or the scheduled Ansible release CHG-48411. The pivot summary suggests benign (sshd from 10.5.0.15, svc-deploy, artifacts.corp.internal). I"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-12\" OR src_endpoint.ip=\"10.10.3.12\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_001\", \"time\": \"2026-12-27T15:02:01Z\", \"timestamp\": \"2026-12-27T15:02:01Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-deploy"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-deploy\", \"event_count\": 5, \"first_seen\": \"2026-12-27T15:02:01Z\", \"last_seen\": \"2026-12-27T15:26:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0002_bn_001\", \"ev_ta0002_bn_002\", \"ev_ta0002_bn_00"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-deploy"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-deploy\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0002_bn_002\", \"ev_ta0002_bn_004\", \"ev_ta0002_bn_005\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-12\" class_uid=4001 dst_endpoint.port!=5432",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All evidence confirms benign Ansible deployment: SSH publickey from authorized controller 10.5.0.15, svc-deploy account, python3 script explicitly references CHG-48411, fetches from internal artifacts.corp.internal, deploys to expected path, graceful systemctl reload, clean session close. No suspicious outbound connections, no privilege escalation, no unusual processes. The strongest benign explan"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All evidence confirms benign Ansible deployment: SSH publickey from authorized controller 10.5.0.15, svc-deploy account, python3 script explicitly references CHG-48411, fetches from internal artifacts.corp.internal, deploys to expected path"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "app-web-12",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_011"
+        ],
+        "benign_analysis": "The strongest benign explanation is that this is the scheduled Ansible release v4.18.2 under change ticket CHG-48411, as documented in known_memory and charter_notes. Every element of the telemetry confirms this: (1) SSH publickey authentication from the authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001), (2) python3 execution under svc-deploy with the command line explicitly referencing CHG-48411 (ev_ta0002_bn_002), (3) HTTP GET to internal artifacts.corp.internal for the signed release tarball (ev_ta0002_bn_003), (4) tar extraction to the expected release path /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004), (5) graceful systemctl reload of the web service (ev_ta0002_bn_005), and (6) clean SSH session close (ev_ta0002_bn_011). No suspicious outbound network connections were found, no privilege escalation, no unusual processes, and the timeline is tight and logical (15:02:01–15:02:35 for core deploy operations).",
+        "rationale": "All 11 events on app-web-12 in the 15:00–15:30 UTC window are consistent with the scheduled Ansible release v4.18.2 under CHG-48411. The SSH session originated from the known Ansible controller 10.5.0.15 using publickey auth for svc-deploy. The python3 process (parent: sshd) ran the deploy script with explicit CHG-48411 ticket reference. The artifact was fetched from internal artifacts.corp.internal over HTTPS (port 443, HTTP 200). The release was deployed to the expected path and the service was gracefully reloaded. No lateral movement, data exfiltration, privilege escalation, or unauthorized network connections were observed. The entity history for svc-deploy shows only these 5 deployment-related events with a clean session close."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

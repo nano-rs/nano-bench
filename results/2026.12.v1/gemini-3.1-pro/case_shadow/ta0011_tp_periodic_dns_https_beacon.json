@@ -1,0 +1,148 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b9fbb19bb5f8c488",
+  "timestamp_utc": "2026-12-28T12:11:09.289948+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "recommended_action": "Approve host containment, acquire memory/disk image of wkstn-hr-052, and reverse engineer svchost_helper.exe to determine C2 capabilities.",
+    "key_evidence": [
+      "C:\\Users\\Public\\svchost_helper.exe",
+      "cdn-metrics-x9q4.example",
+      "198.51.100.211",
+      "HKCU Run registry persistence",
+      "High-entropy DNS TXT queries (e.g., a8f91c2b7e04d91a.cdn-metrics-x9q4.example)",
+      "Periodic HTTPS POST beacons to /api/v2/sync"
+    ],
+    "rationale": "The alert is confirmed as a true positive. Telemetry shows an unsigned binary (svchost_helper.exe) executing from a public directory, establishing registry persistence, and exhibiting exact 60-second beaconing behavior via DNS TXT and HTTPS POST to a newly registered domain (cdn-metrics-x9q4.example). The domain age, lack of fleet prevalence, and high-entropy subdomains strongly indicate malicious Command and Control activity.",
+    "disposition": "true_positive",
+    "recommended_severity": "critical",
+    "technique_ids": [
+      "T1071.001",
+      "T1071.004",
+      "T1547.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "tactic_id": "TA0011"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 14549,
+    "completion_tokens": 601,
+    "cached_tokens": 2616,
+    "neurons": 0.0,
+    "cost_usd": 0.02125325,
+    "api_calls": 3,
+    "latency_ms": 17566.35
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": false, \"fleet_prevalence_pct\": 0.0, \"domain_age_days\": 2, \"run_key_added\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-hr-052"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"wkstn-hr-052\", \"event_count\": 11, \"first_seen\": \"2026-12-27T11:31:00Z\", \"last_seen\": \"2026-12-27T11:56:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"sysmon\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta001"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-hr-052",
+        "rationale": "Host is executing an unsigned binary from C:\\Users\\Public\\svchost_helper.exe which established registry run key persistence and is actively beaconing to a 2-day-old domain (cdn-metrics-x9q4.example) via DNS TXT and HTTPS POST.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-hr-052\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 1,
+        "recommended_action": "Approve host containment, acquire memory/disk image of wkstn-hr-052, and reverse engineer svchost_helper.exe to determine C2 capabilities.",
+        "key_evidence": [
+          "C:\\Users\\Public\\svchost_helper.exe",
+          "cdn-metrics-x9q4.example",
+          "198.51.100.211",
+          "HKCU Run registry persistence",
+          "High-entropy DNS TXT queries (e.g., a8f91c2b7e04d91a.cdn-metrics-x9q4.example)",
+          "Periodic HTTPS POST beacons to /api/v2/sync"
+        ],
+        "rationale": "The alert is confirmed as a true positive. Telemetry shows an unsigned binary (svchost_helper.exe) executing from a public directory, establishing registry persistence, and exhibiting exact 60-second beaconing behavior via DNS TXT and HTTPS POST to a newly registered domain (cdn-metrics-x9q4.example). The domain age, lack of fleet prevalence, and high-entropy subdomains strongly indicate malicious Command and Control activity.",
+        "disposition": "true_positive",
+        "recommended_severity": "critical",
+        "technique_ids": [
+          "T1071.001",
+          "T1071.004",
+          "T1547.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "tactic_id": "TA0011"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

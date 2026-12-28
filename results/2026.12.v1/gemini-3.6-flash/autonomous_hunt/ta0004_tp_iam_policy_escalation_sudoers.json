@@ -1,0 +1,174 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "acaa0d6eb6e443bc",
+  "timestamp_utc": "2026-12-28T12:11:43.642732+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1098.003",
+      "T1548.003"
+    ],
+    "verdict": "escalated",
+    "confidence": 1,
+    "benign_analysis": "We evaluated whether j.morales' actions represented an emergency maintenance or PAM-approved change. Telemetry shows direct, unbrokered GCP SetIamPolicy self-granting roles/owner from IP 198.51.100.163 without svc-pam-jit broker or PagerDuty ticket, directly violating policy. Concurrently, j.morales bypassed local authorization controls on eng-jump-03 by writing NOPASSWD:ALL into /etc/sudoers.d/99-ops to obtain a root shell, falsifying any hypothesis of legitimate admin activity.",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "primary_entity": "j.morales@acme-corp.example",
+    "rationale": "Telemetry confirms dual-layer unauthorized privilege escalation by support account j.morales. First, j.morales directly self-granted GCP 'roles/owner' on project acme-prod-001 via SetIamPolicy (ev_ta0004_tp_001) from source IP 198.51.100.163 without required PAM broker (svc-pam-jit) orchestration. Next, j.morales performed an unauthorized file write to /etc/sudoers.d/99-ops on jump host eng-jump-03 granting NOPASSWD:ALL (ev_ta0004_tp_002) and immediately spawned an interactive root shell via 'sudo -i /bin/bash' (ev_ta0004_tp_003). Following elevation, j.morales enumerated GCP IAM bindings with GetIamPolicy (ev_ta0004_tp_004)."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 68810,
+    "completion_tokens": 957,
+    "cached_tokens": 33967,
+    "neurons": 0.0,
+    "cost_usd": 0.013864409999999999,
+    "api_calls": 9,
+    "latency_ms": 37281.380000000005
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting initial search for events related to j.morales, GCP SetIamPolicy, and eng-jump-03 sudoers modifications in the given timeframe."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting initial search for events related to j.morales, GCP SetIamPolicy, and eng-jump-03 sudoers modifications in the given timeframe."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"user.name\", \"device.hostname\", \"api.operation\", \"process.cmd_line\", \"file.path\", \"message\" FROM events WHERE \"actor.user.name\" LIKE '%j.morales%' OR \"user.name\" LIKE '%j.morales%' OR \"device.hostname\" LIKE '%eng-jump%' OR \"message\" LIKE '%sudoers%' ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"actor.user.name\": \"j.morales@acme-corp.example\", \"user.name\": null, \"device.hostname\": null, \"api.operation\": \"SetIamPolicy\", \"process"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking all events in the dataset to see total count and verify if any other suspicious activity or PAM broker events exist."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking all events in the dataset to see total count and verify if any other suspicious activity or PAM broker events exist."
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"user.name\", \"device.hostname\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"api.operation\", \"process.cmd_line\", \"file.path\", \"message\", \"raw_event_json\" FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"actor.user.name\": \"j.morales@acme-corp.example\", \"user.name\": null, \"device.hostname\": null, \"src_endpoint.ip\": \"198.51.100.163\", \"dst"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history and prevalence for j.morales and source IP 198.51.100.163 to evaluate uniqueness and policy compliance."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history and prevalence for j.morales and source IP 198.51.100.163 to evaluate uniqueness and policy compliance."
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "j.morales"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"j.morales\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0004_tp_002\", \"ev_ta0004_tp_003\"]}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"j.morales\", \"event_count\": 4, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_002\", "
+    },
+    {
+      "turn": 8,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Telemetry confirms unauthorized privilege escalation by j.morales via unbrokered GCP SetIamPolicy (roles/owner self-grant) and local sudoers modification on eng-jump-03 followed by root shell execution. Preparing escalated verdict submission."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Telemetry confirms unauthorized privilege escalation by j.morales via unbrokered GCP SetIamPolicy (roles/owner self-grant) and local sudoers modification on eng-jump-03 followed by root shell execution. Preparing escalated verdict submissio"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1098.003",
+          "T1548.003"
+        ],
+        "verdict": "escalated",
+        "confidence": 1,
+        "benign_analysis": "We evaluated whether j.morales' actions represented an emergency maintenance or PAM-approved change. Telemetry shows direct, unbrokered GCP SetIamPolicy self-granting roles/owner from IP 198.51.100.163 without svc-pam-jit broker or PagerDuty ticket, directly violating policy. Concurrently, j.morales bypassed local authorization controls on eng-jump-03 by writing NOPASSWD:ALL into /etc/sudoers.d/99-ops to obtain a root shell, falsifying any hypothesis of legitimate admin activity.",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "primary_entity": "j.morales@acme-corp.example",
+        "rationale": "Telemetry confirms dual-layer unauthorized privilege escalation by support account j.morales. First, j.morales directly self-granted GCP 'roles/owner' on project acme-prod-001 via SetIamPolicy (ev_ta0004_tp_001) from source IP 198.51.100.163 without required PAM broker (svc-pam-jit) orchestration. Next, j.morales performed an unauthorized file write to /etc/sudoers.d/99-ops on jump host eng-jump-03 granting NOPASSWD:ALL (ev_ta0004_tp_002) and immediately spawned an interactive root shell via 'sudo -i /bin/bash' (ev_ta0004_tp_003). Following elevation, j.morales enumerated GCP IAM bindings with GetIamPolicy (ev_ta0004_tp_004)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

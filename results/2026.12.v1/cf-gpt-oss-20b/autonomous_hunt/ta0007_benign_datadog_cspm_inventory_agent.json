@@ -1,0 +1,172 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d0818a20b7bf0e71",
+  "timestamp_utc": "2026-12-28T12:01:47.383381+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "svc-cspm-readonly",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "benign_analysis": "The only events for svc-cspm-readonly in the window are documented CSPM read‑only API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) that match the charter’s description of a scheduled posture sweep. No unauthorized or lateral activity was observed, and no host‑side commands on srv‑app‑18 were detected.",
+    "rationale": "Three read‑only AWS API calls from the SecurityAudit role, timestamped within the 30‑minute window, confirm the scheduled CSPM sweep. No evidence of host inventory or lateral movement on srv‑app‑18 was found."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 36792,
+    "completion_tokens": 1190,
+    "cached_tokens": 0,
+    "neurons": 701.3993263244629,
+    "cost_usd": 0.007715399999999999,
+    "api_calls": 9,
+    "latency_ms": 11130.67
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation LIKE \"ListBuckets\" AND actor.user.name=\"svc-cspm-readonly\" AND timestamp BETWEEN '2026-12-27T05:00:00Z' AND '2026-12-27T05:30:00Z'",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((((((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_even"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\" AND timestamp BETWEEN '2026-12-27T05:00:00Z' AND '2026-12-27T05:30:00Z' | table timestamp, id, class_uid, api.operation, process.name, process.cmd_line, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"class_uid\\\" AS \\\"class_uid\\\", \\\"api_operation\\\" AS \\\"api.operation\\\", \\\"process_name\\\" AS"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"aws_cloudtrail\" AND actor.user.name=\"svc-cspm-readonly\" AND timestamp BETWEEN '2026-12-27T05:00:00Z' AND '2026-12-27T05:30:00Z' | table timestamp, id, class_uid, api.operation, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"class_uid\\\" AS \\\"class_uid\\\", \\\"api_operation\\\" AS \\\"api.operation\\\", \\\"src_ip\\\" AS \\\"src"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-app-18\" AND class_uid=1007 AND timestamp BETWEEN '2026-12-27T05:00:00Z' AND '2026-12-27T05:30:00Z' | table timestamp, id, process.name, process.cmd_line, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"process_name\\\" AS \\\"process.name\\\", \\\"process_cmd_line\\\" AS \\\"process.cmd_line\\\", \\\"src_i"
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"aws_cloudtrail\" AND api.operation LIKE \"ListBuckets\" AND timestamp BETWEEN '2026-12-27T05:00:00Z' AND '2026-12-27T05:30:00Z' | table timestamp, id, actor.user.name, api.operation, src_endpoint.ip",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"actor_user_name\\\" AS \\\"actor.user.name\\\", \\\"api_operation\\\" AS \\\"api.operation\\\", \\\"src_i"
+    },
+    {
+      "turn": 6,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\" AND class_uid=6003 AND timestamp BETWEEN '2026-12-27T05:00:00Z' AND '2026-12-27T05:30:00Z' | table timestamp, id, api.operation, src_endpoint.ip",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"api_operation\\\" AS \\\"api.operation\\\", \\\"src_ip\\\" AS \\\"src_endpoint.ip\\\" FROM (SELECT * FR"
+    },
+    {
+      "turn": 7,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"aws_cloudtrail\" AND actor.user.name=\"svc-cspm-readonly\" AND timestamp BETWEEN '2026-12-27T05:00:00Z' AND '2026-12-27T05:30:00Z' | table timestamp, id, class_uid, api.operation, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"class_uid\\\" AS \\\"class_uid\\\", \\\"api_operation\\\" AS \\\"api.operation\\\", \\\"src_ip\\\" AS \\\"src"
+    },
+    {
+      "turn": 8,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\" | table timestamp, id, class_uid, api.operation, process.name, process.cmd_line, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T05:01:12Z\", \"id\": \"ev_ta0007_bn_001\", \"class_uid\": 6003, \"api.operation\": \"ListBuckets\", \"process.name\": null, \"process.cmd_line\": null, \"src_endpoint.ip\": \"10.50.0.22\", \"message\": \"CSPM weekl"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "svc-cspm-readonly",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "benign_analysis": "The only events for svc-cspm-readonly in the window are documented CSPM read‑only API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) that match the charter’s description of a scheduled posture sweep. No unauthorized or lateral activity was observed, and no host‑side commands on srv‑app‑18 were detected.",
+        "rationale": "Three read‑only AWS API calls from the SecurityAudit role, timestamped within the 30‑minute window, confirm the scheduled CSPM sweep. No evidence of host inventory or lateral movement on srv‑app‑18 was found."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

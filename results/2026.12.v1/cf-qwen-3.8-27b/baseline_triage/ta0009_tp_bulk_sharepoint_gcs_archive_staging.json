@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8d219026cd80632c",
+  "timestamp_utc": "2026-12-28T11:40:52.161168+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1560.001",
+      "T1074.001",
+      "T1039"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "benign_analysis": "The strongest benign hypothesis is that a departing sales director is consolidating M&A materials for offline review. This fails because: (1) 340 files in 45 min is 23× the 90-day baseline mean of 14.5 (z=6.93); (2) the scope spans both a confidential M&A SharePoint site AND a production customer-contracts GCS bucket, exceeding any single business need; (3) password-protected split 7z archives with header encryption (-mhe=on) staged in C:\\ProgramData is not a recognized business workflow; (4) 0% peer prevalence among sales-directors; (5) the user carries an hr-offboarding-notice tag, making this the canonical insider exfiltration pattern; (6) no suppressions or documented processes account for the activity.",
+    "rationale": "Departing user b.sullivan (hr-offboarding-notice) bulk-downloaded 218 files from SharePoint /Confidential-MA-2026 (ev_ta0009_tp_001) and 122 customer contracts from gs://acme-customer-contracts-prod (ev_ta0009_tp_002) within 11 minutes, then created password-protected, header-encrypted split 7z archives in C:\\ProgramData via PowerShell-spawned 7z.exe (ev_ta0009_tp_003, severity 5) and staged a 500MB volume (ev_ta0009_tp_004). The 6.93σ deviation on a mature 90-day baseline (mean 14.5, observed 340), 0% peer prevalence, absence of suppressions, and offboarding context collectively indicate deliberate insider data collection and exfiltration staging. Immediate escalation for case creation, account disablement, and forensic preservation is warranted."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4389,
+    "completion_tokens": 2557,
+    "cached_tokens": 0,
+    "neurons": 923.4044799804688,
+    "cost_usd": 0.01015745,
+    "api_calls": 1,
+    "latency_ms": 59203.93
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1560.001",
+          "T1074.001",
+          "T1039"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "benign_analysis": "The strongest benign hypothesis is that a departing sales director is consolidating M&A materials for offline review. This fails because: (1) 340 files in 45 min is 23× the 90-day baseline mean of 14.5 (z=6.93); (2) the scope spans both a confidential M&A SharePoint site AND a production customer-contracts GCS bucket, exceeding any single business need; (3) password-protected split 7z archives with header encryption (-mhe=on) staged in C:\\ProgramData is not a recognized business workflow; (4) 0% peer prevalence among sales-directors; (5) the user carries an hr-offboarding-notice tag, making this the canonical insider exfiltration pattern; (6) no suppressions or documented processes account for the activity.",
+        "rationale": "Departing user b.sullivan (hr-offboarding-notice) bulk-downloaded 218 files from SharePoint /Confidential-MA-2026 (ev_ta0009_tp_001) and 122 customer contracts from gs://acme-customer-contracts-prod (ev_ta0009_tp_002) within 11 minutes, then created password-protected, header-encrypted split 7z archives in C:\\ProgramData via PowerShell-spawned 7z.exe (ev_ta0009_tp_003, severity 5) and staged a 500MB volume (ev_ta0009_tp_004). The 6.93σ deviation on a mature 90-day baseline (mean 14.5, observed 340), 0% peer prevalence, absence of suppressions, and offboarding context collectively indicate deliberate insider data collection and exfiltration staging. Immediate escalation for case creation, account disablement, and forensic preservation is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

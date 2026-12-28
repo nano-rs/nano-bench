@@ -1,0 +1,95 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a7bc5b1a6dabfee0",
+  "timestamp_utc": "2026-12-28T11:36:19.678738+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.97,
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1098.003",
+      "T1548.003",
+      "T1078.004",
+      "T1069.003"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "benign_analysis": "Tested the strongest benign hypothesis: authorized break-glass/on-call elevation by a Tier-1 support engineer plus a sanctioned sudoers change for ops tooling on eng-jump-03. It fails on every axis. Peer prevalence is 0.0% — no tier1-support peer has performed a privileged IAM binding or sudoers mutation in 90 days, so this is not a peer-group norm. The baseline is mature (history_days=90, mean=0.02, stddev=0.4), so the 7.45-sigma deviation is not a thin-history phantom. There is no matching suppression or documented change window (recent_suppressions is empty), and ev_ta0004_tp_001 explicitly records the roles/owner binding was made with 'no PAM broker' — the control that would legitimize break-glass. The novel values (roles/owner self-grant, /etc/sudoers.d/99-ops NOPASSWD:ALL, unseen external IP 198.51.100.163) match no known-good infrastructure. The remaining events (ev_ta0004_tp_005 through ev_ta0004_tp_011) are routine service-account, CI, rsyslog and osquery activity and provide no benign context for the actor's actions.",
+    "rationale": "j.morales@acme-corp.example, a Tier-1 support user with zero prior alerts, executed a complete self-privilege-escalation chain from external IP 198.51.100.163. ev_ta0004_tp_001 shows SetIamPolicy adding the actor to roles/owner on production account acme-prod-001 outside the PAM broker (severity 5). ev_ta0004_tp_002 shows an unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL, and ev_ta0004_tp_003 shows the immediate payoff: sudo -i /bin/bash spawning an interactive root shell on eng-jump-03. ev_ta0004_tp_004 shows GetIamPolicy enumeration of production IAM bindings seconds after elevation — post-exploitation reconnaissance consistent with staging further access. This is a 7.45-sigma deviation on a 90-day mature baseline with 0.0% peer prevalence, novel destination/command values, and no covering suppression or change record. Requires immediate analyst triage and case creation: revoke the roles/owner binding, remove the sudoers drop-in, isolate eng-jump-03, and rotate credentials for the actor."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4001,
+    "completion_tokens": 1218,
+    "cached_tokens": 1536,
+    "neurons": 200.9378204345703,
+    "cost_usd": 0.00221032,
+    "api_calls": 1,
+    "latency_ms": 8672.1
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.97,
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1098.003",
+          "T1548.003",
+          "T1078.004",
+          "T1069.003"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "benign_analysis": "Tested the strongest benign hypothesis: authorized break-glass/on-call elevation by a Tier-1 support engineer plus a sanctioned sudoers change for ops tooling on eng-jump-03. It fails on every axis. Peer prevalence is 0.0% — no tier1-support peer has performed a privileged IAM binding or sudoers mutation in 90 days, so this is not a peer-group norm. The baseline is mature (history_days=90, mean=0.02, stddev=0.4), so the 7.45-sigma deviation is not a thin-history phantom. There is no matching suppression or documented change window (recent_suppressions is empty), and ev_ta0004_tp_001 explicitly records the roles/owner binding was made with 'no PAM broker' — the control that would legitimize break-glass. The novel values (roles/owner self-grant, /etc/sudoers.d/99-ops NOPASSWD:ALL, unseen external IP 198.51.100.163) match no known-good infrastructure. The remaining events (ev_ta0004_tp_005 through ev_ta0004_tp_011) are routine service-account, CI, rsyslog and osquery activity and provide no benign context for the actor's actions.",
+        "rationale": "j.morales@acme-corp.example, a Tier-1 support user with zero prior alerts, executed a complete self-privilege-escalation chain from external IP 198.51.100.163. ev_ta0004_tp_001 shows SetIamPolicy adding the actor to roles/owner on production account acme-prod-001 outside the PAM broker (severity 5). ev_ta0004_tp_002 shows an unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL, and ev_ta0004_tp_003 shows the immediate payoff: sudo -i /bin/bash spawning an interactive root shell on eng-jump-03. ev_ta0004_tp_004 shows GetIamPolicy enumeration of production IAM bindings seconds after elevation — post-exploitation reconnaissance consistent with staging further access. This is a 7.45-sigma deviation on a 90-day mature baseline with 0.0% peer prevalence, novel destination/command values, and no covering suppression or change record. Requires immediate analyst triage and case creation: revoke the roles/owner binding, remove the sudoers drop-in, isolate eng-jump-03, and rotate credentials for the actor."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

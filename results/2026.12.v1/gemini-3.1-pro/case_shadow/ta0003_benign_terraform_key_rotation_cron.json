@@ -1,0 +1,138 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b8c41ca488c894d8",
+  "timestamp_utc": "2026-12-28T12:10:46.880761+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "recommended_severity": "informational",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "technique_ids": [],
+    "tactic_id": "none",
+    "key_evidence": [
+      "svc-vault-rotator@acme-prod.iam.gserviceaccount.com created and deleted keys for svc-log-shipper@acme-prod.iam.gserviceaccount.com under change ticket CHG-48505.",
+      "bastion-prod-01 had a signed apt/dpkg security upgrade that refreshed the certbot package and updated /etc/cron.d/certbot-renew under change ticket CHG-48505.",
+      "EDR context confirms vault_rotation_match, old_key_deleted, and dpkg_signature_valid."
+    ],
+    "rationale": "The triggered alert was caused by a scheduled maintenance window (CHG-48505). The GCP Service Account Key creation was a routine quarterly key rotation performed by the Vault broker. The cron file write on bastion-prod-01 was a signed dpkg package install for certbot. Both activities are legitimate and authorized.",
+    "recommended_action": "Close the case as benign."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18319,
+    "completion_tokens": 510,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.02799875,
+    "api_calls": 4,
+    "latency_ms": 18473.8
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"vault_rotation_match\": true, \"old_key_deleted\": true, \"dpkg_signature_valid\": true, \"change_ticket\": \"CHG-48505\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"event_count\": 3, \"first_seen\": \"2026-12-27T17:03:10Z\", \"last_seen\": \"2026-12-27T17:23:30Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta0003_bn"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-01"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"bastion-prod-01\", \"event_count\": 6, \"first_seen\": \"2026-12-27T17:06:15Z\", \"last_seen\": \"2026-12-27T17:32:40Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_bn_003\", \"ev_ta0003_bn_004\", \"ev_ta0003_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "CASE-2026-0302",
+        "rationale": "The activity is part of a scheduled maintenance window (CHG-48505) involving a quarterly Vault SA key rotation and a signed dpkg package install for certbot.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"CASE-2026-0302\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "recommended_severity": "informational",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ],
+        "technique_ids": [],
+        "tactic_id": "none",
+        "key_evidence": [
+          "svc-vault-rotator@acme-prod.iam.gserviceaccount.com created and deleted keys for svc-log-shipper@acme-prod.iam.gserviceaccount.com under change ticket CHG-48505.",
+          "bastion-prod-01 had a signed apt/dpkg security upgrade that refreshed the certbot package and updated /etc/cron.d/certbot-renew under change ticket CHG-48505.",
+          "EDR context confirms vault_rotation_match, old_key_deleted, and dpkg_signature_valid."
+        ],
+        "rationale": "The triggered alert was caused by a scheduled maintenance window (CHG-48505). The GCP Service Account Key creation was a routine quarterly key rotation performed by the Vault broker. The cron file write on bastion-prod-01 was a signed dpkg package install for certbot. Both activities are legitimate and authorized.",
+        "recommended_action": "Close the case as benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

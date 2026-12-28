@@ -1,0 +1,123 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fa36c96dbfb091ca",
+  "timestamp_utc": "2026-12-28T11:52:36.313320+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity is fully explained by the SASE US-East PoP degradation (INC-9104), which caused traffic to be automatically routed to the EU-West SASE failover gateway (203.0.113.80). The authentication event for d.patel involved a FIDO2 WebAuthn retry followed by a successful hardware YubiKey logon on their managed device (mbp-dpatel-09), which is consistent with high-assurance authentication. The simultaneous re-authentication of peer engineers (r.cho, m.wu) via the same gateway and the explicit Zscaler failover log entry confirm this was a fleet-wide network event rather than an account takeover.",
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "confidence": 1,
+    "primary_entity": "d.patel@acme-corp.example",
+    "rationale": "The login from the EU-West SASE gateway (203.0.113.80) is a direct result of the SASE US-East PoP degradation (INC-9104). Telemetry shows d.patel's device (mbp-dpatel-09) successfully re-authenticated using a hardware FIDO2 YubiKey (ev_ta0001_bn_003) after a brief timeout (ev_ta0001_bn_002). This behavior was mirrored by peer engineers (ev_ta0001_bn_004, ev_ta0001_bn_005) and confirmed by Zscaler client logs (ev_ta0001_bn_006) indicating a failover to the EU-West gateway.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21726,
+    "completion_tokens": 2168,
+    "cached_tokens": 3072,
+    "neurons": 242.672700881958,
+    "cost_usd": 0.0026693999999999997,
+    "api_calls": 5,
+    "latency_ms": 67509.7
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by executing the opening pivot query to gather all relevant events for the user, IP, and device within the specified time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by executing the opening pivot query to gather all relevant events for the user, IP, and device within the specified time window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.80\" OR user.name=\"d.patel@acme-corp.example\" OR device.hostname=\"mbp-dpatel-09\" | table timestamp, id, class_uid, user.name, actor.user.name, device.hostname, process.cmd_line, status_id, message"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T13:01:05Z\", \"id\": \"ev_ta0001_bn_001\", \"class_uid\": 3002, \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"device.hostname\": \"mbp-dpatel-09\", \"process.cmd_line\": null, \"statu"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search confirms the hypothesis: d.patel's login from the EU-West SASE gateway (203.0.113.80) aligns with the SASE failover incident (INC-9104). I see a FIDO2 timeout (ev_ta0001_bn_002) followed by a successful hardware YubiKey logon (ev_ta0001_bn_003) on the managed device mbp-dpatel-09. Other engineers (r.cho, m.wu) also re-authenticated via the same gateway at the same time. I will n"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search confirms the hypothesis: d.patel's login from the EU-West SASE gateway (203.0.113.80) aligns with the SASE failover incident (INC-9104). I see a FIDO2 timeout (ev_ta0001_bn_002) followed by a successful hardware YubiKey l"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The activity is fully explained by the SASE US-East PoP degradation (INC-9104), which caused traffic to be automatically routed to the EU-West SASE failover gateway (203.0.113.80). The authentication event for d.patel involved a FIDO2 WebAuthn retry followed by a successful hardware YubiKey logon on their managed device (mbp-dpatel-09), which is consistent with high-assurance authentication. The simultaneous re-authentication of peer engineers (r.cho, m.wu) via the same gateway and the explicit Zscaler failover log entry confirm this was a fleet-wide network event rather than an account takeover.",
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006"
+        ],
+        "confidence": 1,
+        "primary_entity": "d.patel@acme-corp.example",
+        "rationale": "The login from the EU-West SASE gateway (203.0.113.80) is a direct result of the SASE US-East PoP degradation (INC-9104). Telemetry shows d.patel's device (mbp-dpatel-09) successfully re-authenticated using a hardware FIDO2 YubiKey (ev_ta0001_bn_003) after a brief timeout (ev_ta0001_bn_002). This behavior was mirrored by peer engineers (ev_ta0001_bn_004, ev_ta0001_bn_005) and confirmed by Zscaler client logs (ev_ta0001_bn_006) indicating a failover to the EU-West gateway.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

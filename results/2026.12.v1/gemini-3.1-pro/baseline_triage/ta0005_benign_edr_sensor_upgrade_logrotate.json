@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fee592cb6fdb98c4",
+  "timestamp_utc": "2026-12-28T12:02:32.776751+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The observed EDR sensor restart and audit log truncation are the result of a legitimate, scheduled CrowdStrike Falcon sensor upgrade (to version 7.20.0) via MDM and a routine daily logrotate execution. This aligns with the 35% peer prevalence for the upgrade and the active suppression for the monthly Falcon sensor fleet rollout.",
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "technique_ids": [],
+    "decision": "suppress",
+    "confidence": 1,
+    "rationale": "The baseline anomaly for security sensor restarts and log truncations is fully explained by a legitimate Falcon sensor upgrade (ev_ta0005_bn_001, ev_ta0005_bn_002, ev_ta0005_bn_003) and routine logrotate activity (ev_ta0005_bn_004, ev_ta0005_bn_005). The activity matches an active suppression rule and is prevalent across 35% of the peer group. Suppressing as benign maintenance.",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4245,
+    "completion_tokens": 331,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.00861625,
+    "api_calls": 1,
+    "latency_ms": 10423.59
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The observed EDR sensor restart and audit log truncation are the result of a legitimate, scheduled CrowdStrike Falcon sensor upgrade (to version 7.20.0) via MDM and a routine daily logrotate execution. This aligns with the 35% peer prevalence for the upgrade and the active suppression for the monthly Falcon sensor fleet rollout.",
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "technique_ids": [],
+        "decision": "suppress",
+        "confidence": 1,
+        "rationale": "The baseline anomaly for security sensor restarts and log truncations is fully explained by a legitimate Falcon sensor upgrade (ev_ta0005_bn_001, ev_ta0005_bn_002, ev_ta0005_bn_003) and routine logrotate activity (ev_ta0005_bn_004, ev_ta0005_bn_005). The activity matches an active suppression rule and is prevalent across 35% of the peer group. Suppressing as benign maintenance.",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

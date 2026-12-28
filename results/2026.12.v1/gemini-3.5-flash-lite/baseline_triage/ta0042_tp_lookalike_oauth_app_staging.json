@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "56fa7b17714afcfd",
+  "timestamp_utc": "2026-12-28T12:04:53.986427+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "rationale": "The baseline anomaly exhibits a very high z-score (6.0) with zero peer prevalence for OAuth app creation targeting newly registered lookalike domains (`login-acme-sso.example`). Telemetry events ev_ta0042_tp_001, ev_ta0042_tp_002, ev_ta0042_tp_003, and ev_ta0042_tp_004 confirm that service account `svc-marketing-sync` created a rogue OAuth client with broad read scopes (`mail.read.all`) and established external webhook forwarding to the suspicious external domain, corroborating unauthorized persistence and credential/data access techniques.",
+    "benign_analysis": "The baseline anomaly packet highlights service account `svc-marketing-sync` performing unusual OAuth app registration (`app.oauth2.client.create`) with high scopes (`mail.read.all`) and a redirect pointing to `login-acme-sso.example`. A benign hypothesis would consider whether this represents an authorized integration test or administrative workflow for marketing tool setup. However, the telemetry clearly demonstrates malicious or unauthorized activity: the destination domain is a newly registered lookalike (`login-acme-sso.example`), queried by internal workstations, and associated with unauthorized GCP pubsub webhook configurations and Okta OAuth client creation. Therefore, the benign hypothesis fails when confronted with specific threat telemetry (unauthorized external endpoints and high-privilege scopes).",
+    "technique_ids": [
+      "T1583.001",
+      "T1528"
+    ],
+    "decision": "escalate",
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "tactic_id": "TA0042"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4332,
+    "completion_tokens": 444,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0006108,
+    "api_calls": 1,
+    "latency_ms": 2160.95
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 1,
+        "rationale": "The baseline anomaly exhibits a very high z-score (6.0) with zero peer prevalence for OAuth app creation targeting newly registered lookalike domains (`login-acme-sso.example`). Telemetry events ev_ta0042_tp_001, ev_ta0042_tp_002, ev_ta0042_tp_003, and ev_ta0042_tp_004 confirm that service account `svc-marketing-sync` created a rogue OAuth client with broad read scopes (`mail.read.all`) and established external webhook forwarding to the suspicious external domain, corroborating unauthorized persistence and credential/data access techniques.",
+        "benign_analysis": "The baseline anomaly packet highlights service account `svc-marketing-sync` performing unusual OAuth app registration (`app.oauth2.client.create`) with high scopes (`mail.read.all`) and a redirect pointing to `login-acme-sso.example`. A benign hypothesis would consider whether this represents an authorized integration test or administrative workflow for marketing tool setup. However, the telemetry clearly demonstrates malicious or unauthorized activity: the destination domain is a newly registered lookalike (`login-acme-sso.example`), queried by internal workstations, and associated with unauthorized GCP pubsub webhook configurations and Okta OAuth client creation. Therefore, the benign hypothesis fails when confronted with specific threat telemetry (unauthorized external endpoints and high-privilege scopes).",
+        "technique_ids": [
+          "T1583.001",
+          "T1528"
+        ],
+        "decision": "escalate",
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "tactic_id": "TA0042"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

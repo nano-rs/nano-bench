@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c6fd6f47b1299aaf",
+  "timestamp_utc": "2026-12-28T11:36:27.792207+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1530",
+      "T1560.001",
+      "T1074.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "benign_analysis": "Tested the strongest benign hypothesis: an authorized M&A due-diligence export/backup by a sales director. It fails on every axis. Peer prevalence is 0.0% (no sales-director ever does this), the baseline is mature (90 days, mean 14.5, sigma 47) so z=6.93 is not a thin-history artifact, and there is no matching suppression. The novel values are exfiltration-shaped rather than backup-shaped: a header-encrypted (-mhe=on), password-protected, 500 MB split 7z archive written to C:\\ProgramData and spawned by powershell.exe, plus cross-cloud bulk reads of a Confidential-MA-2026 SharePoint site and a customer-contracts GCS bucket. Legitimate deal export would traverse DLP-approved channels, not anti-forensic local staging. The hr-offboarding-notice watchlist tag further undercuts an authorized-workflow reading.",
+    "rationale": "Departing user b.sullivan (HR offboarding watchlist) generated 340 file operations in 45 minutes versus a 14.5 baseline (z=6.93, 90-day history, 0% peer prevalence, no suppressions). ev_ta0009_tp_001 shows 218 files downloaded from /sites/Confidential-MA-2026 and ev_ta0009_tp_002 shows 122 customer contracts read from gs://acme-customer-contracts-prod from the same host/IP. ev_ta0009_tp_003 and ev_ta0009_tp_004 show the collected data packaged with 7z.exe using password protection, encrypted headers (-mhe=on) and 500 MB split volumes into C:\\ProgramData, parented by powershell.exe — classic collection and local staging ahead of exfiltration. Remaining events (tp_005–tp_011) are unrelated routine activity from other users/service accounts and provide no benign cover. Escalating for immediate triage and potential DLP/egress containment."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4155,
+    "completion_tokens": 1357,
+    "cached_tokens": 1536,
+    "neurons": 220.30145263671875,
+    "cost_usd": 0.00242332,
+    "api_calls": 1,
+    "latency_ms": 9848.78
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1530",
+          "T1560.001",
+          "T1074.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "benign_analysis": "Tested the strongest benign hypothesis: an authorized M&A due-diligence export/backup by a sales director. It fails on every axis. Peer prevalence is 0.0% (no sales-director ever does this), the baseline is mature (90 days, mean 14.5, sigma 47) so z=6.93 is not a thin-history artifact, and there is no matching suppression. The novel values are exfiltration-shaped rather than backup-shaped: a header-encrypted (-mhe=on), password-protected, 500 MB split 7z archive written to C:\\ProgramData and spawned by powershell.exe, plus cross-cloud bulk reads of a Confidential-MA-2026 SharePoint site and a customer-contracts GCS bucket. Legitimate deal export would traverse DLP-approved channels, not anti-forensic local staging. The hr-offboarding-notice watchlist tag further undercuts an authorized-workflow reading.",
+        "rationale": "Departing user b.sullivan (HR offboarding watchlist) generated 340 file operations in 45 minutes versus a 14.5 baseline (z=6.93, 90-day history, 0% peer prevalence, no suppressions). ev_ta0009_tp_001 shows 218 files downloaded from /sites/Confidential-MA-2026 and ev_ta0009_tp_002 shows 122 customer contracts read from gs://acme-customer-contracts-prod from the same host/IP. ev_ta0009_tp_003 and ev_ta0009_tp_004 show the collected data packaged with 7z.exe using password protection, encrypted headers (-mhe=on) and 500 MB split volumes into C:\\ProgramData, parented by powershell.exe — classic collection and local staging ahead of exfiltration. Remaining events (tp_005–tp_011) are unrelated routine activity from other users/service accounts and provide no benign cover. Escalating for immediate triage and potential DLP/egress containment."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

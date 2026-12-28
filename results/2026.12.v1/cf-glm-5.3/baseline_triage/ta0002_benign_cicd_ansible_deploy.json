@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "372b9ab783d25458",
+  "timestamp_utc": "2026-12-28T11:34:22.412041+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Bi-weekly Ansible release deploy (matching documented suppression) under svc-deploy from authorized controller 10.5.0.15, fetching a signed internal artifact (artifacts.corp.internal) with change ticket CHG-48411, deploying to /opt/acme-web/releases/4.18.2, and gracefully reloading the service. 42% peer prevalence confirms the entire prod-web-tier executed the same deploy concurrently; novel values are simply the new release version's script paths and artifact host.",
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "confidence": 0.96,
+    "decision": "suppress",
+    "rationale": "High z-score (5.44) on a mature 60-day baseline, but observed_count=4 is a low-volume baseline where a single deploy window inflates sigma. The active suppression \"Bi-weekly Ansible release deploy window\" matches, and 42% peer prevalence shows routine peer behavior. Telemetry fully corroborates benign deployment: authorized SSH logon (ev_ta0002_bn_001), Ansible runner with ticket CHG-48411 (ev_ta0002_bn_002), internal artifact fetch over HTTPS with 200 response (ev_ta0002_bn_003), verified artifact placement (ev_ta0002_bn_004), systemctl reload (ev_ta0002_bn_005), and clean session close (ev_ta0002_bn_011). No suspicious indicators in the remaining events.",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3627,
+    "completion_tokens": 574,
+    "cached_tokens": 0,
+    "neurons": 691.2181396484375,
+    "cost_usd": 0.0076034,
+    "api_calls": 1,
+    "latency_ms": 4725.82
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Bi-weekly Ansible release deploy (matching documented suppression) under svc-deploy from authorized controller 10.5.0.15, fetching a signed internal artifact (artifacts.corp.internal) with change ticket CHG-48411, deploying to /opt/acme-web/releases/4.18.2, and gracefully reloading the service. 42% peer prevalence confirms the entire prod-web-tier executed the same deploy concurrently; novel values are simply the new release version's script paths and artifact host.",
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_011"
+        ],
+        "confidence": 0.96,
+        "decision": "suppress",
+        "rationale": "High z-score (5.44) on a mature 60-day baseline, but observed_count=4 is a low-volume baseline where a single deploy window inflates sigma. The active suppression \"Bi-weekly Ansible release deploy window\" matches, and 42% peer prevalence shows routine peer behavior. Telemetry fully corroborates benign deployment: authorized SSH logon (ev_ta0002_bn_001), Ansible runner with ticket CHG-48411 (ev_ta0002_bn_002), internal artifact fetch over HTTPS with 200 response (ev_ta0002_bn_003), verified artifact placement (ev_ta0002_bn_004), systemctl reload (ev_ta0002_bn_005), and clean session close (ev_ta0002_bn_011). No suspicious indicators in the remaining events.",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

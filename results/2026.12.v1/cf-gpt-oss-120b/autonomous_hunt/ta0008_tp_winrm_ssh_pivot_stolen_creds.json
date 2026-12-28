@@ -1,0 +1,117 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a561d5b4b7a22224",
+  "timestamp_utc": "2026-12-28T11:59:50.703349+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.97,
+    "primary_entity": "svc-backup-admin",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1059.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "No authorized backup process or scheduled task runs from dev workstation 10.24.8.88 using svc-backup-admin; charter restricts this account to backup server 10.5.0.30 and dev hosts are prohibited from WinRM/SSH to finance servers.",
+    "rationale": "Multiple unauthorized events show svc-backup-admin authenticating from dev workstation 10.24.8.88 and establishing WinRM (port 5985) and SSH (port 22) connections to finance servers fin-sql-01, erp-core-01, and vault-app-01, followed by wsmprovhost.exe spawning encoded PowerShell on fin-sql-01 (ev_ta0008_tp_001-ev_ta0008_tp_005). This violates policy and indicates lateral movement."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 8771,
+    "completion_tokens": 598,
+    "cached_tokens": 0,
+    "neurons": 319.84837341308594,
+    "cost_usd": 0.00351832,
+    "api_calls": 3,
+    "latency_ms": 11331.7
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by finding any events with src IP 10.24.8.88 or user/actor svc-backup-admin in the 30 min window to see which hosts were contacted and processes run."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by finding any events with src IP 10.24.8.88 or user/actor svc-backup-admin in the 30 min window to see which hosts were contacted and processes run."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"10.24.8.88\" OR user.name=\"svc-backup-admin\" OR actor.user.name=\"svc-backup-admin\" | table timestamp, id, class_uid, device.hostname, dst_endpoint.port, process.name, process.cmd_line, message",
+        "limit": 100
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T06:02:10Z\", \"id\": \"ev_ta0008_tp_001\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"dst_endpoint.port\": 5985, \"process.name\": null, \"process.cmd_line\": null, \"message\": \"Unusual Win"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.97,
+        "primary_entity": "svc-backup-admin",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1059.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "No authorized backup process or scheduled task runs from dev workstation 10.24.8.88 using svc-backup-admin; charter restricts this account to backup server 10.5.0.30 and dev hosts are prohibited from WinRM/SSH to finance servers.",
+        "rationale": "Multiple unauthorized events show svc-backup-admin authenticating from dev workstation 10.24.8.88 and establishing WinRM (port 5985) and SSH (port 22) connections to finance servers fin-sql-01, erp-core-01, and vault-app-01, followed by wsmprovhost.exe spawning encoded PowerShell on fin-sql-01 (ev_ta0008_tp_001-ev_ta0008_tp_005). This violates policy and indicates lateral movement."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

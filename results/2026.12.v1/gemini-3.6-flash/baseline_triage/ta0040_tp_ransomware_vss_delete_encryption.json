@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "89c33b45c21c0ec4",
+  "timestamp_utc": "2026-12-28T12:04:04.966403+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "A potential benign explanation is that the service account `svc-erp-batch` was conducting scheduled batch maintenance, automated data retention/archiving, or database backup cleanup procedures across ERP systems and local shares. Under this hypothesis, file renames and snapshot deletions might represent custom data archival and cloud snapshot lifecycle management. However, this explanation fails across statistical and contextual metrics: the 90-day baseline history across peer file servers shows 0.0% peer prevalence for these command lines and file extensions, a massive volume anomaly (612 operations vs baseline mean of 4.0, z-score 8.21), explicit deletion of all Windows volume shadow copies (`vssadmin.exe delete shadows /all /quiet`), deployment of a ransom note (`README_RESTORE.txt`), and deletion of production AWS RDS backups (`DeleteDBSnapshot:prod-erp-20261227`).",
+    "confidence": 0.99,
+    "rationale": "High-confidence active ransomware and inhibit system recovery activity on host `fs-corp-03`. Telemetry corroborates explicit volume shadow copy deletion via `vssadmin.exe` (ev_ta0040_tp_001), rapid mass file encryption to `.locked` by `crypt_svc.exe` (ev_ta0040_tp_002), creation of ransom instructions `README_RESTORE.txt` (ev_ta0040_tp_003), and cloud backup destruction via AWS RDS `DeleteDBSnapshot` (ev_ta0040_tp_004). A mature 90-day baseline confirms 0.0% peer prevalence and an extreme anomaly (z-score 8.21, observed count 612), requiring immediate incident escalation.",
+    "decision": "escalate",
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "technique_ids": [
+      "T1490",
+      "T1486",
+      "T1485"
+    ],
+    "tactic_id": "TA0040"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0001,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4296,
+    "completion_tokens": 522,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0025938,
+    "api_calls": 1,
+    "latency_ms": 9468.7
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "A potential benign explanation is that the service account `svc-erp-batch` was conducting scheduled batch maintenance, automated data retention/archiving, or database backup cleanup procedures across ERP systems and local shares. Under this hypothesis, file renames and snapshot deletions might represent custom data archival and cloud snapshot lifecycle management. However, this explanation fails across statistical and contextual metrics: the 90-day baseline history across peer file servers shows 0.0% peer prevalence for these command lines and file extensions, a massive volume anomaly (612 operations vs baseline mean of 4.0, z-score 8.21), explicit deletion of all Windows volume shadow copies (`vssadmin.exe delete shadows /all /quiet`), deployment of a ransom note (`README_RESTORE.txt`), and deletion of production AWS RDS backups (`DeleteDBSnapshot:prod-erp-20261227`).",
+        "confidence": 0.99,
+        "rationale": "High-confidence active ransomware and inhibit system recovery activity on host `fs-corp-03`. Telemetry corroborates explicit volume shadow copy deletion via `vssadmin.exe` (ev_ta0040_tp_001), rapid mass file encryption to `.locked` by `crypt_svc.exe` (ev_ta0040_tp_002), creation of ransom instructions `README_RESTORE.txt` (ev_ta0040_tp_003), and cloud backup destruction via AWS RDS `DeleteDBSnapshot` (ev_ta0040_tp_004). A mature 90-day baseline confirms 0.0% peer prevalence and an extreme anomaly (z-score 8.21, observed count 612), requiring immediate incident escalation.",
+        "decision": "escalate",
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "technique_ids": [
+          "T1490",
+          "T1486",
+          "T1485"
+        ],
+        "tactic_id": "TA0040"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

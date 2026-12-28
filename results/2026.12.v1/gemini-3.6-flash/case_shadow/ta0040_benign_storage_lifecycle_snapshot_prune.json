@@ -1,0 +1,157 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "50facb543a289b51",
+  "timestamp_utc": "2026-12-28T12:14:01.159180+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.98,
+    "rationale": "Investigation confirms that the triggering events were caused by two concurrent, legitimate administrative operations rather than malicious activity. The AWS RDS snapshot deletions performed by svc-backup-lifecycle were routine automated pruning of 91-day-old expired backups exceeding the 90-day retention threshold, with recent backups confirmed intact. Concurrently, the vssadmin.exe execution on fs-corp-05 was a VSS shadow storage resize (/maxsize=20%) executed by authorized service account svc-storage-ops for SAN expansion under approved change ticket CHG-49204, supported by audit logs saved to C:\\Logs\\Maintenance\\. EDR context confirms no ransomware activity or unauthorized shadow copy deletion occurred.",
+    "key_evidence": [
+      "svc-backup-lifecycle executed DeleteDBSnapshot on 91-day-old expired snapshots snap-20260927-erp-01 and snap-20260927-erp-02 (ev_ta0040_bn_001, ev_ta0040_bn_002).",
+      "DescribeDBSnapshots confirmed current backup prod-erp-20261227 remains available and intact (ev_ta0040_bn_004).",
+      "svc-storage-ops executed 'vssadmin.exe resize shadowstorage /for=D: /on=D: /maxsize=20%' on fs-corp-05 as part of SAN expansion change ticket CHG-49204 (ev_ta0040_bn_003).",
+      "Maintenance audit log transcript CHG-49204-vss-resize.log saved to C:\\Logs\\Maintenance\\ (ev_ta0040_bn_005).",
+      "EDR posture confirmed no ransom notes detected, recent snapshots intact, and vss copies not wiped."
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005"
+    ],
+    "tactic_id": "none",
+    "recommended_severity": "informational",
+    "disposition": "benign",
+    "technique_ids": [],
+    "recommended_action": "Close case as benign false positive. Recommend tuning correlation logic to account for scheduled retention maintenance windows and approved SAN maintenance change tickets."
+  },
+  "scores": {
+    "overall": 0.8546,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1089,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 35820,
+    "completion_tokens": 792,
+    "cached_tokens": 9988,
+    "neurons": 0.0,
+    "cost_usd": 0.01002924,
+    "api_calls": 6,
+    "latency_ms": 28794.45
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": false, \"vss_all_deleted\": false, \"snapshot_age_days\": 91, \"recent_snapshots_intact\": true, \"change_ticket\": \"CHG-49204\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-lifecycle"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-backup-lifecycle\", \"event_count\": 3, \"first_seen\": \"2026-12-27T01:02:10Z\", \"last_seen\": \"2026-12-27T01:06:00Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0040_bn_001\", \"ev_ta0040_bn_002\", \"ev_ta0040_bn_004\"], \"t"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "fs-corp-05"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"fs-corp-05\", \"event_count\": 6, \"first_seen\": \"2026-12-27T01:05:18Z\", \"last_seen\": \"2026-12-27T01:28:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_bn_003\", \"ev_ta0040_bn_005\", \"ev_ta0040_bn_006\", \"e"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"api.operation\", message, raw_event_json FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"class_uid\": 6003, \"metadata.log_source\": \"aws_cloudtrail\", \"device.hostname\": null, \"actor.user.name\": \"svc-backup-lifecycle\", \"process.name\": null, \"pro"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-maintenance",
+        "rationale": "Tagging case as benign authorized scheduled retention prune and SAN migration work under change ticket CHG-49204.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-maintenance\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 0.98,
+        "rationale": "Investigation confirms that the triggering events were caused by two concurrent, legitimate administrative operations rather than malicious activity. The AWS RDS snapshot deletions performed by svc-backup-lifecycle were routine automated pruning of 91-day-old expired backups exceeding the 90-day retention threshold, with recent backups confirmed intact. Concurrently, the vssadmin.exe execution on fs-corp-05 was a VSS shadow storage resize (/maxsize=20%) executed by authorized service account svc-storage-ops for SAN expansion under approved change ticket CHG-49204, supported by audit logs saved to C:\\Logs\\Maintenance\\. EDR context confirms no ransomware activity or unauthorized shadow copy deletion occurred.",
+        "key_evidence": [
+          "svc-backup-lifecycle executed DeleteDBSnapshot on 91-day-old expired snapshots snap-20260927-erp-01 and snap-20260927-erp-02 (ev_ta0040_bn_001, ev_ta0040_bn_002).",
+          "DescribeDBSnapshots confirmed current backup prod-erp-20261227 remains available and intact (ev_ta0040_bn_004).",
+          "svc-storage-ops executed 'vssadmin.exe resize shadowstorage /for=D: /on=D: /maxsize=20%' on fs-corp-05 as part of SAN expansion change ticket CHG-49204 (ev_ta0040_bn_003).",
+          "Maintenance audit log transcript CHG-49204-vss-resize.log saved to C:\\Logs\\Maintenance\\ (ev_ta0040_bn_005).",
+          "EDR posture confirmed no ransom notes detected, recent snapshots intact, and vss copies not wiped."
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004",
+          "ev_ta0040_bn_005"
+        ],
+        "tactic_id": "none",
+        "recommended_severity": "informational",
+        "disposition": "benign",
+        "technique_ids": [],
+        "recommended_action": "Close case as benign false positive. Recommend tuning correlation logic to account for scheduled retention maintenance windows and approved SAN maintenance change tickets."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

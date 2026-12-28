@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "bef5973064b7919b",
+  "timestamp_utc": "2026-12-28T12:04:58.433266+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The anomaly is fully explained by authorized administrative operations—specifically, a scheduled CrowdStrike sensor upgrade (CHG-48620) and routine log rotation, matching the active suppression policy for the monthly Falcon fleet rollout. Events ev_ta0005_bn_001 through ev_ta0005_bn_005 provide clear proof of legitimate software management and log archiving.",
+    "technique_ids": [],
+    "confidence": 1,
+    "decision": "suppress",
+    "tactic_id": "none",
+    "benign_analysis": "The baseline alert flagged security sensor restarts and log rotation on host srv-core-09 with a z-score of 5.33. However, the telemetry and context explicitly confirm that this activity is part of an authorized monthly Falcon sensor fleet rollout (CHG-48620) and a routine scheduled logrotate run. Event ev_ta0005_bn_001 shows the signed CrowdStrike package upgrade initiated by svc-mdm-updater via dpkg, event ev_ta0005_bn_002 shows the graceful sensor stop, and event ev_ta0005_bn_003 shows clean reconnection. Furthermore, events ev_ta0005_bn_004 and ev_ta0005_bn_005 confirm standard log compression via logrotate rather than malicious audit log truncation or tampering. The peer group prevalence (35%) further supports that this is part of a coordinated, legitimate maintenance window.",
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4245,
+    "completion_tokens": 432,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005973,
+    "api_calls": 1,
+    "latency_ms": 1714.63
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "rationale": "The anomaly is fully explained by authorized administrative operations—specifically, a scheduled CrowdStrike sensor upgrade (CHG-48620) and routine log rotation, matching the active suppression policy for the monthly Falcon fleet rollout. Events ev_ta0005_bn_001 through ev_ta0005_bn_005 provide clear proof of legitimate software management and log archiving.",
+        "technique_ids": [],
+        "confidence": 1,
+        "decision": "suppress",
+        "tactic_id": "none",
+        "benign_analysis": "The baseline alert flagged security sensor restarts and log rotation on host srv-core-09 with a z-score of 5.33. However, the telemetry and context explicitly confirm that this activity is part of an authorized monthly Falcon sensor fleet rollout (CHG-48620) and a routine scheduled logrotate run. Event ev_ta0005_bn_001 shows the signed CrowdStrike package upgrade initiated by svc-mdm-updater via dpkg, event ev_ta0005_bn_002 shows the graceful sensor stop, and event ev_ta0005_bn_003 shows clean reconnection. Furthermore, events ev_ta0005_bn_004 and ev_ta0005_bn_005 confirm standard log compression via logrotate rather than malicious audit log truncation or tampering. The peer group prevalence (35%) further supports that this is part of a coordinated, legitimate maintenance window.",
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

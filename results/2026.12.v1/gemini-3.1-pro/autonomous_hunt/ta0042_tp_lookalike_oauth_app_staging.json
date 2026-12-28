@@ -1,0 +1,163 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c50956ce2a9b5579",
+  "timestamp_utc": "2026-12-28T12:09:16.405656+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [
+      "T1583",
+      "T1098.003"
+    ],
+    "primary_entity": "svc-marketing-sync",
+    "confidence": 1,
+    "rationale": "The service account svc-marketing-sync was observed creating an unauthorized OAuth2 client ('Acme SSO Verify') and granting it broad scopes (mail.read.all, directory.read.all) from external IP 198.51.100.91 (ev_ta0042_tp_001, ev_ta0042_tp_002). This IP also resolves to a newly registered lookalike domain, login-acme-sso.example (ev_ta0042_tp_003). The same service account and IP were then used to create a GCP push subscription pointing to this lookalike domain (ev_ta0042_tp_004). This activity violates the charter, which restricts OAuth app registration to svc-iam-terraform and requires redirect URIs to be under *.acme-corp.example, confirming malicious staging of consent phishing infrastructure.",
+    "benign_analysis": "The strongest benign explanation is that a marketing team member legitimately used the svc-marketing-sync account to set up a new SSO integration for a third-party marketing tool, registering a new domain for the callback and granting it directory and mail read access to sync user data. However, this is directly contradicted by the charter notes, which state that only svc-iam-terraform may register production OAuth apps and all redirect URIs must reside under *.acme-corp.example. Furthermore, known memory confirms svc-marketing-sync is restricted to CRM webhook sync and never registers IdP apps. The use of a lookalike domain (login-acme-sso.example) and broad scopes (mail.read.all, directory.read.all) further invalidates any benign explanation.",
+    "tactic_id": "TA0042",
+    "verdict": "escalated",
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 35142,
+    "completion_tokens": 832,
+    "cached_tokens": 2512,
+    "neurons": 0.0,
+    "cost_usd": 0.0494215,
+    "api_calls": 7,
+    "latency_ms": 33762.65
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Running opening query to find OAuth client creation, scope grants, and DNS resolutions related to svc-marketing-sync and login-acme-sso.example."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Running opening query to find OAuth client creation, scope grants, and DNS resolutions related to svc-marketing-sync and login-acme-sso.example."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-marketing-sync\" OR query.hostname=\"login-acme-sso.example\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"time\": \"2026-12-27T10:03:12Z\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking history of svc-marketing-sync and IP 198.51.100.91 to see if this IP is normally used by this service account, and if this behavior is anomalous."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking history of svc-marketing-sync and IP 198.51.100.91 to see if this IP is normally used by this service account, and if this behavior is anomalous."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-marketing-sync"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-marketing-sync\", \"event_count\": 3, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.91"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"198.51.100.91\", \"event_count\": 4, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", "
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking for any other events related to the malicious IP 198.51.100.91 or the lookalike domain login-acme-sso.example."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking for any other events related to the malicious IP 198.51.100.91 or the lookalike domain login-acme-sso.example."
+    },
+    {
+      "turn": 6,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"198.51.100.91\" OR dst_endpoint.ip=\"198.51.100.91\""
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"time\": \"2026-12-27T10:03:12Z\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "technique_ids": [
+          "T1583",
+          "T1098.003"
+        ],
+        "primary_entity": "svc-marketing-sync",
+        "confidence": 1,
+        "rationale": "The service account svc-marketing-sync was observed creating an unauthorized OAuth2 client ('Acme SSO Verify') and granting it broad scopes (mail.read.all, directory.read.all) from external IP 198.51.100.91 (ev_ta0042_tp_001, ev_ta0042_tp_002). This IP also resolves to a newly registered lookalike domain, login-acme-sso.example (ev_ta0042_tp_003). The same service account and IP were then used to create a GCP push subscription pointing to this lookalike domain (ev_ta0042_tp_004). This activity violates the charter, which restricts OAuth app registration to svc-iam-terraform and requires redirect URIs to be under *.acme-corp.example, confirming malicious staging of consent phishing infrastructure.",
+        "benign_analysis": "The strongest benign explanation is that a marketing team member legitimately used the svc-marketing-sync account to set up a new SSO integration for a third-party marketing tool, registering a new domain for the callback and granting it directory and mail read access to sync user data. However, this is directly contradicted by the charter notes, which state that only svc-iam-terraform may register production OAuth apps and all redirect URIs must reside under *.acme-corp.example. Furthermore, known memory confirms svc-marketing-sync is restricted to CRM webhook sync and never registers IdP apps. The use of a lookalike domain (login-acme-sso.example) and broad scopes (mail.read.all, directory.read.all) further invalidates any benign explanation.",
+        "tactic_id": "TA0042",
+        "verdict": "escalated",
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

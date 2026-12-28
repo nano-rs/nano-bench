@@ -1,0 +1,98 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ec9ef16a2f5b0db1",
+  "timestamp_utc": "2026-12-28T11:59:00.981205+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.86,
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1110.003",
+      "T1078",
+      "T1564.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "benign_analysis": "The user is a senior finance executive; occasional travel could trigger MFA prompts from remote locations. However, the baseline shows virtually zero historical occurrences (prevalence 0.0%) and a 6.82 sigma spike. The 11 consecutive push denials followed by a single approval from an IP associated with a residential proxy (198.51.100.77) and labeled as \"impossible-travel\" is atypical for legitimate remote access. The subsequent enrollment of a new TOTP factor and creation of an Outlook inbox rule that hides invoices or wire transfers are consistent with credential takeover and data exfiltration preparation, not routine executive activity.",
+    "rationale": "Observed 12 MFA-related events (11 denials, 1 approval) from a novel, high‑risk IP within 9 minutes of a corporate login, yielding a z‑score of 6.82 over a 90‑day baseline. The same session enrolled a new authenticator and added a suspicious inbox rule. Peer group prevalence is 0 % and no suppressions exist, indicating this behavior is anomalous and aligns with credential‑access and defense‑evasion techniques. Immediate analyst triage is required."
+  },
+  "scores": {
+    "overall": 0.923,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0196,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3478,
+    "completion_tokens": 522,
+    "cached_tokens": 0,
+    "neurons": 146.25390625,
+    "cost_usd": 0.00160879,
+    "api_calls": 1,
+    "latency_ms": 7193.81
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.86,
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1110.003",
+          "T1078",
+          "T1564.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "benign_analysis": "The user is a senior finance executive; occasional travel could trigger MFA prompts from remote locations. However, the baseline shows virtually zero historical occurrences (prevalence 0.0%) and a 6.82 sigma spike. The 11 consecutive push denials followed by a single approval from an IP associated with a residential proxy (198.51.100.77) and labeled as \"impossible-travel\" is atypical for legitimate remote access. The subsequent enrollment of a new TOTP factor and creation of an Outlook inbox rule that hides invoices or wire transfers are consistent with credential takeover and data exfiltration preparation, not routine executive activity.",
+        "rationale": "Observed 12 MFA-related events (11 denials, 1 approval) from a novel, high‑risk IP within 9 minutes of a corporate login, yielding a z‑score of 6.82 over a 90‑day baseline. The same session enrolled a new authenticator and added a suspicious inbox rule. Peer group prevalence is 0 % and no suppressions exist, indicating this behavior is anomalous and aligns with credential‑access and defense‑evasion techniques. Immediate analyst triage is required."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

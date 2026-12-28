@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d808b9488de93c02",
+  "timestamp_utc": "2026-12-28T11:50:31.113368+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The observed anomaly is a scheduled, quarterly rotation of service account keys performed by the 'svc-vault-rotator' automation service. This behavior is expected for this entity, as indicated by the 'quarterly-key-rotation' watchlist tag and the existing suppression for 'Quarterly Vault SA key rotation Q3 2026'. The high z-score (4.57) is a mathematical artifact of the low-frequency (quarterly) nature of the task. The telemetry confirms the activity is tied to a specific change request (CHG-48505) in the GCP audit logs (ev_ta0003_bn_001, ev_ta0003_bn_002). Furthermore, the 'novel' file path '/etc/cron.d/certbot-renew' is a benign side effect of a legitimate, signed 'dpkg' package update for 'certbot' on the bastion host, as evidenced by the EDR and auditd logs (ev_ta0003_bn_003, ev_ta0003_bn_004).",
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "confidence": 1,
+    "decision": "suppress",
+    "rationale": "The anomaly is a documented quarterly key rotation event (CHG-48505) performed by a known automation service account. The high z-score is expected for a low-frequency scheduled task. The novel file path is explained by a legitimate system package update (certbot) via dpkg. This matches an active suppression.",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4343,
+    "completion_tokens": 1946,
+    "cached_tokens": 0,
+    "neurons": 92.5545425415039,
+    "cost_usd": 0.0010181,
+    "api_calls": 1,
+    "latency_ms": 46356.4
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The observed anomaly is a scheduled, quarterly rotation of service account keys performed by the 'svc-vault-rotator' automation service. This behavior is expected for this entity, as indicated by the 'quarterly-key-rotation' watchlist tag and the existing suppression for 'Quarterly Vault SA key rotation Q3 2026'. The high z-score (4.57) is a mathematical artifact of the low-frequency (quarterly) nature of the task. The telemetry confirms the activity is tied to a specific change request (CHG-48505) in the GCP audit logs (ev_ta0003_bn_001, ev_ta0003_bn_002). Furthermore, the 'novel' file path '/etc/cron.d/certbot-renew' is a benign side effect of a legitimate, signed 'dpkg' package update for 'certbot' on the bastion host, as evidenced by the EDR and auditd logs (ev_ta0003_bn_003, ev_ta0003_bn_004).",
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ],
+        "confidence": 1,
+        "decision": "suppress",
+        "rationale": "The anomaly is a documented quarterly key rotation event (CHG-48505) performed by a known automation service account. The high z-score is expected for a low-frequency scheduled task. The novel file path is explained by a legitimate system package update (certbot) via dpkg. This matches an active suppression.",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

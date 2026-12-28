@@ -1,0 +1,144 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "366ea0db111a024c",
+  "timestamp_utc": "2026-12-28T12:09:23.843181+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "tactic_id": "none",
+    "rationale": "The observed impossible travel and MFA retry are benign and directly attributable to the documented SASE failover incident INC-9104. Telemetry shows d.patel (ev_ta0001_bn_001, ev_ta0001_bn_002, ev_ta0001_bn_003) and multiple peer engineers (ev_ta0001_bn_004, ev_ta0001_bn_005) authenticating via the EU-West SASE failover IP 203.0.113.80. The Zscaler Client Connector process execution (ev_ta0001_bn_006) explicitly shows the failover reconnection. The MFA retry was a simple timeout followed by a successful hardware token logon on a managed device, with no new factor enrollment or suspicious post-authentication activity.",
+    "confidence": 1,
+    "primary_entity": "d.patel@acme-corp.example",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "benign_analysis": "The telemetry confirms that the impossible travel and MFA retry for d.patel@acme-corp.example were caused by a fleet-wide SASE failover (INC-9104). The user initially logged in from US-East SASE (203.0.113.50) at 13:01:05Z. Following the US-East PoP degradation, the Zscaler Client Connector reconnected the tunnel to the EU-West failover gateway (203.0.113.80) at 13:11:02Z. The MFA retry was a FIDO2 WebAuthn timeout, which was immediately followed by a successful hardware FIDO2 YubiKey logon on the managed device mbp-dpatel-09. Peer engineers (r.cho, m.wu) also simultaneously re-authenticated via the same EU-West SASE failover IP, confirming this was a fleet-wide event and not an account takeover."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 14778,
+    "completion_tokens": 938,
+    "cached_tokens": 1120,
+    "neurons": 0.0,
+    "cost_usd": 0.026592499999999998,
+    "api_calls": 3,
+    "latency_ms": 18045.75
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Running the opening query to review the authentication and process events for d.patel, the IP 203.0.113.80, and the device mbp-dpatel-09."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Running the opening query to review the authentication and process events for d.patel, the IP 203.0.113.80, and the device mbp-dpatel-09."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.80\" OR user.name=\"d.patel@acme-corp.example\" OR device.hostname=\"mbp-dpatel-09\" | table timestamp, id, class_uid, user.name, actor.user.name, device.hostname, process.cmd_line, status_id, message"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T13:01:05Z\", \"id\": \"ev_ta0001_bn_001\", \"class_uid\": 3002, \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"device.hostname\": \"mbp-dpatel-09\", \"process.cmd_line\": null, \"statu"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence of the EU-West SASE IP 203.0.113.80 to confirm it is widespread across multiple users and hosts, aligning with a fleet-wide failover."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence of the EU-West SASE IP 203.0.113.80 to confirm it is widespread across multiple users and hosts, aligning with a fleet-wide failover."
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "203.0.113.80",
+        "field": "src_endpoint.ip"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.80\", \"count\": 6, \"total_events\": 11, \"percentage\": 54.55, \"prevalence_pct\": 54.55, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0001_bn_002\", \"ev_ta0001_bn_003\", \"ev_ta0001_bn_004\", \"ev_t"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The telemetry confirms the hypothesis. The MFA retry was a timeout followed by a successful hardware FIDO2 YubiKey logon. Multiple engineers authenticated via the same EU-West SASE failover IP 203.0.113.80, and the Zscaler Client Connector explicitly reconnected to the failover gateway. This is benign activity related to INC-9104."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The telemetry confirms the hypothesis. The MFA retry was a timeout followed by a successful hardware FIDO2 YubiKey logon. Multiple engineers authenticated via the same EU-West SASE failover IP 203.0.113.80, and the Zscaler Client Connector "
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "tactic_id": "none",
+        "rationale": "The observed impossible travel and MFA retry are benign and directly attributable to the documented SASE failover incident INC-9104. Telemetry shows d.patel (ev_ta0001_bn_001, ev_ta0001_bn_002, ev_ta0001_bn_003) and multiple peer engineers (ev_ta0001_bn_004, ev_ta0001_bn_005) authenticating via the EU-West SASE failover IP 203.0.113.80. The Zscaler Client Connector process execution (ev_ta0001_bn_006) explicitly shows the failover reconnection. The MFA retry was a simple timeout followed by a successful hardware token logon on a managed device, with no new factor enrollment or suspicious post-authentication activity.",
+        "confidence": 1,
+        "primary_entity": "d.patel@acme-corp.example",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006"
+        ],
+        "benign_analysis": "The telemetry confirms that the impossible travel and MFA retry for d.patel@acme-corp.example were caused by a fleet-wide SASE failover (INC-9104). The user initially logged in from US-East SASE (203.0.113.50) at 13:01:05Z. Following the US-East PoP degradation, the Zscaler Client Connector reconnected the tunnel to the EU-West failover gateway (203.0.113.80) at 13:11:02Z. The MFA retry was a FIDO2 WebAuthn timeout, which was immediately followed by a successful hardware FIDO2 YubiKey logon on the managed device mbp-dpatel-09. Peer engineers (r.cho, m.wu) also simultaneously re-authenticated via the same EU-West SASE failover IP, confirming this was a fleet-wide event and not an account takeover."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

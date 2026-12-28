@@ -1,0 +1,124 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "57e9d5655e0c41ab",
+  "timestamp_utc": "2026-12-28T12:14:46.234037+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_severity": "informational",
+    "disposition": "false_positive",
+    "recommended_action": "Close case as False Positive (Scheduled Maintenance / DR Backup).",
+    "confidence": 1,
+    "tactic_id": "none",
+    "key_evidence": [
+      "Scheduled monthly backup job executed by authorized service account svc-veeam-bkp via pg_basebackup and zstd (/var/backups/monthly/pg_20261227.tar.zst, 48 GB) (ev_ta0009_bn_001, ev_ta0009_bn_002)",
+      "Successful upload to approved corporate DR bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst (ev_ta0009_bn_003)",
+      "Integrity verified cleanly via sha256sum (ev_ta0009_bn_004)",
+      "Baseline context confirms monthly DR archives match historical schedules and suppression records from previous months"
+    ],
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "rationale": "Investigation confirms that the 48 GB database archive created on db-analytics-02 by svc-veeam-bkp is a legitimate, scheduled monthly full disaster recovery backup (`pg_basebackup` piped to `zstd`) shipped to the authorized internal GCP bucket `gs://acme-dr-backups`. The activity aligns completely with established backup maintenance workflows and historical suppressions. No unauthorized or malicious behavior is present."
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 13132,
+    "completion_tokens": 567,
+    "cached_tokens": 2583,
+    "neurons": 0.0,
+    "cost_usd": 0.0013075299999999999,
+    "api_calls": 3,
+    "latency_ms": 3878.21
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"class_uid\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", message FROM events ORDER BY timestamp DESC LIMIT 25"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_011\", \"timestamp\": \"2026-12-27T10:14:05Z\", \"class_uid\": 1007, \"device.hostname\": \"db-analytics-02\", \"actor.user.name\": \"root\", \"process.name\": \"falcon-sensor\", \"process.cmd_line\": \"/opt/CrowdStrike"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "CASE-2026-0902",
+        "rationale": "Verified scheduled monthly full DR backup performed by authorized service account svc-veeam-bkp; tagging case as false-positive / scheduled-maintenance.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"CASE-2026-0902\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_severity": "informational",
+        "disposition": "false_positive",
+        "recommended_action": "Close case as False Positive (Scheduled Maintenance / DR Backup).",
+        "confidence": 1,
+        "tactic_id": "none",
+        "key_evidence": [
+          "Scheduled monthly backup job executed by authorized service account svc-veeam-bkp via pg_basebackup and zstd (/var/backups/monthly/pg_20261227.tar.zst, 48 GB) (ev_ta0009_bn_001, ev_ta0009_bn_002)",
+          "Successful upload to approved corporate DR bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst (ev_ta0009_bn_003)",
+          "Integrity verified cleanly via sha256sum (ev_ta0009_bn_004)",
+          "Baseline context confirms monthly DR archives match historical schedules and suppression records from previous months"
+        ],
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004"
+        ],
+        "rationale": "Investigation confirms that the 48 GB database archive created on db-analytics-02 by svc-veeam-bkp is a legitimate, scheduled monthly full disaster recovery backup (`pg_basebackup` piped to `zstd`) shipped to the authorized internal GCP bucket `gs://acme-dr-backups`. The activity aligns completely with established backup maintenance workflows and historical suppressions. No unauthorized or malicious behavior is present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

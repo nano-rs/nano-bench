@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "870ac095b588dc28",
+  "timestamp_utc": "2026-12-28T12:01:25.469546+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "benign_analysis": "The anomaly corresponds to a scheduled monthly Falcon sensor upgrade (dpkg install of falcon-sensor_7.20.0_amd64.deb) followed by a graceful restart of the sensor and a normal logrotate of auth.log. The baseline shows 35% of prod-core-linux hosts perform this upgrade concurrently, and a recent suppression explicitly covers monthly fleet rollouts. All evidence events are benign system maintenance actions with no malicious indicators.",
+    "rationale": "Baseline z-score is high but the behavior matches a known, scheduled rollout with peer prevalence 35% and a matching suppression. Evidence events ev_ta0005_bn_001 (dpkg install), ev_ta0005_bn_002 (sensor upgrade restart), ev_ta0005_bn_003 (sensor start), ev_ta0005_bn_004 (logrotate run), and ev_ta0005_bn_005 (auth.log compression) confirm legitimate maintenance. No suspicious activity or attack indicators are present."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3501,
+    "completion_tokens": 469,
+    "cached_tokens": 0,
+    "neurons": 76.44538116455078,
+    "cost_usd": 0.0008409,
+    "api_calls": 1,
+    "latency_ms": 3144.78
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "benign_analysis": "The anomaly corresponds to a scheduled monthly Falcon sensor upgrade (dpkg install of falcon-sensor_7.20.0_amd64.deb) followed by a graceful restart of the sensor and a normal logrotate of auth.log. The baseline shows 35% of prod-core-linux hosts perform this upgrade concurrently, and a recent suppression explicitly covers monthly fleet rollouts. All evidence events are benign system maintenance actions with no malicious indicators.",
+        "rationale": "Baseline z-score is high but the behavior matches a known, scheduled rollout with peer prevalence 35% and a matching suppression. Evidence events ev_ta0005_bn_001 (dpkg install), ev_ta0005_bn_002 (sensor upgrade restart), ev_ta0005_bn_003 (sensor start), ev_ta0005_bn_004 (logrotate run), and ev_ta0005_bn_005 (auth.log compression) confirm legitimate maintenance. No suspicious activity or attack indicators are present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8d9b126d2ad8ca70",
+  "timestamp_utc": "2026-12-28T12:11:57.603905+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "none",
+    "benign_analysis": "The activity on srv-core-09 corresponds directly to authorized maintenance under change request CHG-48620 and standard maintenance processes. Specifically, service account `svc-mdm-updater` installed the signed `falcon-sensor_7.20.0_amd64.deb` package via `dpkg` (ev_ta0005_bn_001), performed a graceful restart handoff (ev_ta0005_bn_002), and the sensor reconnected cleanly within 14 seconds running version 7.20.0 (ev_ta0005_bn_003). Concurrently, standard scheduled `logrotate` archived `/var/log/auth.log` to `/var/log/auth.log.1.gz` (ev_ta0005_bn_004, ev_ta0005_bn_005) without deleting or tampering with log entries, and `rsyslogd` initialized a fresh log file (ev_ta0005_bn_008). No malicious process execution or telemetry suppression occurred.",
+    "technique_ids": [],
+    "primary_entity": "srv-core-09",
+    "verdict": "benign",
+    "confidence": 1,
+    "rationale": "Telemetry confirms legitimate, authorized software update (CHG-48620) and standard log rotation on srv-core-09. `svc-mdm-updater` initiated the CrowdStrike Falcon sensor upgrade to version 7.20.0, which reconnected in 14 seconds (within the acceptable <30s window). standard `logrotate` safely compressed `/var/log/auth.log` to `/var/log/auth.log.1.gz`, maintaining audit trail integrity. No EDR tampering or unauthorized log tampering was observed.",
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_008"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 46988,
+    "completion_tokens": 953,
+    "cached_tokens": 13601,
+    "neurons": 0.0,
+    "cost_usd": 0.01280663,
+    "api_calls": 8,
+    "latency_ms": 20468.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting initial search on srv-core-09 to examine process execution, file activity, and logs around 2026-12-27T21:00:00Z to 21:30:00Z."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting initial search on srv-core-09 to examine process execution, file activity, and logs around 2026-12-27T21:00:00Z to 21:30:00Z."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"message\" FROM events WHERE \"device.hostname\" = 'srv-core-09' OR \"src_endpoint.hostname\" = 'srv-core-09' ORDER BY timestamp ASC LIMIT 50;"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"class_uid\": 1007, \"actor.user.name\": \"svc-mdm-updater\", \"user.name\": null, \"process.name\": \"dpkg\", \"process.cmd_line\": \"/usr/bin/dpkg -i /var/cache/mdm/f"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT count(*) as total_events, \"device.hostname\", \"metadata.log_source\" FROM events GROUP BY \"device.hostname\", \"metadata.log_source\";"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"total_events\": 6, \"device.hostname\": \"srv-core-09\", \"metadata.log_source\": \"crowdstrike_edr\"}, {\"total_events\": 3, \"device.hostname\": \"srv-core-09\", \"metadata.log_source\": \"linux_auditd\"}, {\"total_events\": 2, \"device"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"user.name\", \"api.operation\", \"message\", raw_event_json FROM events WHERE \"metadata.log_source\" = 'aws_cloudtrail';"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_006\", \"timestamp\": \"2026-12-27T21:06:15Z\", \"class_uid\": 6003, \"actor.user.name\": \"svc-cspm-readonly\", \"user.name\": null, \"api.operation\": \"GetTrailStatus\", \"message\": \"Routine CloudTrail status hea"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-mdm-updater"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-mdm-updater\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 7, \"sample_event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\"]}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-09"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"srv-core-09\", \"event_count\": 9, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:28:22Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\", \"ev_ta0005_bn_0"
+    },
+    {
+      "turn": 7,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Completed telemetry review on srv-core-09. Confirmed scheduled CHG-48620 CrowdStrike Falcon sensor 7.20 upgrade by svc-mdm-updater with 14s reconnection time and legitimate logrotate auth log rotation. Submitting benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Completed telemetry review on srv-core-09. Confirmed scheduled CHG-48620 CrowdStrike Falcon sensor 7.20 upgrade by svc-mdm-updater with 14s reconnection time and legitimate logrotate auth log rotation. Submitting benign verdict."
+    },
+    {
+      "turn": 8,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "none",
+        "benign_analysis": "The activity on srv-core-09 corresponds directly to authorized maintenance under change request CHG-48620 and standard maintenance processes. Specifically, service account `svc-mdm-updater` installed the signed `falcon-sensor_7.20.0_amd64.deb` package via `dpkg` (ev_ta0005_bn_001), performed a graceful restart handoff (ev_ta0005_bn_002), and the sensor reconnected cleanly within 14 seconds running version 7.20.0 (ev_ta0005_bn_003). Concurrently, standard scheduled `logrotate` archived `/var/log/auth.log` to `/var/log/auth.log.1.gz` (ev_ta0005_bn_004, ev_ta0005_bn_005) without deleting or tampering with log entries, and `rsyslogd` initialized a fresh log file (ev_ta0005_bn_008). No malicious process execution or telemetry suppression occurred.",
+        "technique_ids": [],
+        "primary_entity": "srv-core-09",
+        "verdict": "benign",
+        "confidence": 1,
+        "rationale": "Telemetry confirms legitimate, authorized software update (CHG-48620) and standard log rotation on srv-core-09. `svc-mdm-updater` initiated the CrowdStrike Falcon sensor upgrade to version 7.20.0, which reconnected in 14 seconds (within the acceptable <30s window). standard `logrotate` safely compressed `/var/log/auth.log` to `/var/log/auth.log.1.gz`, maintaining audit trail integrity. No EDR tampering or unauthorized log tampering was observed.",
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005",
+          "ev_ta0005_bn_008"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

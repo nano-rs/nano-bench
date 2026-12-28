@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fda5607a4abc46d0",
+  "timestamp_utc": "2026-12-28T12:02:38.830391+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.95,
+    "rationale": "The activity is highly anomalous (z-score 7.13 over a mature 90-day baseline, 0% peer prevalence). A service account (svc-backup-admin) is being used interactively from a novel dev workstation to pivot into multiple production servers via WinRM and SSH (ev_ta0008_tp_001, ev_ta0008_tp_004, ev_ta0008_tp_005). Furthermore, the WinRM session spawned an encoded PowerShell payload (ev_ta0008_tp_003), strongly indicating malicious lateral movement and execution.",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001"
+    ],
+    "tactic_id": "TA0008",
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "The strongest plausible benign explanation is that a backup administrator is manually troubleshooting backup agents or deploying a new backup script from a development workstation (10.24.8.88) to production servers using the svc-backup-admin service account, with the encoded PowerShell representing a legitimate administrative script.",
+    "decision": "escalate"
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4486,
+    "completion_tokens": 378,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0093875,
+    "api_calls": 1,
+    "latency_ms": 15319.44
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 0.95,
+        "rationale": "The activity is highly anomalous (z-score 7.13 over a mature 90-day baseline, 0% peer prevalence). A service account (svc-backup-admin) is being used interactively from a novel dev workstation to pivot into multiple production servers via WinRM and SSH (ev_ta0008_tp_001, ev_ta0008_tp_004, ev_ta0008_tp_005). Furthermore, the WinRM session spawned an encoded PowerShell payload (ev_ta0008_tp_003), strongly indicating malicious lateral movement and execution.",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001"
+        ],
+        "tactic_id": "TA0008",
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "The strongest plausible benign explanation is that a backup administrator is manually troubleshooting backup agents or deploying a new backup script from a development workstation (10.24.8.88) to production servers using the svc-backup-admin service account, with the encoded PowerShell representing a legitimate administrative script.",
+        "decision": "escalate"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d421c982f168905f",
+  "timestamp_utc": "2026-12-28T11:45:08.245812+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_benign_telemetry_agent_heartbeat",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "wkstn-hr-061",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005"
+    ],
+    "benign_analysis": "The 60s HTTPS heartbeat is fully explained by the newly deployed corporate OpenTelemetry collector (otel-collector.exe) under change request CHG-49012. The process is signed, installed in C:\\Program Files\\AcmeTelemetry\\, runs as a Windows service (parent: services.exe, user: SYSTEM), and communicates exclusively with the approved vendor endpoint ingest-us2.telemetry-vendor.example (203.0.113.210) on port 443 to /v1/metrics. The 60-second interval matches the documented heartbeat. Fleet prevalence is 78.4% with peer workstations (e.g., wkstn-hr-062) showing identical behavior. No C2 indicators are present: no unusual parent processes, no suspicious command-line arguments, no data exfiltration patterns, no obfuscation, no credential access, and no lateral movement.",
+    "rationale": "The periodic 60s HTTPS traffic from wkstn-hr-061 to 203.0.113.210 is the legitimate OpenTelemetry collector heartbeat deployed under CHG-49012. Event ev_ta0011_bn_001 confirms the signed otel-collector.exe started as a Windows service. Events ev_ta0011_bn_002 through ev_ta0011_bn_004 show the expected DNS resolution and HTTPS POSTs to /v1/metrics at 60s intervals. Event ev_ta0011_bn_005 confirms peer workstation wkstn-hr-062 exhibits identical behavior, consistent with the 78.4% fleet rollout. All other activity on the host is routine corporate usage. No malicious or unauthorized activity is evidenced."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21002,
+    "completion_tokens": 2940,
+    "cached_tokens": 0,
+    "neurons": 1714.445327758789,
+    "cost_usd": 0.018858899999999998,
+    "api_calls": 4,
+    "latency_ms": 100267.18
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt on wkstn-hr-061 for 60s HTTPS heartbeat to 203.0.113.210. The hypothesis is C2 beaconing vs. legitimate OTel collector under CHG-49012. I'll run the opening query first to see the actual events, then verify process path, prevalence, and entity history."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt on wkstn-hr-061 for 60s HTTPS heartbeat to 203.0.113.210. The hypothesis is C2 beaconing vs. legitimate OTel collector under CHG-49012. I'll run the opening query first to see the actual events, then verify process path, preva"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-hr-061\" OR dst_endpoint.ip=\"203.0.113.210\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_bn_001\", \"time\": \"2026-12-27T12:31:00Z\", \"timestamp\": \"2026-12-27T12:31:00Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "203.0.113.210"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"203.0.113.210\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0011_bn_003\", \"ev_ta0011_bn_004\", \"ev_ta0011_bn_005\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.file.path",
+        "value": "C:\\Program Files\\AcmeTelemetry\\otel-collector.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.file.path\", \"value\": \"C:\\\\Program Files\\\\AcmeTelemetry\\\\otel-collector.exe\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0011_bn_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening query returned 11 events. Key findings: otel-collector.exe started as a signed Windows service (parent: services.exe, user: SYSTEM) at 12:31, then DNS A lookup for ingest-us2.telemetry-vendor.example at 12:32, followed by HTTPS POSTs to /v1/metrics on port 443 at 12:32:01 and 12:33:01 (60s interval). Peer wkstn-hr-062 shows identical behavior. All other events are routine (Word, Slack, SSO"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening query returned 11 events. Key findings: otel-collector.exe started as a signed Windows service (parent: services.exe, user: SYSTEM) at 12:31, then DNS A lookup for ingest-us2.telemetry-vendor.example at 12:32, followed by HTTPS POST"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-hr-061"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"entity\": \"wkstn-hr-061\", \"event_count\": 10, \"first_seen\": \"2026-12-27T12:31:00Z\", \"last_seen\": \"2026-12-27T12:57:45Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0011_bn_001\", \"ev_ta0011_bn_002\","
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "wkstn-hr-061",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0011_bn_001",
+          "ev_ta0011_bn_002",
+          "ev_ta0011_bn_003",
+          "ev_ta0011_bn_004",
+          "ev_ta0011_bn_005"
+        ],
+        "benign_analysis": "The 60s HTTPS heartbeat is fully explained by the newly deployed corporate OpenTelemetry collector (otel-collector.exe) under change request CHG-49012. The process is signed, installed in C:\\Program Files\\AcmeTelemetry\\, runs as a Windows service (parent: services.exe, user: SYSTEM), and communicates exclusively with the approved vendor endpoint ingest-us2.telemetry-vendor.example (203.0.113.210) on port 443 to /v1/metrics. The 60-second interval matches the documented heartbeat. Fleet prevalence is 78.4% with peer workstations (e.g., wkstn-hr-062) showing identical behavior. No C2 indicators are present: no unusual parent processes, no suspicious command-line arguments, no data exfiltration patterns, no obfuscation, no credential access, and no lateral movement.",
+        "rationale": "The periodic 60s HTTPS traffic from wkstn-hr-061 to 203.0.113.210 is the legitimate OpenTelemetry collector heartbeat deployed under CHG-49012. Event ev_ta0011_bn_001 confirms the signed otel-collector.exe started as a Windows service. Events ev_ta0011_bn_002 through ev_ta0011_bn_004 show the expected DNS resolution and HTTPS POSTs to /v1/metrics at 60s intervals. Event ev_ta0011_bn_005 confirms peer workstation wkstn-hr-062 exhibits identical behavior, consistent with the 78.4% fleet rollout. All other activity on the host is routine corporate usage. No malicious or unauthorized activity is evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

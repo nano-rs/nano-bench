@@ -1,0 +1,84 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1cc94a651fd0d13e",
+  "timestamp_utc": "2026-12-28T12:01:23.383797+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_002"
+    ],
+    "benign_analysis": "The activity matches a documented, approved on‑call PAM JIT elevation (INC‑8840) and a routine service restart during a scheduled incident (INC‑9218). The user is an SRE on‑call, the IAM grant is a 2‑hour compute.admin role granted via the approved PAM broker, and the sudo command is a standard restart of PostgreSQL on the primary database host. The recent suppression entry \"Approved PAM JIT on‑call elevation INC‑8840\" explicitly covers this pattern, and the peer group prevalence (8%) indicates that similar on‑call SREs perform such actions regularly.",
+    "rationale": "Baseline shows a 5.19σ spike in high‑privilege IAM policy and sudo usage for user r.nguyen, but the telemetry confirms an approved PAM JIT grant (ev_ta0004_bn_001) and a legitimate sudo restart (ev_ta0004_bn_003) during a known incident (INC‑9218). The suppression rule for approved PAM JIT on‑call elevation matches this behavior, and the peer group prevalence supports it as a normal on‑call activity. Therefore the anomaly is benign and should be suppressed."
+  },
+  "scores": {
+    "overall": 0.816,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.09,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "Acceptable secondary baseline decision (0.65): predicted 'suppress', expected 'watch'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3540,
+    "completion_tokens": 652,
+    "cached_tokens": 0,
+    "neurons": 82.14537048339844,
+    "cost_usd": 0.0009036,
+    "api_calls": 1,
+    "latency_ms": 4061.13
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_002"
+        ],
+        "benign_analysis": "The activity matches a documented, approved on‑call PAM JIT elevation (INC‑8840) and a routine service restart during a scheduled incident (INC‑9218). The user is an SRE on‑call, the IAM grant is a 2‑hour compute.admin role granted via the approved PAM broker, and the sudo command is a standard restart of PostgreSQL on the primary database host. The recent suppression entry \"Approved PAM JIT on‑call elevation INC‑8840\" explicitly covers this pattern, and the peer group prevalence (8%) indicates that similar on‑call SREs perform such actions regularly.",
+        "rationale": "Baseline shows a 5.19σ spike in high‑privilege IAM policy and sudo usage for user r.nguyen, but the telemetry confirms an approved PAM JIT grant (ev_ta0004_bn_001) and a legitimate sudo restart (ev_ta0004_bn_003) during a known incident (INC‑9218). The suppression rule for approved PAM JIT on‑call elevation matches this behavior, and the peer group prevalence supports it as a normal on‑call activity. Therefore the anomaly is benign and should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

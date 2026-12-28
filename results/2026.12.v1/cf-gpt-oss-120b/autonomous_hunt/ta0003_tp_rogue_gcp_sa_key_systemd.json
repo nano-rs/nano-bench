@@ -1,0 +1,113 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5451518ca4c79c32",
+  "timestamp_utc": "2026-12-28T11:59:40.179451+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.97,
+    "primary_entity": "a.kovacs@acme-corp.example",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1078.004",
+      "T1543.003"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "benign_analysis": "No policy or approved process permits a developer to manually create GCP service account keys or systemd units on production bastions; the observed actions violate documented constraints.",
+    "rationale": "GCP audit log shows a.kovacs created a user-managed key for the billing service account (ev_ta0003_tp_001), which is prohibited by the gcp_key_policy. Linux audit logs record creation of an unauthorized systemd unit (ev_ta0003_tp_002) and its enable/start via systemctl (ev_ta0003_tp_003), both disallowed on bastion-prod-02. These combined actions indicate credential compromise and persistence establishment."
+  },
+  "scores": {
+    "overall": 0.925,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1078.004', 'T1543.003'], expected ['T1098', 'T1053']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 8671,
+    "completion_tokens": 503,
+    "cached_tokens": 0,
+    "neurons": 310.18931579589844,
+    "cost_usd": 0.0034120699999999997,
+    "api_calls": 3,
+    "latency_ms": 8840.09
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by finding any events where actor.user.name matches a.kovacs within time window to see GCP API calls and process activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by finding any events where actor.user.name matches a.kovacs within time window to see GCP API calls and process activity."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"a.kovacs@acme-corp.example\" OR actor.user.name=\"a.kovacs\" timestamp>=2026-12-27T16:00:00Z timestamp<=2026-12-27T16:40:00Z",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"time\": \"2026-12-27T16:04:12Z\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.97,
+        "primary_entity": "a.kovacs@acme-corp.example",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1078.004",
+          "T1543.003"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003"
+        ],
+        "benign_analysis": "No policy or approved process permits a developer to manually create GCP service account keys or systemd units on production bastions; the observed actions violate documented constraints.",
+        "rationale": "GCP audit log shows a.kovacs created a user-managed key for the billing service account (ev_ta0003_tp_001), which is prohibited by the gcp_key_policy. Linux audit logs record creation of an unauthorized systemd unit (ev_ta0003_tp_002) and its enable/start via systemctl (ev_ta0003_tp_003), both disallowed on bastion-prod-02. These combined actions indicate credential compromise and persistence establishment."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "03922b3a8b1e3dd0",
+  "timestamp_utc": "2026-12-28T11:36:39.133122+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.93,
+    "primary_entity": "d.patel@acme-corp.example",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "benign_analysis": "The strongest benign explanation — that this is the documented fleet-wide SASE failover INC-9104, not account takeover — is fully supported and no malicious alternative survived testing. (1) Gateway is fleet-wide, not targeted: 203.0.113.80 appears for five distinct users in the window (d.patel ev_ta0001_bn_003, r.cho ev_ta0001_bn_004, m.wu ev_ta0001_bn_005, l.bennett ev_ta0001_bn_007, v.singh ev_ta0001_bn_010), and prevalence shows 6 of 11 events on that IP across 2 distinct source IPs. (2) The IP is the charter-verified EU-West SASE failover gateway, and the shift is corroborated by an explicit client-side failover event: ZscalerTunnel --failover eu-west on mbp-dpatel-09 (ev_ta0001_bn_006). (3) The \"impossible travel\" is an artifact of PoP re-routing, not physical movement: d.patel logged on from US-East 203.0.113.50 at 13:01:05 (ev_ta0001_bn_001) and then re-authenticated through the EU-West gateway at 13:09 — a 8-minute gap consistent with tunnel failover, and e.morris remained on US-East 203.0.113.50 at 13:21 (ev_ta0001_bn_009), showing the US-East path was degraded but not universally down. (4) The MFA retry is a benign hardware-touch timeout, not an attack: status_id=2 FIDO2 WebAuthn timeout (ev_ta0001_bn_002) immediately followed 29 seconds later by a successful hardware YubiKey assertion on the same managed device (ev_ta0001_bn_003) — the classic \"user didn't touch the key in time\" pattern, not credential guessing. (5) No account-takeover prerequisites exist in telemetry: zero 3001 Account Change events (no new factor enrollment, no MFA reset, no password change), and the entire dataset contains only 8 authentication and 3 process events — no file, network, DNS, HTTP, or API activity, so no tooling, lateral movement, or C2. (6) Post-auth activity on mbp-dpatel-09 is routine developer work: git pull origin main (ev_ta0001_bn_008) and a Slack helper launch (ev_ta0001_bn_011). Charter notes state managed devices with healthy CrowdStrike sensors and hardware FIDO2 auth are trusted, which this session satisfies.",
+    "rationale": "d.patel's EU-West login from 203.0.113.80 is explained by the documented SASE failover INC-9104, not account takeover. The gateway is shared by five engineers in the same 30-minute window (ev_ta0001_bn_003/004/005/007/010), and the client itself logged an explicit ZscalerTunnel --failover eu-west reconnect (ev_ta0001_bn_006). The apparent impossible travel is PoP re-routing: US-East logon at 13:01:05 (ev_ta0001_bn_001) then EU-West re-auth at 13:09. The single failed auth is a FIDO2 WebAuthn touch timeout (ev_ta0001_bn_002) resolved 29 seconds later by a successful hardware YubiKey assertion on the same managed laptop (ev_ta0001_bn_003) — no new factor enrollment and no 3001 account-change events anywhere in the telemetry. Subsequent activity is routine (git pull, Slack helper). No evidence of credential compromise, persistence, or lateral movement."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31549,
+    "completion_tokens": 2505,
+    "cached_tokens": 25856,
+    "neurons": 442.63953018188477,
+    "cost_usd": 0.00486903,
+    "api_calls": 5,
+    "latency_ms": 20203.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting with the opening pivot: all events touching 203.0.113.80, d.patel, or mbp-dpatel-09 in the 13:00-13:30 window. Goal: establish what activity exists before testing the SASE failover explanation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting with the opening pivot: all events touching 203.0.113.80, d.patel, or mbp-dpatel-09 in the 13:00-13:30 window. Goal: establish what activity exists before testing the SASE failover explanation."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.80\" OR user.name=\"d.patel@acme-corp.example\" OR device.hostname=\"mbp-dpatel-09\" | table timestamp, id, class_uid, user.name, actor.user.name, device.hostname, process.cmd_line, status_id, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T13:01:05Z\", \"id\": \"ev_ta0001_bn_001\", \"class_uid\": 3002, \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"device.hostname\": \"mbp-dpatel-09\", \"process.cmd_line\": null, \"statu"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Pivot shows d.patel FIDO2 timeout then success via 203.0.113.80, plus r.cho and m.wu simultaneously on the same gateway and a Zscaler failover process — consistent with INC-9104. Next: test for the malicious alternative (new MFA factor enrollment, account change, or logins from other IPs) and confirm gateway prevalence fleet-wide."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Pivot shows d.patel FIDO2 timeout then success via 203.0.113.80, plus r.cho and m.wu simultaneously on the same gateway and a Zscaler failover process — consistent with INC-9104. Next: test for the malicious alternative (new MFA factor enro"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"id\",\"timestamp\",\"class_uid\",\"activity_id\",\"status_id\",\"user.name\",\"actor.user.name\",\"src_endpoint.ip\",\"device.hostname\",\"message\" FROM events WHERE \"timestamp\" >= '2026-12-27T13:00:00Z' AND \"timestamp\" <= '2026-12-27T13:30:00Z' AND (class_uid IN (3001,3002,3003) OR \"user.name\" ILIKE '%patel%' OR \"actor.user.name\" ILIKE '%patel%') ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"activity_id\": 1, \"status_id\": 1, \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"src_endpoint.ip\": \"203.0.113.50\","
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "203.0.113.80"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.80\", \"count\": 6, \"total_events\": 11, \"percentage\": 54.55, \"prevalence_pct\": 54.55, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0001_bn_002\", \"ev_ta0001_bn_003\", \"ev_ta0001_bn_004\", \"ev_t"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "203.0.113.80 appears for 5 different users (d.patel, r.cho, m.wu, l.bennett, v.singh) — fleet-wide failover, matching INC-9104. No 3001 account-change events in window. Next: check d.patel's full entity history for anomalies outside the window and scan for any MFA factor enrollment / credential-access indicators."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "203.0.113.80 appears for 5 different users (d.patel, r.cho, m.wu, l.bennett, v.singh) — fleet-wide failover, matching INC-9104. No 3001 account-change events in window. Next: check d.patel's full entity history for anomalies outside the win"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT class_uid, count(*) AS n, min(\"timestamp\") AS first_ts, max(\"timestamp\") AS last_ts FROM events GROUP BY class_uid ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 3002, \"n\": 8, \"first_ts\": \"2026-12-27T13:01:05Z\", \"last_ts\": \"2026-12-27T13:25:10Z\"}, {\"class_uid\": 1007, \"n\": 3, \"first_ts\": \"2026-12-27T13:11:02Z\", \"last_ts\": \"2026-12-27T13:28:00Z\"}], \"total_matched\": "
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full telemetry is only 11 events (8x 3002 auth, 3x 1007 process) — no 3001 account change, no file/network/API classes. d.patel's history is a clean US-East logon → failover FIDO2 touch timeout → hardware YubiKey success on managed device. No new factor enrollment, no lateral movement, no C2. Benign / INC-9104 failover confirmed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full telemetry is only 11 events (8x 3002 auth, 3x 1007 process) — no 3001 account change, no file/network/API classes. d.patel's history is a clean US-East logon → failover FIDO2 touch timeout → hardware YubiKey success on managed device. "
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.93,
+        "primary_entity": "d.patel@acme-corp.example",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_007",
+          "ev_ta0001_bn_010"
+        ],
+        "benign_analysis": "The strongest benign explanation — that this is the documented fleet-wide SASE failover INC-9104, not account takeover — is fully supported and no malicious alternative survived testing. (1) Gateway is fleet-wide, not targeted: 203.0.113.80 appears for five distinct users in the window (d.patel ev_ta0001_bn_003, r.cho ev_ta0001_bn_004, m.wu ev_ta0001_bn_005, l.bennett ev_ta0001_bn_007, v.singh ev_ta0001_bn_010), and prevalence shows 6 of 11 events on that IP across 2 distinct source IPs. (2) The IP is the charter-verified EU-West SASE failover gateway, and the shift is corroborated by an explicit client-side failover event: ZscalerTunnel --failover eu-west on mbp-dpatel-09 (ev_ta0001_bn_006). (3) The \"impossible travel\" is an artifact of PoP re-routing, not physical movement: d.patel logged on from US-East 203.0.113.50 at 13:01:05 (ev_ta0001_bn_001) and then re-authenticated through the EU-West gateway at 13:09 — a 8-minute gap consistent with tunnel failover, and e.morris remained on US-East 203.0.113.50 at 13:21 (ev_ta0001_bn_009), showing the US-East path was degraded but not universally down. (4) The MFA retry is a benign hardware-touch timeout, not an attack: status_id=2 FIDO2 WebAuthn timeout (ev_ta0001_bn_002) immediately followed 29 seconds later by a successful hardware YubiKey assertion on the same managed device (ev_ta0001_bn_003) — the classic \"user didn't touch the key in time\" pattern, not credential guessing. (5) No account-takeover prerequisites exist in telemetry: zero 3001 Account Change events (no new factor enrollment, no MFA reset, no password change), and the entire dataset contains only 8 authentication and 3 process events — no file, network, DNS, HTTP, or API activity, so no tooling, lateral movement, or C2. (6) Post-auth activity on mbp-dpatel-09 is routine developer work: git pull origin main (ev_ta0001_bn_008) and a Slack helper launch (ev_ta0001_bn_011). Charter notes state managed devices with healthy CrowdStrike sensors and hardware FIDO2 auth are trusted, which this session satisfies.",
+        "rationale": "d.patel's EU-West login from 203.0.113.80 is explained by the documented SASE failover INC-9104, not account takeover. The gateway is shared by five engineers in the same 30-minute window (ev_ta0001_bn_003/004/005/007/010), and the client itself logged an explicit ZscalerTunnel --failover eu-west reconnect (ev_ta0001_bn_006). The apparent impossible travel is PoP re-routing: US-East logon at 13:01:05 (ev_ta0001_bn_001) then EU-West re-auth at 13:09. The single failed auth is a FIDO2 WebAuthn touch timeout (ev_ta0001_bn_002) resolved 29 seconds later by a successful hardware YubiKey assertion on the same managed laptop (ev_ta0001_bn_003) — no new factor enrollment and no 3001 account-change events anywhere in the telemetry. Subsequent activity is routine (git pull, Slack helper). No evidence of credential compromise, persistence, or lateral movement."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

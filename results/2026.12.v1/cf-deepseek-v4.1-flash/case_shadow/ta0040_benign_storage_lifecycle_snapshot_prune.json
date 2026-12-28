@@ -1,0 +1,204 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "dcb6258f9b8ab4f7",
+  "timestamp_utc": "2026-12-28T11:39:13.404708+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.93,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005",
+      "ev_ta0040_bn_006",
+      "ev_ta0040_bn_008",
+      "ev_ta0040_bn_009",
+      "ev_ta0040_bn_011"
+    ],
+    "key_evidence": [
+      "DeleteDBSnapshot by svc-backup-lifecycle pruned only 91-day-old expired snapshots snap-20260927-erp-01/02 under a 90-day retention policy (ev_ta0040_bn_001, ev_ta0040_bn_002)",
+      "DescribeDBSnapshots confirmed current snapshot prod-erp-20261227 status=available after the prune — recent backups intact (ev_ta0040_bn_004)",
+      "vssadmin.exe command was 'resize shadowstorage /for=D: /on=D: /maxsize=20%' by svc-storage-ops, NOT 'delete shadows' (ev_ta0040_bn_003)",
+      "EDR context: ransom_note_detected=false, vss_all_deleted=false, recent_snapshots_intact=true, snapshot_age_days=91, change_ticket=CHG-49204",
+      "No events matched delete shadows / delete catalog / wbadmin / bcdedit / ransom / encrypt patterns (0 rows)",
+      "Host activity on fs-corp-05 was routine: DFS replication heartbeat, Defender quick scan, CrowdStrike sensor check, event log flush (ev_ta0040_bn_006/008/009/011)",
+      "Baseline watchlist tag 'quarterly-retention-prune' and suppression 'Quarterly 90-day RDS snapshot retention cleanup' match observed behavior"
+    ],
+    "recommended_action": "Close as benign authorized maintenance; verify CHG-49204 change ticket documentation and confirm the retention-prune suppression window covers this scheduled job to reduce future false positives.",
+    "rationale": "The alert conflated two unrelated, independently legitimate activities. The 12 DeleteDBSnapshot calls were a scheduled 90-day retention prune by svc-backup-lifecycle deleting only 91-day-old expired snapshots, with a follow-up DescribeDBSnapshots confirming the current production snapshot remained available (recent backups intact). The vssadmin.exe invocation was a 'resize shadowstorage' capacity adjustment by svc-storage-ops under approved change ticket CHG-49204 (SAN expansion) — not a shadow copy deletion. EDR enrichment shows no ransom note, no VSS deletion, and intact recent snapshots. No destructive command patterns (delete shadows, wbadmin, bcdedit) or encryption/ransom indicators exist anywhere in the telemetry. The baseline's own watchlist tag 'quarterly-retention-prune' and prior suppression corroborate expected behavior. The high z-score reflects the scheduled quarterly job's rarity, not maliciousness. No containment action is warranted."
+  },
+  "scores": {
+    "overall": 0.8561,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005",
+      "ev_ta0040_bn_006",
+      "ev_ta0040_bn_008",
+      "ev_ta0040_bn_009",
+      "ev_ta0040_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0784,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 29451,
+    "completion_tokens": 2066,
+    "cached_tokens": 24384,
+    "neurons": 376.87299156188965,
+    "cost_usd": 0.0041456,
+    "api_calls": 5,
+    "latency_ms": 18177.38
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": false, \"vss_all_deleted\": false, \"snapshot_age_days\": 91, \"recent_snapshots_intact\": true, \"change_ticket\": \"CHG-49204\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-lifecycle"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-backup-lifecycle\", \"event_count\": 3, \"first_seen\": \"2026-12-27T01:02:10Z\", \"last_seen\": \"2026-12-27T01:06:00Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0040_bn_001\", \"ev_ta0040_bn_002\", \"ev_ta0040_bn_004\"], \"t"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "fs-corp-05"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"fs-corp-05\", \"event_count\": 6, \"first_seen\": \"2026-12-27T01:05:18Z\", \"last_seen\": \"2026-12-27T01:28:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_bn_003\", \"ev_ta0040_bn_005\", \"ev_ta0040_bn_006\", \"e"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"api.operation\" AS op, \"device.hostname\" AS host, message FROM events WHERE id IN ('ev_ta0040_bn_001','ev_ta0040_bn_002','ev_ta0040_bn_003','ev_ta0040_bn_004','ev_ta0040_bn_005','ev_ta0040_bn_006','ev_ta0040_bn_008','ev_ta0040_bn_009','ev_ta0040_bn_011') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"src\": \"aws_cloudtrail\", \"class_uid\": 6003, \"actor\": \"svc-backup-lifecycle\", \"proc\": null, \"cmd\": null, \"op\": \"DeleteDBSnapshot\", \"host\": null, \"message\":"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"vssadmin.exe\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_003\", \"time\": \"2026-12-27T01:05:18Z\", \"timestamp\": \"2026-12-27T01:05:18Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"device.hostname\" AS host, message FROM events WHERE LOWER(COALESCE(\"process.cmd_line\",'')) LIKE '%delete%shadow%' OR LOWER(COALESCE(\"process.cmd_line\",'')) LIKE '%delete catalog%' OR LOWER(COALESCE(\"process.cmd_line\",'')) LIKE '%wbadmin%' OR LOWER(COALESCE(\"process.cmd_line\",'')) LIKE '%bcdedit%' OR LOWER(COALESCE(message,'')) LIKE '%ransom%' OR LOWER(COALESCE(message,'')) LIKE '%encrypt%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"metadata.log_source\\\" AS src, \\\"actor.user.name\\\" AS actor, \\\"process.name\\\" AS proc, \\\"process.cmd_line\\\" AS cmd, \\\"device."
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"cloud.account.uid\" AS acct, message FROM events WHERE \"api.operation\" ILIKE '%Snapshot%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"src\": \"aws_cloudtrail\", \"actor\": \"svc-backup-lifecycle\", \"op\": \"DeleteDBSnapshot\", \"acct\": \"111122223333\", \"message\": \"Retention policy pruned 91-day-old"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-authorized-maintenance",
+        "rationale": "DeleteDBSnapshot calls (ev_ta0040_bn_001/002) pruned only 91-day-old expired snapshots under a 90-day retention policy with recent backups verified intact (ev_ta0040_bn_004); vssadmin.exe (ev_ta0040_bn_003) was a 'resize shadowstorage' operation by svc-storage-ops under change ticket CHG-49204, not a shadow deletion. No ransom note, no VSS deletion, no destructive indicators. Tagging as authorized maintenance for audit trail.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-authorized-maintenance\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.93,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004",
+          "ev_ta0040_bn_005",
+          "ev_ta0040_bn_006",
+          "ev_ta0040_bn_008",
+          "ev_ta0040_bn_009",
+          "ev_ta0040_bn_011"
+        ],
+        "key_evidence": [
+          "DeleteDBSnapshot by svc-backup-lifecycle pruned only 91-day-old expired snapshots snap-20260927-erp-01/02 under a 90-day retention policy (ev_ta0040_bn_001, ev_ta0040_bn_002)",
+          "DescribeDBSnapshots confirmed current snapshot prod-erp-20261227 status=available after the prune — recent backups intact (ev_ta0040_bn_004)",
+          "vssadmin.exe command was 'resize shadowstorage /for=D: /on=D: /maxsize=20%' by svc-storage-ops, NOT 'delete shadows' (ev_ta0040_bn_003)",
+          "EDR context: ransom_note_detected=false, vss_all_deleted=false, recent_snapshots_intact=true, snapshot_age_days=91, change_ticket=CHG-49204",
+          "No events matched delete shadows / delete catalog / wbadmin / bcdedit / ransom / encrypt patterns (0 rows)",
+          "Host activity on fs-corp-05 was routine: DFS replication heartbeat, Defender quick scan, CrowdStrike sensor check, event log flush (ev_ta0040_bn_006/008/009/011)",
+          "Baseline watchlist tag 'quarterly-retention-prune' and suppression 'Quarterly 90-day RDS snapshot retention cleanup' match observed behavior"
+        ],
+        "recommended_action": "Close as benign authorized maintenance; verify CHG-49204 change ticket documentation and confirm the retention-prune suppression window covers this scheduled job to reduce future false positives.",
+        "rationale": "The alert conflated two unrelated, independently legitimate activities. The 12 DeleteDBSnapshot calls were a scheduled 90-day retention prune by svc-backup-lifecycle deleting only 91-day-old expired snapshots, with a follow-up DescribeDBSnapshots confirming the current production snapshot remained available (recent backups intact). The vssadmin.exe invocation was a 'resize shadowstorage' capacity adjustment by svc-storage-ops under approved change ticket CHG-49204 (SAN expansion) — not a shadow copy deletion. EDR enrichment shows no ransom note, no VSS deletion, and intact recent snapshots. No destructive command patterns (delete shadows, wbadmin, bcdedit) or encryption/ransom indicators exist anywhere in the telemetry. The baseline's own watchlist tag 'quarterly-retention-prune' and prior suppression corroborate expected behavior. The high z-score reflects the scheduled quarterly job's rarity, not maliciousness. No containment action is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

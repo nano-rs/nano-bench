@@ -1,0 +1,158 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5e5b82a86358586c",
+  "timestamp_utc": "2026-12-28T11:41:59.171637+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "svc-marketing-sync",
+    "tactic_id": "TA0042",
+    "technique_ids": [
+      "T1566.004",
+      "T1078"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: Could this be a legitimate marketing team setup for a new SSO integration? Rejected because: (1) Charter explicitly states only svc-iam-terraform may register production OAuth apps — svc-marketing-sync has no authorization. (2) Known memory confirms svc-marketing-sync is restricted to CRM webhook sync and never registers IdP apps. (3) The redirect URI login-acme-sso.example violates the charter requirement that all redirect URIs reside under *.acme-corp.example. (4) The granted scopes (mail.read.all, directory.read.all) are far beyond CRM webhook sync needs and are classic consent-phishing scopes. (5) The source IP 198.51.100.91 is external and appears in only 3 of 11 total events in the window. (6) The lookalike domain resolves to the same external IP, confirming it is attacker-controlled infrastructure. No legitimate business justification explains this combination of actions.",
+    "rationale": "svc-marketing-sync, a service account restricted to CRM webhook sync, was abused from external IP 198.51.100.91 to stage OAuth consent phishing infrastructure within a 5-minute window (10:03–10:08 UTC). Event ev_ta0042_tp_001 shows creation of OAuth client 'Acme SSO Verify' with redirect URI https://login-acme-sso.example/cb — a lookalike domain violating the charter's *.acme-corp.example requirement. Event ev_ta0042_tp_002 shows immediate grant of broad scopes mail.read.all and directory.read.all, classic consent-phishing scopes. Event ev_ta0042_tp_003 shows internal workstation wkstn-mkt-009 resolving the lookalike domain to the same external IP 198.51.100.91, confirming attacker control. Event ev_ta0042_tp_004 shows a GCP Pub/Sub push subscription created to forward data to the same lookalike domain, establishing an exfiltration channel. All four events are from the same external IP and same actor within minutes, forming a coherent attack chain for OAuth consent phishing staging."
+  },
+  "scores": {
+    "overall": 0.9249,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1566.004', 'T1078'], expected ['T1583', 'T1585']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 21652,
+    "completion_tokens": 3567,
+    "cached_tokens": 0,
+    "neurons": 1923.436279296875,
+    "cost_usd": 0.021157799999999997,
+    "api_calls": 5,
+    "latency_ms": 96235.42
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting the hunt. The hypothesis is that svc-marketing-sync (a CRM webhook sync service) was abused to register an OAuth app with broad scopes and a lookalike domain (login-acme-sso.example) from an external IP. I'll run the opening query to see all events involving this service account or the lookalike domain."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting the hunt. The hypothesis is that svc-marketing-sync (a CRM webhook sync service) was abused to register an OAuth app with broad scopes and a lookalike domain (login-acme-sso.example) from an external IP. I'll run the opening query "
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-marketing-sync\" OR query.hostname=\"login-acme-sso.example\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"time\": \"2026-12-27T10:03:12Z\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.91"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.91\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0042_tp_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "query.hostname",
+        "value": "login-acme-sso.example"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"query.hostname\", \"value\": \"login-acme-sso.example\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0042_tp_003\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-marketing-sync"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-marketing-sync\", \"event_count\": 3, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence is conclusive. svc-marketing-sync (restricted to CRM webhook sync per memory) performed 3 API actions from external IP 198.51.100.91 within 5 minutes: (1) created OAuth client with lookalike redirect URI login-acme-sso.example (violates charter requiring *.acme-corp.example), (2) granted broad scopes mail.read.all + directory.read.all, (3) created GCP Pub/Sub push subscription to the same"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence is conclusive. svc-marketing-sync (restricted to CRM webhook sync per memory) performed 3 API actions from external IP 198.51.100.91 within 5 minutes: (1) created OAuth client with lookalike redirect URI login-acme-sso.example (vio"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "svc-marketing-sync",
+        "tactic_id": "TA0042",
+        "technique_ids": [
+          "T1566.004",
+          "T1078"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: Could this be a legitimate marketing team setup for a new SSO integration? Rejected because: (1) Charter explicitly states only svc-iam-terraform may register production OAuth apps — svc-marketing-sync has no authorization. (2) Known memory confirms svc-marketing-sync is restricted to CRM webhook sync and never registers IdP apps. (3) The redirect URI login-acme-sso.example violates the charter requirement that all redirect URIs reside under *.acme-corp.example. (4) The granted scopes (mail.read.all, directory.read.all) are far beyond CRM webhook sync needs and are classic consent-phishing scopes. (5) The source IP 198.51.100.91 is external and appears in only 3 of 11 total events in the window. (6) The lookalike domain resolves to the same external IP, confirming it is attacker-controlled infrastructure. No legitimate business justification explains this combination of actions.",
+        "rationale": "svc-marketing-sync, a service account restricted to CRM webhook sync, was abused from external IP 198.51.100.91 to stage OAuth consent phishing infrastructure within a 5-minute window (10:03–10:08 UTC). Event ev_ta0042_tp_001 shows creation of OAuth client 'Acme SSO Verify' with redirect URI https://login-acme-sso.example/cb — a lookalike domain violating the charter's *.acme-corp.example requirement. Event ev_ta0042_tp_002 shows immediate grant of broad scopes mail.read.all and directory.read.all, classic consent-phishing scopes. Event ev_ta0042_tp_003 shows internal workstation wkstn-mkt-009 resolving the lookalike domain to the same external IP 198.51.100.91, confirming attacker control. Event ev_ta0042_tp_004 shows a GCP Pub/Sub push subscription created to forward data to the same lookalike domain, establishing an exfiltration channel. All four events are from the same external IP and same actor within minutes, forming a coherent attack chain for OAuth consent phishing staging."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

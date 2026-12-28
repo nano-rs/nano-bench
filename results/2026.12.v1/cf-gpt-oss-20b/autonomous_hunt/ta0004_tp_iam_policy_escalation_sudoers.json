@@ -1,0 +1,127 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5e0079c3a6b81f62",
+  "timestamp_utc": "2026-12-28T12:09:03.345733+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "j.morales@acme-corp.example",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1068",
+      "T1059.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "benign_analysis": "No legitimate policy or maintenance activity explains the direct SetIamPolicy to grant owner role or the unauthorized sudoers modification; both actions violate the PAM policy and are not part of any scheduled task or approved change.",
+    "rationale": "The attacker used SetIamPolicy from 198.51.100.163 to grant themselves owner role, then modified /etc/sudoers.d/99-ops to grant NOPASSWD:ALL, and used sudo to spawn a root shell on eng-jump-03. All events are within the 18:00-18:30 window and match the hypothesis. No benign explanation exists."
+  },
+  "scores": {
+    "overall": 0.9082,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 0.6667,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1068', 'T1059.001'], expected ['T1548', 'T1098']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 11717,
+    "completion_tokens": 492,
+    "cached_tokens": 0,
+    "neurons": 226.4543228149414,
+    "cost_usd": 0.0024909999999999997,
+    "api_calls": 4,
+    "latency_ms": 4442.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=2004 activity_id=2004_?",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"activity_id\\\" IS NOT NULL AND LOWER(CAST(\\\"activity_id\\\" A"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"j.morales@acme-corp.example\" OR actor.user.name=\"j.morales\" | limit 20"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Unsupported nPL pipe command: 'limit'\", \"executed_sql\": null}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"j.morales@acme-corp.example\" OR actor.user.name=\"j.morales\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "j.morales@acme-corp.example",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1068",
+          "T1059.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "benign_analysis": "No legitimate policy or maintenance activity explains the direct SetIamPolicy to grant owner role or the unauthorized sudoers modification; both actions violate the PAM policy and are not part of any scheduled task or approved change.",
+        "rationale": "The attacker used SetIamPolicy from 198.51.100.163 to grant themselves owner role, then modified /etc/sudoers.d/99-ops to grant NOPASSWD:ALL, and used sudo to spawn a root shell on eng-jump-03. All events are within the 18:00-18:30 window and match the hypothesis. No benign explanation exists."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

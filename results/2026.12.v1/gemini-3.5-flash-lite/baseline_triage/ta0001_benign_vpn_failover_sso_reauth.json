@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9b8e510d9aa33939",
+  "timestamp_utc": "2026-12-28T12:04:55.599217+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The anomaly describes an apparent geo-velocity jump and MFA push failure for user d.patel@acme-corp.example, which initially triggered a high z-score (5.12). However, investigation of the supporting telemetry and context reveals a fully benign explanation: corporate SASE failover incident INC-9104 caused Zscaler Client Connector to automatically reconnect tunnels to the EU-West SASE gateway (IP 203.0.113.80), as evidenced by process telemetry in event ev_ta0001_bn_006. Multiple peer engineers in the same platform-engineering group (r.cho, m.wu, l.bennett, v.singh) simultaneously authenticated via the exact same SASE PoP IP (events ev_ta0001_bn_004, ev_ta0001_bn_005, ev_ta0001_bn_007, ev_ta0001_bn_010). The initial authentication failure (event ev_ta0001_bn_002) was a routine FIDO2 WebAuthn timeout/retry during the network transition, immediately followed by successful hardware FIDO2 YubiKey authentication on the managed MacBook Pro (event ev_ta0001_bn_003). Therefore, this activity is completely explained by authorized corporate infrastructure failover and peer behavior under INC-9104.",
+    "technique_ids": [],
+    "confidence": 1,
+    "decision": "suppress",
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "rationale": "The anomaly is fully explained by documented corporate SASE gateway failover (INC-9104) affecting multiple peer engineers simultaneously, with legitimate managed hardware FIDO2 re-authentication succeeding immediately after network tunnel reconnection.",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4269,
+    "completion_tokens": 528,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0006381,
+    "api_calls": 1,
+    "latency_ms": 2066.78
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The anomaly describes an apparent geo-velocity jump and MFA push failure for user d.patel@acme-corp.example, which initially triggered a high z-score (5.12). However, investigation of the supporting telemetry and context reveals a fully benign explanation: corporate SASE failover incident INC-9104 caused Zscaler Client Connector to automatically reconnect tunnels to the EU-West SASE gateway (IP 203.0.113.80), as evidenced by process telemetry in event ev_ta0001_bn_006. Multiple peer engineers in the same platform-engineering group (r.cho, m.wu, l.bennett, v.singh) simultaneously authenticated via the exact same SASE PoP IP (events ev_ta0001_bn_004, ev_ta0001_bn_005, ev_ta0001_bn_007, ev_ta0001_bn_010). The initial authentication failure (event ev_ta0001_bn_002) was a routine FIDO2 WebAuthn timeout/retry during the network transition, immediately followed by successful hardware FIDO2 YubiKey authentication on the managed MacBook Pro (event ev_ta0001_bn_003). Therefore, this activity is completely explained by authorized corporate infrastructure failover and peer behavior under INC-9104.",
+        "technique_ids": [],
+        "confidence": 1,
+        "decision": "suppress",
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_007",
+          "ev_ta0001_bn_010"
+        ],
+        "rationale": "The anomaly is fully explained by documented corporate SASE gateway failover (INC-9104) affecting multiple peer engineers simultaneously, with legitimate managed hardware FIDO2 re-authentication succeeding immediately after network tunnel reconnection.",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

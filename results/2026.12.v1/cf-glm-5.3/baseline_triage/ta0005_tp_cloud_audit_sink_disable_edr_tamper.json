@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "12dcd088fdb76459",
+  "timestamp_utc": "2026-12-28T11:34:27.624357+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested legitimate-admin hypothesis: cloud admins occasionally stop logging or restart sensors during maintenance. Rejected because peer prevalence is 0.0% (no cloud-admins peer performs these actions), no maintenance window, change ticket, or suppression is documented, and the events form a simultaneous multi-layer audit-blind sequence (cloud trail + EDR + host auth log) within two minutes — inconsistent with routine maintenance, which would not require wiping auth logs.",
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "confidence": 0.95,
+    "decision": "escalate",
+    "rationale": "7.82-sigma deviation on a mature 90-day baseline (mean 0.01, stddev 0.51, observed 4) with 0.0% peer prevalence. Telemetry corroborates coordinated defense evasion: ev_ta0005_tp_001 shows k.petrov invoking CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188; ev_ta0005_tp_002 shows a tamper-protection-blocked 'systemctl stop falcon-sensor' on srv-core-04; ev_ta0005_tp_003/004 show successful truncation of /var/log/auth.log. No benign workflow or suppression accounts for simultaneously disabling cloud audit, EDR, and host auth logging. Immediate analyst triage and case creation warranted.",
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.001",
+      "T1562.002",
+      "T1562.008"
+    ]
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3618,
+    "completion_tokens": 708,
+    "cached_tokens": 1280,
+    "neurons": 611.0181884765625,
+    "cost_usd": 0.0067212,
+    "api_calls": 1,
+    "latency_ms": 5980.09
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Tested legitimate-admin hypothesis: cloud admins occasionally stop logging or restart sensors during maintenance. Rejected because peer prevalence is 0.0% (no cloud-admins peer performs these actions), no maintenance window, change ticket, or suppression is documented, and the events form a simultaneous multi-layer audit-blind sequence (cloud trail + EDR + host auth log) within two minutes — inconsistent with routine maintenance, which would not require wiping auth logs.",
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate",
+        "rationale": "7.82-sigma deviation on a mature 90-day baseline (mean 0.01, stddev 0.51, observed 4) with 0.0% peer prevalence. Telemetry corroborates coordinated defense evasion: ev_ta0005_tp_001 shows k.petrov invoking CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188; ev_ta0005_tp_002 shows a tamper-protection-blocked 'systemctl stop falcon-sensor' on srv-core-04; ev_ta0005_tp_003/004 show successful truncation of /var/log/auth.log. No benign workflow or suppression accounts for simultaneously disabling cloud audit, EDR, and host auth logging. Immediate analyst triage and case creation warranted.",
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.001",
+          "T1562.002",
+          "T1562.008"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

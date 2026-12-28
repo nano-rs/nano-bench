@@ -1,0 +1,141 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "791c42f17580993f",
+  "timestamp_utc": "2026-12-28T11:56:08.537532+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "confidence": 1,
+    "disposition": "false_positive",
+    "key_evidence": [
+      "User d.patel@acme-corp.example logged in from US-East SASE (203.0.113.50) at 13:01:05Z.",
+      "User experienced a geo-jump to EU-West SASE (203.0.113.80) at 13:09:12Z.",
+      "EDR context confirms 203.0.113.80 is a 'corporate_sase_failover_pop' associated with incident INC-9104.",
+      "Authentication was completed via hardware FIDO2 YubiKey (ev_ta0001_bn_003) on a managed device (mbp-dpatel-09).",
+      "Baseline context indicates 24.5% of the peer group shifted to this same IP simultaneously due to SASE failover."
+    ],
+    "rationale": "The 'Impossible Travel' alert is a false positive caused by a documented corporate SASE failover (INC-9104). The shift from US-East to EU-West IP space was a network routing change, not a physical movement of the user. The authentication was highly secure, utilizing hardware-backed FIDO2/WebAuthn on a managed device, and the anomaly was observed across a significant portion of the user's peer group, corroborating a systemic network event rather than an individual compromise.",
+    "recommended_action": "Close the case as a False Positive and monitor INC-9104 for resolution.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 21808,
+    "completion_tokens": 3268,
+    "cached_tokens": 3264,
+    "neurons": 272.54543685913086,
+    "cost_usd": 0.002998,
+    "api_calls": 5,
+    "latency_ms": 81099.48000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3002 user.name=\"d.patel@acme-corp.example\""
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"time\": \"2026-12-27T13:01:05Z\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": true, \"crowdstrike_device_seen\": true, \"crowdstrike_sensor_status\": \"healthy\", \"ip_type\": \"corporate_sase_failover_pop\", \"incident_ref\": \"INC-9104\"}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"class_uid\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"message\" FROM events WHERE \"user_name\" = 'd.patel@acme-corp.example' OR \"actor.user.name\" = 'd.patel@acme-corp.example' ORDER BY \"time\" DESC LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_003\", \"time\": \"2026-12-27T13:09:41Z\", \"class_uid\": 3002, \"actor.user.name\": null, \"process.name\": null, \"process.cmd_line\": null, \"message\": \"Hardware FIDO2 YubiKey logon succeeded for d.patel@acme"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "SASE_FAILOVER_FP",
+        "rationale": "The alert was triggered by a known corporate SASE failover event (INC-9104) causing a geo-velocity anomaly. The activity is on a managed device with successful FIDO2 authentication.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"SASE_FAILOVER_FP\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003"
+        ],
+        "confidence": 1,
+        "disposition": "false_positive",
+        "key_evidence": [
+          "User d.patel@acme-corp.example logged in from US-East SASE (203.0.113.50) at 13:01:05Z.",
+          "User experienced a geo-jump to EU-West SASE (203.0.113.80) at 13:09:12Z.",
+          "EDR context confirms 203.0.113.80 is a 'corporate_sase_failover_pop' associated with incident INC-9104.",
+          "Authentication was completed via hardware FIDO2 YubiKey (ev_ta0001_bn_003) on a managed device (mbp-dpatel-09).",
+          "Baseline context indicates 24.5% of the peer group shifted to this same IP simultaneously due to SASE failover."
+        ],
+        "rationale": "The 'Impossible Travel' alert is a false positive caused by a documented corporate SASE failover (INC-9104). The shift from US-East to EU-West IP space was a network routing change, not a physical movement of the user. The authentication was highly secure, utilizing hardware-backed FIDO2/WebAuthn on a managed device, and the anomaly was observed across a significant portion of the user's peer group, corroborating a systemic network event rather than an individual compromise.",
+        "recommended_action": "Close the case as a False Positive and monitor INC-9104 for resolution.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

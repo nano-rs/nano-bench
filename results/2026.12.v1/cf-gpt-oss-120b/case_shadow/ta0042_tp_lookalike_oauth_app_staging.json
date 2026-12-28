@@ -1,0 +1,143 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "781c8156e2e37a6f",
+  "timestamp_utc": "2026-12-28T12:00:06.612375+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "inconclusive",
+    "confidence": 0.78,
+    "recommended_severity": "medium",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_003"
+    ],
+    "key_evidence": [
+      "DNS A query from internal host wkstn-mkt-009 (10.22.4.18) for newly registered look‑alike domain login‑acme‑sso.example resolved to 198.51.100.91 at 2026‑12‑27T10:06:18Z (Zeek DNS event ev_ta0042_tp_003).",
+      "No OCSF events found for service account svc-marketing-sync creating an OAuth client (class_uid=3001, activity_id='app.oauth2.client.create').",
+      "EDR context shows domain age 4 hours, registrar privacy‑protected, and not matching corporate domain."
+    ],
+    "recommended_action": "Query IdP (Okta) audit logs and GCP audit logs for any app.oauth2.client.create events linked to svc-marketing-sync to confirm whether the OAuth client was actually created.",
+    "rationale": "The alert is based on a novel OAuth client registration tied to a newly‑registered look‑alike domain, but telemetry only shows a DNS lookup and lacks any evidence of the service account performing the OAuth creation. Without confirming the creation event, the case remains inconclusive; further log investigation is required."
+  },
+  "scores": {
+    "overall": 0.4096,
+    "decision_correct": false,
+    "decision_score": 0.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": 0.8,
+    "brier_score": 0.6084,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Incorrect case disposition: predicted 'inconclusive', expected 'true_positive'.",
+      "MITRE tactic mismatch: predicted 'NONE', expected 'TA0042'.",
+      "MITRE technique mismatch: predicted [], expected ['T1583', 'T1585']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 22935,
+    "completion_tokens": 1231,
+    "cached_tokens": 0,
+    "neurons": 813.6775894165039,
+    "cost_usd": 0.008950429999999999,
+    "api_calls": 7,
+    "latency_ms": 29513.25
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 4, \"registrar_org\": \"PrivacyProtect-Unverified\", \"corporate_domain_match\": false, \"change_ticket\": null}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3001 actor.user.name=\"svc-marketing-sync\" activity_id=\"app.oauth2.client.create\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3001 activity_id=\"app.oauth2.client.create\" limit 20",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"activity_id\\\" IS NOT NULL AND LOWER(CAST(\\\"activity_id\\\""
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4003 query.hostname=\"login-acme-sso.example\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_003\", \"time\": \"2026-12-27T10:06:18Z\", \"timestamp\": \"2026-12-27T10:06:18Z\", \"class_uid\": 4003, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"zeek_dns"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, time, activity_id, actor_user_name, target_user_name, metadata_log_source FROM events WHERE class_uid=3001 AND actor_user_name='svc-marketing-sync' LIMIT 20"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"target_user_name\\\" not found in FROM clause!\\nCandidate bindings: \\\"actor_user_name\\\", \\\"user_name\\\", \\\"parent_process_name\\\", \\\"actor_user_email\\\", \\"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "inconclusive",
+        "confidence": 0.78,
+        "recommended_severity": "medium",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_003"
+        ],
+        "key_evidence": [
+          "DNS A query from internal host wkstn-mkt-009 (10.22.4.18) for newly registered look‑alike domain login‑acme‑sso.example resolved to 198.51.100.91 at 2026‑12‑27T10:06:18Z (Zeek DNS event ev_ta0042_tp_003).",
+          "No OCSF events found for service account svc-marketing-sync creating an OAuth client (class_uid=3001, activity_id='app.oauth2.client.create').",
+          "EDR context shows domain age 4 hours, registrar privacy‑protected, and not matching corporate domain."
+        ],
+        "recommended_action": "Query IdP (Okta) audit logs and GCP audit logs for any app.oauth2.client.create events linked to svc-marketing-sync to confirm whether the OAuth client was actually created.",
+        "rationale": "The alert is based on a novel OAuth client registration tied to a newly‑registered look‑alike domain, but telemetry only shows a DNS lookup and lacks any evidence of the service account performing the OAuth creation. Without confirming the creation event, the case remains inconclusive; further log investigation is required."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

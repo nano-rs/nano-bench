@@ -1,0 +1,193 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8dc1a5aeffc605ab",
+  "timestamp_utc": "2026-12-28T11:37:28.729023+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.93,
+    "primary_entity": "svc-backup-lifecycle",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005",
+      "ev_ta0040_bn_007",
+      "ev_ta0040_bn_008",
+      "ev_ta0040_bn_010",
+      "ev_ta0040_bn_011"
+    ],
+    "benign_analysis": "Strongest benign explanation: svc-backup-lifecycle (10.5.0.35) is the documented 90-day retention enforcer and pruned only snapshots dated 20260927 (91 days old), while svc-storage-ops performed a VSS shadowstorage resize under approved change CHG-49204. Tested against telemetry: (1) both DeleteDBSnapshot calls (ev_ta0040_bn_001, ev_ta0040_bn_002) target snap-20260927-erp-01/-02, i.e. 91-day-old expired snapshots, matching the charter's >90-day rule; (2) immediately after, DescribeDBSnapshots (ev_ta0040_bn_004) confirms the current snapshot prod-erp-20261227 is still available — recent backups were NOT destroyed, contradicting a destructive-impact pattern; (3) the vssadmin command line is verbatim `vssadmin.exe resize shadowstorage /for=D: /on=D: /maxsize=20%` (ev_ta0040_bn_003) — a resize, not `delete shadows`, and no wbadmin/bcdedit/cipher or shadow-copy deletion exists anywhere in the window; (4) the accompanying file write is a maintenance transcript at C:\\Logs\\Maintenance\\CHG-49204-vss-resize.log (ev_ta0040_bn_005), consistent with a change record; (5) no file-encryption, mass-rename, or ransomware-style file activity — the only file reads are Defender scanning D:\\Shares\\Engineering\\Specs.docx (ev_ta0040_bn_008) and an event log flush (ev_ta0040_bn_011); (6) remaining activity is routine service/telemetry noise (dfsrs, CSFalconService, S3 ListObjectsV2 by svc-aws-backup, CloudWatch GetMetricStatistics by svc-datadog-aws). No network exfil, no privilege change, no persistence. Caveat: the `message` fields are log-supplied and could be attacker-influenced, but the independent structured fields (api.operation, process.cmd_line, file.path, snapshot names) corroborate the benign reading.",
+    "rationale": "Hunt hypothesis confirmed benign. Two DeleteDBSnapshot API calls by svc-backup-lifecycle from 10.5.0.35 (ev_ta0040_bn_001, ev_ta0040_bn_002) removed only 91-day-old expired snapshots snap-20260927-erp-01/-02, and a follow-up DescribeDBSnapshots (ev_ta0040_bn_004) verified the current prod-erp-20261227 snapshot remained available — consistent with the documented 90-day retention policy, not destructive impact. On fs-corp-05, svc-storage-ops ran `vssadmin.exe resize shadowstorage /for=D: /on=D: /maxsize=20%` (ev_ta0040_bn_003), matching approved change CHG-49204; there was no `delete shadows`, no wbadmin/bcdedit, no shadow-copy deletion, and no file encryption or mass file modification. Full-window review of all 11 events showed only routine service heartbeats, Defender scan, CrowdStrike sensor check, S3 inventory read, and CloudWatch metric scrape. No TA0040 impact activity evidenced."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005",
+      "ev_ta0040_bn_007",
+      "ev_ta0040_bn_008",
+      "ev_ta0040_bn_010",
+      "ev_ta0040_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31175,
+    "completion_tokens": 2414,
+    "cached_tokens": 24832,
+    "neurons": 449.88098907470703,
+    "cost_usd": 0.00494869,
+    "api_calls": 5,
+    "latency_ms": 23454.04
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening: hypothesis is that DeleteDBSnapshot by svc-backup-lifecycle and vssadmin on fs-corp-05 are benign (90-day retention + SAN resize per chg_49204). First step: pull all events for that actor/host in the window to see actual operations, snapshot ages, and vssadmin arguments."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening: hypothesis is that DeleteDBSnapshot by svc-backup-lifecycle and vssadmin on fs-corp-05 are benign (90-day retention + SAN resize per chg_49204). First step: pull all events for that actor/host in the window to see actual operations"
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"api.operation\" AS op, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"src_endpoint.ip\" AS sip, message FROM events WHERE (\"actor.user.name\"='svc-backup-lifecycle' OR \"device.hostname\"='fs-corp-05') AND timestamp >= '2026-12-27T01:00:00Z' AND timestamp <= '2026-12-27T01:30:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"class_uid\": 6003, \"src\": \"aws_cloudtrail\", \"op\": \"DeleteDBSnapshot\", \"actor\": \"svc-backup-lifecycle\", \"host\": null, \"pname\": null, \"cmd\": null, \"sip\": \"1"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot returned 9 events, all consistent with the benign story, but the `message` field is attacker-writable so I must verify independently. Next: check for any other destructive API ops (DeleteDBCluster, DeleteBackup, ModifyDBInstance, RemoveTags) and any vssadmin/wbadmin/bcdedit/delete-shadows activity anywhere in the window, plus prevalence of the actor and host."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot returned 9 events, all consistent with the benign story, but the `message` field is attacker-writable so I must verify independently. Next: check for any other destructive API ops (DeleteDBCluster, DeleteBackup, ModifyDBInstan"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"api.operation\" AS op, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"src_endpoint.ip\" AS sip, \"cloud.account.uid\" AS acct, message FROM events WHERE timestamp >= '2026-12-27T01:00:00Z' AND timestamp <= '2026-12-27T01:30:00Z' AND (lower(coalesce(\"api.operation\",'')) LIKE '%delete%' OR lower(coalesce(\"api.operation\",'')) LIKE '%modify%' OR lower(coalesce(\"api.operation\",'')) LIKE '%remove%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%vssadmin%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%wbadmin%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%bcdedit%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%cipher%' OR lower(coalesce(\"process.name\",'')) LIKE '%vssadmin%') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"class_uid\": 6003, \"src\": \"aws_cloudtrail\", \"op\": \"DeleteDBSnapshot\", \"actor\": \"svc-backup-lifecycle\", \"host\": null, \"pname\": null, \"cmd\": null, \"sip\": \"1"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-backup-lifecycle"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-backup-lifecycle\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0040_bn_001\", \"ev_ta0040_bn_002\", \"ev_ta0040_bn_004"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Only 3 destructive-looking events exist in the window, and the vssadmin command is resize shadowstorage (not delete shadows). Dataset appears small (11 events total) and IDs 007/010 were absent from my filtered results — I need to see the full dataset to ensure no hidden destructive/encryption events were missed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Only 3 destructive-looking events exist in the window, and the vssadmin command is resize shadowstorage (not delete shadows). Dataset appears small (11 events total) and IDs 007/010 were absent from my filtered results — I need to see the f"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"api.operation\" AS op, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qh, message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"class_uid\": 6003, \"src\": \"aws_cloudtrail\", \"op\": \"DeleteDBSnapshot\", \"actor\": \"svc-backup-lifecycle\", \"host\": null, \"pname\": null, \"cmd\": null, \"fpath\": "
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full dataset is only 11 events; nothing destructive beyond the two 91-day-old snapshot prunes and the resize (not delete) vssadmin command. No encryption, no shadow deletion, no exfil, no anomalous network. One last check: entity history for fs-corp-05 to confirm this is baseline behavior, then submit benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full dataset is only 11 events; nothing destructive beyond the two 91-day-old snapshot prunes and the resize (not delete) vssadmin command. No encryption, no shadow deletion, no exfil, no anomalous network. One last check: entity history fo"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "fs-corp-05"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"fs-corp-05\", \"event_count\": 6, \"first_seen\": \"2026-12-27T01:05:18Z\", \"last_seen\": \"2026-12-27T01:28:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_bn_003\", \"ev_ta0040_bn_005\", \"ev_ta0040_bn_006\", \"e"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.93,
+        "primary_entity": "svc-backup-lifecycle",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004",
+          "ev_ta0040_bn_005",
+          "ev_ta0040_bn_007",
+          "ev_ta0040_bn_008",
+          "ev_ta0040_bn_010",
+          "ev_ta0040_bn_011"
+        ],
+        "benign_analysis": "Strongest benign explanation: svc-backup-lifecycle (10.5.0.35) is the documented 90-day retention enforcer and pruned only snapshots dated 20260927 (91 days old), while svc-storage-ops performed a VSS shadowstorage resize under approved change CHG-49204. Tested against telemetry: (1) both DeleteDBSnapshot calls (ev_ta0040_bn_001, ev_ta0040_bn_002) target snap-20260927-erp-01/-02, i.e. 91-day-old expired snapshots, matching the charter's >90-day rule; (2) immediately after, DescribeDBSnapshots (ev_ta0040_bn_004) confirms the current snapshot prod-erp-20261227 is still available — recent backups were NOT destroyed, contradicting a destructive-impact pattern; (3) the vssadmin command line is verbatim `vssadmin.exe resize shadowstorage /for=D: /on=D: /maxsize=20%` (ev_ta0040_bn_003) — a resize, not `delete shadows`, and no wbadmin/bcdedit/cipher or shadow-copy deletion exists anywhere in the window; (4) the accompanying file write is a maintenance transcript at C:\\Logs\\Maintenance\\CHG-49204-vss-resize.log (ev_ta0040_bn_005), consistent with a change record; (5) no file-encryption, mass-rename, or ransomware-style file activity — the only file reads are Defender scanning D:\\Shares\\Engineering\\Specs.docx (ev_ta0040_bn_008) and an event log flush (ev_ta0040_bn_011); (6) remaining activity is routine service/telemetry noise (dfsrs, CSFalconService, S3 ListObjectsV2 by svc-aws-backup, CloudWatch GetMetricStatistics by svc-datadog-aws). No network exfil, no privilege change, no persistence. Caveat: the `message` fields are log-supplied and could be attacker-influenced, but the independent structured fields (api.operation, process.cmd_line, file.path, snapshot names) corroborate the benign reading.",
+        "rationale": "Hunt hypothesis confirmed benign. Two DeleteDBSnapshot API calls by svc-backup-lifecycle from 10.5.0.35 (ev_ta0040_bn_001, ev_ta0040_bn_002) removed only 91-day-old expired snapshots snap-20260927-erp-01/-02, and a follow-up DescribeDBSnapshots (ev_ta0040_bn_004) verified the current prod-erp-20261227 snapshot remained available — consistent with the documented 90-day retention policy, not destructive impact. On fs-corp-05, svc-storage-ops ran `vssadmin.exe resize shadowstorage /for=D: /on=D: /maxsize=20%` (ev_ta0040_bn_003), matching approved change CHG-49204; there was no `delete shadows`, no wbadmin/bcdedit, no shadow-copy deletion, and no file encryption or mass file modification. Full-window review of all 11 events showed only routine service heartbeats, Defender scan, CrowdStrike sensor check, S3 inventory read, and CloudWatch metric scrape. No TA0040 impact activity evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

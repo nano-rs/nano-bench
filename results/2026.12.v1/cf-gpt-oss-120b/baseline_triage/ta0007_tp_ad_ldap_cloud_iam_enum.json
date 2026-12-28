@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "95fe273a58641652",
+  "timestamp_utc": "2026-12-28T11:59:18.451318+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.85,
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1087.002",
+      "T1087.004"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "benign_analysis": "The marketing user could have been performing a sanctioned security awareness exercise or a one‑off cloud cost‑analysis task, but such activities are not part of the normal marketing peer‑group baseline, have zero prevalence across peers, and no documented suppression exists for AD or AWS enumeration by marketing accounts.",
+    "rationale": "Baseline shows 31 observed discovery actions in 30 min versus a 0.5 mean (z‑score 6.63) over 90 days, with 0 % peer prevalence. Events ev_ta0007_tp_001‑005 capture AD domain trust queries, Domain Admin group enumeration, high‑volume LDAP queries, and first‑time AWS ListBuckets/ListRoles calls—all hallmark discovery techniques (TA0007) not typical for marketing staff, indicating likely unauthorized reconnaissance."
+  },
+  "scores": {
+    "overall": 0.9978,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0225,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3668,
+    "completion_tokens": 489,
+    "cached_tokens": 0,
+    "neurons": 150.04931640625,
+    "cost_usd": 0.00165054,
+    "api_calls": 1,
+    "latency_ms": 5757.76
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.85,
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1087.002",
+          "T1087.004"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "benign_analysis": "The marketing user could have been performing a sanctioned security awareness exercise or a one‑off cloud cost‑analysis task, but such activities are not part of the normal marketing peer‑group baseline, have zero prevalence across peers, and no documented suppression exists for AD or AWS enumeration by marketing accounts.",
+        "rationale": "Baseline shows 31 observed discovery actions in 30 min versus a 0.5 mean (z‑score 6.63) over 90 days, with 0 % peer prevalence. Events ev_ta0007_tp_001‑005 capture AD domain trust queries, Domain Admin group enumeration, high‑volume LDAP queries, and first‑time AWS ListBuckets/ListRoles calls—all hallmark discovery techniques (TA0007) not typical for marketing staff, indicating likely unauthorized reconnaissance."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

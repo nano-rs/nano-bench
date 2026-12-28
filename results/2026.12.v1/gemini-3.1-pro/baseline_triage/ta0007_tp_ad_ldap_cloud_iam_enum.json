@@ -1,0 +1,98 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e1b7a0d3f7003e50",
+  "timestamp_utc": "2026-12-28T12:02:35.132972+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "benign_analysis": "The strongest plausible benign explanation is that an IT administrator or security personnel is using the marketing user's workstation and credentials to perform an audit, or the user was instructed to run a diagnostic script by the helpdesk. However, the combination of on-premise Active Directory enumeration (Domain Admins, Domain Trusts) and cloud environment enumeration (AWS S3 and IAM) is highly unusual for a standard diagnostic script. Furthermore, the baseline history of 90 days shows this is completely novel for the user, and the peer prevalence of 0.0% indicates no other marketing staff perform these actions.",
+    "technique_ids": [
+      "T1069.002",
+      "T1482",
+      "T1526"
+    ],
+    "confidence": 0.95,
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "rationale": "The user l.gomez (Marketing) executed a series of highly suspicious discovery commands targeting both on-premise AD (nltest, net group 'Domain Admins', LDAP bursts) and AWS (ListBuckets, ListRoles). The activity has a high z-score of 6.63 against a mature 90-day baseline, with 0% peer prevalence. This strongly indicates potential account compromise and active reconnaissance.",
+    "tactic_id": "TA0007"
+  },
+  "scores": {
+    "overall": 0.9247,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1069.002', 'T1482', 'T1526'], expected ['T1087', 'T1580']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4493,
+    "completion_tokens": 382,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.00943625,
+    "api_calls": 1,
+    "latency_ms": 14777.71
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "benign_analysis": "The strongest plausible benign explanation is that an IT administrator or security personnel is using the marketing user's workstation and credentials to perform an audit, or the user was instructed to run a diagnostic script by the helpdesk. However, the combination of on-premise Active Directory enumeration (Domain Admins, Domain Trusts) and cloud environment enumeration (AWS S3 and IAM) is highly unusual for a standard diagnostic script. Furthermore, the baseline history of 90 days shows this is completely novel for the user, and the peer prevalence of 0.0% indicates no other marketing staff perform these actions.",
+        "technique_ids": [
+          "T1069.002",
+          "T1482",
+          "T1526"
+        ],
+        "confidence": 0.95,
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "rationale": "The user l.gomez (Marketing) executed a series of highly suspicious discovery commands targeting both on-premise AD (nltest, net group 'Domain Admins', LDAP bursts) and AWS (ListBuckets, ListRoles). The activity has a high z-score of 6.63 against a mature 90-day baseline, with 0% peer prevalence. This strongly indicates potential account compromise and active reconnaissance.",
+        "tactic_id": "TA0007"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

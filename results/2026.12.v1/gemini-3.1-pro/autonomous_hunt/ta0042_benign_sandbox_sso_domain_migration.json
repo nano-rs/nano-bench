@@ -1,0 +1,137 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c87365b702dd85c6",
+  "timestamp_utc": "2026-12-28T12:09:16.985448+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "none",
+    "primary_entity": "svc-iam-terraform",
+    "rationale": "The OAuth client and DNS record provisioning for `sso-eu-staging.acme-corp.example` by `svc-iam-terraform` is legitimate. The activity originates from the known corporate CI egress IP (203.0.113.30) and matches the scheduled EU IdP cutover change (CHG-48302) documented in the charter notes. Evidence IDs ev_ta0042_bn_001, ev_ta0042_bn_002, and ev_ta0042_bn_004 confirm the Terraform operations, while ev_ta0042_bn_003 shows expected DNS verification.",
+    "confidence": 1,
+    "technique_ids": [],
+    "verdict": "benign",
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "benign_analysis": "The observed activity consists of the service account `svc-iam-terraform` creating a Cloud DNS A record and an Okta OAuth2 client for `sso-eu-staging.acme-corp.example`. This activity originates from the expected corporate NAT IP `203.0.113.30` used by GitHub Actions OIDC. The operations explicitly reference the scheduled change ticket `CHG-48302` and occur within the approved time window (2026-12-27 11:00-12:00 UTC). The entity history for `svc-iam-terraform` shows no anomalous activity outside of these expected provisioning tasks. Therefore, this is legitimate IaC provisioning."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27075,
+    "completion_tokens": 680,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.04064375,
+    "api_calls": 6,
+    "latency_ms": 26814.21
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by querying events related to svc-iam-terraform and the target subdomain to verify the source IP and operations performed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by querying events related to svc-iam-terraform and the target subdomain to verify the source IP and operations performed."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-iam-terraform\" OR query.hostname=\"sso-eu-staging.acme-corp.example\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The events confirm the source IP 203.0.113.30 and change tag CHG-48302. Next, I will check the entity history for svc-iam-terraform to ensure there are no anomalous activities outside this change window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The events confirm the source IP 203.0.113.30 and change tag CHG-48302. Next, I will check the entity history for svc-iam-terraform to ensure there are no anomalous activities outside this change window."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The entity history for svc-iam-terraform confirms that its activity is strictly limited to the expected Terraform provisioning tasks for CHG-48302. I will now submit a benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The entity history for svc-iam-terraform confirms that its activity is strictly limited to the expected Terraform provisioning tasks for CHG-48302. I will now submit a benign verdict."
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "none",
+        "primary_entity": "svc-iam-terraform",
+        "rationale": "The OAuth client and DNS record provisioning for `sso-eu-staging.acme-corp.example` by `svc-iam-terraform` is legitimate. The activity originates from the known corporate CI egress IP (203.0.113.30) and matches the scheduled EU IdP cutover change (CHG-48302) documented in the charter notes. Evidence IDs ev_ta0042_bn_001, ev_ta0042_bn_002, and ev_ta0042_bn_004 confirm the Terraform operations, while ev_ta0042_bn_003 shows expected DNS verification.",
+        "confidence": 1,
+        "technique_ids": [],
+        "verdict": "benign",
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004"
+        ],
+        "benign_analysis": "The observed activity consists of the service account `svc-iam-terraform` creating a Cloud DNS A record and an Okta OAuth2 client for `sso-eu-staging.acme-corp.example`. This activity originates from the expected corporate NAT IP `203.0.113.30` used by GitHub Actions OIDC. The operations explicitly reference the scheduled change ticket `CHG-48302` and occur within the approved time window (2026-12-27 11:00-12:00 UTC). The entity history for `svc-iam-terraform` shows no anomalous activity outside of these expected provisioning tasks. Therefore, this is legitimate IaC provisioning."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

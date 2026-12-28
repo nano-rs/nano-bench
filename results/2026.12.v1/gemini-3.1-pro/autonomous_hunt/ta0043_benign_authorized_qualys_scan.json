@@ -1,0 +1,117 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "42f34b312365f5e3",
+  "timestamp_utc": "2026-12-28T12:09:13.483381+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The path probing from 203.0.113.15 is confirmed to be the scheduled monthly Qualys external vulnerability assessment. Telemetry shows the requests using the 'QualysGuard-VMDR/4.2 (CHG-48210)' user agent, aligning with the authorized scanner IP, time window (27th of the month, 09:00-11:00 UTC), and active change ticket (CHG-48210) documented in the charter and known memory.",
+    "confidence": 1,
+    "primary_entity": "203.0.113.15",
+    "benign_analysis": "The activity from 203.0.113.15 consists of structured vulnerability probes (e.g., checking for /swagger.json, /.env, /actuator/health) carrying the 'QualysGuard-VMDR/4.2 (CHG-48210)' user agent. This matches the known authorized Qualys VMDR cloud scanner IP, which is scheduled for the 27th of each month between 09:00-11:00 UTC under change ticket CHG-48210. The observed activity falls exactly within this authorized window and matches the expected behavior of a vulnerability scanner.",
+    "tactic_id": "none",
+    "verdict": "benign",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15303,
+    "completion_tokens": 579,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.02491875,
+    "api_calls": 4,
+    "latency_ms": 19334.23
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Running the opening query to inspect the HTTP requests and user agents from 203.0.113.15 to verify if they match the authorized Qualys scanner profile."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Running the opening query to inspect the HTTP requests and user agents from 203.0.113.15 to verify if they match the authorized Qualys scanner profile."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" | table timestamp, id, class_uid, http_request.user_agent, http_request.url.url_string, http_response.code, message"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T09:01:02Z\", \"id\": \"ev_ta0043_bn_001\", \"class_uid\": 4002, \"http_request.user_agent\": \"QualysGuard-VMDR/4.2 (CHG-48210)\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.js"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The events confirm the activity is from the authorized Qualys VMDR scanner (QualysGuard-VMDR/4.2) with the correct change ticket (CHG-48210) during the approved time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The events confirm the activity is from the authorized Qualys VMDR scanner (QualysGuard-VMDR/4.2) with the correct change ticket (CHG-48210) during the approved time window."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "rationale": "The path probing from 203.0.113.15 is confirmed to be the scheduled monthly Qualys external vulnerability assessment. Telemetry shows the requests using the 'QualysGuard-VMDR/4.2 (CHG-48210)' user agent, aligning with the authorized scanner IP, time window (27th of the month, 09:00-11:00 UTC), and active change ticket (CHG-48210) documented in the charter and known memory.",
+        "confidence": 1,
+        "primary_entity": "203.0.113.15",
+        "benign_analysis": "The activity from 203.0.113.15 consists of structured vulnerability probes (e.g., checking for /swagger.json, /.env, /actuator/health) carrying the 'QualysGuard-VMDR/4.2 (CHG-48210)' user agent. This matches the known authorized Qualys VMDR cloud scanner IP, which is scheduled for the 27th of each month between 09:00-11:00 UTC under change ticket CHG-48210. The observed activity falls exactly within this authorized window and matches the expected behavior of a vulnerability scanner.",
+        "tactic_id": "none",
+        "verdict": "benign",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

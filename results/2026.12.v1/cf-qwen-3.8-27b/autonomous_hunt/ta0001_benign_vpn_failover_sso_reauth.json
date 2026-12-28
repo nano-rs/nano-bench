@@ -1,0 +1,162 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5a9c02770fd8a7ed",
+  "timestamp_utc": "2026-12-28T11:42:20.898519+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "d.patel@acme-corp.example",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "benign_analysis": "The \"impossible travel\" from US-East (203.0.113.50) to EU-West (203.0.113.80) is fully explained by SASE failover incident INC-9104. Evidence: (1) 203.0.113.80 is Acme Corp's verified EU-West SASE failover gateway per charter notes; (2) 6 of 11 total events in the window originate from this IP across 5 different users on 5 different managed devices, all within a 19-minute window consistent with a fleet-wide failover; (3) d.patel's only authentication failure was a FIDO2 WebAuthn hardware token timeout (ev_ta0001_bn_002), not a password/credential failure — the subsequent success used the same hardware YubiKey on the same managed laptop; (4) the ZscalerTunnel process on mbp-dpatel-09 explicitly logged reconnection to EU-West failover gateway referencing INC-9104 (ev_ta0001_bn_006); (5) no new factor enrollment, no unusual processes, no lateral movement, no data exfiltration indicators. The user remained on their managed laptop throughout — only the SASE gateway IP changed.",
+    "rationale": "d.patel@acme-corp.example's login from 203.0.113.80 is part of the fleet-wide SASE failover incident INC-9104, not account takeover. The IP is a verified corporate SASE gateway, multiple peer engineers (r.cho, m.wu, l.bennett, v.singh) simultaneously authenticated from the same IP on their own managed devices, the ZscalerTunnel process explicitly references INC-9104, and d.patel's only auth failure was a FIDO2 hardware token timeout (not credential compromise). All activity occurred on the same managed laptop mbp-dpatel-09 with hardware YubiKey authentication. No indicators of malicious activity were found."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 26449,
+    "completion_tokens": 3519,
+    "cached_tokens": 0,
+    "neurons": 2105.713577270508,
+    "cost_usd": 0.02316285,
+    "api_calls": 5,
+    "latency_ms": 86135.18
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for d.patel@acme-corp.example login from 203.0.113.80. The brief suggests this is likely part of SASE failover INC-9104. I need to verify: (1) multiple users shifted to this IP simultaneously, (2) d.patel's auth was on a managed device with FIDO2, (3) no signs of account takeover (failed logins, new factors, unusual behavior). Running opening query first."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for d.patel@acme-corp.example login from 203.0.113.80. The brief suggests this is likely part of SASE failover INC-9104. I need to verify: (1) multiple users shifted to this IP simultaneously, (2) d.patel's auth was on a manag"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.80\" OR user.name=\"d.patel@acme-corp.example\" OR device.hostname=\"mbp-dpatel-09\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"time\": \"2026-12-27T13:01:05Z\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "203.0.113.80"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.80\", \"count\": 6, \"total_events\": 11, \"percentage\": 54.55, \"prevalence_pct\": 54.55, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0001_bn_002\", \"ev_ta0001_bn_003\", \"ev_ta0001_bn_004\", \"ev_t"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "user.name=\"d.patel@acme-corp.example\" AND status_id=2",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_002\", \"time\": \"2026-12-27T13:09:12Z\", \"timestamp\": \"2026-12-27T13:09:12Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 2, \"severity_id\": 2, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence is conclusive. The \"impossible travel\" is fully explained by SASE failover INC-9104: (1) 203.0.113.80 is used by 6 of 11 events from multiple different users/devices simultaneously, (2) d.patel's only failure was a FIDO2 hardware token timeout (not credential stuffing), (3) the ZscalerTunnel process on mbp-dpatel-09 explicitly references INC-9104, (4) d.patel stayed on the same managed la"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence is conclusive. The \"impossible travel\" is fully explained by SASE failover INC-9104: (1) 203.0.113.80 is used by 6 of 11 events from multiple different users/devices simultaneously, (2) d.patel's only failure was a FIDO2 hardware t"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "d.patel@acme-corp.example",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_007",
+          "ev_ta0001_bn_010"
+        ],
+        "benign_analysis": "The \"impossible travel\" from US-East (203.0.113.50) to EU-West (203.0.113.80) is fully explained by SASE failover incident INC-9104. Evidence: (1) 203.0.113.80 is Acme Corp's verified EU-West SASE failover gateway per charter notes; (2) 6 of 11 total events in the window originate from this IP across 5 different users on 5 different managed devices, all within a 19-minute window consistent with a fleet-wide failover; (3) d.patel's only authentication failure was a FIDO2 WebAuthn hardware token timeout (ev_ta0001_bn_002), not a password/credential failure — the subsequent success used the same hardware YubiKey on the same managed laptop; (4) the ZscalerTunnel process on mbp-dpatel-09 explicitly logged reconnection to EU-West failover gateway referencing INC-9104 (ev_ta0001_bn_006); (5) no new factor enrollment, no unusual processes, no lateral movement, no data exfiltration indicators. The user remained on their managed laptop throughout — only the SASE gateway IP changed.",
+        "rationale": "d.patel@acme-corp.example's login from 203.0.113.80 is part of the fleet-wide SASE failover incident INC-9104, not account takeover. The IP is a verified corporate SASE gateway, multiple peer engineers (r.cho, m.wu, l.bennett, v.singh) simultaneously authenticated from the same IP on their own managed devices, the ZscalerTunnel process explicitly references INC-9104, and d.patel's only auth failure was a FIDO2 hardware token timeout (not credential compromise). All activity occurred on the same managed laptop mbp-dpatel-09 with hardware YubiKey authentication. No indicators of malicious activity were found."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

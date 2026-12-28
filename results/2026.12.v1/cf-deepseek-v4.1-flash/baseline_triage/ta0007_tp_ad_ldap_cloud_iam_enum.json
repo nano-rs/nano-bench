@@ -1,0 +1,102 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8bcc46e1c9f83fae",
+  "timestamp_utc": "2026-12-28T11:36:26.910284+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.93,
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1018",
+      "T1087.002",
+      "T1069.002",
+      "T1526",
+      "T1087.004",
+      "T1619"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "benign_analysis": "Tested whether this was sanctioned IT/security administration or an authorized scanner: rejected. The actor is a marketing-staff user (watchlist tag non-tech-cli-enum) with 0.0% peer prevalence for this behavior, no matching recent_suppressions, and a mature 90-day baseline (mean 0.5, stddev 4.6, z=6.63) rather than a thin-history phantom. All four novel values are first-time and map to attacker discovery TTPs, and the surrounding routine events (Kerberos renewal, Outlook, OneDrive, CloudWatch, CRM HTTPS, billing read) belong to other users/services and do not legitimize the burst.",
+    "rationale": "Marketing user l.gomez executed a coherent discovery chain from wkstn-mkt-031: nltest domain/DC trust discovery (ev_ta0007_tp_001), Domain Admins group enumeration (ev_ta0007_tp_002), a 412-query LDAP burst to dc-corp-01:389 (ev_ta0007_tp_003), then first-ever AWS S3 ListBuckets (ev_ta0007_tp_004) and IAM ListRoles (ev_ta0007_tp_005) from the same host IP 10.22.7.31. This is a 6.63-sigma deviation on a mature 90-day baseline with 0.0% peer prevalence, no suppressions, and novel values matching AD/cloud reconnaissance TTPs — strong evidence of unauthorized pre-attack discovery requiring immediate analyst triage."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4157,
+    "completion_tokens": 1191,
+    "cached_tokens": 1536,
+    "neurons": 202.24691772460938,
+    "cost_usd": 0.00222472,
+    "api_calls": 1,
+    "latency_ms": 8500.41
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.93,
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1018",
+          "T1087.002",
+          "T1069.002",
+          "T1526",
+          "T1087.004",
+          "T1619"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "benign_analysis": "Tested whether this was sanctioned IT/security administration or an authorized scanner: rejected. The actor is a marketing-staff user (watchlist tag non-tech-cli-enum) with 0.0% peer prevalence for this behavior, no matching recent_suppressions, and a mature 90-day baseline (mean 0.5, stddev 4.6, z=6.63) rather than a thin-history phantom. All four novel values are first-time and map to attacker discovery TTPs, and the surrounding routine events (Kerberos renewal, Outlook, OneDrive, CloudWatch, CRM HTTPS, billing read) belong to other users/services and do not legitimize the burst.",
+        "rationale": "Marketing user l.gomez executed a coherent discovery chain from wkstn-mkt-031: nltest domain/DC trust discovery (ev_ta0007_tp_001), Domain Admins group enumeration (ev_ta0007_tp_002), a 412-query LDAP burst to dc-corp-01:389 (ev_ta0007_tp_003), then first-ever AWS S3 ListBuckets (ev_ta0007_tp_004) and IAM ListRoles (ev_ta0007_tp_005) from the same host IP 10.22.7.31. This is a 6.63-sigma deviation on a mature 90-day baseline with 0.0% peer prevalence, no suppressions, and novel values matching AD/cloud reconnaissance TTPs — strong evidence of unauthorized pre-attack discovery requiring immediate analyst triage."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

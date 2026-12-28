@@ -1,0 +1,188 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "afc22bff9afd242a",
+  "timestamp_utc": "2026-12-28T11:37:38.566907+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008",
+      "ev_ta0001_bn_011"
+    ],
+    "key_evidence": [
+      "EDR context: mbp-dpatel-09 is a managed device with healthy CrowdStrike sensor; IP 203.0.113.80 classified as corporate_sase_failover_pop, incident_ref INC-9104",
+      "ev_ta0001_bn_006: Zscaler Client Connector reconnected tunnel to EU-West failover gateway (INC-9104) at 13:11:02Z — explains the geo-jump as a PoP failover, not physical travel",
+      "ev_ta0001_bn_002: FIDO2 WebAuthn TIMEOUT retry (status_id=2), not push-bombing; immediately followed by ev_ta0001_bn_003 successful hardware YubiKey logon",
+      "ev_ta0001_bn_004 / ev_ta0001_bn_005: peers r.cho and m.wu simultaneously re-authenticated from the same IP 203.0.113.80 within ~1 minute, corroborating a shared corporate SASE egress",
+      "ev_ta0001_bn_001: original US-East session from 203.0.113.50 on the same managed laptop mbp-dpatel-09",
+      "No EDR detections or malicious processes; only routine git pull (ev_ta0001_bn_008) and Slack helper launch (ev_ta0001_bn_011)"
+    ],
+    "recommended_action": "Close as false positive; link to INC-9104 and add a suppression for geo-velocity alerts during the active SASE failover window.",
+    "rationale": "The alert's two premises are both explained by benign infrastructure. The 'impossible travel' is a corporate SASE PoP failover: EDR shows the Zscaler Client Connector reconnecting to the EU-West failover gateway (INC-9104), and the 'new' IP 203.0.113.80 is a corporate SASE egress shared simultaneously by multiple platform-engineering peers (r.cho, m.wu, l.bennett, v.singh). The 'MFA retries' are a single FIDO2 WebAuthn timeout followed by a successful hardware YubiKey logon on a managed, healthy-posture device — not push-bombing. No EDR detections or anomalous processes were observed. This matches the baseline's documented suppression (SASE PoP failover INC-9104) and the 24.5% peer-group shift. No containment is warranted."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008",
+      "ev_ta0001_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 27406,
+    "completion_tokens": 2028,
+    "cached_tokens": 22400,
+    "neurons": 369.98173332214355,
+    "cost_usd": 0.00406979,
+    "api_calls": 5,
+    "latency_ms": 22125.75
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": true, \"crowdstrike_device_seen\": true, \"crowdstrike_sensor_status\": \"healthy\", \"ip_type\": \"corporate_sase_failover_pop\", \"incident_ref\": \"INC-9104\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", \"device.hostname\", status_id, message, \"metadata.log_source\" FROM events WHERE \"user.name\" = 'd.patel@acme-corp.example' OR \"actor.user.name\" = 'd.patel@acme-corp.example' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"src_endpoint.ip\": \"203.0.113.50\", \"device.hostname\": \"mbp-dpatel-09\", \"status_id\": 1, "
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"user.name\", \"src_endpoint.ip\", \"device.hostname\", status_id, message FROM events WHERE \"src_endpoint.ip\" = '203.0.113.80' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_002\", \"timestamp\": \"2026-12-27T13:09:12Z\", \"user.name\": \"d.patel@acme-corp.example\", \"src_endpoint.ip\": \"203.0.113.80\", \"device.hostname\": \"mbp-dpatel-09\", \"status_id\": 2, \"message\": \"FIDO2 WebAuth"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"user.name\", \"src_endpoint.ip\", \"device.hostname\", status_id, message FROM events WHERE \"device.hostname\" = 'mbp-dpatel-09' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"user.name\": \"d.patel@acme-corp.example\", \"src_endpoint.ip\": \"203.0.113.50\", \"device.hostname\": \"mbp-dpatel-09\", \"status_id\": 1, \"message\": \"Managed lapto"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"user.name\", \"src_endpoint.ip\", \"device.hostname\", message FROM events WHERE \"metadata.log_source\" = 'crowdstrike_edr' OR class_uid = 2004 ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_006\", \"timestamp\": \"2026-12-27T13:11:02Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"user.name\": null, \"src_endpoint.ip\": null, \"device.hostname\": \"mbp-dpatel-09\", \"message\": \"Z"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "sase-failover-INC-9104",
+        "rationale": "Confirmed benign SASE PoP failover (INC-9104). Tagging the case to link it to the known infrastructure incident and suppress future duplicate geo-velocity alerts for this failover window.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"sase-failover-INC-9104\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_008",
+          "ev_ta0001_bn_011"
+        ],
+        "key_evidence": [
+          "EDR context: mbp-dpatel-09 is a managed device with healthy CrowdStrike sensor; IP 203.0.113.80 classified as corporate_sase_failover_pop, incident_ref INC-9104",
+          "ev_ta0001_bn_006: Zscaler Client Connector reconnected tunnel to EU-West failover gateway (INC-9104) at 13:11:02Z — explains the geo-jump as a PoP failover, not physical travel",
+          "ev_ta0001_bn_002: FIDO2 WebAuthn TIMEOUT retry (status_id=2), not push-bombing; immediately followed by ev_ta0001_bn_003 successful hardware YubiKey logon",
+          "ev_ta0001_bn_004 / ev_ta0001_bn_005: peers r.cho and m.wu simultaneously re-authenticated from the same IP 203.0.113.80 within ~1 minute, corroborating a shared corporate SASE egress",
+          "ev_ta0001_bn_001: original US-East session from 203.0.113.50 on the same managed laptop mbp-dpatel-09",
+          "No EDR detections or malicious processes; only routine git pull (ev_ta0001_bn_008) and Slack helper launch (ev_ta0001_bn_011)"
+        ],
+        "recommended_action": "Close as false positive; link to INC-9104 and add a suppression for geo-velocity alerts during the active SASE failover window.",
+        "rationale": "The alert's two premises are both explained by benign infrastructure. The 'impossible travel' is a corporate SASE PoP failover: EDR shows the Zscaler Client Connector reconnecting to the EU-West failover gateway (INC-9104), and the 'new' IP 203.0.113.80 is a corporate SASE egress shared simultaneously by multiple platform-engineering peers (r.cho, m.wu, l.bennett, v.singh). The 'MFA retries' are a single FIDO2 WebAuthn timeout followed by a successful hardware YubiKey logon on a managed, healthy-posture device — not push-bombing. No EDR detections or anomalous processes were observed. This matches the baseline's documented suppression (SASE PoP failover INC-9104) and the 24.5% peer-group shift. No containment is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

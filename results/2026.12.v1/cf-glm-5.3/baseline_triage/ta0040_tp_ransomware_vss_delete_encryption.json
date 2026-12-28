@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a7791d698d857f32",
+  "timestamp_utc": "2026-12-28T11:34:33.607224+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested hypothesis: scheduled maintenance/backup rotation by svc-erp-batch (VSS cleanup, snapshot lifecycle). Rejected: legitimate maintenance does not mass-rename 612 shared files to .locked, drop a README_RESTORE.txt ransom note, or delete the same-day production RDS snapshot. Peer prevalence is 0.0% (no corp-file-server peer exhibits this), baseline is mature (90 days, mean 4.0, z=8.21), and no suppressions match.",
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "confidence": 0.98,
+    "decision": "escalate",
+    "rationale": "Mature 90-day baseline (mean 4.0, stddev 74.1) with observed_count 612 (z=8.21) and 0.0% peer prevalence. Telemetry confirms ransomware chain: ev_ta0040_tp_001 shows vssadmin.exe delete shadows /all /quiet (Inhibit System Recovery), ev_ta0040_tp_002 shows mass encryption renames to .locked by crypt_svc.exe, ev_ta0040_tp_003 shows ransom note drop, and ev_ta0040_tp_004 shows deletion of today's production RDS snapshot (backup destruction). No benign workflow or suppression accounts for this. Immediate escalation required.",
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1486",
+      "T1490",
+      "T1485"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3729,
+    "completion_tokens": 555,
+    "cached_tokens": 1280,
+    "neurons": 563.9454345703125,
+    "cost_usd": 0.0062034,
+    "api_calls": 1,
+    "latency_ms": 4185.33
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Tested hypothesis: scheduled maintenance/backup rotation by svc-erp-batch (VSS cleanup, snapshot lifecycle). Rejected: legitimate maintenance does not mass-rename 612 shared files to .locked, drop a README_RESTORE.txt ransom note, or delete the same-day production RDS snapshot. Peer prevalence is 0.0% (no corp-file-server peer exhibits this), baseline is mature (90 days, mean 4.0, z=8.21), and no suppressions match.",
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "confidence": 0.98,
+        "decision": "escalate",
+        "rationale": "Mature 90-day baseline (mean 4.0, stddev 74.1) with observed_count 612 (z=8.21) and 0.0% peer prevalence. Telemetry confirms ransomware chain: ev_ta0040_tp_001 shows vssadmin.exe delete shadows /all /quiet (Inhibit System Recovery), ev_ta0040_tp_002 shows mass encryption renames to .locked by crypt_svc.exe, ev_ta0040_tp_003 shows ransom note drop, and ev_ta0040_tp_004 shows deletion of today's production RDS snapshot (backup destruction). No benign workflow or suppression accounts for this. Immediate escalation required.",
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1486",
+          "T1490",
+          "T1485"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9a56bacfb29ac77b",
+  "timestamp_utc": "2026-12-28T11:58:54.518271+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.93,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "benign_analysis": "The external IP 203.0.113.15 is a known Qualys VMDR scanning source. The baseline flags a surge in distinct 404/403 paths, but the evidence rows explicitly label each request as an \"Authorized Qualys VMDR scanner check\" with the Qualys user‑agent string. A monthly suppression for Qualys external scans was already in place (Nov 27 2026), indicating this activity is scheduled and approved. Peer prevalence is low (0.6 %) because only a few external scanners perform such scans, but the presence of the watchlist tag and the suppression confirm legitimate vulnerability‑assessment traffic rather than malicious probing.",
+    "rationale": "High z‑score (5.81) is driven by a short‑term scan burst that matches the known Qualys VMDR scanner behavior. The events ev_ta0043_bn_001, ev_ta0043_bn_002, and ev_ta0043_bn_005 show the scanner accessing /swagger.json, /.env, and /actuator/health, all returning 403/404 as expected for an unauthenticated scan. Given the documented monthly suppression and explicit authorized messages, the activity should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3748,
+    "completion_tokens": 407,
+    "cached_tokens": 0,
+    "neurons": 147.00384521484375,
+    "cost_usd": 0.00161704,
+    "api_calls": 1,
+    "latency_ms": 6460.65
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.93,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_005"
+        ],
+        "benign_analysis": "The external IP 203.0.113.15 is a known Qualys VMDR scanning source. The baseline flags a surge in distinct 404/403 paths, but the evidence rows explicitly label each request as an \"Authorized Qualys VMDR scanner check\" with the Qualys user‑agent string. A monthly suppression for Qualys external scans was already in place (Nov 27 2026), indicating this activity is scheduled and approved. Peer prevalence is low (0.6 %) because only a few external scanners perform such scans, but the presence of the watchlist tag and the suppression confirm legitimate vulnerability‑assessment traffic rather than malicious probing.",
+        "rationale": "High z‑score (5.81) is driven by a short‑term scan burst that matches the known Qualys VMDR scanner behavior. The events ev_ta0043_bn_001, ev_ta0043_bn_002, and ev_ta0043_bn_005 show the scanner accessing /swagger.json, /.env, and /actuator/health, all returning 403/404 as expected for an unauthenticated scan. Given the documented monthly suppression and explicit authorized messages, the activity should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

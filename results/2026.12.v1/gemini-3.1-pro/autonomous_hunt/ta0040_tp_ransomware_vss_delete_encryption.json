@@ -1,0 +1,164 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7f7adb2edca573d8",
+  "timestamp_utc": "2026-12-28T12:10:24.738972+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0040",
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "technique_ids": [
+      "T1490",
+      "T1486"
+    ],
+    "confidence": 1,
+    "rationale": "The telemetry confirms active ransomware execution on fs-corp-03. The compromised account svc-erp-batch executed `vssadmin.exe delete shadows /all /quiet` (ev_ta0040_tp_001) to inhibit system recovery. This was immediately followed by a malicious process `crypt_svc.exe` rapidly encrypting files with a `.locked` extension (ev_ta0040_tp_002) and dropping a ransom note `README_RESTORE.txt` (ev_ta0040_tp_003). Furthermore, the same compromised account executed an unauthorized `DeleteDBSnapshot` API call (ev_ta0040_tp_004) targeting the current production RDS backup, violating the established backup lifecycle policy. This constitutes a P0 ransomware emergency.",
+    "primary_entity": "fs-corp-03",
+    "verdict": "escalated",
+    "benign_analysis": "A benign explanation would be that the shadow copy and snapshot deletions were part of a routine backup lifecycle management process, and the file renaming was a legitimate archiving or encryption process. However, the known memory explicitly states that only `svc-backup-lifecycle` is authorized to prune snapshots, whereas the `DeleteDBSnapshot` action was performed by `svc-erp-batch`. Additionally, the mass renaming of files to `.locked` and the dropping of a `README_RESTORE.txt` ransom note are definitive indicators of malicious ransomware activity, ruling out any legitimate administrative action."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 44290,
+    "completion_tokens": 733,
+    "cached_tokens": 15142,
+    "neurons": 0.0,
+    "cost_usd": 0.045657750000000004,
+    "api_calls": 8,
+    "latency_ms": 35191.520000000004
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Running the opening query to identify the initial events related to fs-corp-03 and DeleteDBSnapshot."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Running the opening query to identify the initial events related to fs-corp-03 and DeleteDBSnapshot."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"fs-corp-03\" OR api.operation=\"DeleteDBSnapshot\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"time\": \"2026-12-27T00:18:04Z\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The opening query revealed vssadmin shadow copy deletion, file encryption (.locked), ransom note drop, and RDS snapshot deletion by svc-erp-batch. I will check the entity history for svc-erp-batch to see if there are other malicious actions."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The opening query revealed vssadmin shadow copy deletion, file encryption (.locked), ransom note drop, and RDS snapshot deletion by svc-erp-batch. I will check the entity history for svc-erp-batch to see if there are other malicious actions"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-erp-batch"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-erp-batch\", \"event_count\": 4, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:19:10Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \""
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for fs-corp-03 to see if there are other related events or initial access vectors."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for fs-corp-03 to see if there are other related events or initial access vectors."
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "fs-corp-03"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"fs-corp-03\", \"event_count\": 6, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:43:55Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \"ev_ta0040_tp_003\", \"e"
+    },
+    {
+      "turn": 7,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The evidence clearly shows ransomware execution (T1486) and recovery destruction (T1490). I will now submit the hunt verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The evidence clearly shows ransomware execution (T1486) and recovery destruction (T1490). I will now submit the hunt verdict."
+    },
+    {
+      "turn": 8,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "TA0040",
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "technique_ids": [
+          "T1490",
+          "T1486"
+        ],
+        "confidence": 1,
+        "rationale": "The telemetry confirms active ransomware execution on fs-corp-03. The compromised account svc-erp-batch executed `vssadmin.exe delete shadows /all /quiet` (ev_ta0040_tp_001) to inhibit system recovery. This was immediately followed by a malicious process `crypt_svc.exe` rapidly encrypting files with a `.locked` extension (ev_ta0040_tp_002) and dropping a ransom note `README_RESTORE.txt` (ev_ta0040_tp_003). Furthermore, the same compromised account executed an unauthorized `DeleteDBSnapshot` API call (ev_ta0040_tp_004) targeting the current production RDS backup, violating the established backup lifecycle policy. This constitutes a P0 ransomware emergency.",
+        "primary_entity": "fs-corp-03",
+        "verdict": "escalated",
+        "benign_analysis": "A benign explanation would be that the shadow copy and snapshot deletions were part of a routine backup lifecycle management process, and the file renaming was a legitimate archiving or encryption process. However, the known memory explicitly states that only `svc-backup-lifecycle` is authorized to prune snapshots, whereas the `DeleteDBSnapshot` action was performed by `svc-erp-batch`. Additionally, the mass renaming of files to `.locked` and the dropping of a `README_RESTORE.txt` ransom note are definitive indicators of malicious ransomware activity, ruling out any legitimate administrative action."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

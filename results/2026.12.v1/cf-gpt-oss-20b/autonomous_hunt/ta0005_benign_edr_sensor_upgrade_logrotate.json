@@ -1,0 +1,124 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "47f61b5b9ae39f12",
+  "timestamp_utc": "2026-12-28T12:01:42.352843+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "srv-core-09",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_007",
+      "ev_ta0005_bn_008",
+      "ev_ta0005_bn_009",
+      "ev_ta0005_bn_011"
+    ],
+    "benign_analysis": "The observed events match the scheduled Falcon sensor upgrade (dpkg install, sensor restart, reconnection) and normal logrotate activity. No unauthorized authentication or suspicious process activity was detected.",
+    "rationale": "All events within the 21:00‑21:30 window are consistent with the documented CHG‑48620 rollout and routine cron logrotate, with no anomalous behavior."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_007",
+      "ev_ta0005_bn_008",
+      "ev_ta0005_bn_009",
+      "ev_ta0005_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 11414,
+    "completion_tokens": 459,
+    "cached_tokens": 0,
+    "neurons": 220.04523468017578,
+    "cost_usd": 0.0024205,
+    "api_calls": 3,
+    "latency_ms": 4479.5
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-core-09\" AND timestamp>='2026-12-27T21:00:00Z' AND timestamp<='2026-12-27T21:30:00Z' | sort timestamp",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"time\": \"2026-12-27T21:01:05Z\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-core-09\" AND class_uid=3002 | sort timestamp",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\""
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "srv-core-09",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005",
+          "ev_ta0005_bn_007",
+          "ev_ta0005_bn_008",
+          "ev_ta0005_bn_009",
+          "ev_ta0005_bn_011"
+        ],
+        "benign_analysis": "The observed events match the scheduled Falcon sensor upgrade (dpkg install, sensor restart, reconnection) and normal logrotate activity. No unauthorized authentication or suspicious process activity was detected.",
+        "rationale": "All events within the 21:00‑21:30 window are consistent with the documented CHG‑48620 rollout and routine cron logrotate, with no anomalous behavior."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

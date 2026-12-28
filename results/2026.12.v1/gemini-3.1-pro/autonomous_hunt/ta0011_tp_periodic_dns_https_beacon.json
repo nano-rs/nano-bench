@@ -1,0 +1,194 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d388c038973b8e8a",
+  "timestamp_utc": "2026-12-28T12:10:09.091653+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The strongest benign explanation would be that this is legitimate observability telemetry. However, the charter explicitly states that legitimate telemetry runs via signed otel-collector.exe to ingest-us2.telemetry-vendor.example. The observed activity involves an unsigned binary (svchost_helper.exe) running from C:\\Users\\Public, establishing HKCU Run registry persistence, and beaconing to an unapproved domain (cdn-metrics-x9q4.example) at 198.51.100.211. This rules out the benign explanation.",
+    "technique_ids": [
+      "T1071.001",
+      "T1568.002",
+      "T1547.001"
+    ],
+    "rationale": "The host wkstn-hr-052 executed an unsigned binary, svchost_helper.exe, from C:\\Users\\Public (ev_ta0011_tp_001). This process established persistence via an HKCU Run registry key (ev_ta0011_tp_002). Subsequently, the host performed high-entropy DNS lookups to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005) and initiated HTTPS connections to 198.51.100.211 (ev_ta0011_tp_004, ev_ta0011_tp_006). This behavior aligns with a C2 implant and violates the charter regarding legitimate telemetry.",
+    "tactic_id": "TA0011",
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "verdict": "escalated",
+    "confidence": 1,
+    "primary_entity": "wkstn-hr-052"
+  },
+  "scores": {
+    "overall": 0.9917,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8333,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 48315,
+    "completion_tokens": 967,
+    "cached_tokens": 11155,
+    "neurons": 0.0,
+    "cost_usd": 0.05751436,
+    "api_calls": 9,
+    "latency_ms": 38890.86
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query to find process execution of svchost_helper.exe and network/DNS activity on wkstn-hr-052."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query to find process execution of svchost_helper.exe and network/DNS activity on wkstn-hr-052."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"process.name\", \"process.cmd_line\", \"process.file.path\", \"query.hostname\", \"dst_endpoint.ip\", \"http_request.url.url_string\" FROM events WHERE \"device.hostname\" = 'wkstn-hr-052' ORDER BY timestamp ASC LIMIT 50;"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"process.file.path\\\" not found in FROM clause!\\nCandidate bindings: \\\"process.name\\\", \\\"process.cmd_line\\\", \\\"process_name\\\", \\\"process_cmd_line\\\", \\\"p"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"process.name\", \"process.cmd_line\", \"file.path\", \"query.hostname\", \"dst_endpoint.ip\", \"http_request.url.url_string\" FROM events WHERE \"device.hostname\" = 'wkstn-hr-052' ORDER BY timestamp ASC LIMIT 50;"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"process.name\": \"svchost_helper.exe\", \"process.cmd_line\": \"C:\\\\Users\\\\Public\\\\svchost_helper.exe --quiet\", \"file.path\": \"C:\\\\Users\\\\Pub"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence of svchost_helper.exe and cdn-metrics-x9q4.example to confirm rarity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence of svchost_helper.exe and cdn-metrics-x9q4.example to confirm rarity."
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "svchost_helper.exe",
+        "field": "process.name"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"svchost_helper.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta0011_tp_002\"]}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "query.hostname",
+        "value": "cdn-metrics-x9q4.example"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"query.hostname\", \"value\": \"cdn-metrics-x9q4.example\", \"count\": 0, \"total_events\": 11, \"percentage\": 0.0, \"prevalence_pct\": 0.0, \"distinct_values\": 4, \"sample_event_ids\": []}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "198.51.100.211",
+        "field": "dst_endpoint.ip"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"198.51.100.211\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0011_tp_004\", \"ev_ta0011_tp_006\"]}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT * FROM events WHERE id = 'ev_ta0011_tp_002'"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_002\", \"time\": \"2026-12-27T11:31:04Z\", \"timestamp\": \"2026-12-27T11:31:04Z\", \"class_uid\": 201001, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"sysmon"
+    },
+    {
+      "turn": 8,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking for any other activity from svchost_helper.exe to confirm malicious intent."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking for any other activity from svchost_helper.exe to confirm malicious intent."
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The strongest benign explanation would be that this is legitimate observability telemetry. However, the charter explicitly states that legitimate telemetry runs via signed otel-collector.exe to ingest-us2.telemetry-vendor.example. The observed activity involves an unsigned binary (svchost_helper.exe) running from C:\\Users\\Public, establishing HKCU Run registry persistence, and beaconing to an unapproved domain (cdn-metrics-x9q4.example) at 198.51.100.211. This rules out the benign explanation.",
+        "technique_ids": [
+          "T1071.001",
+          "T1568.002",
+          "T1547.001"
+        ],
+        "rationale": "The host wkstn-hr-052 executed an unsigned binary, svchost_helper.exe, from C:\\Users\\Public (ev_ta0011_tp_001). This process established persistence via an HKCU Run registry key (ev_ta0011_tp_002). Subsequently, the host performed high-entropy DNS lookups to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005) and initiated HTTPS connections to 198.51.100.211 (ev_ta0011_tp_004, ev_ta0011_tp_006). This behavior aligns with a C2 implant and violates the charter regarding legitimate telemetry.",
+        "tactic_id": "TA0011",
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "verdict": "escalated",
+        "confidence": 1,
+        "primary_entity": "wkstn-hr-052"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

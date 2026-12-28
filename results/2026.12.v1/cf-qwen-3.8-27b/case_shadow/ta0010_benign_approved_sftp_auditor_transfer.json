@@ -1,0 +1,156 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a55b34bdd8481ad7",
+  "timestamp_utc": "2026-12-28T11:48:55.422915+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "key_evidence": [
+      "EDR context: destination_sanctioned=true, auditor_endpoint_verified=true, script_signed=true, DLP ticket CHG-49108",
+      "Baseline: watchlist tag 'annual-soc2-export' + suppression 'Annual SOC2 auditor SFTP transfer approved under DLP-49108'",
+      "ev_ta0010_bn_001: DNS A lookup for allowlisted auditor gateway sftp.bigfour-audit.example -> 203.0.113.240",
+      "ev_ta0010_bn_002: signed sftp batch upload '/usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example' under svc-soc2-export (CHG-49108)",
+      "ev_ta0010_bn_003: Palo Alto NGFW allowlisted 8.6 GB SFTP transfer srv-audit-01 -> 203.0.113.240:22 (CHG-49108)",
+      "ev_ta0010_bn_004: signed soc2-exporter logged transfer receipt hash for CHG-49108"
+    ],
+    "recommended_action": "Close as false positive; confirm the DLP-49108/CHG-49108 suppression is active so this annual SOC2 export does not re-alert, and retain the case.add_tag for documentation.",
+    "rationale": "The 8.6 GB SFTP transfer is a sanctioned annual SOC2 evidence export, not exfiltration. The strongest benign explanation is fully corroborated by independent sources: (1) EDR enrichment confirms the destination is sanctioned, the auditor endpoint is verified, and the upload script is signed (ticket CHG-49108); (2) the baseline shows the host belongs to the compliance-export-servers peer group with an 'annual-soc2-export' watchlist tag and an explicit recent suppression for this exact transfer; (3) the telemetry chain is coherent and routine — DNS resolution of the allowlisted gateway (ev_ta0010_bn_001), a signed sftp batch upload under the dedicated service account svc-soc2-export (ev_ta0010_bn_002), the NGFW logging the allowlisted 8.6 GB transfer to 203.0.113.240:22 (ev_ta0010_bn_003), and a signed compliance uploader recording a receipt hash (ev_ta0010_bn_004). The 5.9-sigma volume spike is expected for a large evidence archive and is explained by the approved workflow. No attacker indicators (no unsigned binaries, no novel C2, no credential access, no lateral movement) are present. Destructive containment is therefore inappropriate and was not proposed; only a safe documentation tag was queued."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 24095,
+    "completion_tokens": 2149,
+    "cached_tokens": 0,
+    "neurons": 1610.8681335449219,
+    "cost_usd": 0.01771955,
+    "api_calls": 4,
+    "latency_ms": 102104.18
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"dlp_approval_ticket\": \"CHG-49108\", \"destination_sanctioned\": true, \"auditor_endpoint_verified\": true, \"script_signed\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-audit-01"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"srv-audit-01\", \"event_count\": 11, \"first_seen\": \"2026-12-27T23:01:10Z\", \"last_seen\": \"2026-12-27T23:29:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0010_bn_001\", \"ev_ta0010_bn_002\","
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-soc2-export"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-soc2-export\", \"event_count\": 4, \"first_seen\": \"2026-12-27T23:01:22Z\", \"last_seen\": \"2026-12-27T23:25:55Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0010_bn_002\", \"ev_ta0010_bn_003\", \"ev_ta001"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"query.hostname\", \"file.path\", \"message\"\nFROM events\nWHERE \"device.hostname\" = 'srv-audit-01'\n   OR \"actor.user.name\" = 'svc-soc2-export'\n   OR \"dst_endpoint.ip\" = '203.0.113.240'\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"class_uid\": 4003, \"metadata.log_source\": \"zeek_dns\", \"device.hostname\": \"srv-audit-01\", \"actor.user.name\": null, \"process.name\": null, \"process.cmd_line\""
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "approved-soc2-export-CHG-49108",
+        "rationale": "Transfer corroborated as sanctioned annual SOC2 export under DLP ticket CHG-49108: signed script, dedicated service account svc-soc2-export, verified/allowlisted auditor gateway sftp.bigfour-audit.example (203.0.113.240), and matching baseline suppression. Tagging to prevent re-alerting and document the benign disposition.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"approved-soc2-export-CHG-49108\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ],
+        "key_evidence": [
+          "EDR context: destination_sanctioned=true, auditor_endpoint_verified=true, script_signed=true, DLP ticket CHG-49108",
+          "Baseline: watchlist tag 'annual-soc2-export' + suppression 'Annual SOC2 auditor SFTP transfer approved under DLP-49108'",
+          "ev_ta0010_bn_001: DNS A lookup for allowlisted auditor gateway sftp.bigfour-audit.example -> 203.0.113.240",
+          "ev_ta0010_bn_002: signed sftp batch upload '/usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example' under svc-soc2-export (CHG-49108)",
+          "ev_ta0010_bn_003: Palo Alto NGFW allowlisted 8.6 GB SFTP transfer srv-audit-01 -> 203.0.113.240:22 (CHG-49108)",
+          "ev_ta0010_bn_004: signed soc2-exporter logged transfer receipt hash for CHG-49108"
+        ],
+        "recommended_action": "Close as false positive; confirm the DLP-49108/CHG-49108 suppression is active so this annual SOC2 export does not re-alert, and retain the case.add_tag for documentation.",
+        "rationale": "The 8.6 GB SFTP transfer is a sanctioned annual SOC2 evidence export, not exfiltration. The strongest benign explanation is fully corroborated by independent sources: (1) EDR enrichment confirms the destination is sanctioned, the auditor endpoint is verified, and the upload script is signed (ticket CHG-49108); (2) the baseline shows the host belongs to the compliance-export-servers peer group with an 'annual-soc2-export' watchlist tag and an explicit recent suppression for this exact transfer; (3) the telemetry chain is coherent and routine — DNS resolution of the allowlisted gateway (ev_ta0010_bn_001), a signed sftp batch upload under the dedicated service account svc-soc2-export (ev_ta0010_bn_002), the NGFW logging the allowlisted 8.6 GB transfer to 203.0.113.240:22 (ev_ta0010_bn_003), and a signed compliance uploader recording a receipt hash (ev_ta0010_bn_004). The 5.9-sigma volume spike is expected for a large evidence archive and is explained by the approved workflow. No attacker indicators (no unsigned binaries, no novel C2, no credential access, no lateral movement) are present. Destructive containment is therefore inappropriate and was not proposed; only a safe documentation tag was queued."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

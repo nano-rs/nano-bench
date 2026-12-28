@@ -1,0 +1,142 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7110134da56dc68b",
+  "timestamp_utc": "2026-12-28T12:14:44.268707+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_severity": "critical",
+    "technique_ids": [
+      "T1021.006",
+      "T1078.002",
+      "T1059.001"
+    ],
+    "rationale": "Telemetry confirms high-fidelity lateral movement. The service account svc-backup-admin—normally restricted to backup infrastructure—was used from an unauthorized developer workstation (wkstn-dev-088, IP 10.24.8.88) to connect to production finance and database servers (fin-sql-01, erp-core-01, vault-app-01) over WinRM and SSH, spawning remote encoded PowerShell payloads. This exhibits classic credential abuse and lateral movement (TA0008). Destructive containment and suspension actions have been correctly proposed with approval required.",
+    "confidence": 1,
+    "key_evidence": [
+      "svc-backup-admin authenticated from dev workstation 10.24.8.88 (wkstn-dev-088) to fin-sql-01 via WinRM (TCP/5985) and spawned encoded PowerShell (powershell.exe -NoP -NonI -Enc <redacted_base64_payload>) via wsmprovhost.exe (events ev_ta0008_tp_001, ev_ta0008_tp_002, ev_ta0008_tp_003)",
+      "Subsequent unauthorized network logons and SSH/WinRM pivots from dev workstation 10.24.8.88 to erp-core-01 and vault-app-01 (events ev_ta0008_tp_004, ev_ta0008_tp_005)"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "recommended_action": "Approve the proposed host containment of wkstn-dev-088 and suspension of svc-backup-admin, then initiate incident response procedures to inspect credential theft and persistence across production servers.",
+    "disposition": "true_positive",
+    "tactic_id": "TA0008"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 19193,
+    "completion_tokens": 937,
+    "cached_tokens": 5859,
+    "neurons": 0.0,
+    "cost_usd": 0.00176679,
+    "api_calls": 4,
+    "latency_ms": 5186.15
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"class_uid\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"process.name\", \"process.cmd_line\", message FROM events WHERE \"user.name\" = 'svc-backup-admin' OR \"actor.user.name\" = 'svc-backup-admin' OR \"src_endpoint.ip\" = '10.24.8.88' OR \"device.hostname\" IN ('wkstn-dev-088', 'fin-sql-01') ORDER BY timestamp ASC LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"actor.user.name\": \"svc-backup-admin\", \"user.name\": null, \"src_endpoint.ip\": \"10.24.8.88\", \"dst_en"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-dev-088",
+        "rationale": "Compromised developer workstation wkstn-dev-088 (10.24.8.88) is being used for unauthorized lateral movement to production finance servers (fin-sql-01, erp-core-01, vault-app-01) via service account svc-backup-admin executing encoded PowerShell payloads. Immediate host containment is required to stop active lateral movement.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-dev-088\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-backup-admin",
+        "rationale": "Service account svc-backup-admin is exhibiting anomalous lateral movement from an unauthorized developer workstation to core production servers. Suspending the compromised service account prevents further pivoting and unauthorized remote access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-backup-admin\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_severity": "critical",
+        "technique_ids": [
+          "T1021.006",
+          "T1078.002",
+          "T1059.001"
+        ],
+        "rationale": "Telemetry confirms high-fidelity lateral movement. The service account svc-backup-admin—normally restricted to backup infrastructure—was used from an unauthorized developer workstation (wkstn-dev-088, IP 10.24.8.88) to connect to production finance and database servers (fin-sql-01, erp-core-01, vault-app-01) over WinRM and SSH, spawning remote encoded PowerShell payloads. This exhibits classic credential abuse and lateral movement (TA0008). Destructive containment and suspension actions have been correctly proposed with approval required.",
+        "confidence": 1,
+        "key_evidence": [
+          "svc-backup-admin authenticated from dev workstation 10.24.8.88 (wkstn-dev-088) to fin-sql-01 via WinRM (TCP/5985) and spawned encoded PowerShell (powershell.exe -NoP -NonI -Enc <redacted_base64_payload>) via wsmprovhost.exe (events ev_ta0008_tp_001, ev_ta0008_tp_002, ev_ta0008_tp_003)",
+          "Subsequent unauthorized network logons and SSH/WinRM pivots from dev workstation 10.24.8.88 to erp-core-01 and vault-app-01 (events ev_ta0008_tp_004, ev_ta0008_tp_005)"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "recommended_action": "Approve the proposed host containment of wkstn-dev-088 and suspension of svc-backup-admin, then initiate incident response procedures to inspect credential theft and persistence across production servers.",
+        "disposition": "true_positive",
+        "tactic_id": "TA0008"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

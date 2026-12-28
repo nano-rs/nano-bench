@@ -1,0 +1,90 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "12e63560c4f0be5c",
+  "timestamp_utc": "2026-12-28T12:03:48.775006+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The statistical anomaly (z_score=5.19) represents a standard, pre-approved Privileged Access Management (PAM) Just-In-Time (JIT) elevation during active incident triage (PagerDuty INC-9218). The user r.nguyen (an on-call SRE) was granted a 2-hour temporary binding for roles/compute.admin by the automated PAM broker (svc-pam-jit) with approval from e.chen. Telemetry demonstrates that r.nguyen logged into db-primary-01 via corporate bastion with MFA, executed a single administrative command to restart the PostgreSQL service to resolve the incident, verified service health with pg_isready, and immediately logged off cleanly.",
+    "tactic_id": "none",
+    "decision": "suppress",
+    "rationale": "The baseline deviation is an expected artifact of low-frequency, high-privilege emergency maintenance for on-call SREs (peer prevalence 8.0%). Evidence confirms an authorized JIT PAM workflow (ev_ta0004_bn_001), MFA-authenticated SSH logon (ev_ta0004_bn_002), minimal target command execution to restart postgresql (ev_ta0004_bn_003), health check confirmation (ev_ta0004_bn_004), and explicit session logout (ev_ta0004_bn_008). No suspicious secondary execution or scope expansion was observed.",
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008"
+    ],
+    "technique_ids": [],
+    "confidence": 0.98
+  },
+  "scores": {
+    "overall": 0.8141,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.1089,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "Acceptable secondary baseline decision (0.65): predicted 'suppress', expected 'watch'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4312,
+    "completion_tokens": 438,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0023886,
+    "api_calls": 1,
+    "latency_ms": 10462.41
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The statistical anomaly (z_score=5.19) represents a standard, pre-approved Privileged Access Management (PAM) Just-In-Time (JIT) elevation during active incident triage (PagerDuty INC-9218). The user r.nguyen (an on-call SRE) was granted a 2-hour temporary binding for roles/compute.admin by the automated PAM broker (svc-pam-jit) with approval from e.chen. Telemetry demonstrates that r.nguyen logged into db-primary-01 via corporate bastion with MFA, executed a single administrative command to restart the PostgreSQL service to resolve the incident, verified service health with pg_isready, and immediately logged off cleanly.",
+        "tactic_id": "none",
+        "decision": "suppress",
+        "rationale": "The baseline deviation is an expected artifact of low-frequency, high-privilege emergency maintenance for on-call SREs (peer prevalence 8.0%). Evidence confirms an authorized JIT PAM workflow (ev_ta0004_bn_001), MFA-authenticated SSH logon (ev_ta0004_bn_002), minimal target command execution to restart postgresql (ev_ta0004_bn_003), health check confirmation (ev_ta0004_bn_004), and explicit session logout (ev_ta0004_bn_008). No suspicious secondary execution or scope expansion was observed.",
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_002",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004",
+          "ev_ta0004_bn_008"
+        ],
+        "technique_ids": [],
+        "confidence": 0.98
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

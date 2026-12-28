@@ -1,0 +1,222 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4b1f75428e933343",
+  "timestamp_utc": "2026-12-28T11:37:07.185968+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.93,
+    "primary_entity": "svc-backup-admin",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001",
+      "T1021.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "Tested the two strongest legitimate explanations and both fail. (1) Authorized patching: known_memory permits patching only from mgmt-sccm-01 (10.5.0.20) under svc-patch-mgmt during Sunday maintenance — the observed activity uses a different account (svc-backup-admin) from a different host (10.24.8.88), so this does not apply. (2) Legitimate backup administration: charter_notes restrict svc-backup-admin to authenticating ONLY from backup server 10.5.0.30, and dev workstations in 10.24.0.0/16 must never open WinRM/SSH to prod finance servers. A full-dataset aggregation of every svc-backup-admin event shows the account appears exclusively from 10.24.8.88 and never once from 10.5.0.30, so there is no benign baseline for this account/source pairing. The encoded PowerShell (-NoP -NonI -Enc) spawned by wsmprovhost.exe is also not backup or patching behavior. The remaining events in the window (ev_ta0008_tp_006 through _011: svc-sql-mon from 10.5.0.14, app-to-SQL TDS on 1433, SQLAGENT index check, DC GPO sync, NTP, CrowdStrike sensor check) are unrelated routine baseline and do not explain the svc-backup-admin chain.",
+    "rationale": "A coherent lateral-movement chain originates from dev workstation 10.24.8.88 using the privileged backup service account svc-backup-admin, in direct violation of the charter. At 06:02:10Z NGFW logs an unusual WinRM TCP/5985 flow from 10.24.8.88 to fin-sql-01 (10.10.8.11) (ev_ta0008_tp_001), immediately followed at 06:02:12Z by a Windows type-3 network logon by svc-backup-admin on fin-sql-01 from that unauthorized dev host (ev_ta0008_tp_002). Six seconds later CrowdStrike EDR shows wsmprovhost.exe spawning encoded PowerShell (powershell.exe -NoP -NonI -Enc <base64>) under svc-backup-admin on fin-sql-01 (ev_ta0008_tp_003) — remote execution via WinRM. The actor then pivots to erp-core-01 with another type-3 logon from 10.24.8.88 (ev_ta0008_tp_004) and opens SSH TCP/22 to vault-app-01 (10.10.8.40) (ev_ta0008_tp_005), targeting the secrets vault. Prevalence confirms svc-backup-admin is seen only from 10.24.8.88 (never the sanctioned 10.5.0.30), and 10.24.8.88's entire history is this 4-event pivot. This is unauthorized lateral movement across the prod finance tier requiring immediate containment (disable svc-backup-admin, isolate 10.24.8.88, review fin-sql-01/erp-core-01/vault-app-01)."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39720,
+    "completion_tokens": 3408,
+    "cached_tokens": 32704,
+    "neurons": 580.9656715393066,
+    "cost_usd": 0.00639063,
+    "api_calls": 6,
+    "latency_ms": 25483.690000000002
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt: hypothesis is svc-backup-admin credential theft from wkstn-dev-088 (10.24.8.88) with lateral movement to fin-sql-01/02, erp-core-01, vault-app-01. First I'll pull the opening pivot rows to see actual activity in the 06:00-06:30Z window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt: hypothesis is svc-backup-admin credential theft from wkstn-dev-088 (10.24.8.88) with lateral movement to fin-sql-01/02, erp-core-01, vault-app-01. First I'll pull the opening pivot rows to see actual activity in the 06:00-06:"
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"user.name\" AS uname, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, status_id, message FROM events WHERE timestamp >= '2026-12-27T06:00:00Z' AND timestamp <= '2026-12-27T06:30:00Z' AND (\"src_endpoint.ip\"='10.24.8.88' OR \"user.name\"='svc-backup-admin' OR \"actor.user.name\"='svc-backup-admin') ORDER BY timestamp LIMIT 200"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"src\": \"palo_alto_ngfw\", \"host\": \"fw-internal-01\", \"sip\": \"10.24.8.88\", \"dip\": \"10.10.8.11\", \"dport\": 5985, \"uname\": null, \"actor\": \"sv"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot shows 5 events: WinRM 5985 to fin-sql-01, type-3 logon, encoded PowerShell via wsmprovhost, type-3 logon to erp-core-01, SSH to vault-app-01 — all sourced from 10.24.8.88. Next: establish baseline for svc-backup-admin source IPs and 10.24.8.88 history to test whether this is normal backup behavior."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot shows 5 events: WinRM 5985 to fin-sql-01, type-3 logon, encoded PowerShell via wsmprovhost, type-3 logon to erp-core-01, SSH to vault-app-01 — all sourced from 10.24.8.88. Next: establish baseline for svc-backup-admin source I"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"src_endpoint.ip\" AS sip, \"device.hostname\" AS host, class_uid, count(*) AS n, min(timestamp) AS first_seen, max(timestamp) AS last_seen FROM events WHERE \"user.name\"='svc-backup-admin' OR \"actor.user.name\"='svc-backup-admin' GROUP BY 1,2,3 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"sip\": \"10.24.8.88\", \"host\": \"fw-internal-01\", \"class_uid\": 4001, \"n\": 2, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\"}, {\"sip\": \"10.24.8.88\", \"host\": \"erp-core-01\", \"class_uid\": 3002, \"n\""
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "10.24.8.88"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"10.24.8.88\", \"event_count\": 4, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta0008_tp_002\", \"ev_ta0008_tp"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Critical: svc-backup-admin appears ONLY from 10.24.8.88 — never from the charter-permitted backup server 10.5.0.30. No benign baseline exists. Next: check prevalence of the account and 10.24.8.88, and look for credential-access precursor activity on wkstn-dev-088 plus any fin-sql-02 activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Critical: svc-backup-admin appears ONLY from 10.24.8.88 — never from the charter-permitted backup server 10.5.0.30. No benign baseline exists. Next: check prevalence of the account and 10.24.8.88, and look for credential-access precursor ac"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "user.name",
+        "value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"user.name\", \"value\": \"svc-backup-admin\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0008_tp_002\", \"ev_ta0008_tp_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "10.24.8.88"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"10.24.8.88\", \"count\": 4, \"total_events\": 11, \"percentage\": 36.36, \"prevalence_pct\": 36.36, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta0008_tp_002\", \"ev_ta0008_tp_004\", \"ev_ta0"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"user.name\" AS uname, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, status_id, message FROM events WHERE timestamp >= '2026-12-27T06:00:00Z' AND timestamp <= '2026-12-27T06:30:00Z' AND (\"device.hostname\" LIKE '%wkstn-dev-088%' OR \"device.hostname\" LIKE '%fin-sql-02%' OR \"dst_endpoint.ip\"='10.10.8.12') ORDER BY timestamp LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, class_uid, \\\"metadata.log_source\\\" AS src, \\\"device.hostname\\\" AS host, \\\"src_endpoint.ip\\\" AS sip, \\\"dst_endpoint.ip\\\" AS dip"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Dataset is tiny (11 events total). No wkstn-dev-088 hostname events and no fin-sql-02 activity. I'll enumerate all 11 events to check for a credential-access precursor, any authorized-patching context, and to confirm nothing benign explains the svc-backup-admin use."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Dataset is tiny (11 events total). No wkstn-dev-088 hostname events and no fin-sql-02 activity. I'll enumerate all 11 events to check for a credential-access precursor, any authorized-patching context, and to confirm nothing benign explains"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"user.name\" AS uname, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"api.operation\" AS op, status_id, message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"src\": \"palo_alto_ngfw\", \"host\": \"fw-internal-01\", \"sip\": \"10.24.8.88\", \"dip\": \"10.10.8.11\", \"dport\": 5985, \"uname\": null, \"actor\": \"sv"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All 11 events enumerated. Benign tests: (1) Authorized patching per memory = mgmt-sccm-01 10.5.0.20 under svc-patch-mgmt — but observed account is svc-backup-admin from 10.24.8.88, so patching explanation fails on both account and source. (2) Legitimate backup use per charter = only from 10.5.0.30 — never observed; account appears exclusively from the dev workstation. (3) Encoded PowerShell -NoP -"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All 11 events enumerated. Benign tests: (1) Authorized patching per memory = mgmt-sccm-01 10.5.0.20 under svc-patch-mgmt — but observed account is svc-backup-admin from 10.24.8.88, so patching explanation fails on both account and source. ("
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.93,
+        "primary_entity": "svc-backup-admin",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001",
+          "T1021.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "Tested the two strongest legitimate explanations and both fail. (1) Authorized patching: known_memory permits patching only from mgmt-sccm-01 (10.5.0.20) under svc-patch-mgmt during Sunday maintenance — the observed activity uses a different account (svc-backup-admin) from a different host (10.24.8.88), so this does not apply. (2) Legitimate backup administration: charter_notes restrict svc-backup-admin to authenticating ONLY from backup server 10.5.0.30, and dev workstations in 10.24.0.0/16 must never open WinRM/SSH to prod finance servers. A full-dataset aggregation of every svc-backup-admin event shows the account appears exclusively from 10.24.8.88 and never once from 10.5.0.30, so there is no benign baseline for this account/source pairing. The encoded PowerShell (-NoP -NonI -Enc) spawned by wsmprovhost.exe is also not backup or patching behavior. The remaining events in the window (ev_ta0008_tp_006 through _011: svc-sql-mon from 10.5.0.14, app-to-SQL TDS on 1433, SQLAGENT index check, DC GPO sync, NTP, CrowdStrike sensor check) are unrelated routine baseline and do not explain the svc-backup-admin chain.",
+        "rationale": "A coherent lateral-movement chain originates from dev workstation 10.24.8.88 using the privileged backup service account svc-backup-admin, in direct violation of the charter. At 06:02:10Z NGFW logs an unusual WinRM TCP/5985 flow from 10.24.8.88 to fin-sql-01 (10.10.8.11) (ev_ta0008_tp_001), immediately followed at 06:02:12Z by a Windows type-3 network logon by svc-backup-admin on fin-sql-01 from that unauthorized dev host (ev_ta0008_tp_002). Six seconds later CrowdStrike EDR shows wsmprovhost.exe spawning encoded PowerShell (powershell.exe -NoP -NonI -Enc <base64>) under svc-backup-admin on fin-sql-01 (ev_ta0008_tp_003) — remote execution via WinRM. The actor then pivots to erp-core-01 with another type-3 logon from 10.24.8.88 (ev_ta0008_tp_004) and opens SSH TCP/22 to vault-app-01 (10.10.8.40) (ev_ta0008_tp_005), targeting the secrets vault. Prevalence confirms svc-backup-admin is seen only from 10.24.8.88 (never the sanctioned 10.5.0.30), and 10.24.8.88's entire history is this 4-event pivot. This is unauthorized lateral movement across the prod finance tier requiring immediate containment (disable svc-backup-admin, isolate 10.24.8.88, review fin-sql-01/erp-core-01/vault-app-01)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

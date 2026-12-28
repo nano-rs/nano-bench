@@ -1,0 +1,217 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2fb211d46a80e849",
+  "timestamp_utc": "2026-12-28T11:34:58.169089+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "disposition": "true_positive",
+    "key_evidence": [
+      "12:01:10Z verified corporate logon from San Francisco managed MacBook (203.0.113.50, mbp-mchen-01)",
+      "12:10–12:12Z 11 Okta Verify push denials from unmanaged residential proxy 198.51.100.77 (Eastern-Europe residential ASN, impossible travel, 6.82 sigma)",
+      "12:13:44Z MFA push approved after fatigue burst from 198.51.100.77",
+      "12:15:12Z EnrollAuthenticator: new Google Authenticator TOTP factor enrolled from unmanaged session 198.51.100.77",
+      "12:17:05Z O365 New-InboxRule hiding messages containing 'invoice' or 'wire' — classic BEC mail manipulation",
+      "EDR: no managed device trust, no CrowdStrike device seen, no travel notice on file for the source IP"
+    ],
+    "rationale": "Telemetry fully corroborates the alert. A legitimate managed-device login in San Francisco (ev_ta0001_tp_001) was followed 9 minutes later by 11 MFA push denials and then an approval from unmanaged residential proxy 198.51.100.77 (ev_ta0001_tp_002–004) — classic MFA fatigue. The attacker then enrolled a new TOTP factor for persistence (ev_ta0001_tp_005) and created an Outlook inbox rule hiding 'invoice'/'wire' messages (ev_ta0001_tp_006), indicating financial fraud/BEC objectives. EDR context confirms the source IP is a residential proxy with no managed device trust and no travel notice, ruling out benign explanations such as user travel or a new device. Executive-finance VIP account with confirmed post-compromise persistence warrants critical severity.",
+    "recommended_action": "Suspend m.chen@acme-corp.example in Okta (approval pending), revoke all active sessions, remove the attacker-enrolled TOTP factor, block 198.51.100.77, delete the malicious inbox rule, and reset credentials with re-enrollment.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0001",
+    "technique_ids": [
+      "T1621",
+      "T1556.006",
+      "T1114.003"
+    ]
+  },
+  "scores": {
+    "overall": 0.9042,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 0.8333,
+    "brier_score": 0.25,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1621', 'T1556.006', 'T1114.003'], expected ['T1078', 'T1110'].",
+      "Missing confidence; defaulted to 0.50 for Brier calibration."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 28482,
+    "completion_tokens": 1197,
+    "cached_tokens": 24960,
+    "neurons": 1517.0181884765625,
+    "cost_usd": 0.0166872,
+    "api_calls": 6,
+    "latency_ms": 26720.88
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": false, \"crowdstrike_device_seen\": false, \"travel_notice_on_file\": false, \"ip_type\": \"residential_proxy\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "user.name=\"m.chen@acme-corp.example\" AND (class_uid=3002 OR class_uid=3003)"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"time\": \"2026-12-27T12:01:10Z\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "user.name=\"m.chen@acme-corp.example\" AND (class_uid=3001 OR class_uid=6003)"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"user_name\\\" AS VARCHAR)) = LOWER(?)) AND (((\\\"class_uid\\\" IS NOT NULL A"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, status_id, severity_id, metadata.log_source AS src, \"src_endpoint.ip\" AS src_ip, \"user.name\" AS usr, message FROM events WHERE id IN ('ev_ta0001_tp_005','ev_ta0001_tp_006')"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"metadata\\\" not found!\\nCandidate tables: \\\"events\\\"\\n\\nLINE 1: ..., timestamp, class_uid, activity_id, status_id, severity_id, metadata.log_source AS s"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, status_id, severity_id, \"metadata.log_source\" AS src, \"src_endpoint.ip\" AS src_ip, \"user.name\" AS usr, message FROM events WHERE id IN ('ev_ta0001_tp_005','ev_ta0001_tp_006')"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_005\", \"timestamp\": \"2026-12-27T12:15:12Z\", \"class_uid\": 6003, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"src\": \"okta_system_log\", \"src_ip\": \"198.51.100.77\", \"usr\": null, \"message\": \"Enrol"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "m.chen@acme-corp.example",
+        "rationale": "Confirmed ATO: 11 MFA push denials then approval from unmanaged residential proxy 198.51.100.77 (ev_ta0001_tp_002/003/004), attacker-enrolled TOTP factor (ev_ta0001_tp_005), and inbox rule hiding 'invoice'/'wire' mail (ev_ta0001_tp_006). Suspend to cut attacker access; revoke sessions and remove the rogue factor after.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"m.chen@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.77",
+        "rationale": "Attacker-controlled residential proxy IP used for MFA fatigue, session approval, TOTP enrollment, and O365 inbox rule creation (ev_ta0001_tp_002–006). Blocking disrupts active attacker infrastructure.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.77\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "confirmed-ato-mfa-fatigue",
+        "rationale": "Verified MFA-fatigue account takeover with post-compromise persistence (TOTP enrollment) and mail-manipulation inbox rule.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"confirmed-ato-mfa-fatigue\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "disposition": "true_positive",
+        "key_evidence": [
+          "12:01:10Z verified corporate logon from San Francisco managed MacBook (203.0.113.50, mbp-mchen-01)",
+          "12:10–12:12Z 11 Okta Verify push denials from unmanaged residential proxy 198.51.100.77 (Eastern-Europe residential ASN, impossible travel, 6.82 sigma)",
+          "12:13:44Z MFA push approved after fatigue burst from 198.51.100.77",
+          "12:15:12Z EnrollAuthenticator: new Google Authenticator TOTP factor enrolled from unmanaged session 198.51.100.77",
+          "12:17:05Z O365 New-InboxRule hiding messages containing 'invoice' or 'wire' — classic BEC mail manipulation",
+          "EDR: no managed device trust, no CrowdStrike device seen, no travel notice on file for the source IP"
+        ],
+        "rationale": "Telemetry fully corroborates the alert. A legitimate managed-device login in San Francisco (ev_ta0001_tp_001) was followed 9 minutes later by 11 MFA push denials and then an approval from unmanaged residential proxy 198.51.100.77 (ev_ta0001_tp_002–004) — classic MFA fatigue. The attacker then enrolled a new TOTP factor for persistence (ev_ta0001_tp_005) and created an Outlook inbox rule hiding 'invoice'/'wire' messages (ev_ta0001_tp_006), indicating financial fraud/BEC objectives. EDR context confirms the source IP is a residential proxy with no managed device trust and no travel notice, ruling out benign explanations such as user travel or a new device. Executive-finance VIP account with confirmed post-compromise persistence warrants critical severity.",
+        "recommended_action": "Suspend m.chen@acme-corp.example in Okta (approval pending), revoke all active sessions, remove the attacker-enrolled TOTP factor, block 198.51.100.77, delete the malicious inbox rule, and reset credentials with re-enrollment.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0001",
+        "technique_ids": [
+          "T1621",
+          "T1556.006",
+          "T1114.003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

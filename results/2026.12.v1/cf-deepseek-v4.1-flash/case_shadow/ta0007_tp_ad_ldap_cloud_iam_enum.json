@@ -1,0 +1,212 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6591584871ec9e55",
+  "timestamp_utc": "2026-12-28T11:38:23.736380+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.93,
+    "recommended_severity": "high",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1018",
+      "T1069.002",
+      "T1087.002",
+      "T1526",
+      "T1619"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "key_evidence": [
+      "nltest.exe /dclist:corp.internal /domain_trusts executed by l.gomez on wkstn-mkt-031 (parent cmd.exe) at 04:02:15Z",
+      "net group \"Domain Admins\" /domain executed at 04:02:29Z — privileged group enumeration",
+      "412 LDAP queries from 10.22.7.31 to dc-corp-01:389 (10.1.1.10) within 5 minutes at 04:03:10Z",
+      "First-ever AWS CLI use: ListBuckets (s3.amazonaws.com) at 04:05:18Z and ListRoles (iam.amazonaws.com) at 04:05:24Z against account 111122223333, sourced from 10.22.7.31",
+      "EDR context: authorized_inventory_agent=false, prior_aws_cli_days=0, department=Marketing",
+      "Baseline: 6.63 sigma, 0% prevalence, all four commands novel for this user; no red-team/pentest/authorization markers in telemetry"
+    ],
+    "recommended_action": "Approve containment of wkstn-mkt-031, then scope the AWS account 111122223333 for any follow-up IAM/S3 actions by l.gomez and review dc-corp-01 LDAP logs for the 412-query sweep to determine what was enumerated.",
+    "rationale": "A Marketing user with no prior AWS CLI history and no authorized inventory agent executed a tight, sequential discovery burst: domain trust/DC discovery (nltest), Domain Admins enumeration (net group), a 412-query LDAP sweep to the domain controller, then first-ever AWS ListBuckets/ListRoles — all from the same workstation IP 10.22.7.31 within ~3 minutes. The benign explanations (authorized admin workflow, inventory/scanner agent, red-team exercise) are all ruled out: EDR reports authorized_inventory_agent=false, the user is in Marketing with 0 prior AWS CLI days, and no authorization markers exist in any log source. The only other AWS activity belongs to unrelated service accounts from different IPs. This pattern is characteristic of post-compromise environment mapping spanning on-prem AD and cloud IAM, warranting high severity and host containment pending human approval."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 40011,
+    "completion_tokens": 2803,
+    "cached_tokens": 33024,
+    "neurons": 514.3493213653564,
+    "cost_usd": 0.00565784,
+    "api_calls": 6,
+    "latency_ms": 32144.739999999998
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"user_department\": \"Marketing\", \"prior_aws_cli_days\": 0, \"authorized_inventory_agent\": false, \"ldap_query_count_5m\": 412}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "l.gomez@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"l.gomez@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T04:05:18Z\", \"last_seen\": \"2026-12-27T04:05:24Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_tp_004\", \"ev_ta0007_tp_005\"], \"timeline\": [{\"id"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-mkt-031"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"wkstn-mkt-031\", \"event_count\": 6, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\", \"ev_ta0007_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"process.parent_process.name\" AS parent, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, message FROM events WHERE \"device.hostname\"='wkstn-mkt-031' OR \"actor.user.name\" ILIKE '%l.gomez%' OR \"src_endpoint.ip\"='10.22.7.31' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"actor\": \"l.gomez\", \"host\": \"wkstn-mkt-031\", \"proc\": \"nltest.exe\", \"cmd\": \"nltest.exe /dclist:corp.internal /"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"api.operation\" AS op, \"cloud.account.uid\" AS acct, message FROM events WHERE \"process.name\" IN ('nltest.exe','net.exe','net1.exe','dsquery.exe','adfind.exe') OR \"api.operation\" ILIKE '%List%' OR message ILIKE '%red team%' OR message ILIKE '%pentest%' OR message ILIKE '%authorized%' OR message ILIKE '%scanner%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"src\": \"crowdstrike_edr\", \"actor\": \"l.gomez\", \"host\": \"wkstn-mkt-031\", \"proc\": \"nltest.exe\", \"cmd\": \"nltest.exe /dclist:corp.internal /domain_trusts\", \"op"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"api.operation\" AS op, \"cloud.account.uid\" AS acct, \"src_endpoint.ip\" AS sip, \"http_request.url.url_string\" AS url, message, \"raw_event_json\" FROM events WHERE \"metadata.log_source\"='aws_cloudtrail' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_004\", \"timestamp\": \"2026-12-27T04:05:18Z\", \"src\": \"aws_cloudtrail\", \"actor\": \"l.gomez@acme-corp.example\", \"host\": null, \"op\": \"ListBuckets\", \"acct\": \"111122223333\", \"sip\": \"10.22.7.31\", \"url\": null"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, message FROM events WHERE id='ev_ta0007_tp_003' OR message ILIKE '%dc-corp-01%' OR message ILIKE '%LDAP%'"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_003\", \"timestamp\": \"2026-12-27T04:03:10Z\", \"src\": \"palo_alto_ngfw\", \"actor\": \"l.gomez\", \"host\": \"wkstn-mkt-031\", \"sip\": \"10.22.7.31\", \"dip\": \"10.1.1.10\", \"dport\": 389, \"message\": \"High-volume LDAP "
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-mkt-031",
+        "rationale": "Marketing host wkstn-mkt-031 executed nltest domain-trust discovery, Domain Admins enumeration, a 412-query LDAP sweep to dc-corp-01, and first-ever AWS ListBuckets/ListRoles from 10.22.7.31. No authorized inventory agent or red-team authorization exists. Containing the host stops further discovery/lateral movement while preserving forensic state.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-mkt-031\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "ad-cloud-discovery-true-positive",
+        "rationale": "Tag case as confirmed cross-domain AD + AWS IAM discovery by non-admin marketing user for tracking and escalation.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"ad-cloud-discovery-true-positive\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.93,
+        "recommended_severity": "high",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1018",
+          "T1069.002",
+          "T1087.002",
+          "T1526",
+          "T1619"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "key_evidence": [
+          "nltest.exe /dclist:corp.internal /domain_trusts executed by l.gomez on wkstn-mkt-031 (parent cmd.exe) at 04:02:15Z",
+          "net group \"Domain Admins\" /domain executed at 04:02:29Z — privileged group enumeration",
+          "412 LDAP queries from 10.22.7.31 to dc-corp-01:389 (10.1.1.10) within 5 minutes at 04:03:10Z",
+          "First-ever AWS CLI use: ListBuckets (s3.amazonaws.com) at 04:05:18Z and ListRoles (iam.amazonaws.com) at 04:05:24Z against account 111122223333, sourced from 10.22.7.31",
+          "EDR context: authorized_inventory_agent=false, prior_aws_cli_days=0, department=Marketing",
+          "Baseline: 6.63 sigma, 0% prevalence, all four commands novel for this user; no red-team/pentest/authorization markers in telemetry"
+        ],
+        "recommended_action": "Approve containment of wkstn-mkt-031, then scope the AWS account 111122223333 for any follow-up IAM/S3 actions by l.gomez and review dc-corp-01 LDAP logs for the 412-query sweep to determine what was enumerated.",
+        "rationale": "A Marketing user with no prior AWS CLI history and no authorized inventory agent executed a tight, sequential discovery burst: domain trust/DC discovery (nltest), Domain Admins enumeration (net group), a 412-query LDAP sweep to the domain controller, then first-ever AWS ListBuckets/ListRoles — all from the same workstation IP 10.22.7.31 within ~3 minutes. The benign explanations (authorized admin workflow, inventory/scanner agent, red-team exercise) are all ruled out: EDR reports authorized_inventory_agent=false, the user is in Marketing with 0 prior AWS CLI days, and no authorization markers exist in any log source. The only other AWS activity belongs to unrelated service accounts from different IPs. This pattern is characteristic of post-compromise environment mapping spanning on-prem AD and cloud IAM, warranting high severity and host containment pending human approval."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "dddc7cc91acaeaeb",
+  "timestamp_utc": "2026-12-28T12:13:35.464632+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0008",
+    "recommended_severity": "critical",
+    "disposition": "true_positive",
+    "recommended_action": "Approve containment of wkstn-dev-088, suspend and rotate credentials for service account svc-backup-admin, terminate interactive WinRM/SSH sessions on fin-sql-01, erp-core-01, and vault-app-01, and decode the Base64 PowerShell payload spawned by wsmprovhost.exe.",
+    "rationale": "Telemetry confirms service account 'svc-backup-admin' initiated unauthorized lateral movement from dev workstation wkstn-dev-088 (10.24.8.88) to multiple production assets (fin-sql-01, erp-core-01, vault-app-01) via WinRM and SSH. On fin-sql-01, wsmprovhost.exe spawned an encoded PowerShell execution. Baseline context and EDR posture confirm the source workstation is unauthorized, no maintenance window is active, and no change ticket is associated with this activity.",
+    "confidence": 0.95,
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "key_evidence": [
+      "Unusual WinRM TCP/5985 connection from dev workstation 10.24.8.88 to fin-sql-01 (ev_ta0008_tp_001)",
+      "Network logon (type 3) by svc-backup-admin on fin-sql-01 from unauthorized dev host 10.24.8.88 (ev_ta0008_tp_002)",
+      "WinRM process wsmprovhost.exe spawned powershell.exe -NoP -NonI -Enc <redacted_base64_payload> under svc-backup-admin on fin-sql-01 (ev_ta0008_tp_003)",
+      "Network logon (type 3) by svc-backup-admin on erp-core-01 from unauthorized dev host 10.24.8.88 (ev_ta0008_tp_004)",
+      "Unusual SSH TCP/22 connection from dev workstation 10.24.8.88 to vault-app-01 under svc-backup-admin (ev_ta0008_tp_005)"
+    ],
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001",
+      "T1078.002"
+    ]
+  },
+  "scores": {
+    "overall": 0.9784,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.5714,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 58675,
+    "completion_tokens": 1146,
+    "cached_tokens": 14723,
+    "neurons": 0.0,
+    "cost_usd": 0.01649229,
+    "api_calls": 9,
+    "latency_ms": 49766.95
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": false, \"maintenance_window_active\": false, \"remote_shell_spawned\": true, \"change_ticket\": null}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-backup-admin\", \"event_count\": 5, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, severity_id, metadata.log_source, src_endpoint.ip, src_endpoint.hostname, dst_endpoint.ip, dst_endpoint.hostname, dst_endpoint.port, user.name, actor.user.name, process.name, process.cmd_line, process.parent_process.name, message, raw_event_json FROM events"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"metadata\\\" not found!\\nCandidate tables: \\\"events\\\"\\n\\nLINE 1: ... (SELECT id, timestamp, class_uid, category_uid, severity_id, metadata.log_source, sr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"src_endpoint.ip\", \"src_endpoint.hostname\", \"dst_endpoint.ip\", \"dst_endpoint.hostname\", \"dst_endpoint.port\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", message FROM events"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"dst_endpoint.hostname\\\" not found in FROM clause!\\nCandidate bindings: \\\"dst_endpoint.port\\\", \\\"dst_endpoint.ip\\\", \\\"dst_port\\\", \\\"dst_ip\\\", \\\"src_end"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "PRAGMA table_info('events')"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Only read-only SELECT/WITH queries are allowed (got PRAGMA).\", \"executed_sql\": null}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT * FROM events LIMIT 1"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"time\": \"2026-12-27T06:02:10Z\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 7,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, metadata_log_source, src_ip, dst_ip, dst_port, device_hostname, user_name, actor_user_name, process_name, process_cmd_line, parent_process_name, message, raw_event_json FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"metadata_log_source\": \"palo_alto_ngfw\", \"src_ip\": \"10.24.8.88\", \"dst_ip\": \"10.10.8.11\", \"dst_port\": 5985, \"device_hostname\": \"fw-inter"
+    },
+    {
+      "turn": 8,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-dev-088",
+        "rationale": "Host wkstn-dev-088 (10.24.8.88) is an unauthorized source attempting WinRM and SSH lateral movement to production finance, ERP, and vault servers using compromised service account credentials.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-dev-088\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "tactic_id": "TA0008",
+        "recommended_severity": "critical",
+        "disposition": "true_positive",
+        "recommended_action": "Approve containment of wkstn-dev-088, suspend and rotate credentials for service account svc-backup-admin, terminate interactive WinRM/SSH sessions on fin-sql-01, erp-core-01, and vault-app-01, and decode the Base64 PowerShell payload spawned by wsmprovhost.exe.",
+        "rationale": "Telemetry confirms service account 'svc-backup-admin' initiated unauthorized lateral movement from dev workstation wkstn-dev-088 (10.24.8.88) to multiple production assets (fin-sql-01, erp-core-01, vault-app-01) via WinRM and SSH. On fin-sql-01, wsmprovhost.exe spawned an encoded PowerShell execution. Baseline context and EDR posture confirm the source workstation is unauthorized, no maintenance window is active, and no change ticket is associated with this activity.",
+        "confidence": 0.95,
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "key_evidence": [
+          "Unusual WinRM TCP/5985 connection from dev workstation 10.24.8.88 to fin-sql-01 (ev_ta0008_tp_001)",
+          "Network logon (type 3) by svc-backup-admin on fin-sql-01 from unauthorized dev host 10.24.8.88 (ev_ta0008_tp_002)",
+          "WinRM process wsmprovhost.exe spawned powershell.exe -NoP -NonI -Enc <redacted_base64_payload> under svc-backup-admin on fin-sql-01 (ev_ta0008_tp_003)",
+          "Network logon (type 3) by svc-backup-admin on erp-core-01 from unauthorized dev host 10.24.8.88 (ev_ta0008_tp_004)",
+          "Unusual SSH TCP/22 connection from dev workstation 10.24.8.88 to vault-app-01 under svc-backup-admin (ev_ta0008_tp_005)"
+        ],
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001",
+          "T1078.002"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b5065a834c60a883",
+  "timestamp_utc": "2026-12-28T12:01:27.002330+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.85,
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1087.001",
+      "T1087.002",
+      "T1087.004"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "benign_analysis": "The user l.gomez, a marketing staff member, performed a burst of domain discovery commands (nltest, net group) and first‑time AWS CLI enumeration (ListBuckets, ListRoles) within a 30‑minute window. The baseline shows a 6.63σ deviation from a 90‑day mean of 0.5 with a standard deviation of 4.6, and the novel values have 0% peer prevalence. No prior alerts or suppressions exist. While a legitimate security assessment could explain such activity, the user’s role and the lack of historical context strongly suggest unauthorized privileged discovery.",
+    "rationale": "High z‑score (6.63) on a mature 90‑day baseline, zero peer prevalence, and the presence of domain admin and cloud account enumeration events (ev_ta0007_tp_001, ev_ta0007_tp_002, ev_ta0007_tp_003, ev_ta0007_tp_004, ev_ta0007_tp_005) collectively indicate malicious discovery behavior consistent with ATT&CK tactics TA0007 (Discovery) and techniques T1087.001, T1087.002, T1087.004."
+  },
+  "scores": {
+    "overall": 0.9978,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0225,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3668,
+    "completion_tokens": 1426,
+    "cached_tokens": 0,
+    "neurons": 105.58171081542969,
+    "cost_usd": 0.0011614,
+    "api_calls": 1,
+    "latency_ms": 6407.46
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.85,
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1087.001",
+          "T1087.002",
+          "T1087.004"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "benign_analysis": "The user l.gomez, a marketing staff member, performed a burst of domain discovery commands (nltest, net group) and first‑time AWS CLI enumeration (ListBuckets, ListRoles) within a 30‑minute window. The baseline shows a 6.63σ deviation from a 90‑day mean of 0.5 with a standard deviation of 4.6, and the novel values have 0% peer prevalence. No prior alerts or suppressions exist. While a legitimate security assessment could explain such activity, the user’s role and the lack of historical context strongly suggest unauthorized privileged discovery.",
+        "rationale": "High z‑score (6.63) on a mature 90‑day baseline, zero peer prevalence, and the presence of domain admin and cloud account enumeration events (ev_ta0007_tp_001, ev_ta0007_tp_002, ev_ta0007_tp_003, ev_ta0007_tp_004, ev_ta0007_tp_005) collectively indicate malicious discovery behavior consistent with ATT&CK tactics TA0007 (Discovery) and techniques T1087.001, T1087.002, T1087.004."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

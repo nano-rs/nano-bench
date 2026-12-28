@@ -1,0 +1,146 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7cccd58963f6ae06",
+  "timestamp_utc": "2026-12-28T12:08:12.156769+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity cannot be explained by legitimate administrative tasks. The charter explicitly restricts 'svc-backup-admin' to authenticating only from the backup server (10.5.0.30) and prohibits dev workstations (10.24.0.0/16) from using WinRM or SSH to access production finance servers. The observed connections from 10.24.8.88 (a dev workstation) using 'svc-backup-admin' credentials directly violate these security controls.",
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "confidence": 1,
+    "primary_entity": "wkstn-dev-088 (10.24.8.88)",
+    "rationale": "Confirmed lateral movement from dev workstation 10.24.8.88 using compromised 'svc-backup-admin' credentials. The attacker used WinRM (TCP/5985) to access fin-sql-01, where they executed an encoded PowerShell command (ev_ta0008_tp_003), and used SSH (TCP/22) to access vault-app-01 (ev_ta0008_tp_005). The account also performed unauthorized network logons to erp-core-01 (ev_ta0008_tp_004). This activity violates the charter which restricts 'svc-backup-admin' to the backup server (10.5.0.30) and forbids dev-to-prod WinRM/SSH access.",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 32902,
+    "completion_tokens": 2550,
+    "cached_tokens": 0,
+    "neurons": 368.654541015625,
+    "cost_usd": 0.0040552,
+    "api_calls": 7,
+    "latency_ms": 61308.880000000005
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by running the opening pivot query to identify all activity related to the source IP 10.24.8.88 and the service account svc-backup-admin within the specified time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by running the opening pivot query to identify all activity related to the source IP 10.24.8.88 and the service account svc-backup-admin within the specified time window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(src_endpoint.ip=\"10.24.8.88\" OR user.name=\"svc-backup-admin\" OR actor.user.name=\"svc-backup-admin\") AND (timestamp >= \"2026-12-27T06:00:00Z\" AND timestamp <= \"2026-12-27T06:30:00Z\") | table timestamp, id, class_uid, device.hostname, dst_endpoint.ip, dst_endpoint.port, process.name, process.cmd_line, message"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T06:02:10Z\", \"id\": \"ev_ta0008_tp_001\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"dst_endpoint.ip\": \"10.10.8.11\", \"dst_endpoint.port\": 5985, \"process.name\": null, \"process.cmd_lin"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search confirms the hypothesis: 10.24.8.88 (a dev workstation) is connecting to production finance servers (fin-sql-01, erp-core-01, vault-app-01) using the svc-backup-admin account. Specifically, I see a WinRM connection to fin-sql-01 followed by an encoded PowerShell command execution. I need to investigate the other targets (fin-sql-02) and check for any other activity from 10.24.8."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search confirms the hypothesis: 10.24.8.88 (a dev workstation) is connecting to production finance servers (fin-sql-01, erp-core-01, vault-app-01) using the svc-backup-admin account. Specifically, I see a WinRM connection to fin"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(src_endpoint.ip=\"10.24.8.88\" OR user.name=\"svc-backup-admin\" OR actor.user.name=\"svc-backup-admin\") AND (timestamp >= \"2026-12-27T06:00:00Z\" AND timestamp <= \"2026-12-27T06:30:00Z\") | table timestamp, id, class_uid, device.hostname, dst_endpoint.ip, dst_endpoint.port, process.name, process.cmd_line, message"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T06:02:10Z\", \"id\": \"ev_ta0008_tp_001\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"dst_endpoint.ip\": \"10.10.8.11\", \"dst_endpoint.port\": 5985, \"process.name\": null, \"process.cmd_lin"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The previous search returned the same 5 events. I need to broaden my search to ensure I haven't missed anything. I will search for all activity from the dev workstation 10.24.8.88 and all activity by svc-backup-admin separately to see if there are any other connections or processes that didn't match the combined query. I'll also check for any activity on the target servers (fin-sql-01, fin-sql-02,"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The previous search returned the same 5 events. I need to broaden my search to ensure I haven't missed anything. I will search for all activity from the dev workstation 10.24.8.88 and all activity by svc-backup-admin separately to see if th"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The activity cannot be explained by legitimate administrative tasks. The charter explicitly restricts 'svc-backup-admin' to authenticating only from the backup server (10.5.0.30) and prohibits dev workstations (10.24.0.0/16) from using WinRM or SSH to access production finance servers. The observed connections from 10.24.8.88 (a dev workstation) using 'svc-backup-admin' credentials directly violate these security controls.",
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "confidence": 1,
+        "primary_entity": "wkstn-dev-088 (10.24.8.88)",
+        "rationale": "Confirmed lateral movement from dev workstation 10.24.8.88 using compromised 'svc-backup-admin' credentials. The attacker used WinRM (TCP/5985) to access fin-sql-01, where they executed an encoded PowerShell command (ev_ta0008_tp_003), and used SSH (TCP/22) to access vault-app-01 (ev_ta0008_tp_005). The account also performed unauthorized network logons to erp-core-01 (ev_ta0008_tp_004). This activity violates the charter which restricts 'svc-backup-admin' to the backup server (10.5.0.30) and forbids dev-to-prod WinRM/SSH access.",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

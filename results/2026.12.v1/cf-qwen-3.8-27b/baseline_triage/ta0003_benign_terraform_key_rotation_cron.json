@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ac58532b7a477911",
+  "timestamp_utc": "2026-12-28T11:39:44.613479+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.93,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "benign_analysis": "Quarterly Vault service account key rotation under change ticket CHG-48505. The entity svc-vault-rotator is tagged 'quarterly-key-rotation', operates from the expected internal Vault broker (10.5.0.50), and follows the correct create-new/delete-old pattern. A matching suppression exists for this rotation cycle. The novel cron file value is explained by a signed dpkg certbot package install in the same change window. All 11 telemetry events are routine with no malicious indicators.",
+    "rationale": "Z-score of 4.57 is a phantom anomaly caused by the inherently low baseline mean (0.08/7d ≈ 1 per 90 days) matching a quarterly rotation cycle. Both IAM operations (ev_ta0003_bn_001, ev_ta0003_bn_002) reference authorized change CHG-48505 from the expected Vault broker IP. The entity's watchlist tag 'quarterly-key-rotation' and the active suppression 'Quarterly Vault SA key rotation Q3 2026 suppressed' independently confirm this is expected, documented activity. The novel /etc/cron.d/certbot-renew value is fully explained by a signed dpkg certbot upgrade (ev_ta0003_bn_003, ev_ta0003_bn_004) in the same change window. No malicious TTPs are evidenced across all 11 events."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4275,
+    "completion_tokens": 2040,
+    "cached_tokens": 0,
+    "neurons": 768.3408813476562,
+    "cost_usd": 0.00845175,
+    "api_calls": 1,
+    "latency_ms": 43393.56
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.93,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ],
+        "benign_analysis": "Quarterly Vault service account key rotation under change ticket CHG-48505. The entity svc-vault-rotator is tagged 'quarterly-key-rotation', operates from the expected internal Vault broker (10.5.0.50), and follows the correct create-new/delete-old pattern. A matching suppression exists for this rotation cycle. The novel cron file value is explained by a signed dpkg certbot package install in the same change window. All 11 telemetry events are routine with no malicious indicators.",
+        "rationale": "Z-score of 4.57 is a phantom anomaly caused by the inherently low baseline mean (0.08/7d ≈ 1 per 90 days) matching a quarterly rotation cycle. Both IAM operations (ev_ta0003_bn_001, ev_ta0003_bn_002) reference authorized change CHG-48505 from the expected Vault broker IP. The entity's watchlist tag 'quarterly-key-rotation' and the active suppression 'Quarterly Vault SA key rotation Q3 2026 suppressed' independently confirm this is expected, documented activity. The novel /etc/cron.d/certbot-renew value is fully explained by a signed dpkg certbot upgrade (ev_ta0003_bn_003, ev_ta0003_bn_004) in the same change window. No malicious TTPs are evidenced across all 11 events."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

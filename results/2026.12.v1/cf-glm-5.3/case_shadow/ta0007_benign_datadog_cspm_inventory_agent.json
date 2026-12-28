@@ -1,0 +1,127 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "12b9d5c5b4d00d0f",
+  "timestamp_utc": "2026-12-28T11:35:30.742937+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "confidence": 0.95,
+    "disposition": "benign",
+    "key_evidence": [
+      "All 148 calls were read-only discovery APIs (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from svc-cspm-readonly",
+      "Source IP 10.50.0.22 is the authorized posture-scanner IP per baseline",
+      "EDR/IAM context: SecurityAudit policy attached, write_permissions=false, change ticket CHG-48814",
+      "Baseline suppression already lists 'Initial CSPM onboarding scan CHG-48814'; z-score 6.13 explained by first weekly full sweep introducing novel API values",
+      "All events status_id=1 success, severity_id=1 informational, log source aws_cloudtrail"
+    ],
+    "rationale": "The enumeration burst matches an authorized CSPM weekly posture sweep: read-only AWS inventory APIs from the sanctioned scanner IP 10.50.0.22, executed by a service account with the SecurityAudit (read-only) IAM policy and no write permissions, explicitly tied to change ticket CHG-48814. The high z-score and novel API values are artifacts of the first full weekly sweep, not attacker behavior. No anomalous write, credential, or exfiltration activity was found.",
+    "recommended_action": "Close as benign; tag case with cspm-onboarding-new / CHG-48814 and tune the detection rule to baseline the weekly CSPM sweep schedule.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 7219,
+    "completion_tokens": 574,
+    "cached_tokens": 5504,
+    "neurons": 577.9672698974609,
+    "cost_usd": 0.0063576399999999995,
+    "api_calls": 2,
+    "latency_ms": 5743.86
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-cspm-readonly\", \"event_count\": 3, \"first_seen\": \"2026-12-27T05:01:12Z\", \"last_seen\": \"2026-12-27T05:02:05Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"], \"time"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 30,
+        "query": "actor.user.name=\"svc-cspm-readonly\" AND class_uid=6003"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 2,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "confidence": 0.95,
+        "disposition": "benign",
+        "key_evidence": [
+          "All 148 calls were read-only discovery APIs (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from svc-cspm-readonly",
+          "Source IP 10.50.0.22 is the authorized posture-scanner IP per baseline",
+          "EDR/IAM context: SecurityAudit policy attached, write_permissions=false, change ticket CHG-48814",
+          "Baseline suppression already lists 'Initial CSPM onboarding scan CHG-48814'; z-score 6.13 explained by first weekly full sweep introducing novel API values",
+          "All events status_id=1 success, severity_id=1 informational, log source aws_cloudtrail"
+        ],
+        "rationale": "The enumeration burst matches an authorized CSPM weekly posture sweep: read-only AWS inventory APIs from the sanctioned scanner IP 10.50.0.22, executed by a service account with the SecurityAudit (read-only) IAM policy and no write permissions, explicitly tied to change ticket CHG-48814. The high z-score and novel API values are artifacts of the first full weekly sweep, not attacker behavior. No anomalous write, credential, or exfiltration activity was found.",
+        "recommended_action": "Close as benign; tag case with cspm-onboarding-new / CHG-48814 and tune the detection rule to baseline the weekly CSPM sweep schedule.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

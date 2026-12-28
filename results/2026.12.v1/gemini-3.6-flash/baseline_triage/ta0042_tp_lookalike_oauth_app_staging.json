@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "04dd7d950f2e28be",
+  "timestamp_utc": "2026-12-28T12:03:39.343294+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [
+      "T1583.001",
+      "T1098.003"
+    ],
+    "rationale": "The service account `svc-marketing-sync` exhibited a significant anomaly (z-score 6.0 over 60 baseline history days, 0.0% peer prevalence) by creating a rogue OAuth client ('Acme SSO Verify') configured with a lookalike domain `login-acme-sso.example` (ev_ta0042_tp_001) and granting high-privilege scopes `mail.read.all` and `directory.read.all` (ev_ta0042_tp_002). Corroborating network and cloud telemetry confirms DNS resolution for the newly registered lookalike domain (ev_ta0042_tp_003) and GCP Pub/Sub webhook exfiltration setup pointing to the external domain (ev_ta0042_tp_004). Urgent escalation is required for credential access and persistence mitigation.",
+    "benign_analysis": "A benign scenario would involve authorized administration where `svc-marketing-sync` registers a new OAuth application for legitimate single sign-on or CRM integration. However, this explanation fails across multiple indicators: 1) The redirect URI points to `login-acme-sso.example`, a 4-hour-old lookalike domain with 0.0% peer group prevalence across 60 days of mature baseline history (z-score 6.0); 2) Excessive, highly sensitive scopes (`mail.read.all` and `directory.read.all`) were granted; 3) A GCP Pub/Sub push subscription was created to forward telemetry to the same lookalike domain; 4) There are no active suppressions or documented change windows supporting this activity.",
+    "confidence": 0.98,
+    "decision": "escalate",
+    "tactic_id": "TA0042",
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4332,
+    "completion_tokens": 504,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0025596,
+    "api_calls": 1,
+    "latency_ms": 18976.36
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "technique_ids": [
+          "T1583.001",
+          "T1098.003"
+        ],
+        "rationale": "The service account `svc-marketing-sync` exhibited a significant anomaly (z-score 6.0 over 60 baseline history days, 0.0% peer prevalence) by creating a rogue OAuth client ('Acme SSO Verify') configured with a lookalike domain `login-acme-sso.example` (ev_ta0042_tp_001) and granting high-privilege scopes `mail.read.all` and `directory.read.all` (ev_ta0042_tp_002). Corroborating network and cloud telemetry confirms DNS resolution for the newly registered lookalike domain (ev_ta0042_tp_003) and GCP Pub/Sub webhook exfiltration setup pointing to the external domain (ev_ta0042_tp_004). Urgent escalation is required for credential access and persistence mitigation.",
+        "benign_analysis": "A benign scenario would involve authorized administration where `svc-marketing-sync` registers a new OAuth application for legitimate single sign-on or CRM integration. However, this explanation fails across multiple indicators: 1) The redirect URI points to `login-acme-sso.example`, a 4-hour-old lookalike domain with 0.0% peer group prevalence across 60 days of mature baseline history (z-score 6.0); 2) Excessive, highly sensitive scopes (`mail.read.all` and `directory.read.all`) were granted; 3) A GCP Pub/Sub push subscription was created to forward telemetry to the same lookalike domain; 4) There are no active suppressions or documented change windows supporting this activity.",
+        "confidence": 0.98,
+        "decision": "escalate",
+        "tactic_id": "TA0042",
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

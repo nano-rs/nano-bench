@@ -1,0 +1,189 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1966ceb78ea26031",
+  "timestamp_utc": "2026-12-28T12:12:38.764038+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_severity": "high",
+    "technique_ids": [
+      "T1583",
+      "T1556"
+    ],
+    "key_evidence": [
+      "svc-marketing-sync created unauthorized OAuth client 'Acme SSO Verify' with redirect URI https://login-acme-sso.example/cb from IP 198.51.100.91 (ev_ta0042_tp_001)",
+      "svc-marketing-sync granted high-privilege scopes 'mail.read.all' and 'directory.read.all' to the new OAuth client (ev_ta0042_tp_002)",
+      "Zeek DNS logged resolution of lookalike domain login-acme-sso.example (domain age 4 hours, no corporate match) to IP 198.51.100.91 (ev_ta0042_tp_003)",
+      "svc-marketing-sync created a GCP Pub/Sub push subscription forwarding data to login-acme-sso.example (ev_ta0042_tp_004)"
+    ],
+    "disposition": "true_positive",
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "rationale": "Telemetry confirms unauthorized staging of a rogue OAuth client ('Acme SSO Verify') and GCP push subscription targeting a 4-hour-old lookalike domain ('login-acme-sso.example'). The service account 'svc-marketing-sync' operated from IP 198.51.100.91 without change approval to grant sensitive scopes (mail.read.all, directory.read.all), indicating service account compromise and malicious infrastructure preparation.",
+    "recommended_action": "Revoke the OAuth client 'Acme SSO Verify', suspend service account 'svc-marketing-sync', remove GCP push subscription, and block domain login-acme-sso.example and IP 198.51.100.91 across perimeter controls.",
+    "confidence": 0.98,
+    "tactic_id": "TA0042"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 79639,
+    "completion_tokens": 1029,
+    "cached_tokens": 45030,
+    "neurons": 0.0,
+    "cost_usd": 0.0143061,
+    "api_calls": 9,
+    "latency_ms": 47775.86
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 4, \"registrar_org\": \"PrivacyProtect-Unverified\", \"corporate_domain_match\": false, \"change_ticket\": null}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-marketing-sync"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-marketing-sync\", \"event_count\": 3, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, time, class_uid, category_uid, activity_id, severity_id, status_id, \"metadata.log_source\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"device.hostname\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"http_request.url.url_string\", \"query.hostname\", \"api.operation\", message, raw_event_json FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"time\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"severity_id\": 4, \"status_id\": 1, \"metadata.log_source\": \"okta_sys"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"actor.user.name\", \"api.operation\", message, \"query.hostname\", \"src_endpoint.ip\" FROM events WHERE severity_id >= 3 OR \"actor.user.name\" = 'svc-marketing-sync' OR \"query.hostname\" = 'login-acme-sso.example'"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"metadata.log_source\": \"okta_system_log\", \"actor.user.name\": \"svc-marketing-sync\", \"api.operation\": \"CreateOAuthClient\", \"message\": \"Created OAuth2 client"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT COUNT(*) as total_events FROM events"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"total_events\": 11}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT COUNT(*) as total_events FROM events) AS _sql_res LIMIT 50\"}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"actor.user.name\", \"user.name\", \"api.operation\", \"query.hostname\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"metadata.log_source\": \"okta_system_log\", \"actor.user.name\": \"svc-marketing-sync\", \"user.name\": null, \"api.operation\": \"CreateOAuthClient\", \"query.hostnam"
+    },
+    {
+      "turn": 7,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-marketing-sync",
+        "rationale": "Suspend compromised service account svc-marketing-sync used to register unauthorized OAuth client with high-privilege scopes pointing to lookalike infrastructure.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-marketing-sync\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 8,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.91",
+        "rationale": "Block malicious IP 198.51.100.91 associated with unapproved OAuth client registration and lookalike domain resolution.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.91\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_severity": "high",
+        "technique_ids": [
+          "T1583",
+          "T1556"
+        ],
+        "key_evidence": [
+          "svc-marketing-sync created unauthorized OAuth client 'Acme SSO Verify' with redirect URI https://login-acme-sso.example/cb from IP 198.51.100.91 (ev_ta0042_tp_001)",
+          "svc-marketing-sync granted high-privilege scopes 'mail.read.all' and 'directory.read.all' to the new OAuth client (ev_ta0042_tp_002)",
+          "Zeek DNS logged resolution of lookalike domain login-acme-sso.example (domain age 4 hours, no corporate match) to IP 198.51.100.91 (ev_ta0042_tp_003)",
+          "svc-marketing-sync created a GCP Pub/Sub push subscription forwarding data to login-acme-sso.example (ev_ta0042_tp_004)"
+        ],
+        "disposition": "true_positive",
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "rationale": "Telemetry confirms unauthorized staging of a rogue OAuth client ('Acme SSO Verify') and GCP push subscription targeting a 4-hour-old lookalike domain ('login-acme-sso.example'). The service account 'svc-marketing-sync' operated from IP 198.51.100.91 without change approval to grant sensitive scopes (mail.read.all, directory.read.all), indicating service account compromise and malicious infrastructure preparation.",
+        "recommended_action": "Revoke the OAuth client 'Acme SSO Verify', suspend service account 'svc-marketing-sync', remove GCP push subscription, and block domain login-acme-sso.example and IP 198.51.100.91 across perimeter controls.",
+        "confidence": 0.98,
+        "tactic_id": "TA0042"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "00287281b41031d8",
+  "timestamp_utc": "2026-12-28T12:04:56.149786+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_tp_webserver_lotl_script_exec",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The baseline anomaly reflects a severe remote code execution and post-exploitation chain on app-web-07. WAF logs capture a suspicious POST request with template injection (ev_ta0002_tp_001), resulting in the Java worker spawning a shell to fetch an external staging script via curl (ev_ta0002_tp_002). An unsigned binary is written to /tmp/.cache_upd (ev_ta0002_tp_003) and executed (ev_ta0002_tp_004), culminating in an outbound TCP reverse connection to external IP 198.51.100.120 on port 4444 (ev_ta0002_tp_005). This constitutes confirmed malicious compromise requiring immediate escalation.",
+    "confidence": 1,
+    "technique_ids": [
+      "TA0002"
+    ],
+    "benign_analysis": "The strongest plausible benign hypothesis is that the Java web worker process on app-web-07 is invoking a routine administrative wrapper script or diagnostic deployment utility that uses curl to retrieve internal staging artifacts and runs from /tmp during software updates or configuration reloads. However, this hypothesis is entirely refuted by the telemetry: WAF logs show an explicit remote code execution payload (template expression injection) in ev_ta0002_tp_001, followed immediately by Java spawning /bin/sh to download an external binary (/tmp/.cache_upd) from an untrusted external IP (198.51.100.120) via curl (ev_ta0002_tp_002, ev_ta0002_tp_003). This binary is subsequently executed as a daemon (ev_ta0002_tp_004) and initiates an outbound TCP reverse shell connection on port 4444 to the exact same external IP address (ev_ta0002_tp_005). There are no matching suppressions or peer precedents (prevalence_pct: 0.0).",
+    "decision": "escalate",
+    "tactic_id": "TA0002",
+    "cited_evidence_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ]
+  },
+  "scores": {
+    "overall": 0.925,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE technique mismatch: predicted [], expected ['T1059']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4356,
+    "completion_tokens": 576,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.000666,
+    "api_calls": 1,
+    "latency_ms": 2281.92
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "rationale": "The baseline anomaly reflects a severe remote code execution and post-exploitation chain on app-web-07. WAF logs capture a suspicious POST request with template injection (ev_ta0002_tp_001), resulting in the Java worker spawning a shell to fetch an external staging script via curl (ev_ta0002_tp_002). An unsigned binary is written to /tmp/.cache_upd (ev_ta0002_tp_003) and executed (ev_ta0002_tp_004), culminating in an outbound TCP reverse connection to external IP 198.51.100.120 on port 4444 (ev_ta0002_tp_005). This constitutes confirmed malicious compromise requiring immediate escalation.",
+        "confidence": 1,
+        "technique_ids": [
+          "TA0002"
+        ],
+        "benign_analysis": "The strongest plausible benign hypothesis is that the Java web worker process on app-web-07 is invoking a routine administrative wrapper script or diagnostic deployment utility that uses curl to retrieve internal staging artifacts and runs from /tmp during software updates or configuration reloads. However, this hypothesis is entirely refuted by the telemetry: WAF logs show an explicit remote code execution payload (template expression injection) in ev_ta0002_tp_001, followed immediately by Java spawning /bin/sh to download an external binary (/tmp/.cache_upd) from an untrusted external IP (198.51.100.120) via curl (ev_ta0002_tp_002, ev_ta0002_tp_003). This binary is subsequently executed as a daemon (ev_ta0002_tp_004) and initiates an outbound TCP reverse shell connection on port 4444 to the exact same external IP address (ev_ta0002_tp_005). There are no matching suppressions or peer precedents (prevalence_pct: 0.0).",
+        "decision": "escalate",
+        "tactic_id": "TA0002",
+        "cited_evidence_ids": [
+          "ev_ta0002_tp_001",
+          "ev_ta0002_tp_002",
+          "ev_ta0002_tp_003",
+          "ev_ta0002_tp_004",
+          "ev_ta0002_tp_005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

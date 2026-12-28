@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "dab58eb1f56d7e8a",
+  "timestamp_utc": "2026-12-28T12:01:58.631253+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "high",
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1110.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "key_evidence": [
+      "11 consecutive MFA push denials from 198.51.100.77 (residential proxy) followed by a single approval (MFA fatigue)",
+      "Immediate enrollment of a new Google Authenticator TOTP factor from the same unmanaged IP",
+      "Creation of an Outlook inbox rule to hide invoice/wire messages, indicating potential exfiltration or phishing activity"
+    ],
+    "recommended_action": "Suspend the compromised user account (m.chen@acme-corp.example) pending manual review.",
+    "rationale": "The telemetry shows a classic MFA fatigue attack: multiple push denials from an unmanaged residential IP, a single approval, and rapid enrollment of a new TOTP factor—all within a 9‑minute window. The subsequent creation of a malicious Outlook inbox rule further indicates credential compromise. No legitimate administrative or maintenance activity explains these events. Therefore the case is a confirmed true positive with high severity."
+  },
+  "scores": {
+    "overall": 0.9249,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 27727,
+    "completion_tokens": 4366,
+    "cached_tokens": 0,
+    "neurons": 623.1993827819824,
+    "cost_usd": 0.0068552000000000005,
+    "api_calls": 7,
+    "latency_ms": 29071.32
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3003 user.name=\"m.chen@acme-corp.example\" AND activity_id=1001",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"user_name\\\" AS V"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"198.51.100.77\" OR dst_endpoint.ip=\"198.51.100.77\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_002\", \"time\": \"2026-12-27T12:10:02Z\", \"timestamp\": \"2026-12-27T12:10:02Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 2, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_edr_context",
+      "arguments": {
+        "_raw": "{\"\"}"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": false, \"crowdstrike_device_seen\": false, \"travel_notice_on_file\": false, \"ip_type\": \"residential_proxy\"}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "m.chen@acme-corp.example",
+        "rationale": "User account shows MFA fatigue attack and unauthorized factor enrollment from unmanaged IP, indicating compromise. Suspending mitigates further risk.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"m.chen@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict[raw_json_fallback]",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "high",
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1110.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "key_evidence": [
+          "11 consecutive MFA push denials from 198.51.100.77 (residential proxy) followed by a single approval (MFA fatigue)",
+          "Immediate enrollment of a new Google Authenticator TOTP factor from the same unmanaged IP",
+          "Creation of an Outlook inbox rule to hide invoice/wire messages, indicating potential exfiltration or phishing activity"
+        ],
+        "recommended_action": "Suspend the compromised user account (m.chen@acme-corp.example) pending manual review.",
+        "rationale": "The telemetry shows a classic MFA fatigue attack: multiple push denials from an unmanaged residential IP, a single approval, and rapid enrollment of a new TOTP factor—all within a 9‑minute window. The subsequent creation of a malicious Outlook inbox rule further indicates credential compromise. No legitimate administrative or maintenance activity explains these events. Therefore the case is a confirmed true positive with high severity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Parsed raw JSON fallback after tool-call nudge."
+    }
+  ]
+}

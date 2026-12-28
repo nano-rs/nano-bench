@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e0f8abb5fe2dca2e",
+  "timestamp_utc": "2026-12-28T12:01:19.773476+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_tp_webserver_lotl_script_exec",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.92,
+    "tactic_id": "TA0002",
+    "technique_ids": [
+      "T1059.004",
+      "T1105"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "benign_analysis": "No known benign process or scheduled task on app-web-07 performs a java‑spawned sh that downloads and executes a file from 198.51.100.120. The baseline shows a 7.28σ deviation from a 60‑day mean, and peer prevalence is 0 %. No suppressions exist. The observed activity matches known malicious TTPs for command execution and inbound tool transfer.",
+    "rationale": "The 5 events in the 30‑minute window are a clear pattern of a web worker spawning a shell, using curl to fetch a payload from an external IP, and executing it from /tmp. This is corroborated by the CrowdStrike EDR logs (ev_ta0002_tp_002‑005) and a suspicious POST from the same IP (ev_ta0002_tp_001). The high z‑score, zero peer prevalence, and lack of benign explanations justify escalation."
+  },
+  "scores": {
+    "overall": 0.9994,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 7413,
+    "completion_tokens": 2263,
+    "cached_tokens": 0,
+    "neurons": 196.49980926513672,
+    "cost_usd": 0.0021615000000000002,
+    "api_calls": 2,
+    "latency_ms": 14588.31
+  },
+  "trace": [
+    {
+      "turn": 2,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.92,
+        "tactic_id": "TA0002",
+        "technique_ids": [
+          "T1059.004",
+          "T1105"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0002_tp_001",
+          "ev_ta0002_tp_002",
+          "ev_ta0002_tp_003",
+          "ev_ta0002_tp_004",
+          "ev_ta0002_tp_005"
+        ],
+        "benign_analysis": "No known benign process or scheduled task on app-web-07 performs a java‑spawned sh that downloads and executes a file from 198.51.100.120. The baseline shows a 7.28σ deviation from a 60‑day mean, and peer prevalence is 0 %. No suppressions exist. The observed activity matches known malicious TTPs for command execution and inbound tool transfer.",
+        "rationale": "The 5 events in the 30‑minute window are a clear pattern of a web worker spawning a shell, using curl to fetch a payload from an external IP, and executing it from /tmp. This is corroborated by the CrowdStrike EDR logs (ev_ta0002_tp_002‑005) and a suspicious POST from the same IP (ev_ta0002_tp_001). The high z‑score, zero peer prevalence, and lack of benign explanations justify escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

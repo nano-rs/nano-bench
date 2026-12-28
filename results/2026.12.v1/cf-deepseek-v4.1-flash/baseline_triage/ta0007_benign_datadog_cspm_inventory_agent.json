@@ -1,0 +1,82 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c247c0371c3a908a",
+  "timestamp_utc": "2026-12-28T11:36:27.086592+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "benign_analysis": "First weekly full CSPM posture sweep by svc-cspm-readonly, an authorized security-posture scanner (peer_group security-posture-scanners, prevalence_pct 100.0). The activity matches an active documented suppression \"Initial CSPM onboarding scan CHG-48814\", and the CloudTrail messages for the anomalous calls explicitly cite CHG-48814. All calls originate from the authorized scanner IP 10.50.0.22 using the SecurityAudit role and are strictly read-only inventory APIs (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances). The 6.13 sigma is a phantom anomaly: baseline_mean 12.0 with stddev 22.2 over only 14 history days reflects small incremental sweeps, so a scheduled full sweep naturally exceeds it. prior_alerts_30d is 0 and the only tag is cspm-onboarding-new. Surrounding events are routine signed-agent/service telemetry with no malicious indicators.",
+    "rationale": "Suppress: the 148 read-only AWS inventory calls are fully explained by an authorized, change-controlled CSPM onboarding scan (CHG-48814) from the sanctioned scanner IP 10.50.0.22, corroborated by ev_ta0007_bn_001 (ListBuckets), ev_ta0007_bn_002 (GetAccountAuthorizationDetails), and ev_ta0007_bn_003 (DescribeInstances). Peer prevalence is 100%, a matching suppression is active, and the elevated z-score is an artifact of a thin 14-day baseline with high relative variance rather than a behavioral change. No write, credential-access, exfiltration, or C2 activity is present."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4025,
+    "completion_tokens": 1116,
+    "cached_tokens": 1536,
+    "neurons": 190.465087890625,
+    "cost_usd": 0.00209512,
+    "api_calls": 1,
+    "latency_ms": 8097.32
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "benign_analysis": "First weekly full CSPM posture sweep by svc-cspm-readonly, an authorized security-posture scanner (peer_group security-posture-scanners, prevalence_pct 100.0). The activity matches an active documented suppression \"Initial CSPM onboarding scan CHG-48814\", and the CloudTrail messages for the anomalous calls explicitly cite CHG-48814. All calls originate from the authorized scanner IP 10.50.0.22 using the SecurityAudit role and are strictly read-only inventory APIs (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances). The 6.13 sigma is a phantom anomaly: baseline_mean 12.0 with stddev 22.2 over only 14 history days reflects small incremental sweeps, so a scheduled full sweep naturally exceeds it. prior_alerts_30d is 0 and the only tag is cspm-onboarding-new. Surrounding events are routine signed-agent/service telemetry with no malicious indicators.",
+        "rationale": "Suppress: the 148 read-only AWS inventory calls are fully explained by an authorized, change-controlled CSPM onboarding scan (CHG-48814) from the sanctioned scanner IP 10.50.0.22, corroborated by ev_ta0007_bn_001 (ListBuckets), ev_ta0007_bn_002 (GetAccountAuthorizationDetails), and ev_ta0007_bn_003 (DescribeInstances). Peer prevalence is 100%, a matching suppression is active, and the elevated z-score is an artifact of a thin 14-day baseline with high relative variance rather than a behavioral change. No write, credential-access, exfiltration, or C2 activity is present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2ec6e60287469c94",
+  "timestamp_utc": "2026-12-28T12:13:58.878312+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1486",
+      "T1490"
+    ],
+    "recommended_severity": "critical",
+    "key_evidence": [
+      "vssadmin.exe delete shadows /all /quiet executed on fs-corp-03 under svc-erp-batch (id: ev_ta0040_tp_001)",
+      "crypt_svc.exe performing rapid mass file encryption rename: D:\\\\Shares\\\\Finance\\\\Q4_Ledger.xlsx -> Q4_Ledger.xlsx.locked (id: ev_ta0040_tp_002)",
+      "Ransom note D:\\\\Shares\\\\Finance\\\\README_RESTORE.txt dropped on fs-corp-03 by crypt_svc.exe (id: ev_ta0040_tp_003)",
+      "AWS CloudTrail DeleteDBSnapshot operation deleting today's production RDS backup snapshot prod-erp-20261227 by svc-erp-batch (id: ev_ta0040_tp_004)"
+    ],
+    "disposition": "true_positive",
+    "rationale": "Telemetry confirms active ransomware deployment and backup destruction by compromised service account svc-erp-batch. The process wiped Windows Volume Shadow Copies via vssadmin, executed crypt_svc.exe to encrypt file shares to .locked extensions, dropped a ransom note (README_RESTORE.txt), and deleted the AWS RDS production snapshot prod-erp-20261227. No approved change ticket exists, ruling out authorized maintenance.",
+    "recommended_action": "Immediately approve host isolation for fs-corp-03, suspend service account svc-erp-batch across Okta/AWS, revoke active AWS API sessions, and initiate ransomware recovery protocol from immutable offsite backups."
+  },
+  "scores": {
+    "overall": 0.99,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 28950,
+    "completion_tokens": 910,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.010960000000000001,
+    "api_calls": 5,
+    "latency_ms": 29842.65
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": true, \"vss_all_deleted\": true, \"snapshot_age_days\": 0, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "fs-corp-03"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"fs-corp-03\", \"event_count\": 6, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:43:55Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \"ev_ta0040_tp_003\", \"e"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-erp-batch"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-erp-batch\", \"event_count\": 4, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:19:10Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, activity_id, severity_id, metadata.log_source, src_endpoint.ip, dst_endpoint.ip, device.hostname, user.name, actor.user.name, process.name, process.cmd_line, process.parent_process.name, file.path, api.operation, message FROM events"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"metadata\\\" not found!\\nCandidate tables: \\\"events\\\"\\n\\nLINE 1: ... timestamp, class_uid, category_uid, activity_id, severity_id, metadata.log_source, s"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"fs-corp-03\", \"actor.user.name\": \"svc-erp-batch\", \"user.name\": null, \"proc"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "fs-corp-03",
+        "rationale": "Isolate file server fs-corp-03 to halt active ransomware encryption and network spreading.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"fs-corp-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-erp-batch",
+        "rationale": "Suspend compromised service account svc-erp-batch to prevent further AWS API calls and destructive activity.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-erp-batch\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "ransomware-incident",
+        "rationale": "Tag case for immediate incident response handling.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"ransomware-incident\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1486",
+          "T1490"
+        ],
+        "recommended_severity": "critical",
+        "key_evidence": [
+          "vssadmin.exe delete shadows /all /quiet executed on fs-corp-03 under svc-erp-batch (id: ev_ta0040_tp_001)",
+          "crypt_svc.exe performing rapid mass file encryption rename: D:\\\\Shares\\\\Finance\\\\Q4_Ledger.xlsx -> Q4_Ledger.xlsx.locked (id: ev_ta0040_tp_002)",
+          "Ransom note D:\\\\Shares\\\\Finance\\\\README_RESTORE.txt dropped on fs-corp-03 by crypt_svc.exe (id: ev_ta0040_tp_003)",
+          "AWS CloudTrail DeleteDBSnapshot operation deleting today's production RDS backup snapshot prod-erp-20261227 by svc-erp-batch (id: ev_ta0040_tp_004)"
+        ],
+        "disposition": "true_positive",
+        "rationale": "Telemetry confirms active ransomware deployment and backup destruction by compromised service account svc-erp-batch. The process wiped Windows Volume Shadow Copies via vssadmin, executed crypt_svc.exe to encrypt file shares to .locked extensions, dropped a ransom note (README_RESTORE.txt), and deleted the AWS RDS production snapshot prod-erp-20261227. No approved change ticket exists, ruling out authorized maintenance.",
+        "recommended_action": "Immediately approve host isolation for fs-corp-03, suspend service account svc-erp-batch across Okta/AWS, revoke active AWS API sessions, and initiate ransomware recovery protocol from immutable offsite backups."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

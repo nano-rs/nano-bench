@@ -1,0 +1,113 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b0f1fb45aca43661",
+  "timestamp_utc": "2026-12-28T12:02:09.006604+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006"
+    ],
+    "key_evidence": [
+      "svc-patch-mgmt performed scheduled patch logon and WinRM/SMB connections from mgmt-sccm-01 to app-win-01, app-win-02, app-win-03 during an active maintenance window (CHG-48900) as per EDR context and firewall logs. All connections were authorized and part of normal SCCM patching workflow. The baseline alert was triggered by a normal, expected activity. No malicious indicators found."
+    ],
+    "recommended_action": "Add tag 'monthly-patch-window' to case for future reference.",
+    "rationale": "The event timeline shows legitimate SCCM WinRM/SMB traffic from the service account during an approved maintenance window. The EDR context confirms the change ticket and valid KB signature. No anomalous processes or unauthorized access were observed. Therefore the alert is a false positive and the case is benign."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 8775,
+    "completion_tokens": 475,
+    "cached_tokens": 0,
+    "neurons": 172.49983596801758,
+    "cost_usd": 0.0018975,
+    "api_calls": 3,
+    "latency_ms": 3947.3500000000004
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {
+        "": ""
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": true, \"maintenance_window_active\": true, \"kb_signature_valid\": true, \"change_ticket\": \"CHG-48900\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "mgmt-sccm-01"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"mgmt-sccm-01\", \"event_count\": 4, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:06:30Z\", \"log_sources\": [\"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008_bn_002\", \"ev_ta0008_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_006"
+        ],
+        "key_evidence": [
+          "svc-patch-mgmt performed scheduled patch logon and WinRM/SMB connections from mgmt-sccm-01 to app-win-01, app-win-02, app-win-03 during an active maintenance window (CHG-48900) as per EDR context and firewall logs. All connections were authorized and part of normal SCCM patching workflow. The baseline alert was triggered by a normal, expected activity. No malicious indicators found."
+        ],
+        "recommended_action": "Add tag 'monthly-patch-window' to case for future reference.",
+        "rationale": "The event timeline shows legitimate SCCM WinRM/SMB traffic from the service account during an approved maintenance window. The EDR context confirms the change ticket and valid KB signature. No anomalous processes or unauthorized access were observed. Therefore the alert is a false positive and the case is benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

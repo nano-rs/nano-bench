@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8e991e4e80322070",
+  "timestamp_utc": "2026-12-28T11:43:35.455088+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "srv-core-09",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "benign_analysis": "The strongest benign explanation is that this is the scheduled CrowdStrike Falcon 7.20 MDM rollout (CHG-48620) as documented in the charter and known memory. Evidence supporting this: (1) The dpkg install was initiated by svc-mdm-updater, a known MDM service account, with GPG signature verification confirmed in the event message; (2) The upgrade occurred during the documented Sunday 21:00 UTC maintenance window; (3) The sensor reconnected to cloud in 14 seconds, well within the 30-second threshold specified in the charter; (4) The logrotate at 21:02:00 is a standard scheduled daily run that compressed auth.log to auth.log.1.gz while preserving audit history; (5) No network connections, authentication events, or suspicious file deletions were observed on the host during the window; (6) All subsequent activity (core-svc, node_exporter, rsyslogd) is routine service telemetry.",
+    "rationale": "All 9 events on srv-core-09 in the 21:00-21:30 UTC window are fully explained by the scheduled CrowdStrike Falcon 7.18→7.20 MDM upgrade (CHG-48620) and standard cron logrotate. The dpkg install (ev_ta0005_bn_001) was GPG-verified and initiated by the known svc-mdm-updater account. The sensor gracefully stopped (ev_ta0005_bn_002) and restarted as 7.20.0 with a 14-second cloud reconnect (ev_ta0005_bn_003), meeting the charter's 30s threshold. Logrotate (ev_ta0005_bn_004, ev_ta0005_bn_005) archived auth.log.1.gz as a standard scheduled operation. No network egress, no auth anomalies, no unauthorized file modifications, and no other suspicious activity were detected. This is authorized, documented maintenance activity."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 17918,
+    "completion_tokens": 3293,
+    "cached_tokens": 0,
+    "neurons": 1690.972640991211,
+    "cost_usd": 0.0186007,
+    "api_calls": 4,
+    "latency_ms": 92767.48999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt on srv-core-09 for potential EDR tampering vs. scheduled Falcon 7.20 MDM rollout. The pivot summary suggests benign (signed dpkg install, 14s reconnect, logrotate). I need to verify against live telemetry. First, run the opening query to see all events on this host in the window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt on srv-core-09 for potential EDR tampering vs. scheduled Falcon 7.20 MDM rollout. The pivot summary suggests benign (signed dpkg install, 14s reconnect, logrotate). I need to verify against live telemetry. First, run the openi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-core-09\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"time\": \"2026-12-27T21:01:05Z\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening query shows 9 events: dpkg install of signed falcon-sensor 7.20 by svc-mdm-updater (CHG-48620, GPG verified), graceful stop, clean restart with 14s reconnect, scheduled logrotate, and routine service activity. All consistent with charter. Now I need to check for any network connections, auth events, or other suspicious activity that might indicate tampering beyond what's visible in process"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening query shows 9 events: dpkg install of signed falcon-sensor 7.20 by svc-mdm-updater (CHG-48620, GPG verified), graceful stop, clean restart with 14s reconnect, scheduled logrotate, and routine service activity. All consistent with ch"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-core-09\" AND class_uid=4001",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS "
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-core-09\" AND class_uid=3002",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS "
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-mdm-updater"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-mdm-updater\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 7, \"sample_event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "srv-core-09",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "benign_analysis": "The strongest benign explanation is that this is the scheduled CrowdStrike Falcon 7.20 MDM rollout (CHG-48620) as documented in the charter and known memory. Evidence supporting this: (1) The dpkg install was initiated by svc-mdm-updater, a known MDM service account, with GPG signature verification confirmed in the event message; (2) The upgrade occurred during the documented Sunday 21:00 UTC maintenance window; (3) The sensor reconnected to cloud in 14 seconds, well within the 30-second threshold specified in the charter; (4) The logrotate at 21:02:00 is a standard scheduled daily run that compressed auth.log to auth.log.1.gz while preserving audit history; (5) No network connections, authentication events, or suspicious file deletions were observed on the host during the window; (6) All subsequent activity (core-svc, node_exporter, rsyslogd) is routine service telemetry.",
+        "rationale": "All 9 events on srv-core-09 in the 21:00-21:30 UTC window are fully explained by the scheduled CrowdStrike Falcon 7.18→7.20 MDM upgrade (CHG-48620) and standard cron logrotate. The dpkg install (ev_ta0005_bn_001) was GPG-verified and initiated by the known svc-mdm-updater account. The sensor gracefully stopped (ev_ta0005_bn_002) and restarted as 7.20.0 with a 14-second cloud reconnect (ev_ta0005_bn_003), meeting the charter's 30s threshold. Logrotate (ev_ta0005_bn_004, ev_ta0005_bn_005) archived auth.log.1.gz as a standard scheduled operation. No network egress, no auth anomalies, no unauthorized file modifications, and no other suspicious activity were detected. This is authorized, documented maintenance activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

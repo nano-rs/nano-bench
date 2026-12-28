@@ -1,0 +1,116 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "63309089f56ad086",
+  "timestamp_utc": "2026-12-28T11:59:34.281040+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "d.patel@acme-corp.example",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "benign_analysis": "The failed WebAuthn attempt followed by a successful hardware FIDO2 login from the known EU‑West SASE gateway (203.0.113.80) aligns with the documented SASE failover incident (INC‑9104) and trusted managed device, indicating normal authentication behavior.",
+    "rationale": "During the 13:00‑13:30 window, d.patel had a single timeout retry (status_id=2) and then a successful login (status_id=1) from 203.0.113.80 on mbp-dpatel-09, matching the fleet‑wide SASE failover. No anomalous IPs or failed credential attempts were observed."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13759,
+    "completion_tokens": 572,
+    "cached_tokens": 0,
+    "neurons": 476.78382873535156,
+    "cost_usd": 0.00524461,
+    "api_calls": 4,
+    "latency_ms": 10937.74
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "First, retrieve any events in the window for the IP 203.0.113.80, user d.patel, or hostname mbp-dpatel-09 to see login/auth activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "First, retrieve any events in the window for the IP 203.0.113.80, user d.patel, or hostname mbp-dpatel-09 to see login/auth activity."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(src_endpoint.ip=\"203.0.113.80\" OR user.name=\"d.patel@acme-corp.example\" OR device.hostname=\"mbp-dpatel-09\") AND class_uid=3002 | sort timestamp",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"time\": \"2026-12-27T13:01:05Z\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "user.name=\"d.patel@acme-corp.example\" AND class_uid=3002 | stats count by status_id, src_ip | sort -count",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"status_id\": 1, \"src_ip\": \"203.0.113.50\", \"count\": 1}, {\"status_id\": 1, \"src_ip\": \"203.0.113.80\", \"count\": 1}, {\"status_id\": 2, \"src_ip\": \"203.0.113.80\", \"count\": 1}], \"total_matched\": 3, \"error\": null, \"executed_sql\""
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "d.patel@acme-corp.example",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003"
+        ],
+        "benign_analysis": "The failed WebAuthn attempt followed by a successful hardware FIDO2 login from the known EU‑West SASE gateway (203.0.113.80) aligns with the documented SASE failover incident (INC‑9104) and trusted managed device, indicating normal authentication behavior.",
+        "rationale": "During the 13:00‑13:30 window, d.patel had a single timeout retry (status_id=2) and then a successful login (status_id=1) from 203.0.113.80 on mbp-dpatel-09, matching the fleet‑wide SASE failover. No anomalous IPs or failed credential attempts were observed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

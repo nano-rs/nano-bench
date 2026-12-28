@@ -1,0 +1,87 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3a181bc0edc4d745",
+  "timestamp_utc": "2026-12-28T11:59:14.350204+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.9,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_008"
+    ],
+    "benign_analysis": "The activity matches an approved PAM JIT elevation (recorded in INC-8840) for the on-call SRE peer group. The IAM policy grant (SetIamPolicy) was performed by the svc-pam-jit service account with a 2‑hour TTL, exactly as documented in the incident ticket. The user r.nguyen logged in via SSH with MFA, executed the authorized sudo systemctl restart postgresql command, and logged out cleanly. Peer prevalence is 8% and the recent suppression confirms this is a known, authorized process.",
+    "rationale": "High z‑score is driven by the rarity of combined IAM grant and sudo action, but a mature 90‑day baseline and an active suppression for approved PAM JIT elevation explain the three events within the 30‑minute window. All telemetry shows legitimate, logged actions with no anomalous indicators, so the baseline anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.8187,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0625,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "Acceptable secondary baseline decision (0.65): predicted 'suppress', expected 'watch'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3540,
+    "completion_tokens": 394,
+    "cached_tokens": 0,
+    "neurons": 139.4993438720703,
+    "cost_usd": 0.00153449,
+    "api_calls": 1,
+    "latency_ms": 4098.83
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.9,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_002",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_008"
+        ],
+        "benign_analysis": "The activity matches an approved PAM JIT elevation (recorded in INC-8840) for the on-call SRE peer group. The IAM policy grant (SetIamPolicy) was performed by the svc-pam-jit service account with a 2‑hour TTL, exactly as documented in the incident ticket. The user r.nguyen logged in via SSH with MFA, executed the authorized sudo systemctl restart postgresql command, and logged out cleanly. Peer prevalence is 8% and the recent suppression confirms this is a known, authorized process.",
+        "rationale": "High z‑score is driven by the rarity of combined IAM grant and sudo action, but a mature 90‑day baseline and an active suppression for approved PAM JIT elevation explain the three events within the 30‑minute window. All telemetry shows legitimate, logged actions with no anomalous indicators, so the baseline anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6a4fc7c19bddd741",
+  "timestamp_utc": "2026-12-28T11:34:41.315500+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested benign explanations: (1) a PAM-brokered elevation — no svc-pam-jit or any PAM-brokered activity exists in the window; the only IAM policy events are j.morales's direct SetIamPolicy/GetIamPolicy calls, and the GCP audit log explicitly notes \"no PAM broker\". (2) Authorized change ticket — charter requires PagerDuty incident + peer approval for tier1-support, who is ineligible for roles/owner per known_memory; no approval artifacts present. (3) Legitimate admin action — the account's entire history is these 4 events within 5 minutes, showing no baseline admin behavior. No benign explanation holds.",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "confidence": 0.97,
+    "primary_entity": "j.morales@acme-corp.example",
+    "rationale": "j.morales (tier1-support, ineligible for roles/owner) directly granted themselves roles/owner on acme-prod-001 via SetIamPolicy from 198.51.100.163 at 18:03:20Z with no PAM broker (ev_ta0004_tp_001), then wrote /etc/sudoers.d/99-ops granting NOPASSWD:ALL on eng-jump-03 (ev_ta0004_tp_002), spawned a root shell via sudo -i /bin/bash (ev_ta0004_tp_003), and enumerated production IAM bindings (ev_ta0004_tp_004). This violates charter (P1: direct roles/owner self-grants) and evidences privilege escalation (TA0004) with account manipulation (T1098) and sudo/sudoers abuse (T1548.003).",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1098",
+      "T1548.003",
+      "T1078.004"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 16484,
+    "completion_tokens": 819,
+    "cached_tokens": 13504,
+    "neurons": 1026.0581970214844,
+    "cost_usd": 0.01128664,
+    "api_calls": 4,
+    "latency_ms": 8383.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by pulling all j.morales activity in the window to verify the GCP IAM self-grant and sudoers tampering."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by pulling all j.morales activity in the window to verify the GCP IAM self-grant and sudoers tampering."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "actor.user.name=\"j.morales@acme-corp.example\" OR actor.user.name=\"j.morales\" OR user.name=\"j.morales\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Four events confirm self-grant of roles/owner, sudoers tampering, root shell, and IAM enumeration. Test benign explanation: was there any PAM broker (svc-pam-jit) approval or legitimate change ticket in the window?"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Four events confirm self-grant of roles/owner, sudoers tampering, root shell, and IAM enumeration. Test benign explanation: was there any PAM broker (svc-pam-jit) approval or legitimate change ticket in the window?"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "actor.user.name=\"svc-pam-jit\" OR actor.user.name=\"*pam*\" OR api.operation=\"*IamPolicy*\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No svc-pam-jit brokered activity exists in the window — the only IAM policy events are j.morales's direct self-grant and enumeration. Check entity history and source IP context to rule out authorized change."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No svc-pam-jit brokered activity exists in the window — the only IAM policy events are j.morales's direct self-grant and enumeration. Check entity history and source IP context to rule out authorized change."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"j.morales\", \"event_count\": 4, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_002\", "
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.163"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.163\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "Tested benign explanations: (1) a PAM-brokered elevation — no svc-pam-jit or any PAM-brokered activity exists in the window; the only IAM policy events are j.morales's direct SetIamPolicy/GetIamPolicy calls, and the GCP audit log explicitly notes \"no PAM broker\". (2) Authorized change ticket — charter requires PagerDuty incident + peer approval for tier1-support, who is ineligible for roles/owner per known_memory; no approval artifacts present. (3) Legitimate admin action — the account's entire history is these 4 events within 5 minutes, showing no baseline admin behavior. No benign explanation holds.",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "confidence": 0.97,
+        "primary_entity": "j.morales@acme-corp.example",
+        "rationale": "j.morales (tier1-support, ineligible for roles/owner) directly granted themselves roles/owner on acme-prod-001 via SetIamPolicy from 198.51.100.163 at 18:03:20Z with no PAM broker (ev_ta0004_tp_001), then wrote /etc/sudoers.d/99-ops granting NOPASSWD:ALL on eng-jump-03 (ev_ta0004_tp_002), spawned a root shell via sudo -i /bin/bash (ev_ta0004_tp_003), and enumerated production IAM bindings (ev_ta0004_tp_004). This violates charter (P1: direct roles/owner self-grants) and evidences privilege escalation (TA0004) with account manipulation (T1098) and sudo/sudoers abuse (T1548.003).",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1098",
+          "T1548.003",
+          "T1078.004"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a9930cc93aa194fb",
+  "timestamp_utc": "2026-12-28T12:14:28.310719+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "primary_entity": "wkstn-mkt-031",
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "verdict": "escalated",
+    "rationale": "Compromised marketing workstation wkstn-mkt-031 and user l.gomez executed AD discovery tools (nltest.exe, net.exe group Domain Admins), generated a high-volume LDAP query burst against dc-corp-01, and performed AWS IAM/S3 enumeration (ListBuckets, ListRoles) in violation of corporate security policy.",
+    "technique_ids": [
+      "T1087.002",
+      "T1482",
+      "T1580"
+    ],
+    "benign_analysis": "We tested whether this activity could be part of authorized cloud security posture management (CSPM) or administrative tooling (such as svc-cspm-readonly or datadog-agent). However, telemetry confirms process execution from a marketing workstation (wkstn-mkt-031) under user l.gomez using interactive commands (nltest.exe /dclist, net group 'Domain Admins' /domain), followed by high-volume LDAP enumeration and unauthorized AWS API calls (ListBuckets and ListRoles) via botocore/AWS CLI. Marketing workstations and standard users have no operational business need or authorization to run domain trust discovery or enumerate cloud IAM roles, confirming unauthorized credential and structure discovery.",
+    "tactic_id": "TA0007",
+    "confidence": 1
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 41464,
+    "completion_tokens": 728,
+    "cached_tokens": 18876,
+    "neurons": 0.0,
+    "cost_usd": 0.00273876,
+    "api_calls": 8,
+    "latency_ms": 8321.57
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Beginning hunt sweep for wkstn-mkt-031 / user l.gomez to check process execution, network connections, and AWS API calls."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Beginning hunt sweep for wkstn-mkt-031 / user l.gomez to check process execution, network connections, and AWS API calls."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" OR actor.user.name=\"l.gomez@acme-corp.example\""
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"time\": \"2026-12-27T04:02:15Z\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial search confirmed active discovery: nltest.exe, net group, LDAP burst to DC, and AWS ListBuckets/ListRoles by l.gomez. Checking entity history and prevalence to confirm anomaly and rule out benign admin activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial search confirmed active discovery: nltest.exe, net group, LDAP burst to DC, and AWS ListBuckets/ListRoles by l.gomez. Checking entity history and prevalence to confirm anomaly and rule out benign admin activity."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-mkt-031"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"wkstn-mkt-031\", \"event_count\": 6, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\", \"ev_ta0007_"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Entity history for wkstn-mkt-031 shows clear active discovery tools (nltest, net.exe, LDAP) executed by marketing workstation. Checking prevalence of nltest.exe and net.exe on marketing workstations."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Entity history for wkstn-mkt-031 shows clear active discovery tools (nltest, net.exe, LDAP) executed by marketing workstation. Checking prevalence of nltest.exe and net.exe on marketing workstations."
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "nltest.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"nltest.exe\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_tp_001\"]}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "nltest.exe is extremely rare (only 1 occurrence). Reviewing all evidence and submitting verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "nltest.exe is extremely rare (only 1 occurrence). Reviewing all evidence and submitting verdict."
+    },
+    {
+      "turn": 8,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "primary_entity": "wkstn-mkt-031",
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "verdict": "escalated",
+        "rationale": "Compromised marketing workstation wkstn-mkt-031 and user l.gomez executed AD discovery tools (nltest.exe, net.exe group Domain Admins), generated a high-volume LDAP query burst against dc-corp-01, and performed AWS IAM/S3 enumeration (ListBuckets, ListRoles) in violation of corporate security policy.",
+        "technique_ids": [
+          "T1087.002",
+          "T1482",
+          "T1580"
+        ],
+        "benign_analysis": "We tested whether this activity could be part of authorized cloud security posture management (CSPM) or administrative tooling (such as svc-cspm-readonly or datadog-agent). However, telemetry confirms process execution from a marketing workstation (wkstn-mkt-031) under user l.gomez using interactive commands (nltest.exe /dclist, net group 'Domain Admins' /domain), followed by high-volume LDAP enumeration and unauthorized AWS API calls (ListBuckets and ListRoles) via botocore/AWS CLI. Marketing workstations and standard users have no operational business need or authorization to run domain trust discovery or enumerate cloud IAM roles, confirming unauthorized credential and structure discovery.",
+        "tactic_id": "TA0007",
+        "confidence": 1
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

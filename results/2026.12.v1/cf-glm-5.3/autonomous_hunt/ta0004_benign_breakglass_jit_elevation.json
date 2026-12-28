@@ -1,0 +1,145 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a806780d91e48433",
+  "timestamp_utc": "2026-12-28T11:34:41.908939+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Legitimate P1 incident response under INC-9218: svc-pam-jit (10.5.0.60) granted a time-bound 2h JIT roles/compute.admin to r.nguyen with peer approval from e.chen (ev_ta0004_bn_001), matching the charter's PAM brokering requirements. r.nguyen authenticated via MFA from the corporate bastion 10.5.0.12 (ev_ta0004_bn_002), used sudo exclusively to restart postgresql@16-main (ev_ta0004_bn_003), verified health with pg_isready (ev_ta0004_bn_004), and logged off cleanly (ev_ta0004_bn_008). Remaining db-primary-01 events are routine postgres WAL writes, log rotation, exporter polls, and WAL archiving. No out-of-scope commands, no persistence, no lateral movement, no failed/unauthorized access.",
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "r.nguyen@acme-corp.example",
+    "rationale": "GCP audit log ev_ta0004_bn_001 shows the SetIamPolicy grant executed by PAM broker svc-pam-jit from 10.5.0.60 with 2h expiry and approver e.chen for INC-9218, exactly per charter. Linux auditd ev_ta0004_bn_002 shows MFA-verified SSH from bastion 10.5.0.12; CrowdStrike ev_ta0004_bn_003 shows sudo limited to 'systemctl restart postgresql@16-main'; ev_ta0004_bn_004 shows a pg_isready health check; ev_ta0004_bn_008 shows clean logoff after recovery; ev_ta0004_bn_010 is a routine PAM lease heartbeat. All activity is in-window, scoped, brokered, and consistent with the documented P1 PostgreSQL connection exhaustion incident. No malicious or unauthorized behavior evidenced.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 12567,
+    "completion_tokens": 830,
+    "cached_tokens": 9216,
+    "neurons": 976.3235778808594,
+    "cost_usd": 0.010739559999999999,
+    "api_calls": 3,
+    "latency_ms": 7015.99
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by pulling all events for r.nguyen and svc-pam-jit in the window to verify PAM brokering, peer approval, and sudo scope."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by pulling all events for r.nguyen and svc-pam-jit in the window to verify PAM brokering, peer approval, and sudo scope."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "actor.user.name=\"svc-pam-jit@acme-prod.iam.gserviceaccount.com\" OR actor.user.name=\"r.nguyen\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"time\": \"2026-12-27T19:02:14Z\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "PAM grant ev_001 shows approver e.chen and 2h expiry; sudo ev_003 scoped to postgres restart. Check for any other activity by r.nguyen or on db-primary-01 in window that would break the benign story."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "PAM grant ev_001 shows approver e.chen and 2h expiry; sudo ev_003 scoped to postgres restart. Check for any other activity by r.nguyen or on db-primary-01 in window that would break the benign story."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "device.hostname=\"db-primary-01\" OR user.name=\"r.nguyen\" OR \"r.nguyen\""
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"time\": \"2026-12-27T19:02:14Z\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Timeline fully consistent: PAM grant with approver e.chen and 2h expiry, MFA SSH from bastion, scoped sudo postgres restart, health check, clean logoff, routine PAM heartbeat. No anomalous activity. Benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Timeline fully consistent: PAM grant with approver e.chen and 2h expiry, MFA SSH from bastion, scoped sudo postgres restart, health check, clean logoff, routine PAM heartbeat. No anomalous activity. Benign verdict."
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "Legitimate P1 incident response under INC-9218: svc-pam-jit (10.5.0.60) granted a time-bound 2h JIT roles/compute.admin to r.nguyen with peer approval from e.chen (ev_ta0004_bn_001), matching the charter's PAM brokering requirements. r.nguyen authenticated via MFA from the corporate bastion 10.5.0.12 (ev_ta0004_bn_002), used sudo exclusively to restart postgresql@16-main (ev_ta0004_bn_003), verified health with pg_isready (ev_ta0004_bn_004), and logged off cleanly (ev_ta0004_bn_008). Remaining db-primary-01 events are routine postgres WAL writes, log rotation, exporter polls, and WAL archiving. No out-of-scope commands, no persistence, no lateral movement, no failed/unauthorized access.",
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_002",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004",
+          "ev_ta0004_bn_008",
+          "ev_ta0004_bn_010"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "r.nguyen@acme-corp.example",
+        "rationale": "GCP audit log ev_ta0004_bn_001 shows the SetIamPolicy grant executed by PAM broker svc-pam-jit from 10.5.0.60 with 2h expiry and approver e.chen for INC-9218, exactly per charter. Linux auditd ev_ta0004_bn_002 shows MFA-verified SSH from bastion 10.5.0.12; CrowdStrike ev_ta0004_bn_003 shows sudo limited to 'systemctl restart postgresql@16-main'; ev_ta0004_bn_004 shows a pg_isready health check; ev_ta0004_bn_008 shows clean logoff after recovery; ev_ta0004_bn_010 is a routine PAM lease heartbeat. All activity is in-window, scoped, brokered, and consistent with the documented P1 PostgreSQL connection exhaustion incident. No malicious or unauthorized behavior evidenced.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

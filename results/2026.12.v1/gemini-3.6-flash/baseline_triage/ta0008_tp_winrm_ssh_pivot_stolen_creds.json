@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "db717e8922716a55",
+  "timestamp_utc": "2026-12-28T12:03:57.261591+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.98,
+    "tactic_id": "TA0008",
+    "decision": "escalate",
+    "rationale": "The baseline metrics present a statistically severe anomaly (z-score = 7.13) across a mature 90-day baseline with 0.0% peer prevalence for service account interactive pivoting from dev workstations. Telemetry corroborates malicious lateral movement across 4 production hosts via WinRM and SSH (ev_ta0008_tp_001, ev_ta0008_tp_002, ev_ta0008_tp_004, ev_ta0008_tp_005) and execution of an encoded PowerShell payload spawned by wsmprovhost.exe on fin-sql-01 (ev_ta0008_tp_003). Immediate escalation is required.",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001"
+    ],
+    "benign_analysis": "A potential benign explanation is that a sysadmin or developer was conducting an ad-hoc or scheduled maintenance/backup script testing routine from a development workstation (10.24.8.88 / wkstn-dev-088) targeting production servers (fin-sql-01, erp-core-01, vault-app-01) using the service account `svc-backup-admin`, leveraging encoded PowerShell routines for administration.",
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4486,
+    "completion_tokens": 436,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0024358,
+    "api_calls": 1,
+    "latency_ms": 13294.32
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 0.98,
+        "tactic_id": "TA0008",
+        "decision": "escalate",
+        "rationale": "The baseline metrics present a statistically severe anomaly (z-score = 7.13) across a mature 90-day baseline with 0.0% peer prevalence for service account interactive pivoting from dev workstations. Telemetry corroborates malicious lateral movement across 4 production hosts via WinRM and SSH (ev_ta0008_tp_001, ev_ta0008_tp_002, ev_ta0008_tp_004, ev_ta0008_tp_005) and execution of an encoded PowerShell payload spawned by wsmprovhost.exe on fin-sql-01 (ev_ta0008_tp_003). Immediate escalation is required.",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001"
+        ],
+        "benign_analysis": "A potential benign explanation is that a sysadmin or developer was conducting an ad-hoc or scheduled maintenance/backup script testing routine from a development workstation (10.24.8.88 / wkstn-dev-088) targeting production servers (fin-sql-01, erp-core-01, vault-app-01) using the service account `svc-backup-admin`, leveraging encoded PowerShell routines for administration.",
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

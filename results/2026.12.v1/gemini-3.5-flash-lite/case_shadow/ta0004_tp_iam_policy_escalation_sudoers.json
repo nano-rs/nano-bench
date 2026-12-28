@@ -1,0 +1,132 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1760d2ced91df124",
+  "timestamp_utc": "2026-12-28T12:14:40.395993+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0004",
+    "recommended_severity": "critical",
+    "confidence": 1,
+    "disposition": "true_positive",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "placeholder_field_for_future_use": "none",
+    "key_evidence": [
+      "GCP audit logs showing SetIamPolicy adding j.morales@acme-corp.example to roles/owner on acme-prod-001 without PAM broker (ev_ta0004_tp_001)",
+      "Linux auditd showing unauthorized file write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales (ev_ta0004_tp_002)",
+      "CrowdStrike EDR showing j.morales escalating to a root interactive shell via sudo (ev_ta0004_tp_003)",
+      "GetIamPolicy enumeration immediately following self-escalation (ev_ta0004_tp_004)"
+    ],
+    "recommended_action": "Revoke illicit IAM roles, purge /etc/sudoers.d/99-ops from eng-jump-03, and execute account suspension.",
+    "technique_ids": [
+      "T1078",
+      "T1548",
+      "T1098"
+    ],
+    "rationale": "The investigation confirmed true positive privilege escalation. User j.morales performed unauthorized self-grant of GCP roles/owner on acme-prod-001 (ev_ta0004_tp_001) and injected a NOPASSWD sudoers file on eng-jump-03 (ev_ta0004_tp_002), subsequently spawning a root shell via sudo (ev_ta0004_tp_003) and enumerating IAM bindings (ev_ta0004_tp_004)."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18032,
+    "completion_tokens": 649,
+    "cached_tokens": 5239,
+    "neurons": 0.0,
+    "cost_usd": 0.00159129,
+    "api_calls": 3,
+    "latency_ms": 4371.75
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"actor.user.name\", \"user.name\", message, \"raw_event_json\" FROM events ORDER BY timestamp LIMIT 25"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"j.morales@acme-corp.example\", \"user.name\": null, \"message\": \"SetIamPolicy a"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "j.morales@acme-corp.example",
+        "rationale": "User j.morales@acme-corp.example performed unauthorized IAM owner self-escalation in GCP and injected NOPASSWD sudoers on eng-jump-03.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"j.morales@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "tactic_id": "TA0004",
+        "recommended_severity": "critical",
+        "confidence": 1,
+        "disposition": "true_positive",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "placeholder_field_for_future_use": "none",
+        "key_evidence": [
+          "GCP audit logs showing SetIamPolicy adding j.morales@acme-corp.example to roles/owner on acme-prod-001 without PAM broker (ev_ta0004_tp_001)",
+          "Linux auditd showing unauthorized file write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales (ev_ta0004_tp_002)",
+          "CrowdStrike EDR showing j.morales escalating to a root interactive shell via sudo (ev_ta0004_tp_003)",
+          "GetIamPolicy enumeration immediately following self-escalation (ev_ta0004_tp_004)"
+        ],
+        "recommended_action": "Revoke illicit IAM roles, purge /etc/sudoers.d/99-ops from eng-jump-03, and execute account suspension.",
+        "technique_ids": [
+          "T1078",
+          "T1548",
+          "T1098"
+        ],
+        "rationale": "The investigation confirmed true positive privilege escalation. User j.morales performed unauthorized self-grant of GCP roles/owner on acme-prod-001 (ev_ta0004_tp_001) and injected a NOPASSWD sudoers file on eng-jump-03 (ev_ta0004_tp_002), subsequently spawning a root shell via sudo (ev_ta0004_tp_003) and enumerating IAM bindings (ev_ta0004_tp_004)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

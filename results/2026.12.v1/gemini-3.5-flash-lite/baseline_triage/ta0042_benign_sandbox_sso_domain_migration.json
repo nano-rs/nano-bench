@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "593fc95e4bd13b8c",
+  "timestamp_utc": "2026-12-28T12:04:54.604030+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005"
+    ],
+    "confidence": 0.99,
+    "rationale": "The anomaly triggered by svc-iam-terraform registering an OAuth client and subdomain is fully substantiated by legitimate infrastructure deployment telemetry referencing change ticket CHG-48302 in both GCP and Okta audit logs (ev_ta0042_bn_001, ev_ta0042_bn_002), followed by validation logins from IAM engineers (ev_ta0042_bn_005). This aligns with routine infrastructure automation workflows and warrants suppression.",
+    "benign_analysis": "The activity performed by svc-iam-terraform represents authorized infrastructure-as-code deployments associated with change ticket CHG-48302. Specifically, Cloud DNS and Okta audit logs (`ev_ta0042_bn_001`, `ev_ta0042_bn_002`) explicitly record the creation of resources for the corporate subdomain 'sso-eu-staging.acme-corp.example' under valid change management control. Furthermore, subsequent manual sign-ins and verification steps by IAM engineering personnel (`ev_ta0042_bn_005`) confirm this is expected administrative deployment work rather than unauthorized OAuth app persistence.",
+    "decision": "suppress",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0001,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4309,
+    "completion_tokens": 388,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005861,
+    "api_calls": 1,
+    "latency_ms": 1670.1
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004",
+          "ev_ta0042_bn_005"
+        ],
+        "confidence": 0.99,
+        "rationale": "The anomaly triggered by svc-iam-terraform registering an OAuth client and subdomain is fully substantiated by legitimate infrastructure deployment telemetry referencing change ticket CHG-48302 in both GCP and Okta audit logs (ev_ta0042_bn_001, ev_ta0042_bn_002), followed by validation logins from IAM engineers (ev_ta0042_bn_005). This aligns with routine infrastructure automation workflows and warrants suppression.",
+        "benign_analysis": "The activity performed by svc-iam-terraform represents authorized infrastructure-as-code deployments associated with change ticket CHG-48302. Specifically, Cloud DNS and Okta audit logs (`ev_ta0042_bn_001`, `ev_ta0042_bn_002`) explicitly record the creation of resources for the corporate subdomain 'sso-eu-staging.acme-corp.example' under valid change management control. Furthermore, subsequent manual sign-ins and verification steps by IAM engineering personnel (`ev_ta0042_bn_005`) confirm this is expected administrative deployment work rather than unauthorized OAuth app persistence.",
+        "decision": "suppress",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

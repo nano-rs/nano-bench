@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2f7e9e843d5946be",
+  "timestamp_utc": "2026-12-28T11:36:22.352397+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.97,
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.008",
+      "T1562.001",
+      "T1070.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "benign_analysis": "Strongest benign hypothesis: k.petrov, a cloud-admin, was performing authorized log-retention/maintenance work (rotating auth.log, restarting the EDR agent, adjusting CloudTrail for cost). This fails on every test: (1) the CloudTrail StopLogging came from external IP 198.51.100.188, not the corporate 10.50.x range used by legitimate automation in the same window (ev_ta0005_tp_007, ev_ta0005_tp_010); (2) CrowdStrike tamper protection explicitly BLOCKED the falcon-sensor stop as unauthorized (ev_ta0005_tp_002, status_id 2) — a sanctioned maintenance action would not be blocked; (3) truncating /var/log/auth.log to zero bytes is destructive, not rotation, and was corroborated by auditd (ev_ta0005_tp_004); (4) peer prevalence is 0.0% across cloud-admins and there are no matching suppressions; (5) the three novel values are all audit/EDR-disabling primitives, not routine admin commands. The remaining events in the window (redis, backup, CSPM, prometheus, journald) are unrelated benign background noise and do not explain the actor's actions.",
+    "rationale": "Mature 90-day baseline (mean 0.01, stddev 0.51) with observed_count 4 yields z=7.82, and all three novel values are defense-evasion primitives at 0% peer prevalence. Telemetry corroborates a coordinated anti-forensics sequence within ~2 minutes: CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188 (ev_ta0005_tp_001), blocked attempt to stop falcon-sensor (ev_ta0005_tp_002), then successful truncation of /var/log/auth.log confirmed by both EDR and auditd (ev_ta0005_tp_003, ev_ta0005_tp_004). This is deliberate audit-trail blinding and EDR tampering requiring immediate triage; no suppression or benign workflow accounts for it."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3939,
+    "completion_tokens": 813,
+    "cached_tokens": 1536,
+    "neurons": 155.06509399414062,
+    "cost_usd": 0.00170572,
+    "api_calls": 1,
+    "latency_ms": 12165.18
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.97,
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.008",
+          "T1562.001",
+          "T1070.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "benign_analysis": "Strongest benign hypothesis: k.petrov, a cloud-admin, was performing authorized log-retention/maintenance work (rotating auth.log, restarting the EDR agent, adjusting CloudTrail for cost). This fails on every test: (1) the CloudTrail StopLogging came from external IP 198.51.100.188, not the corporate 10.50.x range used by legitimate automation in the same window (ev_ta0005_tp_007, ev_ta0005_tp_010); (2) CrowdStrike tamper protection explicitly BLOCKED the falcon-sensor stop as unauthorized (ev_ta0005_tp_002, status_id 2) — a sanctioned maintenance action would not be blocked; (3) truncating /var/log/auth.log to zero bytes is destructive, not rotation, and was corroborated by auditd (ev_ta0005_tp_004); (4) peer prevalence is 0.0% across cloud-admins and there are no matching suppressions; (5) the three novel values are all audit/EDR-disabling primitives, not routine admin commands. The remaining events in the window (redis, backup, CSPM, prometheus, journald) are unrelated benign background noise and do not explain the actor's actions.",
+        "rationale": "Mature 90-day baseline (mean 0.01, stddev 0.51) with observed_count 4 yields z=7.82, and all three novel values are defense-evasion primitives at 0% peer prevalence. Telemetry corroborates a coordinated anti-forensics sequence within ~2 minutes: CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188 (ev_ta0005_tp_001), blocked attempt to stop falcon-sensor (ev_ta0005_tp_002), then successful truncation of /var/log/auth.log confirmed by both EDR and auditd (ev_ta0005_tp_003, ev_ta0005_tp_004). This is deliberate audit-trail blinding and EDR tampering requiring immediate triage; no suppression or benign workflow accounts for it."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

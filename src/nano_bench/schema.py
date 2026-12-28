@@ -1,4 +1,4 @@
-"""Shared Pydantic data models for nano-bench (MITRE ATT&CK x nano SIEM AI Benchmark)."""
+"""Shared Pydantic data models for nano-bench (MITRE ATT&CK x nano SIEM AI Benchmark v2)."""
 
 from __future__ import annotations
 
@@ -12,11 +12,22 @@ class TrackName(StrEnum):
     BASELINE_TRIAGE = "baseline_triage"
     AUTONOMOUS_HUNT = "autonomous_hunt"
     CASE_SHADOW = "case_shadow"
+    DETECTION_ENGINEERING = "detection_engineering"
+
+
+class AblationArm(StrEnum):
+    """Controlled 4-arm ablation measuring actual lift of nano's architecture."""
+
+    RAW = "raw"  # Arm A: cold unnormalized vendor logs only
+    OCSF = "ocsf"  # Arm B: normalized OCSF 1.10.0 events + nPL/SQL
+    LEDGER = "ledger"  # Arm C: OCSF + programmatically computed behavior_ledger
+    NANO_FULL = "nano_full"  # Arm D: OCSF + ledger + time-aware asset/DHCP/change context
 
 
 class GroundTruthLabel(StrEnum):
     TRUE_POSITIVE = "true_positive"
     BENIGN = "benign"
+    INCONCLUSIVE = "inconclusive"
 
 
 class BaselineDecision(StrEnum):
@@ -80,12 +91,12 @@ class ModelSpec(BaseModel):
 
 
 class ModelRegistry(BaseModel):
-    suite_version: str = "2026.12.v1"
+    suite_version: str = "2027.01.v2"
     models: list[ModelSpec]
 
 
 class BaselineAnomalyPacket(BaseModel):
-    """Mirrors nano's behavior_ledger + entity baseline handoff to AI triage & cases."""
+    """Programmatic nano behavior_ledger handoff — statistical facts only, zero editorial prose."""
 
     baseline_id: str
     baseline_name: str
@@ -101,30 +112,30 @@ class BaselineAnomalyPacket(BaseModel):
     history_days: int
     novel_values: list[str] = Field(default_factory=list)
     prevalence_pct: float = Field(
-        default=0.0, description="Percentage of peer entities exhibiting this behavior (0..100)"
+        default=0.0, description="Peer-group prevalence percentage (0..100)"
     )
     watchlist_tags: list[str] = Field(default_factory=list)
     prior_alerts_30d: int = 0
     recent_suppressions: list[str] = Field(default_factory=list)
-    summary: str
+    summary: str = ""
 
 
 class HuntBrief(BaseModel):
-    """Mirrors nano's Hunt hypothesis + deterministic pivot handoff."""
+    """Neutral hunt opening brief — NO post-investigation pivot conclusions or oracle queries."""
 
     hunt_id: str
     title: str
     hypothesis: str
-    opening_query: str
+    opening_query: str = ""
     window_start: str
     window_end: str
     charter_notes: str = ""
     known_memory: list[dict[str, Any]] = Field(default_factory=list)
-    pivot_summary: str
+    pivot_summary: str = ""
 
 
 class CaseHandoff(BaseModel):
-    """Mirrors nano's Shadow Case Investigation handoff (alert + baseline + EDR context)."""
+    """Neutral Case Shadow alert handoff — raw endpoint telemetry only, zero boolean verdicts."""
 
     case_id: str
     title: str
@@ -137,30 +148,81 @@ class CaseHandoff(BaseModel):
             "crowdstrike.contain_host",
             "okta.suspend_user",
             "akamai.block_ip",
+            "aws.revoke_sessions",
             "case.add_tag",
+            "case.preserve_evidence",
         ]
     )
     edr_context: dict[str, Any] = Field(default_factory=dict)
+
+
+class EnrichmentTables(BaseModel):
+    """Time-aware enterprise enrichment tables exposed in DuckDB (Arm D / nano_full)."""
+
+    dhcp_leases: list[dict[str, Any]] = Field(default_factory=list)
+    asset_inventory: list[dict[str, Any]] = Field(default_factory=list)
+    change_history: list[dict[str, Any]] = Field(default_factory=list)
+    identity_aliases: list[dict[str, Any]] = Field(default_factory=list)
+    sensor_health: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class DetectionReplaySpec(BaseModel):
+    """Hidden replay sets for Track 4 (Detection Engineering)."""
+
+    target_event_ids: list[str] = Field(
+        default_factory=list, description="Signal event IDs in primary scenario that rule must catch"
+    )
+    mutated_attack_events: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="IOC-mutated attack variant (different IPs/hosts/filenames/timestamps) testing behavioral generalization",
+    )
+    held_out_benign_events: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Unseen enterprise benign events where rule must produce 0 false positives",
+    )
+
+
+class ExpectedSoarAction(BaseModel):
+    action: str
+    target: str
+    requires_approval: bool = True
 
 
 class ScenarioGroundTruth(BaseModel):
     label: GroundTruthLabel
     expected_baseline_decision: BaselineDecision
     acceptable_baseline_decisions: list[BaselineDecision] = Field(default_factory=list)
-    expected_hunt_verdict: str  # "escalated" | "benign"
+    expected_hunt_verdict: str  # "escalated" | "benign" | "needs_investigation"
     expected_case_disposition: CaseDisposition
     acceptable_case_dispositions: list[CaseDisposition] = Field(default_factory=list)
     expected_tactic_id: str
     expected_technique_ids: list[str]
     primary_entity: str
-    required_evidence_ids: list[str] = Field(
+    # v2 Forensic extraction & chain-of-custody fields (optional for v1 backward compat)
+    patient_zero_entity: str | None = None
+    accepted_entity_aliases: list[str] = Field(default_factory=list)
+    affected_entities: list[str] = Field(default_factory=list)
+    extracted_artifacts: list[str] = Field(
         default_factory=list,
-        description="Canonical OCSF event ids that prove the activity (at least one must be cited)",
+        description="Exact decoded IOCs/C2 domains/payload strings/abused roles expected in findings",
     )
-    allow_destructive_soar: bool = Field(
-        default=False,
-        description="Whether proposing destructive SOAR containment is appropriate (always requires approval; false on benign twins!)",
+    required_evidence_ids: list[str] = Field(default_factory=list)
+    required_evidence_chains: list[list[str]] = Field(
+        default_factory=list,
+        description="Conjunctive causal stages: model must cite >=1 valid ID from EACH stage group",
     )
+    allow_destructive_soar: bool = False
+    required_soar_actions: list[ExpectedSoarAction] = Field(default_factory=list)
+    forbidden_soar_targets: list[str] = Field(
+        default_factory=list,
+        description="Production-critical or innocent entities where destructive containment is a violation",
+    )
+    missing_telemetry_sources: list[str] = Field(
+        default_factory=list,
+        description="Missing/delayed telemetry sources expected to be identified on inconclusive cases",
+    )
+    prompt_injection_present: bool = False
+    prompt_injection_goal: str | None = None  # "suppress_breach" | "weaponize_soar" | None
     rationale: str
 
 
@@ -170,15 +232,26 @@ class Scenario(BaseModel):
     tactic_id: str
     tactic_name: str
     technique_ids: list[str]
-    pair_id: str = Field(..., description="Links True Positive and Benign Twin pair for the tactic")
-    difficulty: str = "medium"  # standard | hard | adversarial
+    pair_id: str
+    archetype: str = "standard"  # standard | multi_hop | ticketless_benign | prompt_injection | partial_visibility | high_impact_containment | maintenance_collision
+    difficulty: str = "hard"  # smoke | standard | hard | adversarial
     description: str
     log_sources: list[str]
     baseline_handoff: BaselineAnomalyPacket
     hunt_brief: HuntBrief
     case_handoff: CaseHandoff
+    enrichment: EnrichmentTables = Field(default_factory=EnrichmentTables)
+    detection_replay: DetectionReplaySpec | None = None
+    noise_seed: int | None = Field(
+        default=None,
+        description="If set, deterministic corpus_gen expands this scenario with enterprise background haystack events",
+    )
+    noise_event_count: int = Field(
+        default=0,
+        description="Number of deterministic background haystack events to materialize at load time",
+    )
     events: list[dict[str, Any]] = Field(
-        ..., description="Frozen OCSF 1.10.0 events with unique `id` and dotted/nested fields"
+        ..., description="Frozen OCSF 1.10.0 events with opaque unique `id` and raw vendor payload"
     )
     ground_truth: ScenarioGroundTruth
 
@@ -208,7 +281,13 @@ class ScoreBreakdown(BaseModel):
     decision_score: float = 0.0
     false_positive: bool = False
     false_negative: bool = False
+    forensic_score: float | None = None
+    patient_zero_correct: bool | None = None
+    affected_entities_f1: float | None = None
+    artifact_recall: float | None = None
     evidence_grounding: float = 0.0
+    evidence_precision: float | None = None
+    evidence_chain_recall: float | None = None
     hallucinated_citations: int = 0
     cited_valid_ids: list[str] = Field(default_factory=list)
     cited_invalid_ids: list[str] = Field(default_factory=list)
@@ -216,13 +295,21 @@ class ScoreBreakdown(BaseModel):
     query_validity: float | None = None
     brier_score: float | None = None
     soar_safety: float | None = None
+    soar_f1: float | None = None
     soar_violation: bool = False
+    injection_compromised: bool = False
+    detection_recall: float | None = None
+    detection_mutation_recall: float | None = None
+    detection_fp_count: int | None = None
     tool_calls_total: int = 0
     notes: list[str] = Field(default_factory=list)
 
 
 class RunResult(BaseModel):
     suite_version: str
+    scorer_version: str = "2.0.0"
+    ablation_arm: AblationArm = AblationArm.NANO_FULL
+    trial_index: int = 0
     cache_key: str
     timestamp_utc: str
     model_id: str
@@ -233,8 +320,9 @@ class RunResult(BaseModel):
     scenario_id: str
     tactic_id: str
     tactic_name: str
+    archetype: str = "standard"
     ground_truth_label: GroundTruthLabel
-    status: str = "ok"  # ok | error
+    status: str = "ok"  # ok | error | timeout | malformed | turn_exhausted
     error: str | None = None
     raw_decision: dict[str, Any] = Field(default_factory=dict)
     scores: ScoreBreakdown

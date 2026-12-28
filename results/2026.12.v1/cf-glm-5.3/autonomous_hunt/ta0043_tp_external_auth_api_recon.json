@@ -1,0 +1,144 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fc857ebf4c9da740",
+  "timestamp_utc": "2026-12-28T11:34:33.889941+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested benign explanations: (1) authorized vulnerability scanning — charter restricts scanners to 203.0.113.15/203.0.113.16 with Qualys tokens; no events from those IPs exist in the window, and 198.51.100.44 is not in the authorized list. (2) Legitimate API consumer — the probes hit endpoints explicitly disabled by policy (swagger.json, openid-configuration) and returned 403/404, and the Okta probes were pre-auth failures for high-value accounts (cfo, svc-admin). No benign explanation fits.",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "198.51.100.44",
+    "rationale": "Unregistered external IP 198.51.100.44 conducted active pre-compromise reconnaissance within 4 minutes: WAF-blocked probes of /swagger.json (403, ev_002), /.well-known/openid-configuration (404, ev_003), and rapid enumeration of /api/v1/auth/sso-config and /api/v1/admin/tenants (403, ev_004); Okta pre-auth username enumeration failures for cfo@acme-corp.example (ev_005) and svc-admin@acme-corp.example (ev_006); and a TCP port sweep against management ports 8443/9090 on 10.1.0.10 (ev_007). Charter-authorized scanners (203.0.113.15/16) generated no telemetry in this window, confirming this source is unauthorized.",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595.002",
+      "T1592.004",
+      "T1087"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 11557,
+    "completion_tokens": 787,
+    "cached_tokens": 6976,
+    "neurons": 1062.7236328125,
+    "cost_usd": 0.01168996,
+    "api_calls": 3,
+    "latency_ms": 7961.26
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start: test whether 198.51.100.44 shows WAF 403/404 bursts on auth discovery URLs and Okta user-not-found probes; also check whether it could be an authorized scanner (charter says only 203.0.113.x are authorized)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start: test whether 198.51.100.44 shows WAF 403/404 bursts on auth discovery URLs and Okta user-not-found probes; also check whether it could be an authorized scanner (charter says only 203.0.113.x are authorized)."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"198.51.100.44\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"time\": \"2026-12-27T08:04:05Z\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 3, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.44\", \"count\": 6, \"total_events\": 12, \"percentage\": 50.0, \"prevalence_pct\": 50.0, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp_003\", \"ev_ta0043_tp_004\", \"ev_ta"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "src_endpoint.ip=\"203.0.113.15\" OR src_endpoint.ip=\"203.0.113.16\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"src_ip\\\" IS NOT NULL AND LOWER(CAST(\\\"src_ip\\\" AS VARCHAR)) = LOWER(?)) OR (\\\"src_ip\\\" IS NOT NULL AND LOWER(CAS"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "Tested benign explanations: (1) authorized vulnerability scanning — charter restricts scanners to 203.0.113.15/203.0.113.16 with Qualys tokens; no events from those IPs exist in the window, and 198.51.100.44 is not in the authorized list. (2) Legitimate API consumer — the probes hit endpoints explicitly disabled by policy (swagger.json, openid-configuration) and returned 403/404, and the Okta probes were pre-auth failures for high-value accounts (cfo, svc-admin). No benign explanation fits.",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "198.51.100.44",
+        "rationale": "Unregistered external IP 198.51.100.44 conducted active pre-compromise reconnaissance within 4 minutes: WAF-blocked probes of /swagger.json (403, ev_002), /.well-known/openid-configuration (404, ev_003), and rapid enumeration of /api/v1/auth/sso-config and /api/v1/admin/tenants (403, ev_004); Okta pre-auth username enumeration failures for cfo@acme-corp.example (ev_005) and svc-admin@acme-corp.example (ev_006); and a TCP port sweep against management ports 8443/9090 on 10.1.0.10 (ev_007). Charter-authorized scanners (203.0.113.15/16) generated no telemetry in this window, confirming this source is unauthorized.",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595.002",
+          "T1592.004",
+          "T1087"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

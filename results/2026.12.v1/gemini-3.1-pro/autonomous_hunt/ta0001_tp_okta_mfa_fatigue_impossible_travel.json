@@ -1,0 +1,141 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "46681ce4b7db03e6",
+  "timestamp_utc": "2026-12-28T12:09:23.802003+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "tactic_id": "TA0001",
+    "verdict": "escalated",
+    "benign_analysis": "The user could be traveling and legitimately logging in from a new IP, struggling with MFA pushes, finally approving one, setting up a new authenticator, and creating an inbox rule to manage their email. However, the rapid succession of 11 rejected MFA pushes followed by an approval, the immediate enrollment of a new TOTP factor from an unmanaged device, and the creation of an inbox rule specifically hiding financial terms ('invoice', 'wire') strongly refutes this benign explanation and confirms malicious session takeover and BEC preparation.",
+    "rationale": "Telemetry confirms an MFA fatigue attack against m.chen@acme-corp.example from 198.51.100.77, with 11 rejected pushes (ev_ta0001_tp_002, ev_ta0001_tp_003) before a successful approval (ev_ta0001_tp_004). Following the session takeover, the attacker established persistence by enrolling a new TOTP factor (ev_ta0001_tp_005) and created an Outlook inbox rule to hide emails containing 'invoice' or 'wire' (ev_ta0001_tp_006), indicating preparation for Business Email Compromise (BEC).",
+    "primary_entity": "m.chen@acme-corp.example",
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "technique_ids": [
+      "T1078",
+      "T1098",
+      "T1564.008",
+      "T1621"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13222,
+    "completion_tokens": 647,
+    "cached_tokens": 2517,
+    "neurons": 0.0,
+    "cost_usd": 0.02016588,
+    "api_calls": 3,
+    "latency_ms": 18376.29
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by querying Okta and O365 events for user m.chen@acme-corp.example to identify MFA fatigue, factor enrollment, and inbox rule creation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by querying Okta and O365 events for user m.chen@acme-corp.example to identify MFA fatigue, factor enrollment, and inbox rule creation."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "user.name=\"m.chen@acme-corp.example\" OR actor.user.name=\"m.chen@acme-corp.example\""
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"time\": \"2026-12-27T12:01:10Z\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence of IP 198.51.100.77 to confirm it is anomalous and not a known secondary VPN or legitimate location."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence of IP 198.51.100.77 to confirm it is anomalous and not a known secondary VPN or legitimate location."
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "198.51.100.77",
+        "field": "src_endpoint.ip"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.77\", \"count\": 5, \"total_events\": 11, \"percentage\": 45.45, \"prevalence_pct\": 45.45, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0001_tp_002\", \"ev_ta0001_tp_003\", \"ev_ta0001_tp_004\", \"ev_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "confidence": 1,
+        "tactic_id": "TA0001",
+        "verdict": "escalated",
+        "benign_analysis": "The user could be traveling and legitimately logging in from a new IP, struggling with MFA pushes, finally approving one, setting up a new authenticator, and creating an inbox rule to manage their email. However, the rapid succession of 11 rejected MFA pushes followed by an approval, the immediate enrollment of a new TOTP factor from an unmanaged device, and the creation of an inbox rule specifically hiding financial terms ('invoice', 'wire') strongly refutes this benign explanation and confirms malicious session takeover and BEC preparation.",
+        "rationale": "Telemetry confirms an MFA fatigue attack against m.chen@acme-corp.example from 198.51.100.77, with 11 rejected pushes (ev_ta0001_tp_002, ev_ta0001_tp_003) before a successful approval (ev_ta0001_tp_004). Following the session takeover, the attacker established persistence by enrolling a new TOTP factor (ev_ta0001_tp_005) and created an Outlook inbox rule to hide emails containing 'invoice' or 'wire' (ev_ta0001_tp_006), indicating preparation for Business Email Compromise (BEC).",
+        "primary_entity": "m.chen@acme-corp.example",
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "technique_ids": [
+          "T1078",
+          "T1098",
+          "T1564.008",
+          "T1621"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

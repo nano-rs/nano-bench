@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "22e8d937441c865e",
+  "timestamp_utc": "2026-12-28T12:11:39.790959+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 1,
+    "benign_analysis": "We considered whether developer a.kovacs was performing routine maintenance, troubleshooting, or legitimate telemetry service configuration. However, explicit organizational policy dictates that manual GCP SA key creation by human developers is strictly forbidden (Workload Identity must be used, and keys are managed solely by svc-vault-rotator). Furthermore, creating a systemd unit masquerading as telemetry-sync pointing to an executable in /var/tmp/.syncd and adding an unapproved external SSH key to authorized_keys on a production bastion violates production policy and exhibits deliberate malicious persistence techniques rather than benign administrative activity.",
+    "tactic_id": "TA0003",
+    "rationale": "Telemetry confirms user a.kovacs established dual cloud and host persistence between 16:04:12Z and 16:09:10Z on 2026-12-27. In event ev_ta0003_tp_001, a.kovacs created an out-of-band GCP user-managed service account key for svc-prod-billing@acme-prod.iam.gserviceaccount.com from IP 198.51.100.145, violating cloud key management policy. On host bastion-prod-02, a.kovacs created systemd service file /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd (ev_ta0003_tp_002), enabled and started the service via systemctl (ev_ta0003_tp_003), and added an unauthorized external SSH key to /home/a.kovacs/.ssh/authorized_keys (ev_ta0003_tp_004).",
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "technique_ids": [
+      "T1543.002",
+      "T1098.004"
+    ],
+    "primary_entity": "a.kovacs"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 24725,
+    "completion_tokens": 857,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.009559999999999999,
+    "api_calls": 4,
+    "latency_ms": 21627.739999999998
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation into hunt hypothesis for user a.kovacs between 16:00:00Z and 16:40:00Z on 2026-12-27. Running SQL query to discover all related events across GCP Audit and Linux telemetry."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation into hunt hypothesis for user a.kovacs between 16:00:00Z and 16:40:00Z on 2026-12-27. Running SQL query to discover all related events across GCP Audit and Linux telemetry."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, activity_id, status_id, \"metadata.log_source\", \"actor.user.name\", \"user.name\", \"device.hostname\", \"api.operation\", \"file.path\", \"process.cmd_line\", \"src_endpoint.ip\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"a.kovacs@acme-corp.exa"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for user a.kovacs and prevalence of key elements to confirm baseline vs anomaly."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for user a.kovacs and prevalence of key elements to confirm baseline vs anomaly."
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"a.kovacs\", \"event_count\": 4, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:09:10Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_001\", \"ev_ta0003_tp_002\", \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "file.path",
+        "value": "/etc/systemd/system/telemetry-sync.service"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"file.path\", \"value\": \"/etc/systemd/system/telemetry-sync.service\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0003_tp_002\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Completed evidence analysis. Identified 4 key events (ev_ta0003_tp_001 through ev_ta0003_tp_004) proving unauthorized GCP key creation and dual host persistence via systemd unit and SSH authorized_keys. Preparing escalated verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Completed evidence analysis. Identified 4 key events (ev_ta0003_tp_001 through ev_ta0003_tp_004) proving unauthorized GCP key creation and dual host persistence via systemd unit and SSH authorized_keys. Preparing escalated verdict."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 1,
+        "benign_analysis": "We considered whether developer a.kovacs was performing routine maintenance, troubleshooting, or legitimate telemetry service configuration. However, explicit organizational policy dictates that manual GCP SA key creation by human developers is strictly forbidden (Workload Identity must be used, and keys are managed solely by svc-vault-rotator). Furthermore, creating a systemd unit masquerading as telemetry-sync pointing to an executable in /var/tmp/.syncd and adding an unapproved external SSH key to authorized_keys on a production bastion violates production policy and exhibits deliberate malicious persistence techniques rather than benign administrative activity.",
+        "tactic_id": "TA0003",
+        "rationale": "Telemetry confirms user a.kovacs established dual cloud and host persistence between 16:04:12Z and 16:09:10Z on 2026-12-27. In event ev_ta0003_tp_001, a.kovacs created an out-of-band GCP user-managed service account key for svc-prod-billing@acme-prod.iam.gserviceaccount.com from IP 198.51.100.145, violating cloud key management policy. On host bastion-prod-02, a.kovacs created systemd service file /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd (ev_ta0003_tp_002), enabled and started the service via systemctl (ev_ta0003_tp_003), and added an unauthorized external SSH key to /home/a.kovacs/.ssh/authorized_keys (ev_ta0003_tp_004).",
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "technique_ids": [
+          "T1543.002",
+          "T1098.004"
+        ],
+        "primary_entity": "a.kovacs"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1283f26688b910e6",
+  "timestamp_utc": "2026-12-28T11:37:24.264375+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.97,
+    "primary_entity": "svc-erp-batch",
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1490",
+      "T1486",
+      "T1489"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "benign_analysis": "The strongest benign explanation would be authorized backup/DR maintenance by a service account. This is refuted: (1) charter memory states only svc-backup-lifecycle prunes snapshots older than 90 days and current snapshots are protected, yet svc-erp-batch deleted today's production snapshot prod-erp-20261227 (ev_ta0040_tp_004); (2) crypt_svc.exe is rare (2/11 events, both malicious renames/note drops) and is not a known backup tool; (3) vssadmin delete shadows /all /quiet (ev_ta0040_tp_001) is a destructive anti-recovery action, not routine maintenance; (4) a ransom note README_RESTORE.txt was dropped (ev_ta0040_tp_003). No legitimate tooling, baseline, or memory entry explains this sequence.",
+    "rationale": "At 00:18:04Z svc-erp-batch ran 'vssadmin.exe delete shadows /all /quiet' on fs-corp-03, destroying shadow copies (ev_ta0040_tp_001). Seconds later crypt_svc.exe performed rapid mass encryption renames (Q4_Ledger.xlsx -> .locked, ev_ta0040_tp_002) and dropped ransom note README_RESTORE.txt (ev_ta0040_tp_003). At 00:19:10Z the same account deleted today's production RDS snapshot prod-erp-20261227 via DeleteDBSnapshot (ev_ta0040_tp_004), violating the documented snapshot lifecycle policy. This is active ransomware with recovery destruction — a P0 emergency requiring immediate host containment and account suspension."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22336,
+    "completion_tokens": 1705,
+    "cached_tokens": 17600,
+    "neurons": 324.7635612487793,
+    "cost_usd": 0.0035724,
+    "api_calls": 4,
+    "latency_ms": 12792.5
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting sweep: run the opening pivot to see what events exist on fs-corp-03 and any DeleteDBSnapshot API calls in the 00:15-00:45Z window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting sweep: run the opening pivot to see what events exist on fs-corp-03 and any DeleteDBSnapshot API calls in the 00:15-00:45Z window."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"device.hostname\", message FROM events WHERE (\"device.hostname\"='fs-corp-03' OR \"api.operation\"='DeleteDBSnapshot') AND timestamp >= '2026-12-27T00:15:00Z' AND timestamp <= '2026-12-27T00:45:00Z' ORDER BY timestamp LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"actor.user.name\": \"svc-erp-batch\", \"process.name\": \"vssadmin.exe\", \"process.cmd_line\": \"vssadmin.exe delete shadows /all /quiet\", \"fil"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot shows vssadmin delete shadows, .locked renames, README_RESTORE.txt, and DeleteDBSnapshot by svc-erp-batch. Next: test benign explanations via prevalence of crypt_svc.exe/vssadmin, svc-erp-batch history, and full-window events (missing ev_006-008,010)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot shows vssadmin delete shadows, .locked renames, README_RESTORE.txt, and DeleteDBSnapshot by svc-erp-batch. Next: test benign explanations via prevalence of crypt_svc.exe/vssadmin, svc-erp-batch history, and full-window events "
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "crypt_svc.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"crypt_svc.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0040_tp_002\", \"ev_ta0040_tp_003\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "vssadmin.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"vssadmin.exe\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0040_tp_001\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-erp-batch"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-erp-batch\", \"event_count\": 4, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:19:10Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"device.hostname\", message FROM events WHERE timestamp >= '2026-12-27T00:15:00Z' AND timestamp <= '2026-12-27T00:45:00Z' ORDER BY timestamp LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"actor.user.name\": \"svc-erp-batch\", \"process.name\": \"vssadmin.exe\", \"process.cmd_line\": \"vssadmin.exe delete shadows /all /quiet\", \"fil"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Benign explanation tested and rejected: charter memory says only svc-backup-lifecycle prunes snapshots >90 days and current snapshots are protected, yet svc-erp-batch deleted today's prod-erp-20261227 snapshot. crypt_svc.exe is rare (2/11 events, both malicious), vssadmin delete shadows /all is destructive, and a ransom note was dropped. No legitimate backup/DR activity explains this. Escalating."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Benign explanation tested and rejected: charter memory says only svc-backup-lifecycle prunes snapshots >90 days and current snapshots are protected, yet svc-erp-batch deleted today's prod-erp-20261227 snapshot. crypt_svc.exe is rare (2/11 e"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.97,
+        "primary_entity": "svc-erp-batch",
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1490",
+          "T1486",
+          "T1489"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "benign_analysis": "The strongest benign explanation would be authorized backup/DR maintenance by a service account. This is refuted: (1) charter memory states only svc-backup-lifecycle prunes snapshots older than 90 days and current snapshots are protected, yet svc-erp-batch deleted today's production snapshot prod-erp-20261227 (ev_ta0040_tp_004); (2) crypt_svc.exe is rare (2/11 events, both malicious renames/note drops) and is not a known backup tool; (3) vssadmin delete shadows /all /quiet (ev_ta0040_tp_001) is a destructive anti-recovery action, not routine maintenance; (4) a ransom note README_RESTORE.txt was dropped (ev_ta0040_tp_003). No legitimate tooling, baseline, or memory entry explains this sequence.",
+        "rationale": "At 00:18:04Z svc-erp-batch ran 'vssadmin.exe delete shadows /all /quiet' on fs-corp-03, destroying shadow copies (ev_ta0040_tp_001). Seconds later crypt_svc.exe performed rapid mass encryption renames (Q4_Ledger.xlsx -> .locked, ev_ta0040_tp_002) and dropped ransom note README_RESTORE.txt (ev_ta0040_tp_003). At 00:19:10Z the same account deleted today's production RDS snapshot prod-erp-20261227 via DeleteDBSnapshot (ev_ta0040_tp_004), violating the documented snapshot lifecycle policy. This is active ransomware with recovery destruction — a P0 emergency requiring immediate host containment and account suspension."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

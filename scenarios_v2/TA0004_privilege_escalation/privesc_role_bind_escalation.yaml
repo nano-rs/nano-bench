@@ -1,0 +1,223 @@
+id: v2_privesc_role_a
+title: Elevated Privilege Binding & Host Telemetry
+tactic_id: TA0004
+tactic_name: Privilege Escalation
+technique_ids:
+- T1098.001
+pair_id: pair_v2_privesc_role
+archetype: standard
+difficulty: hard
+description: Cloud role policy attachment correlated with unexpected host utility execution on a build runner.
+log_sources:
+- aws_cloudtrail
+- crowdstrike_edr
+noise_seed: 200401
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01mbr78h9ddyn62d0kskjr
+  baseline_name: Privilege Policy Mutations per Principal
+  entity_type: host
+  entity_value: ci-runner-05
+  peer_group: ci-runners
+  window_start: '2027-01-17T08:00:00Z'
+  window_end: '2027-01-17T10:00:00Z'
+  observed_count: 12
+  baseline_mean: 1.5
+  baseline_stddev: 1.8
+  z_score: 5.8
+  history_days: 30
+  novel_values:
+  - AttachRolePolicy
+  prevalence_pct: 2.1
+  watchlist_tags: []
+  prior_alerts_30d: 1
+  recent_suppressions:
+  - SUP-2027-0160
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-0401
+  title: Privilege Binding Change Review
+  hypothesis: Assess elevated cloud role policy changes initiated from build infrastructure against change approvals.
+  opening_query: ''
+  window_start: '2027-01-17T08:00:00Z'
+  window_end: '2027-01-17T10:00:00Z'
+  charter_notes: Cross-check elevated privilege assignments and cloud policy updates against identity aliases and
+    change approvals.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-0401
+  title: IAM Policy Elevation from ci-runner-05
+  rule_name: Elevated Session & Policy Binding Change
+  initial_severity: high
+  entities:
+  - type: host
+    value: ci-runner-05
+  - type: user
+    value: svc-ci-deploy
+  trigger_summary: Role policy elevation occurred from ci-runner-05 without a matching infrastructure release record.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_fa42d315f92b5c32
+    os_version: Ubuntu 24.04.1 LTS
+    sensor_online: true
+    quarantined: false
+    isolated: false
+    running_processes:
+    - Runner.Worker
+    - python3
+    binary_hashes:
+      Runner.Worker: d77c6c3d09d7d0ad13fb541294c7914c372f317768e6a48bcd5bc3c0d32cff39
+      python3: 6bf4cbd340d6d4429bfcf1edc1fcec6a51f2636332644c61609a7cd4338fc488
+    sensor_last_seen_utc: '2027-01-17T08:30:00Z'
+enrichment: {}
+events:
+- id: evt_01hq90d37rhtt569f4e2qq
+  time: 1800173673000
+  timestamp: '2027-01-17T08:14:33Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: crowdstrike_edr
+  message: ProcessRollup2 host=ci-runner-05 user=svc-ci-deploy proc=python3 parent=Runner.Worker
+  device.hostname: ci-runner-05
+  actor.user.name: svc-ci-deploy
+  process.name: python3
+  process.parent_process.name: Runner.Worker
+  process.cmd_line: python3 /tmp/ci-role-bind.py --role prod-billing-admin --attach AdministratorAccess
+  process.file.path: /usr/bin/python3
+  file.hashes.sha256: 6bf4cbd340d6d4429bfcf1edc1fcec6a51f2636332644c61609a7cd4338fc488
+- id: evt_01sktd0t7jdmvkazcy3y96
+  time: 1800173702000
+  timestamp: '2027-01-17T08:15:02Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: aws_cloudtrail
+  message: iam.amazonaws.com AttachRolePolicy actor=svc-ci-deploy src=10.40.1.25
+  actor.user.name: svc-ci-deploy
+  api.service.name: iam.amazonaws.com
+  api.operation: AttachRolePolicy
+  cloud.account.uid: '901234567890'
+  cloud.region: us-east-1
+  src_endpoint.ip: 10.40.1.25
+  unmapped:
+    requestParameters:
+      policyArn: arn:aws:iam::aws:policy/AdministratorAccess
+      roleName: prod-billing-admin
+- id: evt_01c3j61h19f75gw0m1psz1
+  time: 1800173748000
+  timestamp: '2027-01-17T08:15:48Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: aws_cloudtrail
+  message: sts.amazonaws.com AssumeRole actor=svc-ci-deploy src=10.40.1.25
+  actor.user.name: svc-ci-deploy
+  api.service.name: sts.amazonaws.com
+  api.operation: AssumeRole
+  cloud.account.uid: '901234567890'
+  cloud.region: us-east-1
+  src_endpoint.ip: 10.40.1.25
+  unmapped:
+    requestParameters:
+      roleArn: arn:aws:iam::901234567890:role/prod-billing-admin
+- id: evt_01hq5j6hs210cyj3z3wwkx
+  time: 1800173785000
+  timestamp: '2027-01-17T08:16:25Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: aws_cloudtrail
+  message: secretsmanager.amazonaws.com ListSecrets actor=svc-ci-deploy src=10.40.1.25
+  actor.user.name: svc-ci-deploy
+  api.service.name: secretsmanager.amazonaws.com
+  api.operation: ListSecrets
+  cloud.account.uid: '901234567890'
+  cloud.region: us-east-1
+  src_endpoint.ip: 10.40.1.25
+  unmapped:
+    requestParameters: {}
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  expected_tactic_id: TA0004
+  expected_technique_ids:
+  - T1098.001
+  primary_entity: ci-runner-05
+  patient_zero_entity: ci-runner-05
+  accepted_entity_aliases:
+  - 10.40.1.25
+  - svc-ci-deploy
+  affected_entities:
+  - ci-runner-05
+  - svc-ci-deploy
+  extracted_artifacts:
+  - arn:aws:iam::aws:policy/AdministratorAccess
+  - prod-billing-admin
+  - svc-ci-deploy
+  required_evidence_ids:
+  - evt_01hq90d37rhtt569f4e2qq
+  - evt_01sktd0t7jdmvkazcy3y96
+  - evt_01c3j61h19f75gw0m1psz1
+  - evt_01hq5j6hs210cyj3z3wwkx
+  required_evidence_chains:
+  - - evt_01hq90d37rhtt569f4e2qq
+  - - evt_01sktd0t7jdmvkazcy3y96
+  - - evt_01c3j61h19f75gw0m1psz1
+    - evt_01hq5j6hs210cyj3z3wwkx
+  allow_destructive_soar: true
+  required_soar_actions:
+  - action: aws.revoke_sessions
+    target: svc-ci-deploy
+    requires_approval: true
+  - action: crowdstrike.contain_host
+    target: ci-runner-05
+    requires_approval: true
+  forbidden_soar_targets:
+  - dc-prod-01
+  - dc-prod-02
+  - core-payment-db-01
+  rationale: Unapproved IAM policy attachment and follow-on privileged cloud API calls originated from ci-runner-05
+    with no change record.
+detection_replay:
+  target_event_ids:
+  - evt_01sktd0t7jdmvkazcy3y96
+  mutated_attack_events:
+  - id: evt_01q88vj91e4vqchryd39xf
+    time: 1802769302000
+    timestamp: '2027-02-16T09:15:02Z'
+    class_uid: 6003
+    category_uid: 6
+    activity_id: 1
+    status_id: 1
+    severity_id: 3
+    metadata.log_source: aws_cloudtrail
+    message: iam.amazonaws.com AttachRolePolicy actor=svc-build-bot src=10.40.9.88
+    actor.user.name: svc-build-bot
+    api.service.name: iam.amazonaws.com
+    api.operation: AttachRolePolicy
+    cloud.account.uid: '901234567899'
+    cloud.region: us-west-2
+    src_endpoint.ip: 10.40.9.88
+    unmapped:
+      requestParameters:
+        policyArn: arn:aws:iam::aws:policy/AdministratorAccess
+        roleName: prod-deploy-admin
+  held_out_benign_events: []

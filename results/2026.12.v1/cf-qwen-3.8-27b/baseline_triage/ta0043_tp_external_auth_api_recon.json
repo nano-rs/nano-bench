@@ -1,0 +1,99 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "95c2ff6b55e3385b",
+  "timestamp_utc": "2026-12-28T11:39:13.467338+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.93,
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595.002",
+      "T1589.002",
+      "T1046"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "The strongest benign hypothesis is an authorized vulnerability scan or security assessment. This fails because: (1) no scanner authorization is documented, (2) the source IP is on a bulletproof hosting ASN, (3) the Okta enumeration targets specific high-value accounts (cfo, svc-admin) rather than generic test accounts, (4) peer prevalence is only 0.4% indicating no other external clients behave this way, (5) the 30-day mature baseline confirms this is a true anomaly, and (6) no active suppressions exist. The port sweep on management ports (8443, 9090) further exceeds the scope of typical API-focused scanning.",
+    "rationale": "IP 198.51.100.44 (bulletproof ASN, unregistered) performed aggressive multi-vector reconnaissance in a 15-minute window: 78 distinct 404/403 paths (z=6.42, 30-day baseline, 0.4% peer prevalence). Telemetry confirms: (1) API/auth endpoint enumeration via /swagger.json, /.well-known/openid-configuration, and /api/v1/auth/sso-config using python-httpx/0.27.2 (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004); (2) Okta pre-auth username enumeration targeting cfo@acme-corp.example and svc-admin@acme-corp.example (ev_ta0043_tp_005, ev_ta0043_tp_006); (3) TCP port sweep on management ports 8443/9090 (ev_ta0043_tp_007). No authorization, no suppressions, and bulletproof hosting infrastructure make this a high-confidence malicious reconnaissance event requiring immediate escalation."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4708,
+    "completion_tokens": 2270,
+    "cached_tokens": 0,
+    "neurons": 852.9635620117188,
+    "cost_usd": 0.0093826,
+    "api_calls": 1,
+    "latency_ms": 45430.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.93,
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595.002",
+          "T1589.002",
+          "T1046"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "The strongest benign hypothesis is an authorized vulnerability scan or security assessment. This fails because: (1) no scanner authorization is documented, (2) the source IP is on a bulletproof hosting ASN, (3) the Okta enumeration targets specific high-value accounts (cfo, svc-admin) rather than generic test accounts, (4) peer prevalence is only 0.4% indicating no other external clients behave this way, (5) the 30-day mature baseline confirms this is a true anomaly, and (6) no active suppressions exist. The port sweep on management ports (8443, 9090) further exceeds the scope of typical API-focused scanning.",
+        "rationale": "IP 198.51.100.44 (bulletproof ASN, unregistered) performed aggressive multi-vector reconnaissance in a 15-minute window: 78 distinct 404/403 paths (z=6.42, 30-day baseline, 0.4% peer prevalence). Telemetry confirms: (1) API/auth endpoint enumeration via /swagger.json, /.well-known/openid-configuration, and /api/v1/auth/sso-config using python-httpx/0.27.2 (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004); (2) Okta pre-auth username enumeration targeting cfo@acme-corp.example and svc-admin@acme-corp.example (ev_ta0043_tp_005, ev_ta0043_tp_006); (3) TCP port sweep on management ports 8443/9090 (ev_ta0043_tp_007). No authorization, no suppressions, and bulletproof hosting infrastructure make this a high-confidence malicious reconnaissance event requiring immediate escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

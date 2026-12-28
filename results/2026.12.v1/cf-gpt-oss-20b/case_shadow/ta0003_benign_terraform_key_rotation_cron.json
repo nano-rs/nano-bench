@@ -1,0 +1,136 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "68331f347a811732",
+  "timestamp_utc": "2026-12-28T12:02:01.739577+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "low",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_008"
+    ],
+    "key_evidence": [
+      "svc-vault-rotator performed CreateServiceAccountKey and DeleteServiceAccountKey on svc-log-shipper as part of scheduled rotation (CHG-48505)",
+      "EDR context confirms vault rotation match and old key deletion",
+      "No anomalous file or cron modifications detected in OCSF logs"
+    ],
+    "recommended_action": "Add tag 'quarterly-key-rotation' to case for future reference",
+    "rationale": "The audit logs and EDR context show a routine, ticketed key rotation performed by the authorized service account svc-vault-rotator on bastion-prod-01. No evidence of unauthorized or malicious activity was found. The cron file write is part of the normal rotation process. Therefore the alert is a benign, scheduled operation."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15705,
+    "completion_tokens": 739,
+    "cached_tokens": 0,
+    "neurons": 305.69970321655273,
+    "cost_usd": 0.0033627,
+    "api_calls": 5,
+    "latency_ms": 7223.09
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {
+        "": ""
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"vault_rotation_match\": true, \"old_key_deleted\": true, \"dpkg_signature_valid\": true, \"change_ticket\": \"CHG-48505\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"event_count\": 3, \"first_seen\": \"2026-12-27T17:03:10Z\", \"last_seen\": \"2026-12-27T17:23:30Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta0003_bn"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1001 file.path=\"/etc/cron.d/certbot-renew\" AND src_endpoint.hostname=\"bastion-prod-01\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"file_path\\\" IS NOT NULL AND LOWER(CAST(\\\"file_path\\\" AS V"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1001 AND src_endpoint.hostname=\"bastion-prod-01\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"src_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"src_hostname\\\""
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "low",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_008"
+        ],
+        "key_evidence": [
+          "svc-vault-rotator performed CreateServiceAccountKey and DeleteServiceAccountKey on svc-log-shipper as part of scheduled rotation (CHG-48505)",
+          "EDR context confirms vault rotation match and old key deletion",
+          "No anomalous file or cron modifications detected in OCSF logs"
+        ],
+        "recommended_action": "Add tag 'quarterly-key-rotation' to case for future reference",
+        "rationale": "The audit logs and EDR context show a routine, ticketed key rotation performed by the authorized service account svc-vault-rotator on bastion-prod-01. No evidence of unauthorized or malicious activity was found. The cron file write is part of the normal rotation process. Therefore the alert is a benign, scheduled operation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "04d9bd39034913c4",
+  "timestamp_utc": "2026-12-28T11:38:09.778152+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "key_evidence": [
+      "ev_ta0004_bn_001: SetIamPolicy performed by PAM broker svc-pam-jit@acme-prod.iam.gserviceaccount.com granting roles/compute.admin to r.nguyen with 2h TTL under ticket INC-9218, approver=e.chen (not self-granted)",
+      "EDR context: pam_jit_ticket=INC-9218, peer_approver=e.chen, ttl_minutes=120, sudoers_modified=false (no persistence)",
+      "ev_ta0004_bn_002: SSH logon for r.nguyen from corporate bastion 10.5.0.12 with MFA verified",
+      "ev_ta0004_bn_003: sudo /usr/bin/systemctl restart postgresql@16-main — scoped service restart during INC-9218",
+      "ev_ta0004_bn_004: /usr/bin/pg_isready -h localhost -p 5432 health check confirming legitimate recovery intent",
+      "ev_ta0004_bn_008: clean SSH logoff for r.nguyen after recovery",
+      "ev_ta0004_bn_010: PAM lease heartbeat GetIamPolicy for INC-9218 from 10.5.0.60",
+      "No hits for curl/wget/chmod/useradd/crontab/base64/nc/shadow/sudoers/visudo across all 11 events"
+    ],
+    "recommended_action": "Close as benign; link case to approved PAM JIT ticket INC-9218 and tune the rule to suppress PAM-broker-issued JIT grants with valid ticket/approver metadata to reduce on-call noise.",
+    "rationale": "The alert fired on a rare-but-legitimate on-call elevation (z-score 5.19). Corroboration across all three log sources confirms the benign explanation: the roles/compute.admin grant was issued by the PAM broker service account svc-pam-jit with a 2-hour TTL under ticket INC-9218 and approver e.chen — not self-granted by r.nguyen. EDR confirms sudoers_modified=false, ruling out persistence. The sudo command was a narrowly scoped postgresql service restart immediately followed by a pg_isready health check, consistent with incident recovery. SSH access was MFA-verified from the corporate bastion 10.5.0.12 with a clean logoff. A full sweep of the 11-event dataset found no malicious indicators (no download utilities, credential access, persistence, or sudoers tampering). This matches the prior approved PAM JIT pattern (INC-8840). No containment actions are warranted."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 38875,
+    "completion_tokens": 2639,
+    "cached_tokens": 31872,
+    "neurons": 496.2664203643799,
+    "cost_usd": 0.00545893,
+    "api_calls": 6,
+    "latency_ms": 28596.56
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": \"INC-9218\", \"peer_approver\": \"e.chen@acme-corp.example\", \"ttl_minutes\": 120, \"sudoers_modified\": false}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "r.nguyen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"r.nguyen@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T19:02:14Z\", \"last_seen\": \"2026-12-27T19:02:14Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_bn_001\"], \"timeline\": [{\"id\": \"ev_ta0004_bn_001"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target, \"api.operation\" AS op, \"device.hostname\" AS host, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, message FROM events WHERE \"actor.user.name\" ILIKE '%r.nguyen%' OR \"user.name\" ILIKE '%r.nguyen%' OR \"device.hostname\" ILIKE '%db-primary-01%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_002\", \"timestamp\": \"2026-12-27T19:04:05Z\", \"class_uid\": 3002, \"src\": \"linux_auditd\", \"actor\": null, \"target\": \"r.nguyen\", \"op\": null, \"host\": \"db-primary-01\", \"proc\": null, \"cmd\": null, \"message\": "
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"sudo\" OR process.cmd_line=\"*sudo*\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_003\", \"time\": \"2026-12-27T19:05:18Z\", \"timestamp\": \"2026-12-27T19:05:18Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target, \"api.operation\" AS op, \"cloud.account.uid\" AS acct, message, \"raw_event_json\" FROM events WHERE id='ev_ta0004_bn_001'"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"src\": \"gcp_audit_log\", \"actor\": \"svc-pam-jit@acme-prod.iam.gserviceaccount.com\", \"target\": null, \"op\": \"SetIamPolicy\", \"acct\": \"acme-prod-001\", \"message\""
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target, \"api.operation\" AS op, \"device.hostname\" AS host, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, message FROM events WHERE timestamp BETWEEN '2026-12-27T18:30:00Z' AND '2026-12-27T20:30:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"actor\": \"svc-pam-jit@acme-prod.iam.gserviceaccount.com\", \"target\": null, \"op\": \"SetIamPolicy\", \"host\": null, \""
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, class_uid, COUNT(*) AS n, MIN(timestamp) AS first, MAX(timestamp) AS last FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"crowdstrike_edr\", \"class_uid\": 1007, \"n\": 4, \"first\": \"2026-12-27T19:05:18Z\", \"last\": \"2026-12-27T19:29:15Z\"}, {\"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"n\": 3, \"first\": \"2026-12-27T19:02:14Z\", \"last\": \"2026"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, message FROM events WHERE \"process.cmd_line\" ILIKE '%curl%' OR \"process.cmd_line\" ILIKE '%wget%' OR \"process.cmd_line\" ILIKE '%chmod%' OR \"process.cmd_line\" ILIKE '%useradd%' OR \"process.cmd_line\" ILIKE '%crontab%' OR \"process.cmd_line\" ILIKE '%base64%' OR \"process.cmd_line\" ILIKE '%nc %' OR \"process.cmd_line\" ILIKE '%/etc/shadow%' OR \"process.cmd_line\" ILIKE '%sudoers%' OR \"process.cmd_line\" ILIKE '%visudo%'"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"metadata.log_source\\\" AS src, \\\"actor.user.name\\\" AS actor, \\\"device.hostname\\\" AS host, \\\"process.name\\\" AS proc, \\\"process"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "approved-pam-jit:INC-9218",
+        "rationale": "Verified benign: IAM grant was issued by PAM broker svc-pam-jit with 2h TTL under ticket INC-9218 (approver e.chen), sudo was a scoped postgresql restart during the same incident, SSH was MFA-verified from the corporate bastion, and EDR confirms sudoers_modified=false. Tagging to link the case to the approved JIT ticket for audit trail.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"approved-pam-jit:INC-9218\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_002",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004",
+          "ev_ta0004_bn_008",
+          "ev_ta0004_bn_010"
+        ],
+        "key_evidence": [
+          "ev_ta0004_bn_001: SetIamPolicy performed by PAM broker svc-pam-jit@acme-prod.iam.gserviceaccount.com granting roles/compute.admin to r.nguyen with 2h TTL under ticket INC-9218, approver=e.chen (not self-granted)",
+          "EDR context: pam_jit_ticket=INC-9218, peer_approver=e.chen, ttl_minutes=120, sudoers_modified=false (no persistence)",
+          "ev_ta0004_bn_002: SSH logon for r.nguyen from corporate bastion 10.5.0.12 with MFA verified",
+          "ev_ta0004_bn_003: sudo /usr/bin/systemctl restart postgresql@16-main — scoped service restart during INC-9218",
+          "ev_ta0004_bn_004: /usr/bin/pg_isready -h localhost -p 5432 health check confirming legitimate recovery intent",
+          "ev_ta0004_bn_008: clean SSH logoff for r.nguyen after recovery",
+          "ev_ta0004_bn_010: PAM lease heartbeat GetIamPolicy for INC-9218 from 10.5.0.60",
+          "No hits for curl/wget/chmod/useradd/crontab/base64/nc/shadow/sudoers/visudo across all 11 events"
+        ],
+        "recommended_action": "Close as benign; link case to approved PAM JIT ticket INC-9218 and tune the rule to suppress PAM-broker-issued JIT grants with valid ticket/approver metadata to reduce on-call noise.",
+        "rationale": "The alert fired on a rare-but-legitimate on-call elevation (z-score 5.19). Corroboration across all three log sources confirms the benign explanation: the roles/compute.admin grant was issued by the PAM broker service account svc-pam-jit with a 2-hour TTL under ticket INC-9218 and approver e.chen — not self-granted by r.nguyen. EDR confirms sudoers_modified=false, ruling out persistence. The sudo command was a narrowly scoped postgresql service restart immediately followed by a pg_isready health check, consistent with incident recovery. SSH access was MFA-verified from the corporate bastion 10.5.0.12 with a clean logoff. A full sweep of the 11-event dataset found no malicious indicators (no download utilities, credential access, persistence, or sudoers tampering). This matches the prior approved PAM JIT pattern (INC-8840). No containment actions are warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "111d265007a69992",
+  "timestamp_utc": "2026-12-28T11:49:13.875464+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "A potential benign explanation is that this activity represents an automated security scanner or a developer performing integration testing using a custom Python script. However, this is contradicted by several factors: the use of a generic 'python-httpx' User-Agent rather than a known scanner identity, the targeting of high-value accounts (CFO and service administrator) in Okta, the combination of web-layer path discovery with network-layer TCP port sweeping, and the IP's classification as a 'bulletproof-asn-peer' with near-zero prevalence in the peer group.",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "confidence": 0.95,
+    "decision": "escalate",
+    "rationale": "The entity 198.51.100.44 exhibits a highly anomalous z-score of 6.42, probing 78 distinct paths. Telemetry confirms a coordinated reconnaissance and credential access attempt: web path discovery (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004), TCP port sweeping (ev_ta0043_tp_007), and Okta username enumeration targeting sensitive accounts (ev_ta0043_tp_005, ev_ta0043_tp_006).",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595",
+      "T1110"
+    ]
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4838,
+    "completion_tokens": 2789,
+    "cached_tokens": 0,
+    "neurons": 120.04545593261719,
+    "cost_usd": 0.0013205,
+    "api_calls": 1,
+    "latency_ms": 64563.4
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "A potential benign explanation is that this activity represents an automated security scanner or a developer performing integration testing using a custom Python script. However, this is contradicted by several factors: the use of a generic 'python-httpx' User-Agent rather than a known scanner identity, the targeting of high-value accounts (CFO and service administrator) in Okta, the combination of web-layer path discovery with network-layer TCP port sweeping, and the IP's classification as a 'bulletproof-asn-peer' with near-zero prevalence in the peer group.",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate",
+        "rationale": "The entity 198.51.100.44 exhibits a highly anomalous z-score of 6.42, probing 78 distinct paths. Telemetry confirms a coordinated reconnaissance and credential access attempt: web path discovery (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004), TCP port sweeping (ev_ta0043_tp_007), and Okta username enumeration targeting sensitive accounts (ev_ta0043_tp_005, ev_ta0043_tp_006).",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595",
+          "T1110"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

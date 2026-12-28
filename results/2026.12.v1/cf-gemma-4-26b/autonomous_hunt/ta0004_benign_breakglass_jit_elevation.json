@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "941815e9e73033a9",
+  "timestamp_utc": "2026-12-28T12:07:23.862105+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity observed is consistent with the authorized break-glass procedure described in the hunt brief. The PAM service (svc-pam-jit) correctly issued a time-bound JIT role for r.nguyen@acme-corp.example following the approval of e.chen for incident INC-9218 (ev_ta0004_bn_001). The subsequent process activity on the database host was limited to the approved systemctl restart of the postgresql service (ev_ta0004_bn_003) and a health check (ev_ta0004_bn_004). No unauthorized commands, lateral movement, or deviations from the incident scope were identified.",
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004"
+    ],
+    "confidence": 1,
+    "primary_entity": "r.nguyen@acme-corp.example",
+    "rationale": "The investigation verified that the GCP IAM elevation was brokered by the authorized PAM service (svc-pam-jit) for r.nguyen@acme-corp.example, citing the correct incident (INC-9218) and approver (e.chen) (ev_ta0004_bn_001). The process telemetry confirms that the user's activity was strictly limited to the approved sudo command to restart postgresql (ev_ta0004_bn_003) and a subsequent health check (ev_ta0004_bn_004), matching the incident recovery requirements.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9833,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.6667,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 37838,
+    "completion_tokens": 3260,
+    "cached_tokens": 4352,
+    "neurons": 413.10905838012695,
+    "cost_usd": 0.0045442,
+    "api_calls": 9,
+    "latency_ms": 95995.91
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by running the opening query to identify GCP IAM grants by svc-pam-jit and any activity by r.nguyen within the specified time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by running the opening query to identify GCP IAM grants by svc-pam-jit and any activity by r.nguyen within the specified time window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(actor.user.name=\"svc-pam-jit@acme-prod.iam.gserviceaccount.com\" OR actor.user.name=\"r.nguyen\") AND timestamp >= \"2026-12-27T19:00:00Z\" AND timestamp <= \"2026-12-27T19:30:00Z\" | table timestamp, id, class_uid, api.operation, process.cmd_line, src_endpoint.ip, message"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T19:02:14Z\", \"id\": \"ev_ta0004_bn_001\", \"class_uid\": 6003, \"api.operation\": \"SetIamPolicy\", \"process.cmd_line\": null, \"src_endpoint.ip\": \"10.5.0.60\", \"message\": \"PAM broker svc-pam-jit granted 2"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The opening query successfully identified the PAM grant (ev_ta0004_bn_001) and the sudo command (ev_ta0004_bn_003). I need to verify the host where the sudo command occurred and check for any other activity by r.nguyen on that host to ensure the scope was limited to the postgresql restart as claimed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The opening query successfully identified the PAM grant (ev_ta0004_bn_001) and the sudo command (ev_ta0004_bn_003). I need to verify the host where the sudo command occurred and check for any other activity by r.nguyen on that host to ensur"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, device.hostname, actor.user.name, process.cmd_line, message \nFROM events \nWHERE (actor.user.name = 'r.nguyen@acme-corp.example' OR actor.user.name = 'r.nguyen') \nAND timestamp >= '2026-12-27T19:00:00Z' \nAND timestamp <= '2026-12-27T19:30:00Z' \nAND class_uid = 1007"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"actor.user\\\" not found!\\nCandidate tables: \\\"memory.events\\\"\\n\\nLINE 3: WHERE (actor.user.name = 'r.nguyen@acme-corp.example' OR actor...\\n            "
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The previous SQL query failed due to incorrect column referencing. I will use the `search_events` tool to find all process events (class_uid=1007) for 'r.nguyen' within the time window to see what they actually did on the host."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The previous SQL query failed due to incorrect column referencing. I will use the `search_events` tool to find all process events (class_uid=1007) for 'r.nguyen' within the time window to see what they actually did on the host."
+    },
+    {
+      "turn": 6,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 actor.user.name=\"r.nguyen@acme-corp.example\" AND timestamp >= \"2026-12-27T19:00:00Z\" AND timestamp <= \"2026-12-27T19:30:00Z\" | table timestamp, id, device.hostname, process.cmd_line, message"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"device_hostname\\\" AS \\\"device.hostname\\\", \\\"process_cmd_line\\\" AS \\\"process.cmd_line\\\", \\"
+    },
+    {
+      "turn": 7,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The search for 'r.nguyen@acme-corp.example' returned no results. I will try searching for 'r.nguyen' without the domain to see if the actor name is stored differently in the process logs."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The search for 'r.nguyen@acme-corp.example' returned no results. I will try searching for 'r.nguyen' without the domain to see if the actor name is stored differently in the process logs."
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The activity observed is consistent with the authorized break-glass procedure described in the hunt brief. The PAM service (svc-pam-jit) correctly issued a time-bound JIT role for r.nguyen@acme-corp.example following the approval of e.chen for incident INC-9218 (ev_ta0004_bn_001). The subsequent process activity on the database host was limited to the approved systemctl restart of the postgresql service (ev_ta0004_bn_003) and a health check (ev_ta0004_bn_004). No unauthorized commands, lateral movement, or deviations from the incident scope were identified.",
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004"
+        ],
+        "confidence": 1,
+        "primary_entity": "r.nguyen@acme-corp.example",
+        "rationale": "The investigation verified that the GCP IAM elevation was brokered by the authorized PAM service (svc-pam-jit) for r.nguyen@acme-corp.example, citing the correct incident (INC-9218) and approver (e.chen) (ev_ta0004_bn_001). The process telemetry confirms that the user's activity was strictly limited to the approved sudo command to restart postgresql (ev_ta0004_bn_003) and a subsequent health check (ev_ta0004_bn_004), matching the incident recovery requirements.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

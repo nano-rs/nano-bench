@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "178389374766b2e4",
+  "timestamp_utc": "2026-12-28T12:02:29.247563+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "benign_analysis": "The strongest benign explanation is an emergency 'break-glass' procedure where a Tier-1 support analyst was required to manually elevate privileges across both cloud (GCP IAM) and on-prem/IaaS (Linux sudoers) environments to resolve a critical outage. However, the 0.0% peer prevalence, 90-day mature baseline with a 7.45 z-score, and the use of a novel IP address (198.51.100.163) strongly contradict a sanctioned workflow. Furthermore, bypassing PAM to grant oneself 'roles/owner' and 'NOPASSWD:ALL' sudo access are classic privilege escalation techniques.",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "rationale": "User j.morales performed unauthorized, cross-platform privilege escalation. Telemetry confirms the user granted themselves GCP 'roles/owner' (ev_ta0004_tp_001) and subsequently listed IAM bindings (ev_ta0004_tp_004) from a novel IP. Concurrently, the user injected a NOPASSWD sudoers file on eng-jump-03 (ev_ta0004_tp_002) and escalated to a root shell (ev_ta0004_tp_003). The 7.45 z-score on a 90-day baseline with 0% peer prevalence confirms this is highly anomalous and malicious.",
+    "confidence": 0.95,
+    "technique_ids": [
+      "T1098",
+      "T1548.003"
+    ],
+    "tactic_id": "TA0004"
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4280,
+    "completion_tokens": 443,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.00978,
+    "api_calls": 1,
+    "latency_ms": 13420.92
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "benign_analysis": "The strongest benign explanation is an emergency 'break-glass' procedure where a Tier-1 support analyst was required to manually elevate privileges across both cloud (GCP IAM) and on-prem/IaaS (Linux sudoers) environments to resolve a critical outage. However, the 0.0% peer prevalence, 90-day mature baseline with a 7.45 z-score, and the use of a novel IP address (198.51.100.163) strongly contradict a sanctioned workflow. Furthermore, bypassing PAM to grant oneself 'roles/owner' and 'NOPASSWD:ALL' sudo access are classic privilege escalation techniques.",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "rationale": "User j.morales performed unauthorized, cross-platform privilege escalation. Telemetry confirms the user granted themselves GCP 'roles/owner' (ev_ta0004_tp_001) and subsequently listed IAM bindings (ev_ta0004_tp_004) from a novel IP. Concurrently, the user injected a NOPASSWD sudoers file on eng-jump-03 (ev_ta0004_tp_002) and escalated to a root shell (ev_ta0004_tp_003). The 7.45 z-score on a 90-day baseline with 0% peer prevalence confirms this is highly anomalous and malicious.",
+        "confidence": 0.95,
+        "technique_ids": [
+          "T1098",
+          "T1548.003"
+        ],
+        "tactic_id": "TA0004"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

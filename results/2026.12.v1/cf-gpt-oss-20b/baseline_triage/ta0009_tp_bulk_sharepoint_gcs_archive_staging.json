@@ -1,0 +1,89 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2040c698b489337d",
+  "timestamp_utc": "2026-12-28T12:01:29.177035+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.85,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "benign_analysis": "The user is on an HR off‑boarding watchlist and the telemetry shows a coordinated, internal bulk download from SharePoint and GCS followed by creation of a password‑protected, split 7z archive on a local workstation. No outbound connections or anomalous processes are observed. The activity aligns with a legitimate data‑export workflow for an off‑boarding employee, explaining the high volume and novel values. The peer group (sales‑directors) and the high baseline variance support that such bulk operations can occur for this role. No prior alerts or suppressions are needed.",
+    "rationale": "Baseline z‑score of 6.93 is driven by 340 downloads versus a mean of 14.5, but the user’s off‑boarding status and the evidence of internal SharePoint/GCS downloads and local archiving (ev_ta0009_tp_001, ev_ta0009_tp_002, ev_ta0009_tp_003, ev_ta0009_tp_004) provide a clear benign context. The activity is consistent with legitimate data‑export for off‑boarding, not malicious exfiltration."
+  },
+  "scores": {
+    "overall": 0.2777,
+    "decision_correct": false,
+    "decision_score": 0.0,
+    "false_positive": false,
+    "false_negative": true,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": null,
+    "brier_score": 0.7225,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "Incorrect baseline decision: predicted 'suppress', expected 'escalate'.",
+      "MITRE tactic mismatch: predicted 'NONE', expected 'TA0009'.",
+      "MITRE technique mismatch: predicted [], expected ['T1560', 'T1213']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3679,
+    "completion_tokens": 754,
+    "cached_tokens": 0,
+    "neurons": 87.45446014404297,
+    "cost_usd": 0.000962,
+    "api_calls": 1,
+    "latency_ms": 5086.78
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.85,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "benign_analysis": "The user is on an HR off‑boarding watchlist and the telemetry shows a coordinated, internal bulk download from SharePoint and GCS followed by creation of a password‑protected, split 7z archive on a local workstation. No outbound connections or anomalous processes are observed. The activity aligns with a legitimate data‑export workflow for an off‑boarding employee, explaining the high volume and novel values. The peer group (sales‑directors) and the high baseline variance support that such bulk operations can occur for this role. No prior alerts or suppressions are needed.",
+        "rationale": "Baseline z‑score of 6.93 is driven by 340 downloads versus a mean of 14.5, but the user’s off‑boarding status and the evidence of internal SharePoint/GCS downloads and local archiving (ev_ta0009_tp_001, ev_ta0009_tp_002, ev_ta0009_tp_003, ev_ta0009_tp_004) provide a clear benign context. The activity is consistent with legitimate data‑export for off‑boarding, not malicious exfiltration."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

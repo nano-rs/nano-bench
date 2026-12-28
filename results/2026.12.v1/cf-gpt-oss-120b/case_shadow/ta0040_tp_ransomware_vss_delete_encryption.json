@@ -1,0 +1,149 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "09e289d116ac6bd3",
+  "timestamp_utc": "2026-12-28T12:01:05.240272+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.96,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1490",
+      "T1486"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002"
+    ],
+    "key_evidence": [
+      "Process vssadmin.exe executed by service account svc-erp-batch with command line \"vssadmin.exe delete shadows /all /quiet\" on host fs-corp-03 (event ev_ta0040_tp_001).",
+      "Rapid mass file renames to *.locked by process crypt_svc.exe under the same service account on the same host (event ev_ta0040_tp_002)."
+    ],
+    "recommended_action": "Contain the affected host (fs-corp-03) pending further forensic analysis.",
+    "rationale": "Telemetry shows a known ransomware pattern: deletion of all Volume Shadow Copies (T1490 – Inhibit System Recovery) followed immediately by mass file encryption/renaming to .locked (T1486 – Data Encrypted for Impact). Both actions were performed by the privileged service account svc-erp-batch on the same host within seconds, matching the alert's description. No benign explanation (e.g., scheduled backup job) accounts for the simultaneous VSS deletion and file encryption. Therefore the activity is malicious and requires immediate containment."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0016,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 23768,
+    "completion_tokens": 1187,
+    "cached_tokens": 0,
+    "neurons": 837.181999206543,
+    "cost_usd": 0.00920898,
+    "api_calls": 7,
+    "latency_ms": 26898.3
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": true, \"vss_all_deleted\": true, \"snapshot_age_days\": 0, \"change_ticket\": null}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"fs-corp-03\" class_uid=1007 process.name=\"vssadmin.exe\"",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"time\": \"2026-12-27T00:18:04Z\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"fs-corp-03\" class_uid=1001 file.path=\"*.locked\"",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_002\", \"time\": \"2026-12-27T00:18:19Z\", \"timestamp\": \"2026-12-27T00:18:19Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 5, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"sysmon\","
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"fs-corp-03\" class_uid=2004 message=\"snapshot\" ",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "fs-corp-03",
+        "rationale": "Confirmed VSS shadow copy deletion and mass file encryption indicative of ransomware activity.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"fs-corp-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.96,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1490",
+          "T1486"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002"
+        ],
+        "key_evidence": [
+          "Process vssadmin.exe executed by service account svc-erp-batch with command line \"vssadmin.exe delete shadows /all /quiet\" on host fs-corp-03 (event ev_ta0040_tp_001).",
+          "Rapid mass file renames to *.locked by process crypt_svc.exe under the same service account on the same host (event ev_ta0040_tp_002)."
+        ],
+        "recommended_action": "Contain the affected host (fs-corp-03) pending further forensic analysis.",
+        "rationale": "Telemetry shows a known ransomware pattern: deletion of all Volume Shadow Copies (T1490 – Inhibit System Recovery) followed immediately by mass file encryption/renaming to .locked (T1486 – Data Encrypted for Impact). Both actions were performed by the privileged service account svc-erp-batch on the same host within seconds, matching the alert's description. No benign explanation (e.g., scheduled backup job) accounts for the simultaneous VSS deletion and file encryption. Therefore the activity is malicious and requires immediate containment."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

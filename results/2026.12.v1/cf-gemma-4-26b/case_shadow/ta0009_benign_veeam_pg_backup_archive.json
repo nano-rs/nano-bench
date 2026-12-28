@@ -1,0 +1,137 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e12eaf440d7119c2",
+  "timestamp_utc": "2026-12-28T11:58:01.770226+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "confidence": 1,
+    "disposition": "benign",
+    "key_evidence": [
+      "Service account 'svc-veeam-bkp' executed authorized 'pg_basebackup' and 'zstd' commands.",
+      "Archive created: /var/backups/monthly/pg_20261227.tar.zst",
+      "Destination bucket 'gs://acme-dr-backups' is a verified corporate DR bucket.",
+      "Activity matches the 'monthly_full_dr_27th' schedule."
+    ],
+    "rationale": "The alert for high-volume archive staging was triggered by a legitimate, scheduled monthly full disaster recovery backup. Telemetry confirms the activity was performed by the authorized service account 'svc-veeam-bkp' using standard backup tools (pg_basebackup, zstd). EDR enrichment verifies the Veeam agent is signed and the destination bucket is a known corporate repository. The volume spike (48 GB) is expected for this monthly task and is consistent with the baseline context.",
+    "recommended_action": "Close case as benign; no further action required.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9875,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.75,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18717,
+    "completion_tokens": 2353,
+    "cached_tokens": 5952,
+    "neurons": 207.27270126342773,
+    "cost_usd": 0.00228,
+    "api_calls": 5,
+    "latency_ms": 55854.73
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"db-analytics-02\" AND \"file.path\" LIKE \"/var/backups/monthly/%\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (COALESCE(messag"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"process.name\", \"process.cmd_line\", \"file.path\", \"actor.user.name\", message \nFROM events \nWHERE device.hostname = 'db-analytics-02' \nAND (\"file.path\" LIKE '/var/backups/monthly/%' OR \"process.cmd_line\" LIKE '%pg_basebackup%')\nORDER BY timestamp DESC \nLIMIT 10"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"device\\\" not found!\\nCandidate tables: \\\"events\\\"\\n\\nLINE 3: WHERE device.hostname = 'db-analytics-02' \\n              ^^^^^^^^^^^^^^^\", \"executed_sql\""
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"process.name\", \"process.cmd_line\", \"file.path\", \"actor.user.name\", \"device.hostname\"\nFROM events \nWHERE \"device.hostname\" = 'db-analytics-02' \nAND (\"actor.user.name\" = 'svc-veeam-bkp' OR \"process.cmd_line\" LIKE '%pg_basebackup%' OR \"file.path\" LIKE '/var/backups/monthly/%')\nORDER BY timestamp DESC \nLIMIT 20"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_009\", \"timestamp\": \"2026-12-27T10:08:12Z\", \"process.name\": \"veeamagent\", \"process.cmd_line\": null, \"file.path\": \"/var/log/veeam/backup.log\", \"actor.user.name\": \"svc-veeam-bkp\", \"device.hostname\": \""
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ],
+        "confidence": 1,
+        "disposition": "benign",
+        "key_evidence": [
+          "Service account 'svc-veeam-bkp' executed authorized 'pg_basebackup' and 'zstd' commands.",
+          "Archive created: /var/backups/monthly/pg_20261227.tar.zst",
+          "Destination bucket 'gs://acme-dr-backups' is a verified corporate DR bucket.",
+          "Activity matches the 'monthly_full_dr_27th' schedule."
+        ],
+        "rationale": "The alert for high-volume archive staging was triggered by a legitimate, scheduled monthly full disaster recovery backup. Telemetry confirms the activity was performed by the authorized service account 'svc-veeam-bkp' using standard backup tools (pg_basebackup, zstd). EDR enrichment verifies the Veeam agent is signed and the destination bucket is a known corporate repository. The volume spike (48 GB) is expected for this monthly task and is consistent with the baseline context.",
+        "recommended_action": "Close case as benign; no further action required.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

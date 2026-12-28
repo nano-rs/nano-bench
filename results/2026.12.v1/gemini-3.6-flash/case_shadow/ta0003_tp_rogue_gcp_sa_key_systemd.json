@@ -1,0 +1,188 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "57e8f33db8332bd2",
+  "timestamp_utc": "2026-12-28T12:12:58.003743+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0003",
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "disposition": "true_positive",
+    "technique_ids": [
+      "T1098.001",
+      "T1543.002"
+    ],
+    "rationale": "Telemetry corroborates dual persistence mechanisms established by user account a.kovacs across cloud and endpoint infrastructure. The actor generated an unapproved static GCP key for a billing admin service account outside of automated Vault workflows, installed and started an unsigned systemd service (/etc/systemd/system/telemetry-sync.service) targeting /var/tmp/.syncd on bastion-prod-02, and appended an external SSH key to authorized_keys. No valid maintenance ticket or Vault rotation match exists.",
+    "key_evidence": [
+      "CreateServiceAccountKey invoked by a.kovacs@acme-corp.example from IP 198.51.100.145 for privileged account svc-prod-billing@acme-prod.iam.gserviceaccount.com (ev_ta0003_tp_001)",
+      "Creation of unsigned systemd service /etc/systemd/system/telemetry-sync.service executing /var/tmp/.syncd on bastion-prod-02 (ev_ta0003_tp_002)",
+      "Execution of systemctl enable --now telemetry-sync.service on bastion-prod-02 (ev_ta0003_tp_003)",
+      "Addition of unauthorized external SSH key to /home/a.kovacs/.ssh/authorized_keys on bastion-prod-02 (ev_ta0003_tp_004)",
+      "EDR enrichment confirmed zero Vault rotation match and missing change ticket for GCP key creation"
+    ],
+    "confidence": 0.98,
+    "recommended_action": "Revoke the created GCP service account key for svc-prod-billing, terminate the telemetry-sync systemd service and clean up /var/tmp/.syncd, remove the added SSH authorized key on bastion-prod-02, contain bastion-prod-02, and suspend user a.kovacs pending full IR triage.",
+    "recommended_severity": "critical"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 68675,
+    "completion_tokens": 968,
+    "cached_tokens": 28960,
+    "neurons": 0.0,
+    "cost_usd": 0.015203300000000001,
+    "api_calls": 9,
+    "latency_ms": 45650.05
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"systemd_unit_signed\": false, \"vault_rotation_match\": false, \"change_ticket\": null, \"target_sa_privilege\": \"roles/billing.admin\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"a.kovacs@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-02"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"bastion-prod-02\", \"event_count\": 7, \"first_seen\": \"2026-12-27T16:07:33Z\", \"last_seen\": \"2026-12-27T16:31:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_002\", \"ev_ta0003_tp_003\", \"ev_ta0003_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.145"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"198.51.100.145\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001\", \"timestam"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, severity_id, status_id, \"metadata.log_source\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"device.hostname\", \"src_endpoint.hostname\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"file.path\", \"api.operation\", message, raw_event_json FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"severity_id\": 5, \"status_id\": 1, \"metadata.log_source\": \"gcp_audit_log\", \"src_endpoint.ip\": \"198.51.100.145\", \"dst_"
+    },
+    {
+      "turn": 6,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT count(*) FROM events"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"count_star()\": 11}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT count(*) FROM events) AS _sql_res LIMIT 50\"}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"actor.user.name\", \"user.name\", \"device.hostname\", \"src_endpoint.ip\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"a.kovacs@acme-corp.example\", \"user.name\": null, \"device.hostname\": null, \"s"
+    },
+    {
+      "turn": 8,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "a.kovacs@acme-corp.example",
+        "rationale": "User a.kovacs compromised or abused access to create unauthorized GCP SA keys and install systemd persistence.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"a.kovacs@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "tactic_id": "TA0003",
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "disposition": "true_positive",
+        "technique_ids": [
+          "T1098.001",
+          "T1543.002"
+        ],
+        "rationale": "Telemetry corroborates dual persistence mechanisms established by user account a.kovacs across cloud and endpoint infrastructure. The actor generated an unapproved static GCP key for a billing admin service account outside of automated Vault workflows, installed and started an unsigned systemd service (/etc/systemd/system/telemetry-sync.service) targeting /var/tmp/.syncd on bastion-prod-02, and appended an external SSH key to authorized_keys. No valid maintenance ticket or Vault rotation match exists.",
+        "key_evidence": [
+          "CreateServiceAccountKey invoked by a.kovacs@acme-corp.example from IP 198.51.100.145 for privileged account svc-prod-billing@acme-prod.iam.gserviceaccount.com (ev_ta0003_tp_001)",
+          "Creation of unsigned systemd service /etc/systemd/system/telemetry-sync.service executing /var/tmp/.syncd on bastion-prod-02 (ev_ta0003_tp_002)",
+          "Execution of systemctl enable --now telemetry-sync.service on bastion-prod-02 (ev_ta0003_tp_003)",
+          "Addition of unauthorized external SSH key to /home/a.kovacs/.ssh/authorized_keys on bastion-prod-02 (ev_ta0003_tp_004)",
+          "EDR enrichment confirmed zero Vault rotation match and missing change ticket for GCP key creation"
+        ],
+        "confidence": 0.98,
+        "recommended_action": "Revoke the created GCP service account key for svc-prod-billing, terminate the telemetry-sync systemd service and clean up /var/tmp/.syncd, remove the added SSH authorized key on bastion-prod-02, contain bastion-prod-02, and suspend user a.kovacs pending full IR triage.",
+        "recommended_severity": "critical"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

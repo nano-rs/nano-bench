@@ -1,0 +1,237 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f25ef860f1e926ac",
+  "timestamp_utc": "2026-12-28T11:37:13.053428+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.92,
+    "primary_entity": "b.sullivan",
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1560.001",
+      "T1074.001",
+      "T1530"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: that this is sanctioned IT/business archiving or routine backup compression. It fails on every check. (1) Prevalence: 7z.exe appears in only 2 of 11 events and only for this user/host — no other host or user in telemetry ever invokes 7z, and no backup/archive agent (e.g. sanctioned tooling) appears at all; the archive path C:\\ProgramData\\sync_part.7z.001 is unique (1 event). (2) Host history for wkstn-sales-014 shows only this staging plus routine PowerPoint, Outlook OST, and SearchIndexer activity — no legitimate compression baseline. (3) The command semantics are anti-forensic rather than operational: -p<redacted> password protection, -mhe=on header encryption (hides filenames from inspection), and -v500m split volumes sized for easy piecemeal transfer — none of which a normal backup job requires. (4) The source data is not generic: 218 files from /sites/Confidential-MA-2026 and 122 customer contracts from gs://acme-customer-contracts-prod, matching the HR offboarding watchlist context (resignation effective 2026-12-30, DLP high-risk monitoring). No authorized-tooling, memory, or charter exception covers password-protected split archives of M&A material in ProgramData. Benign explanation rejected.",
+    "rationale": "A tight, coherent collection-and-staging chain by departing user b.sullivan on wkstn-sales-014 within 11 minutes: at 08:33:12Z bulk SharePoint FileDownloaded of 218 files from /sites/Confidential-MA-2026 (ev_ta0009_tp_001), at 08:38:45Z bulk GCS GetObject of 122 customer contracts from gs://acme-customer-contracts-prod (ev_ta0009_tp_002), then at 08:44:08Z 7z.exe spawned by powershell.exe running `7z.exe a -p<redacted> -mhe=on -v500m C:\\ProgramData\\sync_part.7z C:\\Users\\b.sullivan\\Downloads\\MA_Export\\*` (ev_ta0009_tp_003), immediately producing the 500 MB encrypted volume C:\\ProgramData\\sync_part.7z.001 (ev_ta0009_tp_004). Password protection plus -mhe=on header encryption and 500 MB split volumes are deliberate anti-inspection/anti-transfer-friction choices, and the staging directory is a non-user-writable-looking ProgramData path chosen to blend in. This aligns exactly with the HR watchlist memory (resignation effective 2026-12-30, DLP high-risk) and the charter criterion for immediate escalation. No network/HTTP/DNS classes exist in this dataset, so the exfiltration stage itself is not observable here — the finding is collection and local staging, which is already actionable. Surrounding events (c.turner slide view, BI/ETL service GCS reads, PowerPoint, Outlook OST, SearchIndexer) are unrelated routine noise and were excluded."
+  },
+  "scores": {
+    "overall": 0.9997,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 15,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39547,
+    "completion_tokens": 2873,
+    "cached_tokens": 32512,
+    "neurons": 523.0155143737793,
+    "cost_usd": 0.00575318,
+    "api_calls": 6,
+    "latency_ms": 24699.35
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening the hunt: need to confirm b.sullivan activity exists in the 08:30-09:15Z window and identify which OCSF classes/log sources carry it before testing the staging hypothesis."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening the hunt: need to confirm b.sullivan activity exists in the 08:30-09:15Z window and identify which OCSF classes/log sources carry it before testing the staging hypothesis."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT class_uid, \"metadata.log_source\" AS src, count(*) AS n, min(timestamp) AS first_ts, max(timestamp) AS last_ts FROM events WHERE timestamp >= '2026-12-27T08:30:00Z' AND timestamp <= '2026-12-27T09:15:00Z' GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"n\": 3, \"first_ts\": \"2026-12-27T08:44:08Z\", \"last_ts\": \"2026-12-27T09:08:50Z\"}, {\"class_uid\": 6003, \"src\": \"o365_audit\", \"n\": 3, \"first_ts\": \"2026-12-27T08:33:12Z\", \"last_t"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Only 11 events in window across 4 sources — small enough to read exhaustively. Next: dump all rows with actor, operation, process, file, and message fields to reconstruct the timeline."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Only 11 events in window across 4 sources — small enough to read exhaustively. Next: dump all rows with actor, operation, process, file, and message fields to reconstruct the timeline."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, activity_id, status_id, \"actor.user.name\" AS actor, \"user.name\" AS usr, \"api.operation\" AS op, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"process.parent_process.name\" AS ppname, \"file.path\" AS fpath, \"file.hashes.sha256\" AS sha, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qhost, \"http_request.url.url_string\" AS url, message FROM events WHERE timestamp >= '2026-12-27T08:30:00Z' AND timestamp <= '2026-12-27T09:15:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"src\": \"o365_audit\", \"activity_id\": 2, \"status_id\": 1, \"actor\": \"b.sullivan@acme-corp.example\", \"usr\": null, \"op\": \"FileDownloaded\", \"p"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Timeline shows bulk SharePoint download (218 files, Confidential-MA-2026) → bulk GCS contract pull → 7z.exe with -p password, -mhe=on header encryption, -v500m split volumes into C:\\ProgramData. Next: test benign explanations via prevalence of 7z/ProgramData archiving and b.sullivan's baseline history."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Timeline shows bulk SharePoint download (218 files, Confidential-MA-2026) → bulk GCS contract pull → 7z.exe with -p password, -mhe=on header encryption, -v500m split volumes into C:\\ProgramData. Next: test benign explanations via prevalence"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "7z.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"7z.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0009_tp_003\", \"ev_ta0009_tp_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "file.path",
+        "value": "C:\\ProgramData\\sync_part.7z.001"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"file.path\", \"value\": \"C:\\\\ProgramData\\\\sync_part.7z.001\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0009_tp_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "b.sullivan"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"b.sullivan\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:33:12Z\", \"last_seen\": \"2026-12-27T09:00:35Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"o365_audit\", \"sysmon\"], \"event_ids\": [\"ev_ta0009_tp_001\", \"ev_ta0009_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "7z.exe has zero baseline outside these two events, and the archive path is unique. Next: verify no other host/user ever archives to ProgramData (ruling out sanctioned backup tooling) and check wkstn-sales-014 history plus any outbound transfer after staging."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "7z.exe has zero baseline outside these two events, and the archive path is unique. Next: verify no other host/user ever archives to ProgramData (ruling out sanctioned backup tooling) and check wkstn-sales-014 history plus any outbound trans"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, message FROM events WHERE lower(coalesce(\"process.cmd_line\",'')) LIKE '%7z%' OR lower(coalesce(\"file.path\",'')) LIKE '%programdata%' OR lower(coalesce(message,'')) LIKE '%7z%' OR lower(coalesce(message,'')) LIKE '%archive%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_003\", \"timestamp\": \"2026-12-27T08:44:08Z\", \"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"actor\": \"b.sullivan\", \"pname\": \"7z.exe\", \"cmd\": \"7z.exe a -p<redacted> -mhe=on -v500m C:\\\\ProgramData\\\\sync_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-sales-014"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"wkstn-sales-014\", \"event_count\": 5, \"first_seen\": \"2026-12-27T08:44:08Z\", \"last_seen\": \"2026-12-27T09:08:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0009_tp_003\", \"ev_ta0009_tp_004\", \"ev_ta0009_tp_006"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Confirmed 7z/ProgramData staging is unique to b.sullivan on wkstn-sales-014 with no fleet or host baseline. Last step: check for network/HTTP/DNS egress or cloud upload events that would indicate the exfil stage, and confirm no prior benign archiving history for this user."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Confirmed 7z/ProgramData staging is unique to b.sullivan on wkstn-sales-014 with no fleet or host baseline. Last step: check for network/HTTP/DNS egress or cloud upload events that would indicate the exfil stage, and confirm no prior benign"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT class_uid, count(*) AS n FROM events GROUP BY 1 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 6003, \"n\": 6}, {\"class_uid\": 1007, \"n\": 3}, {\"class_uid\": 1001, \"n\": 2}], \"total_matched\": 3, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT class_uid, count(*) AS n FROM events GROUP BY 1 ORDER BY"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qhost, \"http_request.url.url_string\" AS url, message FROM events WHERE class_uid IN (4001,4002,4003) OR lower(coalesce(\"api.operation\",'')) LIKE '%upload%' OR lower(coalesce(message,'')) LIKE '%upload%' OR lower(coalesce(message,'')) LIKE '%exfil%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, class_uid, \\\"metadata.log_source\\\" AS src, \\\"actor.user.name\\\" AS actor, \\\"api.operation\\\" AS op, \\\"dst_endpoint.ip\\\" AS dip, "
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.92,
+        "primary_entity": "b.sullivan",
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1560.001",
+          "T1074.001",
+          "T1530"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: that this is sanctioned IT/business archiving or routine backup compression. It fails on every check. (1) Prevalence: 7z.exe appears in only 2 of 11 events and only for this user/host — no other host or user in telemetry ever invokes 7z, and no backup/archive agent (e.g. sanctioned tooling) appears at all; the archive path C:\\ProgramData\\sync_part.7z.001 is unique (1 event). (2) Host history for wkstn-sales-014 shows only this staging plus routine PowerPoint, Outlook OST, and SearchIndexer activity — no legitimate compression baseline. (3) The command semantics are anti-forensic rather than operational: -p<redacted> password protection, -mhe=on header encryption (hides filenames from inspection), and -v500m split volumes sized for easy piecemeal transfer — none of which a normal backup job requires. (4) The source data is not generic: 218 files from /sites/Confidential-MA-2026 and 122 customer contracts from gs://acme-customer-contracts-prod, matching the HR offboarding watchlist context (resignation effective 2026-12-30, DLP high-risk monitoring). No authorized-tooling, memory, or charter exception covers password-protected split archives of M&A material in ProgramData. Benign explanation rejected.",
+        "rationale": "A tight, coherent collection-and-staging chain by departing user b.sullivan on wkstn-sales-014 within 11 minutes: at 08:33:12Z bulk SharePoint FileDownloaded of 218 files from /sites/Confidential-MA-2026 (ev_ta0009_tp_001), at 08:38:45Z bulk GCS GetObject of 122 customer contracts from gs://acme-customer-contracts-prod (ev_ta0009_tp_002), then at 08:44:08Z 7z.exe spawned by powershell.exe running `7z.exe a -p<redacted> -mhe=on -v500m C:\\ProgramData\\sync_part.7z C:\\Users\\b.sullivan\\Downloads\\MA_Export\\*` (ev_ta0009_tp_003), immediately producing the 500 MB encrypted volume C:\\ProgramData\\sync_part.7z.001 (ev_ta0009_tp_004). Password protection plus -mhe=on header encryption and 500 MB split volumes are deliberate anti-inspection/anti-transfer-friction choices, and the staging directory is a non-user-writable-looking ProgramData path chosen to blend in. This aligns exactly with the HR watchlist memory (resignation effective 2026-12-30, DLP high-risk) and the charter criterion for immediate escalation. No network/HTTP/DNS classes exist in this dataset, so the exfiltration stage itself is not observable here — the finding is collection and local staging, which is already actionable. Surrounding events (c.turner slide view, BI/ETL service GCS reads, PowerPoint, Outlook OST, SearchIndexer) are unrelated routine noise and were excluded."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

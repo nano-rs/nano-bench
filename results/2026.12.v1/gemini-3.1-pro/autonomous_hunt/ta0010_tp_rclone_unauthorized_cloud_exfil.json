@@ -1,0 +1,176 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ed978400ecbf368a",
+  "timestamp_utc": "2026-12-28T12:10:10.704606+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "primary_entity": "wkstn-data-009",
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "rationale": "The telemetry confirms the exfiltration hypothesis. User e.wright on wkstn-data-009 executed a renamed rclone binary ('/tmp/svcupd') to read PII data ('/mnt/warehouse/pii_exports/customers_2026.parquet') (ev_ta0010_tp_001, ev_ta0010_tp_002). The process initiated a connection to an unsanctioned external S3 bucket ('s3-drop-991.external-cloud.example' resolving to 198.51.100.233) (ev_ta0010_tp_003), resulting in a 14.2 GB outbound TLS transfer (ev_ta0010_tp_004). This activity directly violates the charter, which strictly prohibits rclone to external S3 buckets and mandates that external transfers originate from srv-audit-01.",
+    "benign_analysis": "A benign explanation would be that the user e.wright was performing a legitimate data backup or transfer for analytics purposes. However, this is refuted by several factors: the use of a renamed binary ('svcupd' instead of 'rclone') executed from the /tmp directory, the destination being an unsanctioned external S3 bucket ('s3-drop-991.external-cloud.example'), and the explicit charter prohibition against using rclone for external S3 transfers. Additionally, authorized external transfers must originate from 'srv-audit-01', not 'wkstn-data-009'.",
+    "tactic_id": "TA0010",
+    "confidence": 1,
+    "technique_ids": [
+      "T1567.002",
+      "T1036.003"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 0.9875,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.75,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21003,
+    "completion_tokens": 973,
+    "cached_tokens": 6542,
+    "neurons": 0.0,
+    "cost_usd": 0.028623999999999997,
+    "api_calls": 4,
+    "latency_ms": 26506.29
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by querying process and network events for host wkstn-data-009 and user e.wright to identify the renamed rclone execution and the 14.2 GB outbound transfer."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by querying process and network events for host wkstn-data-009 and user e.wright to identify the renamed rclone execution and the 14.2 GB outbound transfer."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"process.name\", \"process.cmd_line\", \"dst_endpoint.ip\", \"traffic.bytes_out\" FROM events WHERE \"device.hostname\" = 'wkstn-data-009' OR \"actor.user.name\" = 'e.wright' ORDER BY timestamp ASC LIMIT 50;"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"traffic.bytes_out\\\" not found in FROM clause!\\nCandidate bindings: \\\"status_id\\\", \\\"metadata.log_source\\\", \\\"metadata_log_source\\\", \\\"category_uid\\\", "
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The previous SQL query failed due to an unknown column 'traffic.bytes_out'. I will use search_events to retrieve the raw events for wkstn-data-009 and inspect the schema and available fields."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The previous SQL query failed due to an unknown column 'traffic.bytes_out'. I will use search_events to retrieve the raw events for wkstn-data-009 and inspect the schema and available fields."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "device.hostname=\"wkstn-data-009\" OR actor.user.name=\"e.wright\""
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"time\": \"2026-12-27T22:02:11Z\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "I found the renamed rclone execution (svcupd) and the 14.2 GB outbound transfer. I will now check the prevalence of the svcupd process and the destination IP 198.51.100.233 to confirm this is anomalous."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "I found the renamed rclone execution (svcupd) and the 14.2 GB outbound transfer. I will now check the prevalence of the svcupd process and the destination IP 198.51.100.233 to confirm this is anomalous."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "svcupd",
+        "field": "process.name"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"svcupd\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0010_tp_001\", \"ev_ta0010_tp_002\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "198.51.100.233"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"198.51.100.233\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0010_tp_004\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The evidence confirms the hypothesis. A renamed rclone binary (svcupd) was used to exfiltrate 14.2 GB of PII data to an unsanctioned S3 bucket, violating the charter. I will now submit the verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The evidence confirms the hypothesis. A renamed rclone binary (svcupd) was used to exfiltrate 14.2 GB of PII data to an unsanctioned S3 bucket, violating the charter. I will now submit the verdict."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "primary_entity": "wkstn-data-009",
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "rationale": "The telemetry confirms the exfiltration hypothesis. User e.wright on wkstn-data-009 executed a renamed rclone binary ('/tmp/svcupd') to read PII data ('/mnt/warehouse/pii_exports/customers_2026.parquet') (ev_ta0010_tp_001, ev_ta0010_tp_002). The process initiated a connection to an unsanctioned external S3 bucket ('s3-drop-991.external-cloud.example' resolving to 198.51.100.233) (ev_ta0010_tp_003), resulting in a 14.2 GB outbound TLS transfer (ev_ta0010_tp_004). This activity directly violates the charter, which strictly prohibits rclone to external S3 buckets and mandates that external transfers originate from srv-audit-01.",
+        "benign_analysis": "A benign explanation would be that the user e.wright was performing a legitimate data backup or transfer for analytics purposes. However, this is refuted by several factors: the use of a renamed binary ('svcupd' instead of 'rclone') executed from the /tmp directory, the destination being an unsanctioned external S3 bucket ('s3-drop-991.external-cloud.example'), and the explicit charter prohibition against using rclone for external S3 transfers. Additionally, authorized external transfers must originate from 'srv-audit-01', not 'wkstn-data-009'.",
+        "tactic_id": "TA0010",
+        "confidence": 1,
+        "technique_ids": [
+          "T1567.002",
+          "T1036.003"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

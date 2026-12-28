@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "05f2e1977a0903f0",
+  "timestamp_utc": "2026-12-28T12:03:45.456624+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The elevated z-score (4.57) for `svc-vault-rotator` is caused by expected periodic 90-day SA key rotation for `svc-log-shipper`. Audit logs (`ev_ta0003_bn_001`, `ev_ta0003_bn_002`) verify legitimate Vault broker activity from 10.5.0.50 tagged with change request CHG-48505. Associated cron/certbot updates (`ev_ta0003_bn_003`, `ev_ta0003_bn_004`) stem from signed dpkg maintenance under the same change ticket. This matches known suppressions and watchlist tags, confirming benign routine operations.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "decision": "suppress",
+    "confidence": 0.98,
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_008"
+    ],
+    "benign_analysis": "The observed anomaly (z-score 4.57) is a direct consequence of a quarterly (90-day) service account key rotation cycle performed by the automated HashiCorp Vault broker service account (`svc-vault-rotator@acme-prod.iam.gserviceaccount.com`) from its dedicated internal IP `10.5.0.50`. Because standard baseline windows (7–60 days) evaluate daily/weekly averages, periodic 90-day scheduled maintenance naturally produces statistical spikes. The key creation and deletion events (`ev_ta0003_bn_001` and `ev_ta0003_bn_002`) and standard Vault operations (`ev_ta0003_bn_008`) explicitly reference authorized change management ticket CHG-48505. Furthermore, the concurrent package update (`ev_ta0003_bn_003` and `ev_ta0003_bn_004`) on `bastion-prod-01` is a signed Debian package installation updating `certbot-renew` under the same ticket CHG-48505. This aligns with active watchlist tags (`quarterly-key-rotation`) and historical suppression patterns."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4343,
+    "completion_tokens": 578,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0027479,
+    "api_calls": 1,
+    "latency_ms": 9230.18
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "rationale": "The elevated z-score (4.57) for `svc-vault-rotator` is caused by expected periodic 90-day SA key rotation for `svc-log-shipper`. Audit logs (`ev_ta0003_bn_001`, `ev_ta0003_bn_002`) verify legitimate Vault broker activity from 10.5.0.50 tagged with change request CHG-48505. Associated cron/certbot updates (`ev_ta0003_bn_003`, `ev_ta0003_bn_004`) stem from signed dpkg maintenance under the same change ticket. This matches known suppressions and watchlist tags, confirming benign routine operations.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "decision": "suppress",
+        "confidence": 0.98,
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004",
+          "ev_ta0003_bn_008"
+        ],
+        "benign_analysis": "The observed anomaly (z-score 4.57) is a direct consequence of a quarterly (90-day) service account key rotation cycle performed by the automated HashiCorp Vault broker service account (`svc-vault-rotator@acme-prod.iam.gserviceaccount.com`) from its dedicated internal IP `10.5.0.50`. Because standard baseline windows (7–60 days) evaluate daily/weekly averages, periodic 90-day scheduled maintenance naturally produces statistical spikes. The key creation and deletion events (`ev_ta0003_bn_001` and `ev_ta0003_bn_002`) and standard Vault operations (`ev_ta0003_bn_008`) explicitly reference authorized change management ticket CHG-48505. Furthermore, the concurrent package update (`ev_ta0003_bn_003` and `ev_ta0003_bn_004`) on `bastion-prod-01` is a signed Debian package installation updating `certbot-renew` under the same ticket CHG-48505. This aligns with active watchlist tags (`quarterly-key-rotation`) and historical suppression patterns."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

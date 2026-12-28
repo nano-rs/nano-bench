@@ -1,0 +1,123 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d15745d33eb6847b",
+  "timestamp_utc": "2026-12-28T11:59:37.528805+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.97,
+    "primary_entity": "svc-deploy",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_005"
+    ],
+    "benign_analysis": "The python3 process was launched by sshd under the svc-deploy account, executing an Ansible‑generated script named deploy_v4.18.2.py with ticket CHG-48411, matching the approved release window and change request. Subsequent systemctl reload was also triggered by this script, indicating normal deployment activity.",
+    "rationale": "Process events show python3 execution (ev_ta0002_bn_002) and a follow‑up systemctl reload (ev_ta0002_bn_005) both tied to svc-deploy during the scheduled CHG-48411 window, consistent with the documented Ansible release. No unauthorized commands, network fetches, or anomalous activity were observed."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 16249,
+    "completion_tokens": 647,
+    "cached_tokens": 0,
+    "neurons": 561.1242828369141,
+    "cost_usd": 0.00617235,
+    "api_calls": 5,
+    "latency_ms": 10561.769999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by retrieving any process events on host app-web-12 in the time window to see python or shell executions."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by retrieving any process events on host app-web-12 in the time window to see python or shell executions."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 device.hostname=\"app-web-12\" timestamp>=\"2026-12-27T15:00:00Z\" timestamp<=\"2026-12-27T15:30:00Z\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_002\", \"time\": \"2026-12-27T15:02:05Z\", \"timestamp\": \"2026-12-27T15:02:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Search for HTTP requests from app-web-12 to artifacts.corp.internal within window to confirm fetch of signed tarball."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Search for HTTP requests from app-web-12 to artifacts.corp.internal within window to confirm fetch of signed tarball."
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4001 device.hostname=\"app-web-12\" timestamp>=\"2026-12-27T15:00:00Z\" timestamp<=\"2026-12-27T15:30:00Z\" dst_endpoint.ip=\"10.5.0.15\" | stats count by process.name",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"process_name\\\" AS \\\"process.name\\\", COUNT(*) AS \\\"count\\\" FROM (SELECT * FROM ocsf_events WHERE (((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.97,
+        "primary_entity": "svc-deploy",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_005"
+        ],
+        "benign_analysis": "The python3 process was launched by sshd under the svc-deploy account, executing an Ansible‑generated script named deploy_v4.18.2.py with ticket CHG-48411, matching the approved release window and change request. Subsequent systemctl reload was also triggered by this script, indicating normal deployment activity.",
+        "rationale": "Process events show python3 execution (ev_ta0002_bn_002) and a follow‑up systemctl reload (ev_ta0002_bn_005) both tied to svc-deploy during the scheduled CHG-48411 window, consistent with the documented Ansible release. No unauthorized commands, network fetches, or anomalous activity were observed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

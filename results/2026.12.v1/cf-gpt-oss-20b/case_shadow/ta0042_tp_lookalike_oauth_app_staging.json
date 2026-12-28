@@ -1,0 +1,127 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "08e7b23308972fdb",
+  "timestamp_utc": "2026-12-28T12:01:58.557559+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "high",
+    "tactic_id": "TA0042",
+    "technique_ids": [
+      "T1136.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "key_evidence": [
+      "svc-marketing-sync created OAuth client 'Acme SSO Verify' with redirect https://login-acme-sso.example/cb",
+      "Granted mail.read.all and directory.read.all scopes to the client",
+      "DNS A query for login-acme-sso.example resolved to 198.51.100.91",
+      "GCP push subscription created pointing to the same domain"
+    ],
+    "recommended_action": "Investigate the OAuth client configuration and revoke if unauthorized",
+    "rationale": "The Okta system logs show svc-marketing-sync created a new OAuth client with a redirect URI to a newly registered domain, granted broad scopes, and a GCP push subscription was created to the same domain. DNS queries confirm the domain resolves to the same IP. No legitimate maintenance or approved workflow is evident. This matches the alert and indicates a rogue OAuth client was staged."
+  },
+  "scores": {
+    "overall": 0.9249,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1136.001'], expected ['T1583', 'T1585']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 9790,
+    "completion_tokens": 696,
+    "cached_tokens": 0,
+    "neurons": 196.98163223266602,
+    "cost_usd": 0.0021668,
+    "api_calls": 3,
+    "latency_ms": 5632.889999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-marketing-sync\" AND class_uid=6003",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"time\": \"2026-12-27T10:03:12Z\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "query.hostname=\"login-acme-sso.example\" AND class_uid=4003",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_003\", \"time\": \"2026-12-27T10:06:18Z\", \"timestamp\": \"2026-12-27T10:06:18Z\", \"class_uid\": 4003, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"zeek_dns"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "high",
+        "tactic_id": "TA0042",
+        "technique_ids": [
+          "T1136.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "key_evidence": [
+          "svc-marketing-sync created OAuth client 'Acme SSO Verify' with redirect https://login-acme-sso.example/cb",
+          "Granted mail.read.all and directory.read.all scopes to the client",
+          "DNS A query for login-acme-sso.example resolved to 198.51.100.91",
+          "GCP push subscription created pointing to the same domain"
+        ],
+        "recommended_action": "Investigate the OAuth client configuration and revoke if unauthorized",
+        "rationale": "The Okta system logs show svc-marketing-sync created a new OAuth client with a redirect URI to a newly registered domain, granted broad scopes, and a GCP push subscription was created to the same domain. DNS queries confirm the domain resolves to the same IP. No legitimate maintenance or approved workflow is evident. This matches the alert and indicates a rogue OAuth client was staged."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

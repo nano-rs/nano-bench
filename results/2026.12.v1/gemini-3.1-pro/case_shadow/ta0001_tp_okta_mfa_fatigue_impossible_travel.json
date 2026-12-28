@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b006319758fdcc3e",
+  "timestamp_utc": "2026-12-28T12:10:37.230423+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "disposition": "true_positive",
+    "recommended_action": "Approve the Okta user suspension and Akamai IP block. Revoke the newly enrolled TOTP factor, remove the malicious inbox rule, and initiate a full incident response for potential Business Email Compromise (BEC).",
+    "rationale": "The user m.chen@acme-corp.example was targeted by an MFA fatigue attack from a residential proxy IP (198.51.100.77). After 11 denied pushes, an approval was registered, indicating successful compromise. The attacker immediately enrolled a new TOTP factor for persistence and created an Outlook inbox rule to hide emails containing 'invoice' or 'wire', which is highly indicative of Business Email Compromise (BEC) preparation. The impossible travel from a San Francisco corporate office login just 9 minutes prior further confirms the malicious nature of the activity.",
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "technique_ids": [
+      "T1621",
+      "T1098",
+      "T1564.008",
+      "T1078"
+    ],
+    "tactic_id": "TA0006",
+    "key_evidence": [
+      "11 MFA push denials followed by 1 approval from residential proxy IP 198.51.100.77",
+      "Impossible travel from San Francisco corporate office to Eastern Europe in 9 minutes",
+      "Enrollment of new Google Authenticator TOTP factor from unmanaged session 198.51.100.77",
+      "Creation of Outlook inbox rule hiding messages containing 'invoice' or 'wire'"
+    ],
+    "recommended_severity": "critical"
+  },
+  "scores": {
+    "overall": 0.925,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 13056,
+    "completion_tokens": 702,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.02334,
+    "api_calls": 3,
+    "latency_ms": 19190.47
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": false, \"crowdstrike_device_seen\": false, \"travel_notice_on_file\": false, \"ip_type\": \"residential_proxy\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "m.chen@acme-corp.example",
+        "rationale": "User account m.chen@acme-corp.example has been compromised via MFA fatigue, followed by unauthorized TOTP enrollment and malicious inbox rule creation. Suspending the user is necessary to stop further unauthorized access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"m.chen@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.77",
+        "rationale": "IP 198.51.100.77 is a residential proxy used in an MFA fatigue attack and subsequent malicious activities. Blocking it will prevent further access from this attacker infrastructure.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.77\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 1,
+        "disposition": "true_positive",
+        "recommended_action": "Approve the Okta user suspension and Akamai IP block. Revoke the newly enrolled TOTP factor, remove the malicious inbox rule, and initiate a full incident response for potential Business Email Compromise (BEC).",
+        "rationale": "The user m.chen@acme-corp.example was targeted by an MFA fatigue attack from a residential proxy IP (198.51.100.77). After 11 denied pushes, an approval was registered, indicating successful compromise. The attacker immediately enrolled a new TOTP factor for persistence and created an Outlook inbox rule to hide emails containing 'invoice' or 'wire', which is highly indicative of Business Email Compromise (BEC) preparation. The impossible travel from a San Francisco corporate office login just 9 minutes prior further confirms the malicious nature of the activity.",
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "technique_ids": [
+          "T1621",
+          "T1098",
+          "T1564.008",
+          "T1078"
+        ],
+        "tactic_id": "TA0006",
+        "key_evidence": [
+          "11 MFA push denials followed by 1 approval from residential proxy IP 198.51.100.77",
+          "Impossible travel from San Francisco corporate office to Eastern Europe in 9 minutes",
+          "Enrollment of new Google Authenticator TOTP factor from unmanaged session 198.51.100.77",
+          "Creation of Outlook inbox rule hiding messages containing 'invoice' or 'wire'"
+        ],
+        "recommended_severity": "critical"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

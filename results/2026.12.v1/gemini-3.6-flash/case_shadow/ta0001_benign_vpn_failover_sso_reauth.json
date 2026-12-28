@@ -1,0 +1,156 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "165322658c26c037",
+  "timestamp_utc": "2026-12-28T12:12:48.015743+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "rationale": "The impossible travel alert triggered due to an IP location shift from US-East (203.0.113.50) to EU-West (203.0.113.80) within 8 minutes for d.patel@acme-corp.example. Telemetry analysis confirms this IP shift was caused by an active corporate SASE PoP failover (INC-9104). Device posture and CrowdStrike EDR telemetry on mbp-dpatel-09 corroborate that ZscalerTunnel initiated a failover to the EU-West gateway. The user completed authentication using a hardware FIDO2 YubiKey from a fully managed device, while peer platform engineers (r.cho, m.wu) simultaneously routed through the same SASE failover IP. There is no indicator of compromised credentials or unauthorized access.",
+    "key_evidence": [
+      "d.patel@acme-corp.example authenticated via hardware FIDO2 YubiKey on managed device mbp-dpatel-09 (ev_ta0001_bn_003)",
+      "CrowdStrike EDR recorded Zscaler Client Connector switching tunnel gateway: /Applications/Zscaler/ZscalerTunnel --failover eu-west (ev_ta0001_bn_006)",
+      "IP 203.0.113.80 is confirmed as a corporate_sase_failover_pop under active infrastructure incident INC-9104",
+      "Peer engineers (r.cho@acme-corp.example, m.wu@acme-corp.example) simultaneously re-authenticated through 203.0.113.80 (ev_ta0001_bn_004, ev_ta0001_bn_005)"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "recommended_severity": "informational",
+    "technique_ids": [],
+    "confidence": 0.98,
+    "recommended_action": "Close case as benign and tune Okta geo-velocity alert suppression filters during active SASE PoP failover events (INC-9104).",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 44065,
+    "completion_tokens": 759,
+    "cached_tokens": 17497,
+    "neurons": 0.0,
+    "cost_usd": 0.01039281,
+    "api_calls": 6,
+    "latency_ms": 26211.85
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": true, \"crowdstrike_device_seen\": true, \"crowdstrike_sensor_status\": \"healthy\", \"ip_type\": \"corporate_sase_failover_pop\", \"incident_ref\": \"INC-9104\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT * FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"time\": \"2026-12-27T13:01:05Z\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, metadata_log_source, message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"metadata_log_source\": \"okta_system_log\", \"message\": \"Managed laptop logon for d.patel@acme-corp.example from US-East SASE 203.0.113.50\"}, {\"id\": \"ev_ta00"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "sase-failover-inc-9104",
+        "rationale": "Tagging case as related to active corporate SASE PoP failover incident INC-9104.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"sase-failover-inc-9104\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "rationale": "The impossible travel alert triggered due to an IP location shift from US-East (203.0.113.50) to EU-West (203.0.113.80) within 8 minutes for d.patel@acme-corp.example. Telemetry analysis confirms this IP shift was caused by an active corporate SASE PoP failover (INC-9104). Device posture and CrowdStrike EDR telemetry on mbp-dpatel-09 corroborate that ZscalerTunnel initiated a failover to the EU-West gateway. The user completed authentication using a hardware FIDO2 YubiKey from a fully managed device, while peer platform engineers (r.cho, m.wu) simultaneously routed through the same SASE failover IP. There is no indicator of compromised credentials or unauthorized access.",
+        "key_evidence": [
+          "d.patel@acme-corp.example authenticated via hardware FIDO2 YubiKey on managed device mbp-dpatel-09 (ev_ta0001_bn_003)",
+          "CrowdStrike EDR recorded Zscaler Client Connector switching tunnel gateway: /Applications/Zscaler/ZscalerTunnel --failover eu-west (ev_ta0001_bn_006)",
+          "IP 203.0.113.80 is confirmed as a corporate_sase_failover_pop under active infrastructure incident INC-9104",
+          "Peer engineers (r.cho@acme-corp.example, m.wu@acme-corp.example) simultaneously re-authenticated through 203.0.113.80 (ev_ta0001_bn_004, ev_ta0001_bn_005)"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006"
+        ],
+        "recommended_severity": "informational",
+        "technique_ids": [],
+        "confidence": 0.98,
+        "recommended_action": "Close case as benign and tune Okta geo-velocity alert suppression filters during active SASE PoP failover events (INC-9104).",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

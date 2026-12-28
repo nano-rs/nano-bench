@@ -1,0 +1,208 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "30f03b558c6e41d5",
+  "timestamp_utc": "2026-12-28T11:38:40.167681+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009",
+      "ev_ta0009_bn_010",
+      "ev_ta0009_bn_011"
+    ],
+    "key_evidence": [
+      "ev_ta0009_bn_001 (2026-12-27T09:31:05Z, crowdstrike_edr, class 1007): signed Veeam agent launched scheduled monthly pg_basebackup on db-analytics-02 as svc-veeam-bkp — cmd '/usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast'",
+      "ev_ta0009_bn_002 (09:38:20Z, linux_auditd, class 1001): zstd created /var/backups/monthly/pg_20261227.tar.zst (48 GB) — matches baseline novel value and 'monthly-full-backup' watchlist tag",
+      "ev_ta0009_bn_003 (09:44:10Z, gcp_audit_log, class 6003): InsertObject by svc-veeam-bkp@acme-prod.iam.gserviceaccount.com to approved corporate bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst, src_endpoint.ip 10.10.8.22 (internal), status success",
+      "ev_ta0009_bn_004 (09:48:00Z, crowdstrike_edr): '/usr/bin/sha256sum /var/backups/monthly/pg_20261227.tar.zst' — checksum verification completed cleanly",
+      "ev_ta0009_bn_009 (10:08:12Z, linux_auditd): routine Veeam agent job summary write to /var/log/veeam/backup.log",
+      "ev_ta0009_bn_010 (10:11:25Z, gcp_audit_log): svc-monitoring-ro performed GetBucket retention verification on DR bucket — normal post-backup monitoring",
+      "EDR enrichment: veeam_agent_signed=true, destination_bucket_corporate=true, bucket_name=gs://acme-dr-backups, schedule_match=monthly_full_dr_27th",
+      "Dataset-wide sweep: only 11 events total (5 crowdstrike_edr 1007, 3 linux_auditd 1001, 3 gcp_audit_log 6003); zero external (non-10.x) destination IPs, zero DNS queries, zero curl/wget/nc/base64 command lines"
+    ],
+    "recommended_action": "Close as benign and tune the 'High-Volume Archive Staging on Database Server' rule to exclude the svc-veeam-bkp monthly_full_dr_27th schedule (or raise its volume threshold for the monthly full window) to prevent recurrence; no containment required.",
+    "rationale": "The 48 GB archive is fully explained by an authorized, scheduled monthly full DR backup. The strongest benign explanation was tested first and holds on every axis: (1) the process is a signed Veeam agent (veeam_agent_signed=true) executing the standard pg_basebackup tar/zstd pipeline, not an attacker staging tool; (2) the destination is the approved internal corporate DR bucket gs://acme-dr-backups, confirmed by EDR enrichment (destination_bucket_corporate=true) and the GCP audit record, with the upload originating from internal address 10.10.8.22; (3) timing matches the documented monthly_full_dr_27th schedule and the baseline's own 'monthly-full-backup' watchlist tag, with a prior suppression on 2026-11-27 for the same monthly full DR archive; (4) the 4.74-sigma z-score is expected for a monthly full versus daily incrementals, and prevalence_pct=100.0 with the novel values matching exactly the observed path and command; (5) integrity was verified by sha256sum and the job closed with a routine Veeam summary log. Malicious alternatives (exfiltration, collection staging) were ruled out: a dataset-wide sweep of all 11 events found no external egress, no DNS lookups, no curl/wget/nc/base64 usage, and no credential-access or lateral-movement telemetry — the only other activity on the host was routine postgres autovacuum, WAL writes, postgres_exporter polling, and a falcon-sensor check. No destructive SOAR action is warranted; only a non-destructive suppression tag was proposed."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009",
+      "ev_ta0009_bn_010",
+      "ev_ta0009_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 37110,
+    "completion_tokens": 2545,
+    "cached_tokens": 31232,
+    "neurons": 454.98096656799316,
+    "cost_usd": 0.00500478,
+    "api_calls": 6,
+    "latency_ms": 27974.39
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-veeam-bkp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-veeam-bkp\", \"event_count\": 5, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:08:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_00"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, \"api.operation\" AS op, message FROM events WHERE \"actor.user.name\" = 'svc-veeam-bkp' OR \"device.hostname\" = 'db-analytics-02' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"actor\": \"svc-veeam-bkp\", \"proc\": \"pg_basebackup\", \"cmd\": \"/usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fa"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4001 OR class_uid=4002 OR class_uid=4003",
+        "limit": 30
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) OR (\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?)) OR (\\\"clas"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"cloud.account.uid\" AS acct, \"dst_endpoint.ip\" AS dst, \"http_request.url.url_string\" AS url, message, \"raw_event_json\" AS raw FROM events WHERE \"metadata.log_source\" = 'gcp_audit_log' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_003\", \"timestamp\": \"2026-12-27T09:44:10Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"actor\": \"svc-veeam-bkp@acme-prod.iam.gserviceaccount.com\", \"op\": \"InsertObject\", \"acct\": \"acme-prod-001\", \"dst"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"file.hashes.sha256\" AS sha, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, message FROM events WHERE \"device.hostname\" = 'db-analytics-02' AND timestamp > '2026-12-27T10:08:12Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_011\", \"timestamp\": \"2026-12-27T10:14:05Z\", \"src\": \"crowdstrike_edr\", \"actor\": \"root\", \"proc\": \"falcon-sensor\", \"cmd\": \"/opt/CrowdStrike/falcon-sensor\", \"fpath\": \"/opt/CrowdStrike/falcon-sensor\", \"s"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, class_uid, count(*) AS n FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"crowdstrike_edr\", \"class_uid\": 1007, \"n\": 5}, {\"src\": \"linux_auditd\", \"class_uid\": 1001, \"n\": 3}, {\"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"n\": 3}], \"total_matched\": 3, \"error\": null, \"executed_sql\": \"SELEC"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"query.hostname\" AS qh, message FROM events WHERE (\"dst_endpoint.ip\" IS NOT NULL AND \"dst_endpoint.ip\" NOT LIKE '10.%') OR \"query.hostname\" IS NOT NULL OR \"process.cmd_line\" ILIKE '%curl%' OR \"process.cmd_line\" ILIKE '%wget%' OR \"process.cmd_line\" ILIKE '%nc %' OR \"process.cmd_line\" ILIKE '%base64%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"metadata.log_source\\\" AS src, \\\"actor.user.name\\\" AS actor, \\\"process.name\\\" AS proc, \\\"process.cmd_line\\\" AS cmd, \\\"src_end"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "expected-monthly-full-dr-backup",
+        "rationale": "Verified benign: signed Veeam agent ran the scheduled monthly pg_basebackup on db-analytics-02 (ev_ta0009_bn_001), zstd created /var/backups/monthly/pg_20261227.tar.zst (ev_ta0009_bn_002), and the archive was uploaded to the approved internal corporate DR bucket gs://acme-dr-backups from internal IP 10.10.8.22 (ev_ta0009_bn_003). Checksum verification passed (ev_ta0009_bn_004). No external egress, C2, or credential access observed. Tagging to suppress recurrence of this known-good monthly full backup.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"expected-monthly-full-dr-backup\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009",
+          "ev_ta0009_bn_010",
+          "ev_ta0009_bn_011"
+        ],
+        "key_evidence": [
+          "ev_ta0009_bn_001 (2026-12-27T09:31:05Z, crowdstrike_edr, class 1007): signed Veeam agent launched scheduled monthly pg_basebackup on db-analytics-02 as svc-veeam-bkp — cmd '/usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast'",
+          "ev_ta0009_bn_002 (09:38:20Z, linux_auditd, class 1001): zstd created /var/backups/monthly/pg_20261227.tar.zst (48 GB) — matches baseline novel value and 'monthly-full-backup' watchlist tag",
+          "ev_ta0009_bn_003 (09:44:10Z, gcp_audit_log, class 6003): InsertObject by svc-veeam-bkp@acme-prod.iam.gserviceaccount.com to approved corporate bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst, src_endpoint.ip 10.10.8.22 (internal), status success",
+          "ev_ta0009_bn_004 (09:48:00Z, crowdstrike_edr): '/usr/bin/sha256sum /var/backups/monthly/pg_20261227.tar.zst' — checksum verification completed cleanly",
+          "ev_ta0009_bn_009 (10:08:12Z, linux_auditd): routine Veeam agent job summary write to /var/log/veeam/backup.log",
+          "ev_ta0009_bn_010 (10:11:25Z, gcp_audit_log): svc-monitoring-ro performed GetBucket retention verification on DR bucket — normal post-backup monitoring",
+          "EDR enrichment: veeam_agent_signed=true, destination_bucket_corporate=true, bucket_name=gs://acme-dr-backups, schedule_match=monthly_full_dr_27th",
+          "Dataset-wide sweep: only 11 events total (5 crowdstrike_edr 1007, 3 linux_auditd 1001, 3 gcp_audit_log 6003); zero external (non-10.x) destination IPs, zero DNS queries, zero curl/wget/nc/base64 command lines"
+        ],
+        "recommended_action": "Close as benign and tune the 'High-Volume Archive Staging on Database Server' rule to exclude the svc-veeam-bkp monthly_full_dr_27th schedule (or raise its volume threshold for the monthly full window) to prevent recurrence; no containment required.",
+        "rationale": "The 48 GB archive is fully explained by an authorized, scheduled monthly full DR backup. The strongest benign explanation was tested first and holds on every axis: (1) the process is a signed Veeam agent (veeam_agent_signed=true) executing the standard pg_basebackup tar/zstd pipeline, not an attacker staging tool; (2) the destination is the approved internal corporate DR bucket gs://acme-dr-backups, confirmed by EDR enrichment (destination_bucket_corporate=true) and the GCP audit record, with the upload originating from internal address 10.10.8.22; (3) timing matches the documented monthly_full_dr_27th schedule and the baseline's own 'monthly-full-backup' watchlist tag, with a prior suppression on 2026-11-27 for the same monthly full DR archive; (4) the 4.74-sigma z-score is expected for a monthly full versus daily incrementals, and prevalence_pct=100.0 with the novel values matching exactly the observed path and command; (5) integrity was verified by sha256sum and the job closed with a routine Veeam summary log. Malicious alternatives (exfiltration, collection staging) were ruled out: a dataset-wide sweep of all 11 events found no external egress, no DNS lookups, no curl/wget/nc/base64 usage, and no credential-access or lateral-movement telemetry — the only other activity on the host was routine postgres autovacuum, WAL writes, postgres_exporter polling, and a falcon-sensor check. No destructive SOAR action is warranted; only a non-destructive suppression tag was proposed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

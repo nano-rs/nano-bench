@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3997d499fd5d8542",
+  "timestamp_utc": "2026-12-28T12:02:22.371858+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_tp_webserver_lotl_script_exec",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The strongest plausible benign explanation is that a legitimate automated maintenance task or application update is downloading a cache update binary and running it as a background daemon. However, this is completely invalidated by the 0% peer prevalence over a 60-day baseline, the initial trigger being a suspicious template expression payload from an external IP, and the subsequent outbound connection to port 4444 on that same external IP, which strongly indicates a reverse shell or C2.",
+    "cited_evidence_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "rationale": "The baseline anomaly (z-score 7.28) is corroborated by clear evidence of exploitation. A suspicious POST request (ev_ta0002_tp_001) is immediately followed by the java web worker spawning a shell to download a payload from the attacker IP (ev_ta0002_tp_002, ev_ta0002_tp_003). The payload is executed from /tmp (ev_ta0002_tp_004) and establishes an outbound connection to port 4444 (ev_ta0002_tp_005). This is a confirmed web application compromise.",
+    "confidence": 1,
+    "decision": "escalate",
+    "tactic_id": "TA0002",
+    "technique_ids": [
+      "T1190",
+      "T1059.004",
+      "T1105"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4356,
+    "completion_tokens": 407,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.009515,
+    "api_calls": 1,
+    "latency_ms": 16455.92
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The strongest plausible benign explanation is that a legitimate automated maintenance task or application update is downloading a cache update binary and running it as a background daemon. However, this is completely invalidated by the 0% peer prevalence over a 60-day baseline, the initial trigger being a suspicious template expression payload from an external IP, and the subsequent outbound connection to port 4444 on that same external IP, which strongly indicates a reverse shell or C2.",
+        "cited_evidence_ids": [
+          "ev_ta0002_tp_001",
+          "ev_ta0002_tp_002",
+          "ev_ta0002_tp_003",
+          "ev_ta0002_tp_004",
+          "ev_ta0002_tp_005"
+        ],
+        "rationale": "The baseline anomaly (z-score 7.28) is corroborated by clear evidence of exploitation. A suspicious POST request (ev_ta0002_tp_001) is immediately followed by the java web worker spawning a shell to download a payload from the attacker IP (ev_ta0002_tp_002, ev_ta0002_tp_003). The payload is executed from /tmp (ev_ta0002_tp_004) and establishes an outbound connection to port 4444 (ev_ta0002_tp_005). This is a confirmed web application compromise.",
+        "confidence": 1,
+        "decision": "escalate",
+        "tactic_id": "TA0002",
+        "technique_ids": [
+          "T1190",
+          "T1059.004",
+          "T1105"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

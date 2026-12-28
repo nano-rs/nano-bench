@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b4e257bb75753af4",
+  "timestamp_utc": "2026-12-28T11:52:13.755413+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The observed anomaly is a combination of two scheduled/authorized maintenance activities. First, the spike in RDS 'DeleteDBSnapshot' operations by 'svc-backup-lifecycle' is a quarterly retention pruning task, as evidenced by the 'quarterly-retention-prune' watchlist tag and the explicit log messages stating that 91-day-old expired snapshots are being removed. This activity is already covered by a documented suppression ('Quarterly 90-day RDS snapshot retention cleanup suppressed'). Second, the 'vssadmin.exe' command on 'fs-corp-05' is a legitimate administrative action performed by 'svc-storage-ops' to resize shadow storage as part of a documented SAN expansion under Change Request 'CHG-49204'.",
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_005"
+    ],
+    "confidence": 1,
+    "decision": "suppress",
+    "rationale": "The high z-score (4.42) is explained by the infrequent, quarterly nature of the retention cleanup. Telemetry (ev_ta0040_bn_001, ev_ta0040_bn_002) confirms the RDS deletions are for expired snapshots per policy. The VSS command (ev_ta0040_bn_003) and associated log creation (ev_ta0040_bn_005) are explicitly linked to authorized Change Request CHG-49204.",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4385,
+    "completion_tokens": 1974,
+    "cached_tokens": 0,
+    "neurons": 93.69999694824219,
+    "cost_usd": 0.0010307,
+    "api_calls": 1,
+    "latency_ms": 49413.96
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The observed anomaly is a combination of two scheduled/authorized maintenance activities. First, the spike in RDS 'DeleteDBSnapshot' operations by 'svc-backup-lifecycle' is a quarterly retention pruning task, as evidenced by the 'quarterly-retention-prune' watchlist tag and the explicit log messages stating that 91-day-old expired snapshots are being removed. This activity is already covered by a documented suppression ('Quarterly 90-day RDS snapshot retention cleanup suppressed'). Second, the 'vssadmin.exe' command on 'fs-corp-05' is a legitimate administrative action performed by 'svc-storage-ops' to resize shadow storage as part of a documented SAN expansion under Change Request 'CHG-49204'.",
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_005"
+        ],
+        "confidence": 1,
+        "decision": "suppress",
+        "rationale": "The high z-score (4.42) is explained by the infrequent, quarterly nature of the retention cleanup. Telemetry (ev_ta0040_bn_001, ev_ta0040_bn_002) confirms the RDS deletions are for expired snapshots per policy. The VSS command (ev_ta0040_bn_003) and associated log creation (ev_ta0040_bn_005) are explicitly linked to authorized Change Request CHG-49204.",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

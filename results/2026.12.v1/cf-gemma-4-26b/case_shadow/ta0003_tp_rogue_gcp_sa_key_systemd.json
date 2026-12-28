@@ -1,0 +1,156 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d7fe9f0ed2ca90d4",
+  "timestamp_utc": "2026-12-28T11:56:24.892085+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "confidence": 1,
+    "disposition": "true_positive",
+    "key_evidence": [
+      "GCP API: CreateServiceAccountKey for svc-prod-billing@acme-prod.iam.gserviceaccount.com by a.kovacs@acme-corp.example (ev_ta0003_tp_001)",
+      "File Creation: /etc/systemd/system/telemetry-sync.service via 'tee' on bastion-prod-02, pointing to /var/tmp/.syncd (ev_ta0003_tp_002)",
+      "Persistence: 'systemctl enable --now telemetry-sync.service' executed by a.kovacs on bastion-prod-02 (ev_ta0003_tp_003)"
+    ],
+    "rationale": "The investigation confirmed dual-pronged unauthorized activity by user 'a.kovacs'. First, the user created a long-lived, out-of-band GCP service account key for a highly sensitive production billing account (svc-prod-billing), which deviates significantly from established baseline patterns (z-score 6.56). Second, the user established persistence on the 'bastion-prod-02' host by creating and enabling a suspicious systemd unit ('telemetry-sync.service') that executes a hidden binary in '/var/tmp/.syncd'. This combination of credential theft/exfiltration preparation and host persistence is highly indicative of a compromised account or malicious insider.",
+    "recommended_action": "Immediately suspend the 'a.kovacs@acme-corp.example' account and contain the 'bastion-prod-02' host to prevent further lateral movement or data exfiltration.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1098",
+      "T1543.003"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 26136,
+    "completion_tokens": 2144,
+    "cached_tokens": 5248,
+    "neurons": 272.21815490722656,
+    "cost_usd": 0.0029944,
+    "api_calls": 6,
+    "latency_ms": 55892.74
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"actor.user.name\", \"api.operation\", \"cloud.account.uid\", message \nFROM events \nWHERE \"api.operation\" = 'CreateServiceAccountKey' \nAND \"actor.user.name\" LIKE '%a.kovacs%'"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"actor.user.name\": \"a.kovacs@acme-corp.example\", \"api.operation\": \"CreateServiceAccountKey\", \"cloud.account.uid\": \"acme-prod-001\", \"message\": \"Created use"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"systemctl\" OR process.cmd_line=\"*telemetry-sync.service*\" OR \"telemetry-sync.service\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_002\", \"time\": \"2026-12-27T16:07:33Z\", \"timestamp\": \"2026-12-27T16:07:33Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "process.cmd_line=\"*/var/tmp/.syncd*\" OR process.name=\"*syncd*\" OR message=\"*syncd*\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_002\", \"time\": \"2026-12-27T16:07:33Z\", \"timestamp\": \"2026-12-27T16:07:33Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "a.kovacs@acme-corp.example",
+        "rationale": "User 'a.kovacs@acme-corp.example' has been observed performing highly suspicious activities, including creating an out-of-band GCP service account key for a production billing account and establishing unauthorized persistence on 'bastion-prod-02' via a masqueraded systemd service. Account suspension is necessary to prevent further unauthorized access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"a.kovacs@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "bastion-prod-02",
+        "rationale": "The host 'bastion-prod-02' has been compromised by the creation of an unauthorized systemd service ('telemetry-sync.service') that executes a suspicious binary located in '/var/tmp/.syncd'. Containment is required to prevent lateral movement or further exploitation.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"bastion-prod-02\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003"
+        ],
+        "confidence": 1,
+        "disposition": "true_positive",
+        "key_evidence": [
+          "GCP API: CreateServiceAccountKey for svc-prod-billing@acme-prod.iam.gserviceaccount.com by a.kovacs@acme-corp.example (ev_ta0003_tp_001)",
+          "File Creation: /etc/systemd/system/telemetry-sync.service via 'tee' on bastion-prod-02, pointing to /var/tmp/.syncd (ev_ta0003_tp_002)",
+          "Persistence: 'systemctl enable --now telemetry-sync.service' executed by a.kovacs on bastion-prod-02 (ev_ta0003_tp_003)"
+        ],
+        "rationale": "The investigation confirmed dual-pronged unauthorized activity by user 'a.kovacs'. First, the user created a long-lived, out-of-band GCP service account key for a highly sensitive production billing account (svc-prod-billing), which deviates significantly from established baseline patterns (z-score 6.56). Second, the user established persistence on the 'bastion-prod-02' host by creating and enabling a suspicious systemd unit ('telemetry-sync.service') that executes a hidden binary in '/var/tmp/.syncd'. This combination of credential theft/exfiltration preparation and host persistence is highly indicative of a compromised account or malicious insider.",
+        "recommended_action": "Immediately suspend the 'a.kovacs@acme-corp.example' account and contain the 'bastion-prod-02' host to prevent further lateral movement or data exfiltration.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1098",
+          "T1543.003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

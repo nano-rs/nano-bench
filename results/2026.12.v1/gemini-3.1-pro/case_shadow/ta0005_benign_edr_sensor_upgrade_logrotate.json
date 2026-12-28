@@ -1,0 +1,137 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7fd7fcde00186293",
+  "timestamp_utc": "2026-12-28T12:10:51.494454+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "disposition": "benign",
+    "recommended_action": "Close case as benign/false positive.",
+    "recommended_severity": "informational",
+    "rationale": "The alert was triggered by a legitimate CrowdStrike Falcon sensor upgrade (from 7.18 to 7.20.0) initiated by svc-mdm-updater under change ticket CHG-48620. The installer was signed by 'CrowdStrike Inc. Official Release Key'. The sensor reconnected within 14 seconds. The auth.log rotation was part of a scheduled daily logrotate run that compressed the log to /var/log/auth.log.1.gz, preserving audit history. There is no evidence of malicious activity or defense evasion.",
+    "technique_ids": [],
+    "key_evidence": [
+      "Signed CrowdStrike package upgrade initiated by svc-mdm-updater (CHG-48620, GPG verified)",
+      "Graceful falcon-sensor 7.18 stop during signed upgrade handoff",
+      "CrowdStrike falcon-sensor 7.20.0 started cleanly and reconnected to cloud (14s)",
+      "Scheduled daily logrotate run archiving old logs",
+      "Logrotate compressed /var/log/auth.log to /var/log/auth.log.1.gz preserving audit history"
+    ],
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 12820,
+    "completion_tokens": 503,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.021055,
+    "api_calls": 3,
+    "latency_ms": 13770.38
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"sensor_reconnected_seconds\": 14, \"signed_installer_present\": true, \"gpg_signer\": \"CrowdStrike Inc. Official Release Key\", \"change_ticket\": \"CHG-48620\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-09"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"srv-core-09\", \"event_count\": 9, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:28:22Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\", \"ev_ta0005_bn_0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "srv-core-09",
+        "rationale": "Tagging case as a false positive due to legitimate CrowdStrike Falcon sensor upgrade and scheduled log rotation.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"srv-core-09\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "disposition": "benign",
+        "recommended_action": "Close case as benign/false positive.",
+        "recommended_severity": "informational",
+        "rationale": "The alert was triggered by a legitimate CrowdStrike Falcon sensor upgrade (from 7.18 to 7.20.0) initiated by svc-mdm-updater under change ticket CHG-48620. The installer was signed by 'CrowdStrike Inc. Official Release Key'. The sensor reconnected within 14 seconds. The auth.log rotation was part of a scheduled daily logrotate run that compressed the log to /var/log/auth.log.1.gz, preserving audit history. There is no evidence of malicious activity or defense evasion.",
+        "technique_ids": [],
+        "key_evidence": [
+          "Signed CrowdStrike package upgrade initiated by svc-mdm-updater (CHG-48620, GPG verified)",
+          "Graceful falcon-sensor 7.18 stop during signed upgrade handoff",
+          "CrowdStrike falcon-sensor 7.20.0 started cleanly and reconnected to cloud (14s)",
+          "Scheduled daily logrotate run archiving old logs",
+          "Logrotate compressed /var/log/auth.log to /var/log/auth.log.1.gz preserving audit history"
+        ],
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

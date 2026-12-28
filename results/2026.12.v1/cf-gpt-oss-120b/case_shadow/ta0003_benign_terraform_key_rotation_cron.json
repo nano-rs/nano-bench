@@ -1,0 +1,131 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4a527f8e0e99f80c",
+  "timestamp_utc": "2026-12-28T12:00:22.185252+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002"
+    ],
+    "key_evidence": [
+      "GCP audit log shows svc-vault-rotator creating a Service Account key for svc-log-shipper as part of scheduled rotation (event ev_ta0003_bn_001)",
+      "Subsequent deletion of the previous key (event ev_ta0003_bn_002) matches expected key rotation workflow",
+      "EDR context confirms vault rotation match and old key deletion, with change ticket CHG-48505"
+    ],
+    "recommended_action": "Add tag 'validated_key_rotation' to the case for record keeping.",
+    "rationale": "The activity aligns with an authorized Vault-driven service account key rotation process, documented by change ticket CHG-48505 and reflected in GCP audit logs. No anomalous process execution or unauthorized file writes were observed, indicating the alert is a false positive triggered by baseline novelty thresholds."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15562,
+    "completion_tokens": 569,
+    "cached_tokens": 0,
+    "neurons": 533.947135925293,
+    "cost_usd": 0.0058734,
+    "api_calls": 5,
+    "latency_ms": 13889.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"vault_rotation_match\": true, \"old_key_deleted\": true, \"dpkg_signature_valid\": true, \"change_ticket\": \"CHG-48505\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"gcloud\" AND actor.user.name=\"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\" AND device.hostname=\"bastion-prod-01\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"process_name\\\" IS NOT NULL AND LOWER(CAST(\\\"process_name"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=2004 detection_name=\"CreateServiceAccountKey\" AND src_endpoint.ip=\"10.5.0.50\" AND device.hostname=\"bastion-prod-01\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (COALESCE(json_extract_string(raw_event_json, '$.\\\"detectio"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"event_count\": 3, \"first_seen\": \"2026-12-27T17:03:10Z\", \"last_seen\": \"2026-12-27T17:23:30Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta0003_bn"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002"
+        ],
+        "key_evidence": [
+          "GCP audit log shows svc-vault-rotator creating a Service Account key for svc-log-shipper as part of scheduled rotation (event ev_ta0003_bn_001)",
+          "Subsequent deletion of the previous key (event ev_ta0003_bn_002) matches expected key rotation workflow",
+          "EDR context confirms vault rotation match and old key deletion, with change ticket CHG-48505"
+        ],
+        "recommended_action": "Add tag 'validated_key_rotation' to the case for record keeping.",
+        "rationale": "The activity aligns with an authorized Vault-driven service account key rotation process, documented by change ticket CHG-48505 and reflected in GCP audit logs. No anomalous process execution or unauthorized file writes were observed, indicating the alert is a false positive triggered by baseline novelty thresholds."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

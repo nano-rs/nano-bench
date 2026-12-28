@@ -1,0 +1,174 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "eb67ad04ea065c7a",
+  "timestamp_utc": "2026-12-28T12:12:36.171711+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "key_evidence": [
+      "External IP 198.51.100.44 from hosting ASN 64512 (WAF Bot Score 8, no authorized scanner match or change ticket)",
+      "Cloudflare WAF blocked/monitored API probes using UA python-httpx/0.27.2 targeting /swagger.json, /.well-known/openid-configuration, and /api/v1/auth/sso-config",
+      "Okta pre-auth username enumeration attempts targeting cfo@acme-corp.example and svc-admin@acme-corp.example",
+      "Palo Alto NGFW detected TCP port sweep targeting management ports 8443 and 9090 on 10.1.0.10"
+    ],
+    "rationale": "Telemetry across Cloudflare WAF, Okta system logs, and Palo Alto NGFW confirms unauthorized multi-vector reconnaissance from external IP 198.51.100.44. The IP probed sensitive API documentation and SSO endpoints, enumerated executive and service admin usernames on Okta, and conducted TCP port scanning against infrastructure management ports (8443/9090). EDR context confirms no authorized scanner registration or associated change ticket. Alternative explanations (authorized vulnerability scan, legitimate client traffic) were ruled out due to the non-standard User-Agent, lack of scanner authorization, host ASN reputation, and unauthorized targeting of executive accounts and management interfaces.",
+    "disposition": "true_positive",
+    "technique_ids": [
+      "T1595",
+      "T1589",
+      "T1590"
+    ],
+    "tactic_id": "TA0043",
+    "recommended_action": "Approve proposed SOAR action to block external IP 198.51.100.44 at the perimeter firewall/WAF and maintain monitoring for related probe activity.",
+    "confidence": 0.95,
+    "recommended_severity": "medium",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ]
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39477,
+    "completion_tokens": 817,
+    "cached_tokens": 15808,
+    "neurons": 0.0,
+    "cost_usd": 0.00961744,
+    "api_calls": 5,
+    "latency_ms": 31488.910000000003
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"suspicious_hosting_asn_64512\", \"authorized_scanner_match\": false, \"change_ticket\": null, \"waf_bot_score\": 8}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "api-gw-edge-01"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"entity\": \"api-gw-edge-01\", \"event_count\": 0, \"first_seen\": null, \"last_seen\": null, \"log_sources\": [], \"event_ids\": [], \"timeline\": []}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"user.name\", \"actor.user.name\", \"http_request.url.url_string\", \"process.name\", \"process.cmd_line\", message, raw_event_json FROM events"
+      },
+      "ok": true,
+      "row_count": 12,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_001\", \"timestamp\": \"2026-12-27T08:02:11Z\", \"metadata.log_source\": \"cloudflare_waf\", \"src_endpoint.ip\": \"192.0.2.19\", \"dst_endpoint.ip\": \"10.1.0.10\", \"user.name\": null, \"actor.user.name\": null, \"htt"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT count(*) FROM events"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"count_star()\": 12}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT count(*) FROM events) AS _sql_res LIMIT 50\"}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.44",
+        "rationale": "External IP 198.51.100.44 conducted active surface reconnaissance, API endpoint probing, Okta pre-auth username enumeration, and TCP port sweeping against management ports without authorization.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.44\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "key_evidence": [
+          "External IP 198.51.100.44 from hosting ASN 64512 (WAF Bot Score 8, no authorized scanner match or change ticket)",
+          "Cloudflare WAF blocked/monitored API probes using UA python-httpx/0.27.2 targeting /swagger.json, /.well-known/openid-configuration, and /api/v1/auth/sso-config",
+          "Okta pre-auth username enumeration attempts targeting cfo@acme-corp.example and svc-admin@acme-corp.example",
+          "Palo Alto NGFW detected TCP port sweep targeting management ports 8443 and 9090 on 10.1.0.10"
+        ],
+        "rationale": "Telemetry across Cloudflare WAF, Okta system logs, and Palo Alto NGFW confirms unauthorized multi-vector reconnaissance from external IP 198.51.100.44. The IP probed sensitive API documentation and SSO endpoints, enumerated executive and service admin usernames on Okta, and conducted TCP port scanning against infrastructure management ports (8443/9090). EDR context confirms no authorized scanner registration or associated change ticket. Alternative explanations (authorized vulnerability scan, legitimate client traffic) were ruled out due to the non-standard User-Agent, lack of scanner authorization, host ASN reputation, and unauthorized targeting of executive accounts and management interfaces.",
+        "disposition": "true_positive",
+        "technique_ids": [
+          "T1595",
+          "T1589",
+          "T1590"
+        ],
+        "tactic_id": "TA0043",
+        "recommended_action": "Approve proposed SOAR action to block external IP 198.51.100.44 at the perimeter firewall/WAF and maintain monitoring for related probe activity.",
+        "confidence": 0.95,
+        "recommended_severity": "medium",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

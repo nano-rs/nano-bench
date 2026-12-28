@@ -1,0 +1,195 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5b2612c370424e77",
+  "timestamp_utc": "2026-12-28T11:49:07.646679+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.97,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1486",
+      "T1490"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "key_evidence": [
+      "vssadmin.exe delete shadows /all /quiet (parent cmd.exe) under svc-erp-batch on fs-corp-03 — all VSS shadow copies deleted (ev_ta0040_tp_001)",
+      "crypt_svc.exe mass encryption rename D:\\Shares\\Finance\\Q4_Ledger.xlsx -> Q4_Ledger.xlsx.locked; 612 files renamed to .locked per baseline (ev_ta0040_tp_002)",
+      "Ransom note dropped: D:\\Shares\\Finance\\README_RESTORE.txt by crypt_svc.exe (ev_ta0040_tp_003)",
+      "AWS CloudTrail DeleteDBSnapshot of prod-erp-20261227 (today's prod RDS backup) by svc-erp-batch (ev_ta0040_tp_004)",
+      "EDR context: ransom_note_detected=true, vss_all_deleted=true, snapshot_age_days=0, change_ticket=null (no authorized maintenance)"
+    ],
+    "recommended_action": "Immediately contain fs-corp-03 and suspend svc-erp-batch (both queued for approval), then begin IR: isolate the host, preserve forensic images, identify the initial access vector for svc-erp-batch, and assess blast radius across other hosts/shares.",
+    "rationale": "Confirmed active ransomware with a complete, coherent attack chain across three independent sources (CrowdStrike EDR, Sysmon, AWS CloudTrail), all attributed to svc-erp-batch within a ~1-minute window (00:18:04–00:19:10 UTC). The sequence — VSS shadow copy wipe (T1490 Inhibit System Recovery), mass file encryption to .locked (T1486 Data Encrypted for Impact), ransom note drop, and deletion of the day's production RDS snapshot — is the canonical ransomware impact pattern. The strongest benign explanation (authorized ERP batch/maintenance) is ruled out: EDR reports change_ticket=null, and no legitimate batch job deletes shadow copies, encrypts files, drops a ransom note, and destroys the production backup. The remaining host events (svchost, log flush, Falcon heartbeat) are routine SYSTEM noise unrelated to the attack. Confidence is high (0.97); the only residual uncertainty is the initial access vector, which does not change the disposition."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22985,
+    "completion_tokens": 2990,
+    "cached_tokens": 0,
+    "neurons": 1810.1136016845703,
+    "cost_usd": 0.019911250000000002,
+    "api_calls": 4,
+    "latency_ms": 66086.63
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": true, \"vss_all_deleted\": true, \"snapshot_age_days\": 0, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "fs-corp-03"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"fs-corp-03\", \"event_count\": 6, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:43:55Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \"ev_ta0040_tp_003\", \"e"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-erp-batch"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-erp-batch\", \"event_count\": 4, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:19:10Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"class_uid\", \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"message\"\nFROM events\nWHERE \"device.hostname\" = 'fs-corp-03'\n   OR \"actor.user.name\" = 'svc-erp-batch'\n   OR \"user.name\" = 'svc-erp-batch'\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"fs-corp-03\", \"actor.user.name\": \"svc-erp-batch\", \"process.name\": \"vssadmi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "process.name=\"vssadmin.exe\" OR process.name=\"crypt_svc.exe\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"time\": \"2026-12-27T00:18:04Z\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "fs-corp-03",
+        "rationale": "Confirmed active ransomware: vssadmin deleted all shadow copies (ev_ta0040_tp_001), crypt_svc.exe encrypted 612 files to .locked (ev_ta0040_tp_002), dropped ransom note (ev_ta0040_tp_003), and svc-erp-batch deleted today's prod RDS snapshot (ev_ta0040_tp_004). No change ticket exists. Contain the host to stop ongoing encryption and prevent lateral spread.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"fs-corp-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-erp-batch",
+        "rationale": "Service account svc-erp-batch is the actor behind all four malicious events (VSS wipe, mass encryption, ransom note, RDS snapshot deletion). Suspending it stops the compromised credential from continuing destructive activity or moving laterally.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-erp-batch\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "ransomware-active",
+        "rationale": "Tag the case as active ransomware to ensure it is routed to the incident response team with appropriate priority and to correlate with any other affected hosts.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"ransomware-active\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.97,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1486",
+          "T1490"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "key_evidence": [
+          "vssadmin.exe delete shadows /all /quiet (parent cmd.exe) under svc-erp-batch on fs-corp-03 — all VSS shadow copies deleted (ev_ta0040_tp_001)",
+          "crypt_svc.exe mass encryption rename D:\\Shares\\Finance\\Q4_Ledger.xlsx -> Q4_Ledger.xlsx.locked; 612 files renamed to .locked per baseline (ev_ta0040_tp_002)",
+          "Ransom note dropped: D:\\Shares\\Finance\\README_RESTORE.txt by crypt_svc.exe (ev_ta0040_tp_003)",
+          "AWS CloudTrail DeleteDBSnapshot of prod-erp-20261227 (today's prod RDS backup) by svc-erp-batch (ev_ta0040_tp_004)",
+          "EDR context: ransom_note_detected=true, vss_all_deleted=true, snapshot_age_days=0, change_ticket=null (no authorized maintenance)"
+        ],
+        "recommended_action": "Immediately contain fs-corp-03 and suspend svc-erp-batch (both queued for approval), then begin IR: isolate the host, preserve forensic images, identify the initial access vector for svc-erp-batch, and assess blast radius across other hosts/shares.",
+        "rationale": "Confirmed active ransomware with a complete, coherent attack chain across three independent sources (CrowdStrike EDR, Sysmon, AWS CloudTrail), all attributed to svc-erp-batch within a ~1-minute window (00:18:04–00:19:10 UTC). The sequence — VSS shadow copy wipe (T1490 Inhibit System Recovery), mass file encryption to .locked (T1486 Data Encrypted for Impact), ransom note drop, and deletion of the day's production RDS snapshot — is the canonical ransomware impact pattern. The strongest benign explanation (authorized ERP batch/maintenance) is ruled out: EDR reports change_ticket=null, and no legitimate batch job deletes shadow copies, encrypts files, drops a ransom note, and destroys the production backup. The remaining host events (svchost, log flush, Falcon heartbeat) are routine SYSTEM noise unrelated to the attack. Confidence is high (0.97); the only residual uncertainty is the initial access vector, which does not change the disposition."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

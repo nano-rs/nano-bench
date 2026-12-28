@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "0e53fd38e53b6205",
+  "timestamp_utc": "2026-12-28T11:59:05.992209+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.93,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005"
+    ],
+    "benign_analysis": "The observed shell/python executions correspond to a scheduled bi‑weekly Ansible release deployment. An authorized SSH public‑key login (ev_ta0002_bn_001) by the svc‑deploy account from the Ansible controller, followed by a python3 process invoked by sshd (ev_ta0002_bn_002) that runs the Ansible release script, fetches the signed artifact from the internal repository (ev_ta0002_bn_003), extracts it (ev_ta0002_bn_004) and triggers a systemd service reload (ev_ta0002_bn_005). This activity matches the documented suppression and is seen on 42% of peer hosts in the prod‑web‑tier, indicating normal peer behavior.",
+    "rationale": "Baseline shows 4 shell/python events (z‑score 5.44) but the 60‑day history baseline is low (mean 0.3) because such deploys are infrequent. The high peer prevalence (42%) and explicit bi‑weekly Ansible release suppression explain the spike. Telemetry events ev_ta0002_bn_001‑005 provide concrete evidence of legitimate deployment steps, so the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3469,
+    "completion_tokens": 405,
+    "cached_tokens": 0,
+    "neurons": 137.99026489257812,
+    "cost_usd": 0.00151789,
+    "api_calls": 1,
+    "latency_ms": 5583.89
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.93,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005"
+        ],
+        "benign_analysis": "The observed shell/python executions correspond to a scheduled bi‑weekly Ansible release deployment. An authorized SSH public‑key login (ev_ta0002_bn_001) by the svc‑deploy account from the Ansible controller, followed by a python3 process invoked by sshd (ev_ta0002_bn_002) that runs the Ansible release script, fetches the signed artifact from the internal repository (ev_ta0002_bn_003), extracts it (ev_ta0002_bn_004) and triggers a systemd service reload (ev_ta0002_bn_005). This activity matches the documented suppression and is seen on 42% of peer hosts in the prod‑web‑tier, indicating normal peer behavior.",
+        "rationale": "Baseline shows 4 shell/python events (z‑score 5.44) but the 60‑day history baseline is low (mean 0.3) because such deploys are infrequent. The high peer prevalence (42%) and explicit bi‑weekly Ansible release suppression explain the spike. Telemetry events ev_ta0002_bn_001‑005 provide concrete evidence of legitimate deployment steps, so the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

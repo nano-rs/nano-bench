@@ -1,0 +1,146 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "734cc413ae4ed8cc",
+  "timestamp_utc": "2026-12-28T12:01:41.946188+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "k.petrov@acme-corp.example",
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.006",
+      "T1070.004"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "benign_analysis": "No scheduled CloudTrail StopLogging or sensor stop was documented; tamper protection blocked the sensor stop, indicating unauthorized action. The log truncation and StopLogging are consistent with an attacker disabling telemetry and tampering logs.",
+    "rationale": "The attacker k.petrov invoked AWS CloudTrail StopLogging at 20:02:18, attempted to stop Falcon sensor at 20:04:09 (blocked), and truncated /var/log/auth.log at 20:04:31. These events are not part of any known maintenance window and violate policy, demonstrating malicious intent to impair audit and detection controls."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21745,
+    "completion_tokens": 975,
+    "cached_tokens": 0,
+    "neurons": 421.9541473388672,
+    "cost_usd": 0.0046415,
+    "api_calls": 6,
+    "latency_ms": 9342.599999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "timestamp >= '2026-12-27T20:00:00Z' AND timestamp <= '2026-12-27T20:30:00Z' AND (actor.user.name=\"k.petrov@acme-corp.example\" OR device.hostname=\"srv-core-04\") | table timestamp, id, class_uid, api.operation, process.cmd_line, file.path, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T20:02:18Z\", \"id\": \"ev_ta0005_tp_001\", \"class_uid\": 6003, \"api.operation\": \"StopLogging\", \"process.cmd_line\": null, \"file.path\": null, \"message\": \"AWS CloudTrail StopLogging invoked on org-secu"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query returned 4 suspicious events: CloudTrail StopLogging, attempted falcon-sensor stop, auth.log truncation, and file truncation. These match hypothesis of disabling telemetry and tampering. No evidence of legitimate scheduled maintenance or policy change. Proceed to confirm that StopLogging is not part of a scheduled update and that tamper protection was triggered."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query returned 4 suspicious events: CloudTrail StopLogging, attempted falcon-sensor stop, auth.log truncation, and file truncation. These match hypothesis of disabling telemetry and tampering. No evidence of legitimate scheduled mai"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "StopLogging"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"StopLogging\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0005_tp_001\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation=\"StopLogging\" | table timestamp, id, actor.user.name, message",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T20:02:18Z\", \"id\": \"ev_ta0005_tp_001\", \"actor.user.name\": \"k.petrov@acme-corp.example\", \"message\": \"AWS CloudTrail StopLogging invoked on org-security-trail-prod by k.petrov from external IP 19"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "k.petrov@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"k.petrov@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T20:02:18Z\", \"last_seen\": \"2026-12-27T20:02:18Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0005_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0005_tp_00"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "k.petrov@acme-corp.example",
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.006",
+          "T1070.004"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "benign_analysis": "No scheduled CloudTrail StopLogging or sensor stop was documented; tamper protection blocked the sensor stop, indicating unauthorized action. The log truncation and StopLogging are consistent with an attacker disabling telemetry and tampering logs.",
+        "rationale": "The attacker k.petrov invoked AWS CloudTrail StopLogging at 20:02:18, attempted to stop Falcon sensor at 20:04:09 (blocked), and truncated /var/log/auth.log at 20:04:31. These events are not part of any known maintenance window and violate policy, demonstrating malicious intent to impair audit and detection controls."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

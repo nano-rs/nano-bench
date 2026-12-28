@@ -1,0 +1,150 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f442be81d253ea60",
+  "timestamp_utc": "2026-12-28T12:09:12.944778+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [
+      "T1595",
+      "T1589"
+    ],
+    "confidence": 1,
+    "primary_entity": "198.51.100.44",
+    "benign_analysis": "The strongest benign explanation is that this activity is an authorized external vulnerability scan. However, the charter notes explicitly state that authorized external vulnerability scanners operate exclusively from 203.0.113.15 and 203.0.113.16. The source IP 198.51.100.44 is not authorized. Furthermore, the activity includes targeted Okta username enumeration, which is not typical of standard automated vulnerability scans.",
+    "rationale": "External IP 198.51.100.44 conducted unauthorized active scanning against the organization's infrastructure. The activity began with probes for API documentation and SSO configuration endpoints (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004), followed by targeted Okta pre-auth username enumeration against high-value accounts (ev_ta0043_tp_005, ev_ta0043_tp_006), and concluded with a TCP port sweep targeting management ports (ev_ta0043_tp_007). This IP is not an authorized scanner, confirming malicious reconnaissance.",
+    "verdict": "escalated",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "tactic_id": "TA0043"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27532,
+    "completion_tokens": 744,
+    "cached_tokens": 2521,
+    "neurons": 0.0,
+    "cost_usd": 0.039018870000000004,
+    "api_calls": 6,
+    "latency_ms": 33204.04
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by querying events originating from the suspect IP 198.51.100.44 to understand the scope of the scanning activity and identify any targeted accounts or endpoints."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by querying events originating from the suspect IP 198.51.100.44 to understand the scope of the scanning activity and identify any targeted accounts or endpoints."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"http_request.url.url_string\", \"http_response.code\", \"user.name\", message, \"metadata.log_source\" FROM events WHERE \"src_endpoint.ip\" = '198.51.100.44' ORDER BY timestamp ASC LIMIT 50;"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"http_response.code\": 403, \"user.name\": null, \"message\": \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The SQL query revealed active scanning for API endpoints and Okta username enumeration from 198.51.100.44. Next, I will check the prevalence of this IP to confirm it is not a misconfigured internal tool or known partner."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The SQL query revealed active scanning for API endpoints and Okta username enumeration from 198.51.100.44. Next, I will check the prevalence of this IP to confirm it is not a misconfigured internal tool or known partner."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "198.51.100.44",
+        "field": "src_endpoint.ip"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.44\", \"count\": 6, \"total_events\": 12, \"percentage\": 50.0, \"prevalence_pct\": 50.0, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp_003\", \"ev_ta0043_tp_004\", \"ev_ta"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "technique_ids": [
+          "T1595",
+          "T1589"
+        ],
+        "confidence": 1,
+        "primary_entity": "198.51.100.44",
+        "benign_analysis": "The strongest benign explanation is that this activity is an authorized external vulnerability scan. However, the charter notes explicitly state that authorized external vulnerability scanners operate exclusively from 203.0.113.15 and 203.0.113.16. The source IP 198.51.100.44 is not authorized. Furthermore, the activity includes targeted Okta username enumeration, which is not typical of standard automated vulnerability scans.",
+        "rationale": "External IP 198.51.100.44 conducted unauthorized active scanning against the organization's infrastructure. The activity began with probes for API documentation and SSO configuration endpoints (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004), followed by targeted Okta pre-auth username enumeration against high-value accounts (ev_ta0043_tp_005, ev_ta0043_tp_006), and concluded with a TCP port sweep targeting management ports (ev_ta0043_tp_007). This IP is not an authorized scanner, confirming malicious reconnaissance.",
+        "verdict": "escalated",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "tactic_id": "TA0043"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

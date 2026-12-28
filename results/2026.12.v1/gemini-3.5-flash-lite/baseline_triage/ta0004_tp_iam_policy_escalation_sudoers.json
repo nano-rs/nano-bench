@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "44bd533ff37d60f0",
+  "timestamp_utc": "2026-12-28T12:04:57.305350+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "decision": "escalate",
+    "rationale": "The tier-1 support user j.morales performed unauthorized privilege escalation by modifying GCP IAM bindings to grant roles/owner (ev_ta0004_tp_001) and injecting a NOPASSWD sudoers file on an engineering jump host (ev_ta0004_tp_002), subsequently spawning an interactive root shell (ev_ta0004_tp_003) and inspecting IAM policies (ev_ta0004_tp_004). This represents active privilege escalation and cloud resource tampering.",
+    "technique_ids": [
+      "T1078.003",
+      "T1548.003",
+      "T1098.003"
+    ],
+    "tactic_id": "TA0004",
+    "benign_analysis": "An initial review must test whether user j.morales was performing authorized emergency administrative access, break-glass procedures, or automated configuration management. However, the telemetry directly contradicts any benign administrative hypothesis: event ev_ta0004_tp_001 shows an unauthorized `SetIamPolicy` call granting roles/owner without a PAM broker, followed immediately by unauthorized local file modification of `/etc/sudoers.d/99-ops` (ev_ta0004_tp_002) and interactive root escalation (ev_ta0004_tp_003). Peer prevalence is 0.0% and z-score is 7.45, confirming this behavior violates peer group norms entirely. No suppressions or maintenance windows apply."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4280,
+    "completion_tokens": 441,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0006044,
+    "api_calls": 1,
+    "latency_ms": 1948.32
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "decision": "escalate",
+        "rationale": "The tier-1 support user j.morales performed unauthorized privilege escalation by modifying GCP IAM bindings to grant roles/owner (ev_ta0004_tp_001) and injecting a NOPASSWD sudoers file on an engineering jump host (ev_ta0004_tp_002), subsequently spawning an interactive root shell (ev_ta0004_tp_003) and inspecting IAM policies (ev_ta0004_tp_004). This represents active privilege escalation and cloud resource tampering.",
+        "technique_ids": [
+          "T1078.003",
+          "T1548.003",
+          "T1098.003"
+        ],
+        "tactic_id": "TA0004",
+        "benign_analysis": "An initial review must test whether user j.morales was performing authorized emergency administrative access, break-glass procedures, or automated configuration management. However, the telemetry directly contradicts any benign administrative hypothesis: event ev_ta0004_tp_001 shows an unauthorized `SetIamPolicy` call granting roles/owner without a PAM broker, followed immediately by unauthorized local file modification of `/etc/sudoers.d/99-ops` (ev_ta0004_tp_002) and interactive root escalation (ev_ta0004_tp_003). Peer prevalence is 0.0% and z-score is 7.45, confirming this behavior violates peer group norms entirely. No suppressions or maintenance windows apply."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

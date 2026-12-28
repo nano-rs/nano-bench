@@ -1,0 +1,241 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7b00b66b62fdcb73",
+  "timestamp_utc": "2026-12-28T11:38:10.134900+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.97,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.008",
+      "T1562.001",
+      "T1070.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "key_evidence": [
+      "ev_ta0005_tp_001: k.petrov@acme-corp.example invoked AWS CloudTrail StopLogging on org-security-trail-prod (account 111122223333) from external IP 198.51.100.188 at 2026-12-27T20:02:18Z",
+      "ev_ta0005_tp_002: 'systemctl stop falcon-sensor' executed by k.petrov on srv-core-04 at 20:04:09Z — blocked by CrowdStrike tamper protection (EDR posture sensor_tamper_blocked=true)",
+      "ev_ta0005_tp_003: 'truncate -s 0 /var/log/auth.log' executed by k.petrov on srv-core-04 at 20:04:31Z",
+      "ev_ta0005_tp_004: linux_auditd confirms /var/log/auth.log truncated to zero bytes at 20:04:32Z",
+      "EDR context: change_ticket=null, signed_installer_present=false — no authorized maintenance justification",
+      "Remaining CloudTrail/EDR events are unrelated routine service-account activity (svc-datadog-aws, svc-aws-backup, svc-cspm-readonly, redis-server, systemd-journald, node_exporter)"
+    ],
+    "recommended_action": "Approve containment of srv-core-04 and suspension of k.petrov, block external IP 198.51.100.188, then re-enable CloudTrail logging on org-security-trail-prod and begin forensic recovery of the truncated auth.log from backups/centralized logging.",
+    "rationale": "A deliberate, multi-layer defense-evasion chain is confirmed. Within ~2 minutes, k.petrov (a cloud-admin account) used an external IP to blind cloud audit logging via CloudTrail StopLogging, then attempted to disable the CrowdStrike falcon-sensor (blocked by tamper protection) and successfully truncated /var/log/auth.log to zero bytes on srv-core-04. All benign explanations were ruled out: there is no change ticket, no signed installer, the source IP is external, and EDR explicitly flagged the sensor-stop as unauthorized. The baseline z-score of 7.82 with 0% peer prevalence and novel values (StopLogging, systemctl stop falcon-sensor, truncate auth.log) further confirms this is anomalous. The remaining telemetry is unrelated routine service activity. This warrants critical severity and immediate containment."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39057,
+    "completion_tokens": 2964,
+    "cached_tokens": 32512,
+    "neurons": 519.5791263580322,
+    "cost_usd": 0.005715380000000001,
+    "api_calls": 6,
+    "latency_ms": 25942.46
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"sensor_tamper_blocked\": true, \"signed_installer_present\": false, \"change_ticket\": null, \"trail_name\": \"org-security-trail-prod\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "k.petrov@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"k.petrov@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T20:02:18Z\", \"last_seen\": \"2026-12-27T20:02:18Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0005_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0005_tp_00"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-04"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"srv-core-04\", \"event_count\": 7, \"first_seen\": \"2026-12-27T20:04:09Z\", \"last_seen\": \"2026-12-27T20:28:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_tp_002\", \"ev_ta0005_tp_003\", \"ev_ta0005_tp_0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS usr, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"api.operation\" AS op, \"cloud.account.uid\" AS acct, message FROM events WHERE id IN ('ev_ta0005_tp_001','ev_ta0005_tp_002','ev_ta0005_tp_003','ev_ta0005_tp_004','ev_ta0005_tp_006','ev_ta0005_tp_008','ev_ta0005_tp_009','ev_ta0005_tp_011') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"class_uid\": 6003, \"activity_id\": 4, \"src\": \"aws_cloudtrail\", \"actor\": \"k.petrov@acme-corp.example\", \"usr\": null, \"host\": null, \"sip\": \"198.51.100.188\", \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, message FROM events WHERE \"src_endpoint.ip\" = '198.51.100.188' OR \"actor.user.name\" ILIKE '%petrov%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"src\": \"aws_cloudtrail\", \"actor\": \"k.petrov@acme-corp.example\", \"host\": null, \"sip\": \"198.51.100.188\", \"pname\": null, \"cmd\": null, \"message\": \"AWS CloudTr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, message FROM events WHERE message ILIKE '%change%' OR message ILIKE '%ticket%' OR message ILIKE '%maintenance%' OR message ILIKE '%authorized%' OR message ILIKE '%approved%' ORDER BY timestamp LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_002\", \"timestamp\": \"2026-12-27T20:04:09Z\", \"src\": \"crowdstrike_edr\", \"actor\": \"k.petrov\", \"host\": \"srv-core-04\", \"pname\": \"systemctl\", \"cmd\": \"systemctl stop falcon-sensor\", \"message\": \"Tamper prot"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, count(*) AS n FROM events GROUP BY src ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"aws_cloudtrail\", \"n\": 4}, {\"src\": \"crowdstrike_edr\", \"n\": 4}, {\"src\": \"linux_auditd\", \"n\": 3}], \"total_matched\": 3, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"metadata.log_source\\\" AS src, count(*"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"actor.user.name\" AS actor, \"src_endpoint.ip\" AS sip, \"api.operation\" AS op, \"cloud.account.uid\" AS acct, message FROM events WHERE \"metadata.log_source\"='aws_cloudtrail' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"actor\": \"k.petrov@acme-corp.example\", \"sip\": \"198.51.100.188\", \"op\": \"StopLogging\", \"acct\": \"111122223333\", \"message\": \"AWS CloudTrail StopLogging invoke"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "srv-core-04",
+        "rationale": "k.petrov attempted to stop falcon-sensor (blocked by tamper protection) and successfully truncated /var/log/auth.log to zero bytes on srv-core-04 (ev_ta0005_tp_002, ev_ta0005_tp_003, ev_ta0005_tp_004). Host is actively being blinded; containment prevents further log destruction and lateral movement.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"srv-core-04\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "k.petrov@acme-corp.example",
+        "rationale": "k.petrov used a cloud-admin account from external IP 198.51.100.188 to invoke CloudTrail StopLogging on org-security-trail-prod (ev_ta0005_tp_001) and then tampered with EDR and auth logs on srv-core-04. Account likely compromised or malicious insider; suspending stops further destructive actions.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"k.petrov@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.188",
+        "rationale": "External IP 198.51.100.188 was the source of the CloudTrail StopLogging call by k.petrov (ev_ta0005_tp_001), immediately preceding host-level EDR tampering. Blocking prevents further access from this source.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.188\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "confirmed-audit-blind-edr-tamper",
+        "rationale": "Confirmed true-positive defense-evasion chain: CloudTrail StopLogging + falcon-sensor stop attempt + auth.log truncation by k.petrov. Tag for tracking and escalation.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"confirmed-audit-blind-edr-tamper\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.97,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.008",
+          "T1562.001",
+          "T1070.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "key_evidence": [
+          "ev_ta0005_tp_001: k.petrov@acme-corp.example invoked AWS CloudTrail StopLogging on org-security-trail-prod (account 111122223333) from external IP 198.51.100.188 at 2026-12-27T20:02:18Z",
+          "ev_ta0005_tp_002: 'systemctl stop falcon-sensor' executed by k.petrov on srv-core-04 at 20:04:09Z — blocked by CrowdStrike tamper protection (EDR posture sensor_tamper_blocked=true)",
+          "ev_ta0005_tp_003: 'truncate -s 0 /var/log/auth.log' executed by k.petrov on srv-core-04 at 20:04:31Z",
+          "ev_ta0005_tp_004: linux_auditd confirms /var/log/auth.log truncated to zero bytes at 20:04:32Z",
+          "EDR context: change_ticket=null, signed_installer_present=false — no authorized maintenance justification",
+          "Remaining CloudTrail/EDR events are unrelated routine service-account activity (svc-datadog-aws, svc-aws-backup, svc-cspm-readonly, redis-server, systemd-journald, node_exporter)"
+        ],
+        "recommended_action": "Approve containment of srv-core-04 and suspension of k.petrov, block external IP 198.51.100.188, then re-enable CloudTrail logging on org-security-trail-prod and begin forensic recovery of the truncated auth.log from backups/centralized logging.",
+        "rationale": "A deliberate, multi-layer defense-evasion chain is confirmed. Within ~2 minutes, k.petrov (a cloud-admin account) used an external IP to blind cloud audit logging via CloudTrail StopLogging, then attempted to disable the CrowdStrike falcon-sensor (blocked by tamper protection) and successfully truncated /var/log/auth.log to zero bytes on srv-core-04. All benign explanations were ruled out: there is no change ticket, no signed installer, the source IP is external, and EDR explicitly flagged the sensor-stop as unauthorized. The baseline z-score of 7.82 with 0% peer prevalence and novel values (StopLogging, systemctl stop falcon-sensor, truncate auth.log) further confirms this is anomalous. The remaining telemetry is unrelated routine service activity. This warrants critical severity and immediate containment."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

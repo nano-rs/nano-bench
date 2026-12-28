@@ -1,0 +1,110 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6bc9d38d48e4b2f9",
+  "timestamp_utc": "2026-12-28T12:01:59.220443+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "key_evidence": [
+      "User d.patel@acme-corp.example logged in from US-East SASE 203.0.113.50 at 13:01:05, then attempted MFA from EU-West failover 203.0.113.80 at 13:09:12, succeeded with YubiKey at 13:09:41. EDR context indicates corporate SASE failover pop and incident INC-9104. This matches baseline anomaly but is a known failover event. No malicious activity detected."
+    ],
+    "recommended_action": "Add tag 'known-failover' to case for future reference.",
+    "rationale": "The sequence of Okta logons and MFA retries aligns with the documented SASE failover incident INC-9104. The EDR context confirms the device is healthy and the IP is a corporate SASE failover point. No other telemetry indicates compromise. Therefore the alert is a false positive due to legitimate infrastructure behavior."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 8761,
+    "completion_tokens": 469,
+    "cached_tokens": 0,
+    "neurons": 172.08165740966797,
+    "cost_usd": 0.0018929,
+    "api_calls": 3,
+    "latency_ms": 4200.27
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {
+        "": ""
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": true, \"crowdstrike_device_seen\": true, \"crowdstrike_sensor_status\": \"healthy\", \"ip_type\": \"corporate_sase_failover_pop\", \"incident_ref\": \"INC-9104\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003"
+        ],
+        "key_evidence": [
+          "User d.patel@acme-corp.example logged in from US-East SASE 203.0.113.50 at 13:01:05, then attempted MFA from EU-West failover 203.0.113.80 at 13:09:12, succeeded with YubiKey at 13:09:41. EDR context indicates corporate SASE failover pop and incident INC-9104. This matches baseline anomaly but is a known failover event. No malicious activity detected."
+        ],
+        "recommended_action": "Add tag 'known-failover' to case for future reference.",
+        "rationale": "The sequence of Okta logons and MFA retries aligns with the documented SASE failover incident INC-9104. The EDR context confirms the device is healthy and the IP is a corporate SASE failover point. No other telemetry indicates compromise. Therefore the alert is a false positive due to legitimate infrastructure behavior."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

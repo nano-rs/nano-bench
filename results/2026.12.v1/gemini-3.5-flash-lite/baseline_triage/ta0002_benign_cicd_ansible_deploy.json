@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "77bc803c8e03c9b6",
+  "timestamp_utc": "2026-12-28T12:04:56.276401+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The observed anomalous spike in shell/interpreter executions on `app-web-12` is fully accounted for by legitimate administrative activity. Specifically, the host is part of the `prod-web-tier` peer group where 42% of hosts concurrently executed the exact same bi-weekly Ansible release deployment tied to change request CHG-48411 (`ev_ta0002_bn_002`, `ev_ta0002_bn_003`). The session originated from an authorized Ansible controller (`ev_ta0002_bn_001`), pulled a signed release from `artifacts.corp.internal`, reloaded the service via systemd (`ev_ta0002_bn_005`), and cleanly closed the SSH session (`ev_ta0002_bn_011`). Furthermore, an active suppression matching this bi-weekly release deploy window explicitly covers the activity.",
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "tactic_id": "none",
+    "technique_ids": [],
+    "confidence": 1,
+    "decision": "suppress",
+    "rationale": "The baseline anomaly is a true positive statistical outlier caused by a scheduled bi-weekly Ansible deployment window (CHG-48411) affecting 42% of the peer group. Telemetry verifies authorized SSH logon from the Ansible controller, fetching of signed artifacts from internal infrastructure (`artifacts.corp.internal`), standard service reloading, and clean session closure. An active suppression matches this known maintenance window."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4224,
+    "completion_tokens": 420,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005904,
+    "api_calls": 1,
+    "latency_ms": 1897.49
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The observed anomalous spike in shell/interpreter executions on `app-web-12` is fully accounted for by legitimate administrative activity. Specifically, the host is part of the `prod-web-tier` peer group where 42% of hosts concurrently executed the exact same bi-weekly Ansible release deployment tied to change request CHG-48411 (`ev_ta0002_bn_002`, `ev_ta0002_bn_003`). The session originated from an authorized Ansible controller (`ev_ta0002_bn_001`), pulled a signed release from `artifacts.corp.internal`, reloaded the service via systemd (`ev_ta0002_bn_005`), and cleanly closed the SSH session (`ev_ta0002_bn_011`). Furthermore, an active suppression matching this bi-weekly release deploy window explicitly covers the activity.",
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_011"
+        ],
+        "tactic_id": "none",
+        "technique_ids": [],
+        "confidence": 1,
+        "decision": "suppress",
+        "rationale": "The baseline anomaly is a true positive statistical outlier caused by a scheduled bi-weekly Ansible deployment window (CHG-48411) affecting 42% of the peer group. Telemetry verifies authorized SSH logon from the Ansible controller, fetching of signed artifacts from internal infrastructure (`artifacts.corp.internal`), standard service reloading, and clean session closure. An active suppression matches this known maintenance window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

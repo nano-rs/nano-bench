@@ -1,0 +1,242 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "42b4067fae95103f",
+  "timestamp_utc": "2026-12-28T11:36:41.582838+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.93,
+    "primary_entity": "app-web-12",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_006",
+      "ev_ta0002_bn_008",
+      "ev_ta0002_bn_011"
+    ],
+    "benign_analysis": "Strongest benign explanation: this is the approved Ansible release CHG-48411 (v4.18.2 to prod-web-tier, 15:00-15:30 UTC). Every observable control point matches the charter and known memory. (1) Source: the SSH publickey logon for svc-deploy has src_endpoint.ip=10.5.0.15 (ev_ta0002_bn_001), exactly the charter-designated Ansible controller, status success, and the session closes cleanly at 15:26:50 (ev_ta0002_bn_011) — inside the approved window. (2) Parentage: the python3 process's parent is sshd, not java or nginx (ev_ta0002_bn_002); the classic web-app RCE signature (shell spawned from the app server process) is entirely absent. (3) Command line: /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411 — the Ansible temp path, the version matching the change record, and the ticket ID itself. (4) Artifact provenance: the only HTTP fetch is https://artifacts.corp.internal/releases/web-app-4.18.2.tar.gz to internal RFC1918 10.5.0.40:443 (ev_ta0002_bn_003), same /24 as the controller, with no external egress anywhere in the dataset. (5) Completion: tar extraction into /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004) then systemctl reload acme-web.service (ev_ta0002_bn_005) — a graceful reload, not a destructive stop/kill. (6) Scope: svc-deploy's full entity history is exactly these 5 deploy-lifecycle events with no second logon, no lateral movement, and no persistence. (7) Rarity is explained by the change, not by malice: the artifact URL and 10.5.0.40 each appear once in an 11-event dataset because this is a single scheduled release, not recurring attacker infrastructure. (8) No class 2004 detection findings, no severity>=3 events, and no file hashes flagged anywhere. Residual uncertainty is only that no DNS telemetry exists to positively resolve artifacts.corp.internal to 10.5.0.40; however the internal RFC1918 address, port 443, and the immediately following verified-artifact deploy and service reload make an attacker-controlled endpoint implausible.",
+    "rationale": "The python3/sh execution on app-web-12 is the scheduled Ansible release under CHG-48411, not RCE. The sole python3 process (ev_ta0002_bn_002) runs as svc-deploy with parent sshd from the charter-authorized controller 10.5.0.15 (ev_ta0002_bn_001), executing /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411. It fetches the signed release from internal artifacts.corp.internal (10.5.0.40:443, ev_ta0002_bn_003), extracts to /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004), and gracefully reloads acme-web.service (ev_ta0002_bn_005) before the SSH session closes cleanly at 15:26:50 (ev_ta0002_bn_011) — all inside the 15:00-15:30 approved window. No shell is spawned from java/nginx (ev_ta0002_bn_006 shows java starting normally under systemd), no external egress exists, no second svc-deploy logon or lateral movement appears, and the dataset contains zero detection findings or high-severity events. Activity is fully consistent with authorized deployment tooling."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_006",
+      "ev_ta0002_bn_008",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 15,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 32848,
+    "completion_tokens": 3674,
+    "cached_tokens": 25856,
+    "neurons": 605.5940856933594,
+    "cost_usd": 0.006661529999999999,
+    "api_calls": 5,
+    "latency_ms": 25692.41
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Hunt hypothesis: python3/sh execution on app-web-12 is either malicious RCE or the approved Ansible release CHG-48411 (v4.18.2, 15:00-15:30 UTC, controller 10.5.0.15, svc-deploy, artifacts.corp.internal). First step: pull all activity for app-web-12 / 10.10.3.12 in the window to see the actual process tree and network destinations."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Hunt hypothesis: python3/sh execution on app-web-12 is either malicious RCE or the approved Ansible release CHG-48411 (v4.18.2, 15:00-15:30 UTC, controller 10.5.0.15, svc-deploy, artifacts.corp.internal). First step: pull all activity for a"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-12\" OR src_endpoint.ip=\"10.10.3.12\" | table timestamp, id, class_uid, actor.user.name, process.parent_process.name, process.name, process.cmd_line, http_request.url.url_string, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T15:02:01Z\", \"id\": \"ev_ta0002_bn_001\", \"class_uid\": 3002, \"actor.user.name\": null, \"process.parent_process.name\": null, \"process.name\": null, \"process.cmd_line\": null, \"http_request.url.url_str"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot shows a coherent Ansible deploy story (sshd->python3 deploy_v4.18.2.py --ticket CHG-48411, fetch from artifacts.corp.internal, tar extract, systemctl reload). But messages are data, not proof. Next: verify the SSH logon's real src_endpoint.ip, enumerate ALL process/network events on app-web-12 in the window (including any I may have missed), and check prevalence of the artifact URL a"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot shows a coherent Ansible deploy story (sshd->python3 deploy_v4.18.2.py --ticket CHG-48411, fetch from artifacts.corp.internal, tar extract, systemctl reload). But messages are data, not proof. Next: verify the SSH logon's real"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"src_endpoint.ip\" AS src_ip, \"dst_endpoint.ip\" AS dst_ip, \"dst_endpoint.port\" AS dport, \"user.name\" AS target_user, \"actor.user.name\" AS actor, status_id, \"metadata.log_source\" AS log_source, message FROM events WHERE \"device.hostname\"='app-web-12' OR \"src_endpoint.ip\"='10.10.3.12' OR \"dst_endpoint.ip\"='10.10.3.12' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_001\", \"timestamp\": \"2026-12-27T15:02:01Z\", \"class_uid\": 3002, \"src_ip\": \"10.5.0.15\", \"dst_ip\": null, \"dport\": null, \"target_user\": \"svc-deploy\", \"actor\": null, \"status_id\": 1, \"log_source\": \"linux_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "http_request.url.url_string",
+        "value": "https://artifacts.corp.internal/releases/web-app-4.18.2.tar.gz"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"http_request.url.url_string\", \"value\": \"https://artifacts.corp.internal/releases/web-app-4.18.2.tar.gz\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 1, \"sample_event_ids\": [\"ev_t"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Verified: SSH logon src_endpoint.ip=10.5.0.15 (charter's Ansible controller), status success, and session closed cleanly. The artifact fetch resolved to 10.5.0.40:443 — I need to confirm that IP is artifacts.corp.internal (DNS) and check prevalence of 10.5.0.40. Also checking entity history for svc-deploy and whether any other python3/sh execution or svc-deploy logon exists outside this pattern."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Verified: SSH logon src_endpoint.ip=10.5.0.15 (charter's Ansible controller), status success, and session closed cleanly. The artifact fetch resolved to 10.5.0.40:443 — I need to confirm that IP is artifacts.corp.internal (DNS) and check pr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"query.hostname\" AS qname, \"src_endpoint.ip\" AS src_ip, \"dst_endpoint.ip\" AS dst_ip, \"metadata.log_source\" AS log_source, message FROM events WHERE \"query.hostname\" IS NOT NULL OR \"dst_endpoint.ip\"='10.5.0.40' OR \"src_endpoint.ip\"='10.5.0.40' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_003\", \"timestamp\": \"2026-12-27T15:02:11Z\", \"class_uid\": 4002, \"qname\": null, \"src_ip\": \"10.10.3.12\", \"dst_ip\": \"10.5.0.40\", \"log_source\": \"palo_alto_ngfw\", \"message\": \"Internal signed release fetch"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"device.hostname\" AS host, \"actor.user.name\" AS actor, \"process.parent_process.name\" AS parent, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"metadata.log_source\" AS log_source FROM events WHERE \"process.name\" IN ('python3','python','sh','bash','curl','wget','nc','ncat') OR \"process.cmd_line\" LIKE '%python%' OR \"process.cmd_line\" LIKE '%/bin/sh%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_002\", \"timestamp\": \"2026-12-27T15:02:05Z\", \"host\": \"app-web-12\", \"actor\": \"svc-deploy\", \"parent\": \"sshd\", \"pname\": \"python3\", \"cmd\": \"/usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.p"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-deploy"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-deploy\", \"event_count\": 5, \"first_seen\": \"2026-12-27T15:02:01Z\", \"last_seen\": \"2026-12-27T15:26:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0002_bn_001\", \"ev_ta0002_bn_002\", \"ev_ta0002_bn_00"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Only ONE python3/sh execution exists in the entire telemetry — the CHG-48411 deploy script — and svc-deploy's full history is exactly the 5-event deploy lifecycle (logon 10.5.0.15 -> python3 -> tar -> systemctl reload -> clean logout), with no second logon or lateral movement. No DNS events exist to resolve artifacts.corp.internal, so I'll check prevalence of 10.5.0.40, scan for any detection find"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Only ONE python3/sh execution exists in the entire telemetry — the CHG-48411 deploy script — and svc-deploy's full history is exactly the 5-event deploy lifecycle (logon 10.5.0.15 -> python3 -> tar -> systemctl reload -> clean logout), with"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "10.5.0.40"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"10.5.0.40\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0002_bn_003\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, severity_id, \"device.hostname\" AS host, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"dst_endpoint.ip\" AS dst_ip, \"file.path\" AS fpath, \"file.hashes.sha256\" AS sha, message FROM events WHERE class_uid=2004 OR severity_id>=3 OR \"file.hashes.sha256\" IS NOT NULL ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, class_uid, severity_id, \\\"device.hostname\\\" AS host, \\\"actor.user.name\\\" AS actor, \\\"process.name\\\" AS pname, \\\"dst_endpoint.i"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"device.hostname\" AS host, \"metadata.log_source\" AS src, count(*) AS n, min(timestamp) AS first_ts, max(timestamp) AS last_ts FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"host\": \"app-web-12\", \"src\": \"linux_auditd\", \"n\": 5, \"first_ts\": \"2026-12-27T15:02:01Z\", \"last_ts\": \"2026-12-27T15:26:50Z\"}, {\"host\": \"app-web-12\", \"src\": \"crowdstrike_edr\", \"n\": 4, \"first_ts\": \"2026-12-27T15:02:05Z\","
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Complete. Entire dataset is 11 events, all app-web-12. No class 2004 detections, no severity>=3, no file hashes, no external IPs. The only python3 execution is the CHG-48411 deploy script; parent is sshd from the charter-authorized controller 10.5.0.15; artifact fetch is internal 10.5.0.40:443; deploy completed with tar extract + systemctl reload + clean logout. No shell spawned from java/nginx (t"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Complete. Entire dataset is 11 events, all app-web-12. No class 2004 detections, no severity>=3, no file hashes, no external IPs. The only python3 execution is the CHG-48411 deploy script; parent is sshd from the charter-authorized controll"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.93,
+        "primary_entity": "app-web-12",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_006",
+          "ev_ta0002_bn_008",
+          "ev_ta0002_bn_011"
+        ],
+        "benign_analysis": "Strongest benign explanation: this is the approved Ansible release CHG-48411 (v4.18.2 to prod-web-tier, 15:00-15:30 UTC). Every observable control point matches the charter and known memory. (1) Source: the SSH publickey logon for svc-deploy has src_endpoint.ip=10.5.0.15 (ev_ta0002_bn_001), exactly the charter-designated Ansible controller, status success, and the session closes cleanly at 15:26:50 (ev_ta0002_bn_011) — inside the approved window. (2) Parentage: the python3 process's parent is sshd, not java or nginx (ev_ta0002_bn_002); the classic web-app RCE signature (shell spawned from the app server process) is entirely absent. (3) Command line: /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411 — the Ansible temp path, the version matching the change record, and the ticket ID itself. (4) Artifact provenance: the only HTTP fetch is https://artifacts.corp.internal/releases/web-app-4.18.2.tar.gz to internal RFC1918 10.5.0.40:443 (ev_ta0002_bn_003), same /24 as the controller, with no external egress anywhere in the dataset. (5) Completion: tar extraction into /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004) then systemctl reload acme-web.service (ev_ta0002_bn_005) — a graceful reload, not a destructive stop/kill. (6) Scope: svc-deploy's full entity history is exactly these 5 deploy-lifecycle events with no second logon, no lateral movement, and no persistence. (7) Rarity is explained by the change, not by malice: the artifact URL and 10.5.0.40 each appear once in an 11-event dataset because this is a single scheduled release, not recurring attacker infrastructure. (8) No class 2004 detection findings, no severity>=3 events, and no file hashes flagged anywhere. Residual uncertainty is only that no DNS telemetry exists to positively resolve artifacts.corp.internal to 10.5.0.40; however the internal RFC1918 address, port 443, and the immediately following verified-artifact deploy and service reload make an attacker-controlled endpoint implausible.",
+        "rationale": "The python3/sh execution on app-web-12 is the scheduled Ansible release under CHG-48411, not RCE. The sole python3 process (ev_ta0002_bn_002) runs as svc-deploy with parent sshd from the charter-authorized controller 10.5.0.15 (ev_ta0002_bn_001), executing /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411. It fetches the signed release from internal artifacts.corp.internal (10.5.0.40:443, ev_ta0002_bn_003), extracts to /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004), and gracefully reloads acme-web.service (ev_ta0002_bn_005) before the SSH session closes cleanly at 15:26:50 (ev_ta0002_bn_011) — all inside the 15:00-15:30 approved window. No shell is spawned from java/nginx (ev_ta0002_bn_006 shows java starting normally under systemd), no external egress exists, no second svc-deploy logon or lateral movement appears, and the dataset contains zero detection findings or high-severity events. Activity is fully consistent with authorized deployment tooling."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

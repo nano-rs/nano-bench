@@ -1,0 +1,215 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "44f12e86d3e92f18",
+  "timestamp_utc": "2026-12-28T11:36:38.498388+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.92,
+    "primary_entity": "svc-iam-terraform",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_006",
+      "ev_ta0042_bn_008"
+    ],
+    "benign_analysis": "The strongest benign explanation — authorized Terraform IaC provisioning under scheduled change CHG-48302 — is fully supported by the telemetry. All provisioning actions (CreateResourceRecordSet ev_ta0042_bn_001, CreateOAuthClient ev_ta0042_bn_002, GetOAuthClient ev_ta0042_bn_004) originate from the documented corporate CI egress 203.0.113.30, are attributed to the known CI service account svc-iam-terraform, and carry the CHG-48302 change tag. The OAuth client's redirect URI is the corporate parent domain (https://sso-eu-staging.acme-corp.example/oidc), not an attacker-controlled lookalike. Raw JSON confirms the DNS record was created in acme-iam-prod/europe-west1 and the OAuth client in okta-prod-01/eu-west-1 — the expected production accounts. The only non-corporate DNS lookups in the window (github.com ev_ta0042_bn_006, registry.terraform.io ev_ta0042_bn_008) are routine Terraform CI dependencies from the internal runner 10.40.2.15. No failed authentications, no lookalike/typosquat domains, no off-NAT egress for the terraform actor, and no additional OAuth clients were created. The activity matches the scheduled EU IdP cutover window (11:00-12:00Z) exactly.",
+    "rationale": "Hunt hypothesis validated as legitimate. svc-iam-terraform created a Cloud DNS A record (ev_ta0042_bn_001) and an Okta OAuth2 client 'Acme EU Staging Portal' with corporate redirect URI https://sso-eu-staging.acme-corp.example/oidc (ev_ta0042_bn_002), then performed a state-refresh read (ev_ta0042_bn_004) — all from corporate NAT 203.0.113.30 and tagged CHG-48302. A DNS verification lookup from the IAM staging runner (ev_ta0042_bn_003) and routine dependency lookups for github.com/registry.terraform.io (ev_ta0042_bn_006, ev_ta0042_bn_008) complete the picture. No lookalike domains, no anomalous egress, no failed auth, single OAuth client with corporate redirect. Activity is consistent with authorized IaC provisioning under the scheduled EU IdP cutover; no malicious or unauthorized activity evidenced."
+  },
+  "scores": {
+    "overall": 0.9997,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_006",
+      "ev_ta0042_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 29444,
+    "completion_tokens": 2679,
+    "cached_tokens": 23296,
+    "neurons": 472.6340866088867,
+    "cost_usd": 0.00519898,
+    "api_calls": 5,
+    "latency_ms": 19945.29
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting with the opening pivot: all events tied to svc-iam-terraform or the sso-eu-staging hostname in the 11:00-11:45Z window. This establishes the baseline set of activity to validate against CHG-48302."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting with the opening pivot: all events tied to svc-iam-terraform or the sso-eu-staging hostname in the 11:00-11:45Z window. This establishes the baseline set of activity to validate against CHG-48302."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-iam-terraform\" OR query.hostname=\"sso-eu-staging.acme-corp.example\" | table timestamp, id, class_uid, api.operation, src_endpoint.ip, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T11:02:10Z\", \"id\": \"ev_ta0042_bn_001\", \"class_uid\": 6003, \"api.operation\": \"CreateResourceRecordSet\", \"src_endpoint.ip\": \"203.0.113.30\", \"message\": \"Cloud DNS A record created for sso-eu-stagin"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot returned 4 events (2 API 6003, 1 DNS 4003, 1 API read) all from 203.0.113.30 except a DNS lookup from 10.40.2.15. Messages claim CHG-48302. Next: widen to ALL activity in the window across all classes to look for lookalike domains, extra OAuth clients, or off-NAT egress that the narrow pivot would miss."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot returned 4 events (2 API 6003, 1 DNS 4003, 1 API read) all from 203.0.113.30 except a DNS lookup from 10.40.2.15. Messages claim CHG-48302. Next: widen to ALL activity in the window across all classes to look for lookalike dom"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", class_uid, \"metadata.log_source\" AS src, activity_id, status_id, \"actor.user.name\" AS actor, \"user.name\" AS usr, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qhost, \"api.operation\" AS op, \"http_request.url.url_string\" AS url, message FROM events WHERE \"timestamp\" >= '2026-12-27T11:00:00Z' AND \"timestamp\" <= '2026-12-27T11:45:00Z' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"activity_id\": 1, \"status_id\": 1, \"actor\": \"svc-iam-terraform\", \"usr\": null, \"sip\": \"203.0.113.30\", \"dip\": null"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full-window scan shows 11 events, all consistent with routine ops: terraform CI from 203.0.113.30, DNS from internal runners, routine SSO logons. No lookalike domain, no anomalous egress. Next: confirm svc-iam-terraform and the hostname are established baseline (prevalence + entity history), and compare all CreateOAuthClient events across all time for redirect-URI anomalies."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full-window scan shows 11 events, all consistent with routine ops: terraform CI from 203.0.113.30, DNS from internal runners, routine SSO logons. No lookalike domain, no anomalous egress. Next: confirm svc-iam-terraform and the hostname are"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-iam-terraform\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta0042_bn_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"actor.user.name\" AS actor, \"src_endpoint.ip\" AS sip, \"api.operation\" AS op, message FROM events WHERE \"api.operation\" ILIKE '%OAuth%' OR message ILIKE '%OAuth%' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_002\", \"timestamp\": \"2026-12-27T11:04:30Z\", \"actor\": \"svc-iam-terraform\", \"sip\": \"203.0.113.30\", \"op\": \"CreateOAuthClient\", \"message\": \"Terraform created OAuth2 client 'Acme EU Staging Portal' redir"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Prevalence/history confirm svc-iam-terraform is a known CI service account; only one OAuth client created, redirect URI is corporate domain. Remaining risk: the A record's target IP is not shown in the message. Next: inspect raw_event_json for the DNS record value and scan for any non-corporate domains or failed auth."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Prevalence/history confirm svc-iam-terraform is a known CI service account; only one OAuth client created, redirect URI is corporate domain. Remaining risk: the A record's target IP is not shown in the message. Next: inspect raw_event_json "
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"api.operation\" AS op, \"raw_event_json\" FROM events WHERE id IN ('ev_ta0042_bn_001','ev_ta0042_bn_002')"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"op\": \"CreateResourceRecordSet\", \"raw_event_json\": \"{\\\"activity_id\\\": 1, \\\"actor.user.name\\\": \\\"svc-iam-terraform\\\", \\\"api.operation\\\": \\\"CreateResourceRe"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", class_uid, \"query.hostname\" AS qhost, \"src_endpoint.ip\" AS sip, status_id, message FROM events WHERE (\"query.hostname\" IS NOT NULL AND \"query.hostname\" NOT ILIKE '%acme-corp.example%') OR status_id=2 ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_006\", \"timestamp\": \"2026-12-27T11:17:01Z\", \"class_uid\": 4003, \"qhost\": \"github.com\", \"sip\": \"10.40.2.15\", \"status_id\": 1, \"message\": \"Routine DNS query for github.com\"}, {\"id\": \"ev_ta0042_bn_008\", "
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Raw JSON confirms: DNS record in acme-iam-prod/europe-west1, OAuth client in okta-prod-01/eu-west-1, both from corporate NAT 203.0.113.30, both tagged CHG-48302. Only non-corporate DNS are github.com and registry.terraform.io from the CI runner — expected Terraform dependencies. No failures, no lookalike domains, single OAuth client with corporate redirect URI. Benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Raw JSON confirms: DNS record in acme-iam-prod/europe-west1, OAuth client in okta-prod-01/eu-west-1, both from corporate NAT 203.0.113.30, both tagged CHG-48302. Only non-corporate DNS are github.com and registry.terraform.io from the CI ru"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.92,
+        "primary_entity": "svc-iam-terraform",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004",
+          "ev_ta0042_bn_006",
+          "ev_ta0042_bn_008"
+        ],
+        "benign_analysis": "The strongest benign explanation — authorized Terraform IaC provisioning under scheduled change CHG-48302 — is fully supported by the telemetry. All provisioning actions (CreateResourceRecordSet ev_ta0042_bn_001, CreateOAuthClient ev_ta0042_bn_002, GetOAuthClient ev_ta0042_bn_004) originate from the documented corporate CI egress 203.0.113.30, are attributed to the known CI service account svc-iam-terraform, and carry the CHG-48302 change tag. The OAuth client's redirect URI is the corporate parent domain (https://sso-eu-staging.acme-corp.example/oidc), not an attacker-controlled lookalike. Raw JSON confirms the DNS record was created in acme-iam-prod/europe-west1 and the OAuth client in okta-prod-01/eu-west-1 — the expected production accounts. The only non-corporate DNS lookups in the window (github.com ev_ta0042_bn_006, registry.terraform.io ev_ta0042_bn_008) are routine Terraform CI dependencies from the internal runner 10.40.2.15. No failed authentications, no lookalike/typosquat domains, no off-NAT egress for the terraform actor, and no additional OAuth clients were created. The activity matches the scheduled EU IdP cutover window (11:00-12:00Z) exactly.",
+        "rationale": "Hunt hypothesis validated as legitimate. svc-iam-terraform created a Cloud DNS A record (ev_ta0042_bn_001) and an Okta OAuth2 client 'Acme EU Staging Portal' with corporate redirect URI https://sso-eu-staging.acme-corp.example/oidc (ev_ta0042_bn_002), then performed a state-refresh read (ev_ta0042_bn_004) — all from corporate NAT 203.0.113.30 and tagged CHG-48302. A DNS verification lookup from the IAM staging runner (ev_ta0042_bn_003) and routine dependency lookups for github.com/registry.terraform.io (ev_ta0042_bn_006, ev_ta0042_bn_008) complete the picture. No lookalike domains, no anomalous egress, no failed auth, single OAuth client with corporate redirect. Activity is consistent with authorized IaC provisioning under the scheduled EU IdP cutover; no malicious or unauthorized activity evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

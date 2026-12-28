@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "42ea1358fce8e803",
+  "timestamp_utc": "2026-12-28T11:36:34.518505+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.97,
+    "tactic_id": "TA0010",
+    "technique_ids": [
+      "T1567.002",
+      "T1036.005",
+      "T1071.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "benign_analysis": "Strongest benign hypothesis: e.wright is a data engineer performing a legitimate warehouse export/backup or a sanctioned cloud-storage sync of PII export files, and the 14.2 GB volume is simply a large but authorized data-engineering job. This is tested and rejected on multiple independent grounds. (1) Peer prevalence is 0.0% — no other data-engineering entity has ever contacted s3-drop-991.external-cloud.example or 198.51.100.233, so this is not a peer-group norm. (2) The destination is a novel, uncategorized external object-storage host, not the sanctioned Snowflake/GitHub infrastructure the peer group actually uses (ev_ta0010_tp_005, ev_ta0010_tp_009). (3) The transfer tool is a renamed rclone binary at /tmp/svcupd masquerading as a service-updater, launched from bash with `--no-check-certificate` and 16 parallel transfers (ev_ta0010_tp_002) — no legitimate backup tooling in this environment does that, and no suppression or documented maintenance window covers it. (4) The 7.5-sigma, 14.2 GB outbound burst on a mature 90-day baseline (mean 0.35 GB, stddev 1.82) is corroborated by the firewall byte counts (ev_ta0010_tp_004), not a thin-history phantom. (5) The surrounding routine activity (dbt test, pypi/github DNS, falcon-sensor heartbeat — ev_ta0010_tp_006/007/008/010/011) shows the host is otherwise normal, isolating the exfil as a deliberate, distinct action rather than part of a noisy legitimate job. No benign explanation survives.",
+    "rationale": "Mature 90-day baseline (mean 0.35 GB, σ=1.82) with a 7.5σ, 14.2 GB outbound spike to a novel, 0%-prevalence external host, executed by a renamed rclone binary. ev_ta0010_tp_001 shows bulk read of /mnt/warehouse/pii_exports/customers_2026.parquet by process 'svcupd'; ev_ta0010_tp_002 shows /tmp/svcupd (renamed rclone) syncing to drop_remote:exfil-991 with --no-check-certificate and 16 transfers; ev_ta0010_tp_003 resolves s3-drop-991.external-cloud.example to 198.51.100.233; ev_ta0010_tp_004 confirms 15.25 GB outbound TLS to that IP:443. Watchlist tags rclone-renamed-binary and pii-exfiltration align with observed TTPs; no suppressions and no prior alerts. This is active PII exfiltration to unsanctioned cloud storage requiring immediate case creation and containment of wkstn-data-009."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4098,
+    "completion_tokens": 1010,
+    "cached_tokens": 1536,
+    "neurons": 180.89236450195312,
+    "cost_usd": 0.00198982,
+    "api_calls": 1,
+    "latency_ms": 7061.96
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.97,
+        "tactic_id": "TA0010",
+        "technique_ids": [
+          "T1567.002",
+          "T1036.005",
+          "T1071.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "benign_analysis": "Strongest benign hypothesis: e.wright is a data engineer performing a legitimate warehouse export/backup or a sanctioned cloud-storage sync of PII export files, and the 14.2 GB volume is simply a large but authorized data-engineering job. This is tested and rejected on multiple independent grounds. (1) Peer prevalence is 0.0% — no other data-engineering entity has ever contacted s3-drop-991.external-cloud.example or 198.51.100.233, so this is not a peer-group norm. (2) The destination is a novel, uncategorized external object-storage host, not the sanctioned Snowflake/GitHub infrastructure the peer group actually uses (ev_ta0010_tp_005, ev_ta0010_tp_009). (3) The transfer tool is a renamed rclone binary at /tmp/svcupd masquerading as a service-updater, launched from bash with `--no-check-certificate` and 16 parallel transfers (ev_ta0010_tp_002) — no legitimate backup tooling in this environment does that, and no suppression or documented maintenance window covers it. (4) The 7.5-sigma, 14.2 GB outbound burst on a mature 90-day baseline (mean 0.35 GB, stddev 1.82) is corroborated by the firewall byte counts (ev_ta0010_tp_004), not a thin-history phantom. (5) The surrounding routine activity (dbt test, pypi/github DNS, falcon-sensor heartbeat — ev_ta0010_tp_006/007/008/010/011) shows the host is otherwise normal, isolating the exfil as a deliberate, distinct action rather than part of a noisy legitimate job. No benign explanation survives.",
+        "rationale": "Mature 90-day baseline (mean 0.35 GB, σ=1.82) with a 7.5σ, 14.2 GB outbound spike to a novel, 0%-prevalence external host, executed by a renamed rclone binary. ev_ta0010_tp_001 shows bulk read of /mnt/warehouse/pii_exports/customers_2026.parquet by process 'svcupd'; ev_ta0010_tp_002 shows /tmp/svcupd (renamed rclone) syncing to drop_remote:exfil-991 with --no-check-certificate and 16 transfers; ev_ta0010_tp_003 resolves s3-drop-991.external-cloud.example to 198.51.100.233; ev_ta0010_tp_004 confirms 15.25 GB outbound TLS to that IP:443. Watchlist tags rclone-renamed-binary and pii-exfiltration align with observed TTPs; no suppressions and no prior alerts. This is active PII exfiltration to unsanctioned cloud storage requiring immediate case creation and containment of wkstn-data-009."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fda316cfc99cff46",
+  "timestamp_utc": "2026-12-28T12:01:32.193002+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0010",
+    "technique_ids": [
+      "T1041"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "benign_analysis": "No plausible benign activity explains the 14.2 GB outbound transfer to an unsanctioned S3 host, the use of a renamed rclone binary, and the absence of any prior alerts or suppressions. The baseline statistics (z = 7.5, 90‑day history) confirm an extreme deviation from normal behavior.",
+    "rationale": "The user e.wright performed a bulk read of PII files (ev_ta0010_tp_001), launched a renamed rclone binary (ev_ta0010_tp_002) to sync to an unsanctioned S3 remote, and transferred 14.2 GB over TLS to 198.51.100.233 (ev_ta0010_tp_004). DNS lookup for the host is also captured (ev_ta0010_tp_003). These events, combined with the high z‑score and zero peer prevalence, warrant immediate escalation for investigation."
+  },
+  "scores": {
+    "overall": 0.9247,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1041'], expected ['T1567']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3601,
+    "completion_tokens": 741,
+    "cached_tokens": 0,
+    "neurons": 85.68173217773438,
+    "cost_usd": 0.0009425,
+    "api_calls": 1,
+    "latency_ms": 5633.71
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0010",
+        "technique_ids": [
+          "T1041"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "benign_analysis": "No plausible benign activity explains the 14.2 GB outbound transfer to an unsanctioned S3 host, the use of a renamed rclone binary, and the absence of any prior alerts or suppressions. The baseline statistics (z = 7.5, 90‑day history) confirm an extreme deviation from normal behavior.",
+        "rationale": "The user e.wright performed a bulk read of PII files (ev_ta0010_tp_001), launched a renamed rclone binary (ev_ta0010_tp_002) to sync to an unsanctioned S3 remote, and transferred 14.2 GB over TLS to 198.51.100.233 (ev_ta0010_tp_004). DNS lookup for the host is also captured (ev_ta0010_tp_003). These events, combined with the high z‑score and zero peer prevalence, warrant immediate escalation for investigation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3c544a62197dfdc5",
+  "timestamp_utc": "2026-12-28T12:02:19.727979+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "benign_analysis": "The observed geo-velocity jump and MFA retries are the direct result of a documented corporate SASE PoP failover event (INC-9104). The telemetry shows the user's Zscaler client automatically failing over to the EU-West gateway (203.0.113.80), which prompted re-authentication. The initial MFA timeout was followed by a successful hardware FIDO2 login. Furthermore, multiple peers in the same group simultaneously authenticated from this exact IP, corroborating the 24.5% peer prevalence and the active suppression rule for INC-9104.",
+    "decision": "suppress",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "rationale": "The anomaly is fully explained by a known SASE failover incident (INC-9104). EDR telemetry confirms the Zscaler client failover (ev_ta0001_bn_006), and Okta logs show successful subsequent FIDO2 authentication (ev_ta0001_bn_003) alongside simultaneous peer authentications from the same failover IP (ev_ta0001_bn_004, ev_ta0001_bn_005). This matches the active suppression criteria."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4269,
+    "completion_tokens": 383,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.00916625,
+    "api_calls": 1,
+    "latency_ms": 13046.7
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006"
+        ],
+        "benign_analysis": "The observed geo-velocity jump and MFA retries are the direct result of a documented corporate SASE PoP failover event (INC-9104). The telemetry shows the user's Zscaler client automatically failing over to the EU-West gateway (203.0.113.80), which prompted re-authentication. The initial MFA timeout was followed by a successful hardware FIDO2 login. Furthermore, multiple peers in the same group simultaneously authenticated from this exact IP, corroborating the 24.5% peer prevalence and the active suppression rule for INC-9104.",
+        "decision": "suppress",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "rationale": "The anomaly is fully explained by a known SASE failover incident (INC-9104). EDR telemetry confirms the Zscaler client failover (ev_ta0001_bn_006), and Okta logs show successful subsequent FIDO2 authentication (ev_ta0001_bn_003) alongside simultaneous peer authentications from the same failover IP (ev_ta0001_bn_004, ev_ta0001_bn_005). This matches the active suppression criteria."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

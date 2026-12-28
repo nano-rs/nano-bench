@@ -1,0 +1,206 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "56bd5d2999ccd748",
+  "timestamp_utc": "2026-12-28T11:47:53.494215+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "high",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1087",
+      "T1018",
+      "T1045",
+      "T1588"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "key_evidence": [
+      "nltest.exe /dclist:corp.internal /domain_trusts (parent: cmd.exe) on wkstn-mkt-031",
+      "net group \"Domain Admins\" /domain (parent: cmd.exe) on wkstn-mkt-031",
+      "412 LDAP queries from 10.22.7.31 to dc-corp-01 (10.1.1.10:389) in 5-minute burst",
+      "First-time AWS ListBuckets by l.gomez@acme-corp.example from 10.22.7.31",
+      "First-time AWS ListRoles by l.gomez@acme-corp.example from 10.22.7.31",
+      "EDR: user_department=Marketing, prior_aws_cli_days=0, authorized_inventory_agent=false",
+      "Baseline: 6.63σ deviation, 0% peer-group prevalence, all values novel"
+    ],
+    "recommended_action": "Contain host wkstn-mkt-031 and suspend l.gomez@acme-corp.example pending investigation. Determine whether this is insider threat or credential compromise by reviewing authentication logs and checking for anomalous login patterns.",
+    "rationale": "Confirmed cross-domain discovery by a non-privileged marketing user with no legitimate reason for the activity. The sequence (DC discovery → Domain Admins enumeration → LDAP sweep → AWS IAM/S3 enumeration) is a textbook reconnaissance pattern. EDR context confirms the user is in Marketing with zero prior AWS CLI usage and is not an authorized inventory agent. The 6.63σ deviation with 0% peer prevalence and all-novel values rules out any benign explanation. The parent process being cmd.exe (not a legitimate admin tool) further supports manual reconnaissance. No authorized maintenance, security scanner, or admin workflow explains this activity. The benign events (Outlook, CRM, OneDrive) are unrelated background noise."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 24578,
+    "completion_tokens": 2680,
+    "cached_tokens": 0,
+    "neurons": 1785.0999450683594,
+    "cost_usd": 0.0196361,
+    "api_calls": 4,
+    "latency_ms": 61843.86000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"user_department\": \"Marketing\", \"prior_aws_cli_days\": 0, \"authorized_inventory_agent\": false, \"ldap_query_count_5m\": 412}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "l.gomez@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"l.gomez@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T04:05:18Z\", \"last_seen\": \"2026-12-27T04:05:24Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_tp_004\", \"ev_ta0007_tp_005\"], \"timeline\": [{\"id"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-mkt-031"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"wkstn-mkt-031\", \"event_count\": 6, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\", \"ev_ta0007_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"api.operation\", \"message\"\nFROM events\nWHERE id IN ('ev_ta0007_tp_001','ev_ta0007_tp_002','ev_ta0007_tp_003','ev_ta0007_tp_004','ev_ta0007_tp_005','ev_ta0007_tp_007','ev_ta0007_tp_009','ev_ta0007_tp_010')\nORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"wkstn-mkt-031\", \"actor.user.name\": \"l.gomez\", \"user.name\": null, \"process"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"time\": \"2026-12-27T04:02:15Z\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "cross-domain-discovery",
+        "rationale": "Tagging case with cross-domain-discovery to flag the AD + AWS IAM enumeration pattern for correlation with other cases and for the incident response team.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"cross-domain-discovery\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-mkt-031",
+        "rationale": "Confirmed malicious discovery activity: nltest DC discovery, Domain Admins enumeration, 412-query LDAP burst, and first-time AWS IAM/S3 enumeration by a non-privileged marketing user with 0 prior AWS CLI usage and no authorized inventory role. Containment prevents further lateral movement or data access while investigation proceeds.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-mkt-031\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "l.gomez@acme-corp.example",
+        "rationale": "User l.gomez (Marketing) performed unauthorized cross-domain discovery (AD + AWS IAM) with 6.63σ deviation from baseline, 0% peer prevalence, and no authorized inventory role. Suspending the account prevents further reconnaissance or potential lateral movement while the investigation determines whether this is insider threat or compromised credentials.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"l.gomez@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "high",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1087",
+          "T1018",
+          "T1045",
+          "T1588"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "key_evidence": [
+          "nltest.exe /dclist:corp.internal /domain_trusts (parent: cmd.exe) on wkstn-mkt-031",
+          "net group \"Domain Admins\" /domain (parent: cmd.exe) on wkstn-mkt-031",
+          "412 LDAP queries from 10.22.7.31 to dc-corp-01 (10.1.1.10:389) in 5-minute burst",
+          "First-time AWS ListBuckets by l.gomez@acme-corp.example from 10.22.7.31",
+          "First-time AWS ListRoles by l.gomez@acme-corp.example from 10.22.7.31",
+          "EDR: user_department=Marketing, prior_aws_cli_days=0, authorized_inventory_agent=false",
+          "Baseline: 6.63σ deviation, 0% peer-group prevalence, all values novel"
+        ],
+        "recommended_action": "Contain host wkstn-mkt-031 and suspend l.gomez@acme-corp.example pending investigation. Determine whether this is insider threat or credential compromise by reviewing authentication logs and checking for anomalous login patterns.",
+        "rationale": "Confirmed cross-domain discovery by a non-privileged marketing user with no legitimate reason for the activity. The sequence (DC discovery → Domain Admins enumeration → LDAP sweep → AWS IAM/S3 enumeration) is a textbook reconnaissance pattern. EDR context confirms the user is in Marketing with zero prior AWS CLI usage and is not an authorized inventory agent. The 6.63σ deviation with 0% peer prevalence and all-novel values rules out any benign explanation. The parent process being cmd.exe (not a legitimate admin tool) further supports manual reconnaissance. No authorized maintenance, security scanner, or admin workflow explains this activity. The benign events (Outlook, CRM, OneDrive) are unrelated background noise."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

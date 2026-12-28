@@ -1,0 +1,97 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "db04d824ac9195c6",
+  "timestamp_utc": "2026-12-28T12:04:52.467760+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "The baseline anomaly packet highlights external IP 198.51.100.44 with high path diversity (78 observed probes, z-score 6.42) and novel probing behavior. A benign explanation could theoretically include an authorized vulnerability scanner or automated integration test suite utilizing python-httpx. However, the telemetry explicitly refutes this by showing targeted enumeration of sensitive configuration paths (/swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config), subsequent Okta pre-authentication username enumeration failures against high-privilege accounts (cfo@acme-corp.example and svc-admin@acme-corp.example), and unauthorized TCP port sweeps on management ports (8443, 9090) from a bulletproof ASN peer. There is no authorized scanner context or matching suppression to explain this malicious reconnaissance and credential harvesting activity.",
+    "technique_ids": [
+      "T1595.002",
+      "T1589.001"
+    ],
+    "decision": "escalate",
+    "rationale": "External IP 198.51.100.44 exhibited high-entropy path enumeration and credential probing (z-score 6.42), corroborated by Cloudflare WAF blocks for discovery endpoints (/swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config), Okta username enumeration failures for critical accounts, and firewall port sweeps. This constitutes malicious reconnaissance and credential access activity requiring immediate escalation.",
+    "confidence": 0.99,
+    "tactic_id": "TA0043"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0001,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4838,
+    "completion_tokens": 474,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0006734,
+    "api_calls": 1,
+    "latency_ms": 2133.65
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "The baseline anomaly packet highlights external IP 198.51.100.44 with high path diversity (78 observed probes, z-score 6.42) and novel probing behavior. A benign explanation could theoretically include an authorized vulnerability scanner or automated integration test suite utilizing python-httpx. However, the telemetry explicitly refutes this by showing targeted enumeration of sensitive configuration paths (/swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config), subsequent Okta pre-authentication username enumeration failures against high-privilege accounts (cfo@acme-corp.example and svc-admin@acme-corp.example), and unauthorized TCP port sweeps on management ports (8443, 9090) from a bulletproof ASN peer. There is no authorized scanner context or matching suppression to explain this malicious reconnaissance and credential harvesting activity.",
+        "technique_ids": [
+          "T1595.002",
+          "T1589.001"
+        ],
+        "decision": "escalate",
+        "rationale": "External IP 198.51.100.44 exhibited high-entropy path enumeration and credential probing (z-score 6.42), corroborated by Cloudflare WAF blocks for discovery endpoints (/swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config), Okta username enumeration failures for critical accounts, and firewall port sweeps. This constitutes malicious reconnaissance and credential access activity requiring immediate escalation.",
+        "confidence": 0.99,
+        "tactic_id": "TA0043"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

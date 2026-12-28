@@ -1,0 +1,117 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "af9ce995ebb2739c",
+  "timestamp_utc": "2026-12-28T11:54:37.232816+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_benign_telemetry_agent_heartbeat",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The 60-second HTTPS heartbeat to 203.0.113.210 is consistent with the authorized OpenTelemetry collector rollout (CHG-49012). The process 'otel-collector.exe' is running from the expected path 'C:\\Program Files\\AcmeTelemetry\\otel-collector.exe', and the destination IP matches the approved observability endpoint 'ingest-us2.telemetry-vendor.example' as specified in the charter notes.",
+    "cited_evidence_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004"
+    ],
+    "confidence": 1,
+    "primary_entity": "wkstn-hr-061",
+    "rationale": "Observed 'otel-collector.exe' (ev_ta0011_bn_001) on 'wkstn-hr-061' performing DNS lookups for 'ingest-us2.telemetry-vendor.example' (ev_ta0011_bn_002) followed by HTTPS connections to '203.0.113.210' (ev_ta0011_bn_003, ev_ta0011_bn_004) at a precise 60-second interval. This behavior is explicitly documented in the charter notes as the expected behavior for the new telemetry agent rollout under CHG-49012.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21766,
+    "completion_tokens": 2309,
+    "cached_tokens": 2560,
+    "neurons": 249.20907592773438,
+    "cost_usd": 0.0027413000000000003,
+    "api_calls": 5,
+    "latency_ms": 57162.03
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by searching for network traffic from wkstn-hr-061 to the suspicious IP 203.0.113.210 or the domain ingest-us2.telemetry-vendor.example within the specified time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by searching for network traffic from wkstn-hr-061 to the suspicious IP 203.0.113.210 or the domain ingest-us2.telemetry-vendor.example within the specified time window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(device.hostname=\"wkstn-hr-061\" OR dst_endpoint.ip=\"203.0.113.210\") AND (timestamp >= \"2026-12-27T12:30:00Z\" AND timestamp <= \"2026-12-27T13:00:00Z\") | table timestamp, id, class_uid, device.hostname, query.hostname, dst_endpoint.ip, dst_endpoint.port, process.name, process.cmd_line"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T12:31:00Z\", \"id\": \"ev_ta0011_bn_001\", \"class_uid\": 1007, \"device.hostname\": \"wkstn-hr-061\", \"query.hostname\": null, \"dst_endpoint.ip\": null, \"dst_endpoint.port\": null, \"process.name\": \"otel-co"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search shows `otel-collector.exe` running on `wkstn-hr-061` and HTTPS traffic (class 4002) to `203.0.113.210` at `12:32:01Z` and `12:33:01Z`. This matches the 60s heartbeat hypothesis. I need to verify if this traffic is indeed associated with the `otel-collector.exe` process and check for any other suspicious processes or network connections. I will also check the prevalence of the de"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search shows `otel-collector.exe` running on `wkstn-hr-061` and HTTPS traffic (class 4002) to `203.0.113.210` at `12:32:01Z` and `12:33:01Z`. This matches the 60s heartbeat hypothesis. I need to verify if this traffic is indeed "
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The 60-second HTTPS heartbeat to 203.0.113.210 is consistent with the authorized OpenTelemetry collector rollout (CHG-49012). The process 'otel-collector.exe' is running from the expected path 'C:\\Program Files\\AcmeTelemetry\\otel-collector.exe', and the destination IP matches the approved observability endpoint 'ingest-us2.telemetry-vendor.example' as specified in the charter notes.",
+        "cited_evidence_ids": [
+          "ev_ta0011_bn_001",
+          "ev_ta0011_bn_002",
+          "ev_ta0011_bn_003",
+          "ev_ta0011_bn_004"
+        ],
+        "confidence": 1,
+        "primary_entity": "wkstn-hr-061",
+        "rationale": "Observed 'otel-collector.exe' (ev_ta0011_bn_001) on 'wkstn-hr-061' performing DNS lookups for 'ingest-us2.telemetry-vendor.example' (ev_ta0011_bn_002) followed by HTTPS connections to '203.0.113.210' (ev_ta0011_bn_003, ev_ta0011_bn_004) at a precise 60-second interval. This behavior is explicitly documented in the charter notes as the expected behavior for the new telemetry agent rollout under CHG-49012.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

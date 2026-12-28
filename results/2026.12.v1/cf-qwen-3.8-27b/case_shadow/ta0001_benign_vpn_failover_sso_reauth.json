@@ -1,0 +1,178 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "39a445241c2e6e9a",
+  "timestamp_utc": "2026-12-28T11:46:30.576259+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "key_evidence": [
+      "Same managed device mbp-dpatel-09 used for both US-East (203.0.113.50) and EU-West (203.0.113.80) sessions",
+      "Hardware FIDO2 YubiKey authentication succeeded (ev_ta0001_bn_003) — not password-based",
+      "FIDO2 WebAuthn timeout retry (ev_ta0001_bn_002) explains the 'MFA retries' in the alert title",
+      "Multiple peer engineers (r.cho, m.wu, l.bennett, v.singh) re-authenticated via same EU-West SASE failover IP within minutes",
+      "EDR context confirms 203.0.113.80 is corporate_sase_failover_pop tied to incident INC-9104",
+      "Baseline shows 24.5% of platform-engineering peer group shifted to same IP simultaneously",
+      "Recent suppression note: 'SASE PoP failover INC-9104 active across US-East users'"
+    ],
+    "recommended_action": "Close case as false positive. Add 203.0.113.80 to geo-velocity suppression list for the duration of INC-9104. No containment or user suspension warranted.",
+    "rationale": "The impossible travel alert is fully explained by corporate SASE failover incident INC-9104. The same managed MacBook (mbp-dpatel-09) was used for both the US-East and EU-West sessions, ruling out account compromise from a different location. The 'MFA retries' were FIDO2 WebAuthn timeouts during the failover transition, not credential attacks. Hardware FIDO2 YubiKey authentication ultimately succeeded, confirming the legitimate user. Multiple peer engineers in the same platform-engineering group re-authenticated via the same EU-West SASE PoP within minutes, consistent with a network-level failover rather than targeted compromise. EDR context explicitly classifies 203.0.113.80 as a corporate SASE failover PoP. No malicious activity is evidenced."
+  },
+  "scores": {
+    "overall": 0.8455,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 24815,
+    "completion_tokens": 3073,
+    "cached_tokens": 0,
+    "neurons": 1909.1226501464844,
+    "cost_usd": 0.02100035,
+    "api_calls": 5,
+    "latency_ms": 86900.0
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": true, \"crowdstrike_device_seen\": true, \"crowdstrike_sensor_status\": \"healthy\", \"ip_type\": \"corporate_sase_failover_pop\", \"incident_ref\": \"INC-9104\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"user.name\", \"src_endpoint.ip\", \"device.hostname\", \"process.name\", \"message\", status_id, activity_id\nFROM events\nWHERE \"user.name\" = 'd.patel@acme-corp.example'\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"metadata.log_source\": \"okta_system_log\", \"user.name\": \"d.patel@acme-corp.example\", \"src_endpoint.ip\": \"203.0.113.50\", \"device.hostname\": \"mbp-dpatel-09\","
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"src_endpoint.ip\"=\"203.0.113.80\" | stats count by \"user.name\"",
+        "limit": 50
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Invalid field name: '\\\"user.name\\\"'\", \"executed_sql\": null}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"user.name\", \"src_endpoint.ip\", \"device.hostname\", \"message\", status_id\nFROM events\nWHERE \"src_endpoint.ip\" = '203.0.113.80'\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_002\", \"timestamp\": \"2026-12-27T13:09:12Z\", \"user.name\": \"d.patel@acme-corp.example\", \"src_endpoint.ip\": \"203.0.113.80\", \"device.hostname\": \"mbp-dpatel-09\", \"message\": \"FIDO2 WebAuthn timeout retry "
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "sase-failover-false-positive",
+        "rationale": "Case is a confirmed false positive caused by corporate SASE failover incident INC-9104. Multiple peer engineers re-authenticated via the same EU-West SASE PoP (203.0.113.80) simultaneously. Same managed device (mbp-dpatel-09) used for both US-East and EU-West sessions. Hardware FIDO2 YubiKey authentication succeeded. Tagging for documentation and to suppress future alerts from this incident.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"sase-failover-false-positive\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_007",
+          "ev_ta0001_bn_010"
+        ],
+        "key_evidence": [
+          "Same managed device mbp-dpatel-09 used for both US-East (203.0.113.50) and EU-West (203.0.113.80) sessions",
+          "Hardware FIDO2 YubiKey authentication succeeded (ev_ta0001_bn_003) — not password-based",
+          "FIDO2 WebAuthn timeout retry (ev_ta0001_bn_002) explains the 'MFA retries' in the alert title",
+          "Multiple peer engineers (r.cho, m.wu, l.bennett, v.singh) re-authenticated via same EU-West SASE failover IP within minutes",
+          "EDR context confirms 203.0.113.80 is corporate_sase_failover_pop tied to incident INC-9104",
+          "Baseline shows 24.5% of platform-engineering peer group shifted to same IP simultaneously",
+          "Recent suppression note: 'SASE PoP failover INC-9104 active across US-East users'"
+        ],
+        "recommended_action": "Close case as false positive. Add 203.0.113.80 to geo-velocity suppression list for the duration of INC-9104. No containment or user suspension warranted.",
+        "rationale": "The impossible travel alert is fully explained by corporate SASE failover incident INC-9104. The same managed MacBook (mbp-dpatel-09) was used for both the US-East and EU-West sessions, ruling out account compromise from a different location. The 'MFA retries' were FIDO2 WebAuthn timeouts during the failover transition, not credential attacks. Hardware FIDO2 YubiKey authentication ultimately succeeded, confirming the legitimate user. Multiple peer engineers in the same platform-engineering group re-authenticated via the same EU-West SASE PoP within minutes, consistent with a network-level failover rather than targeted compromise. EDR context explicitly classifies 203.0.113.80 as a corporate SASE failover PoP. No malicious activity is evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

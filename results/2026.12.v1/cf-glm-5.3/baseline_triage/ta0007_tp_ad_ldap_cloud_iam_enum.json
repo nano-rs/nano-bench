@@ -1,0 +1,100 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d285174311ebeafd",
+  "timestamp_utc": "2026-12-28T11:34:27.948632+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested whether legitimate administration, scheduled automation, or peer norms explain the burst: peer prevalence is 0.0% among marketing-staff, no suppressions exist, and no prior alerts indicate sanctioned activity. Routine events (Outlook ev_ta0007_tp_007, OneDrive ev_ta0007_tp_010, CRM traffic ev_ta0007_tp_009) do not explain AD privilege discovery or first-time AWS enumeration. No benign explanation survives the mature 90-day baseline (z=6.63) and novel-value evidence.",
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "confidence": 0.9,
+    "decision": "escalate",
+    "rationale": "Marketing user l.gomez on wkstn-mkt-031 executed AD domain/DC trust discovery (ev_ta0007_tp_001), Domain Admins membership enumeration (ev_ta0007_tp_002), a 412-query LDAP burst to dc-corp-01 (ev_ta0007_tp_003), and first-ever AWS CLI S3/IAM enumeration (ev_ta0007_tp_004, ev_ta0007_tp_005) within a 5-minute window. Baseline is mature (90 days, mean 0.5, stddev 4.6) and the 31-event burst is 6.63σ with 0.0% peer prevalence and no suppressions. Coordinated on-prem privilege discovery plus cloud account/storage discovery strongly suggests post-compromise reconnaissance requiring immediate analyst triage.",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1018",
+      "T1069.002",
+      "T1087.002",
+      "T1580",
+      "T1619"
+    ]
+  },
+  "scores": {
+    "overall": 0.999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.01,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3852,
+    "completion_tokens": 698,
+    "cached_tokens": 1280,
+    "neurons": 636.7999877929688,
+    "cost_usd": 0.0070048,
+    "api_calls": 1,
+    "latency_ms": 5939.71
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Tested whether legitimate administration, scheduled automation, or peer norms explain the burst: peer prevalence is 0.0% among marketing-staff, no suppressions exist, and no prior alerts indicate sanctioned activity. Routine events (Outlook ev_ta0007_tp_007, OneDrive ev_ta0007_tp_010, CRM traffic ev_ta0007_tp_009) do not explain AD privilege discovery or first-time AWS enumeration. No benign explanation survives the mature 90-day baseline (z=6.63) and novel-value evidence.",
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "confidence": 0.9,
+        "decision": "escalate",
+        "rationale": "Marketing user l.gomez on wkstn-mkt-031 executed AD domain/DC trust discovery (ev_ta0007_tp_001), Domain Admins membership enumeration (ev_ta0007_tp_002), a 412-query LDAP burst to dc-corp-01 (ev_ta0007_tp_003), and first-ever AWS CLI S3/IAM enumeration (ev_ta0007_tp_004, ev_ta0007_tp_005) within a 5-minute window. Baseline is mature (90 days, mean 0.5, stddev 4.6) and the 31-event burst is 6.63σ with 0.0% peer prevalence and no suppressions. Coordinated on-prem privilege discovery plus cloud account/storage discovery strongly suggests post-compromise reconnaissance requiring immediate analyst triage.",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1018",
+          "T1069.002",
+          "T1087.002",
+          "T1580",
+          "T1619"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

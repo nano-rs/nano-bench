@@ -1,0 +1,166 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "de758a8861765db2",
+  "timestamp_utc": "2026-12-28T11:57:44.210510+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006"
+    ],
+    "confidence": 1,
+    "disposition": "benign",
+    "key_evidence": [
+      "svc-patch-mgmt performing WinRM/SMB connections from mgmt-sccm-01 (10.5.0.20) to multiple hosts (app-win-01, app-win-02, app-win-03)",
+      "wusa.exe executing KB5049120 installation: C:\\Windows\\System32\\wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart",
+      "Activity correlates with active maintenance window and change ticket CHG-48900",
+      "EDR confirms kb_signature_valid: true and maintenance_window_active: true"
+    ],
+    "rationale": "The alert for 'High Distinct-Host WinRM & SMB Lateral Spread' by 'svc-patch-mgmt' is a false positive caused by legitimate, scheduled SCCM patching activity. Telemetry confirms the service account was connecting to multiple hosts to deploy Microsoft-signed KB5049120 via wusa.exe. This activity is explicitly tied to an active maintenance window and change ticket (CHG-48900), as corroborated by EDR context and baseline history. The 'fan-out' behavior is the expected operational pattern for this service account during monthly patch windows.",
+    "recommended_action": "Close case as benign; no further action required.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 30221,
+    "completion_tokens": 2776,
+    "cached_tokens": 14400,
+    "neurons": 284.9908447265625,
+    "cost_usd": 0.0031349000000000004,
+    "api_calls": 7,
+    "latency_ms": 62926.95
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": true, \"maintenance_window_active\": true, \"kb_signature_valid\": true, \"change_ticket\": \"CHG-48900\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 \"process.cmd_line\"=*wusa*"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_jso"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"actor.user.name\"=\"svc-patch-mgmt\" OR \"user.name\"=\"svc-patch-mgmt\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_json ILIKE ? ESCAPE '\\\\') AND (COALESCE(message, '') ILIK"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"actor.user.name\", \"user.name\", \"device.hostname\", \"src_endpoint.ip\", \"process.name\", \"process.cmd_line\", \"message\" FROM events WHERE \"src_endpoint.ip\" = '10.5.0.20' OR \"device.hostname\" = 'mgmt-sccm-01' LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"actor.user.name\": \"svc-patch-mgmt\", \"user.name\": null, \"device.hostname\": \"fw-internal-01\", \"src_endpoint.ip\": \"10.5.0.20\", \"process.n"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized-patching-window",
+        "rationale": "The activity is verified as legitimate SCCM patching under change ticket CHG-48900 during an active maintenance window.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized-patching-window\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"actor.user.name\", \"user.name\", \"device.hostname\", \"src_endpoint.ip\", \"process.name\", \"process.cmd_line\", \"message\" FROM events WHERE \"message\" ILIKE '%KB5049120%' OR \"process.cmd_line\" ILIKE '%KB5049120%' LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_003\", \"timestamp\": \"2026-12-27T07:01:22Z\", \"class_uid\": 1007, \"actor.user.name\": \"svc-patch-mgmt\", \"user.name\": null, \"device.hostname\": \"app-win-01\", \"src_endpoint.ip\": null, \"process.name\": \"wusa"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006"
+        ],
+        "confidence": 1,
+        "disposition": "benign",
+        "key_evidence": [
+          "svc-patch-mgmt performing WinRM/SMB connections from mgmt-sccm-01 (10.5.0.20) to multiple hosts (app-win-01, app-win-02, app-win-03)",
+          "wusa.exe executing KB5049120 installation: C:\\Windows\\System32\\wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart",
+          "Activity correlates with active maintenance window and change ticket CHG-48900",
+          "EDR confirms kb_signature_valid: true and maintenance_window_active: true"
+        ],
+        "rationale": "The alert for 'High Distinct-Host WinRM & SMB Lateral Spread' by 'svc-patch-mgmt' is a false positive caused by legitimate, scheduled SCCM patching activity. Telemetry confirms the service account was connecting to multiple hosts to deploy Microsoft-signed KB5049120 via wusa.exe. This activity is explicitly tied to an active maintenance window and change ticket (CHG-48900), as corroborated by EDR context and baseline history. The 'fan-out' behavior is the expected operational pattern for this service account during monthly patch windows.",
+        "recommended_action": "Close case as benign; no further action required.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

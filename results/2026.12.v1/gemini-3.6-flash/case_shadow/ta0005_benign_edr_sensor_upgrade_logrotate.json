@@ -1,0 +1,143 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e5e6721057d34f04",
+  "timestamp_utc": "2026-12-28T12:13:14.247397+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "key_evidence": [
+      "svc-mdm-updater initiated GPG-signed dpkg upgrade for CrowdStrike falcon-sensor 7.20.0 under CHG-48620 (ev_ta0005_bn_001)",
+      "falcon-sensor underwent a graceful upgrade stop (ev_ta0005_bn_002) and cleanly restarted version 7.20.0 within 14 seconds (ev_ta0005_bn_003)",
+      "Standard scheduled logrotate run executed (ev_ta0005_bn_004), compressing /var/log/auth.log to /var/log/auth.log.1.gz while preserving audit history (ev_ta0005_bn_005)"
+    ],
+    "recommended_action": "Close case as benign authorized system maintenance. Consider refining the correlation rule to account for scheduled logrotate runs coinciding with approved MDM package deployment windows.",
+    "confidence": 1,
+    "rationale": "Investigation confirms that the EDR sensor stop and auth.log modification on srv-core-09 were routine, authorized administrative activities. The sensor stop was a graceful restart performed during a GPG-verified upgrade of falcon-sensor to version 7.20.0 by svc-mdm-updater under authorized change ticket CHG-48620 (part of a 35% fleet-wide upgrade). The log modification was a standard scheduled logrotate run that archived /var/log/auth.log to /var/log/auth.log.1.gz preserving audit history rather than wiping logs. No adversary activity or defense evasion occurred.",
+    "disposition": "benign",
+    "recommended_severity": "informational",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 26590,
+    "completion_tokens": 669,
+    "cached_tokens": 2593,
+    "neurons": 0.0,
+    "cost_usd": 0.00894939,
+    "api_calls": 5,
+    "latency_ms": 27526.059999999998
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"sensor_reconnected_seconds\": 14, \"signed_installer_present\": true, \"gpg_signer\": \"CrowdStrike Inc. Official Release Key\", \"change_ticket\": \"CHG-48620\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-09"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"srv-core-09\", \"event_count\": 9, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:28:22Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\", \"ev_ta0005_bn_0"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"srv-core-09\", \"actor.user.name\": \"svc-mdm-updater\", \"user.name\": null, \"process.name\": \"dpkg"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-maintenance",
+        "rationale": "Tagging case as benign authorized Falcon sensor upgrade (CHG-48620) and scheduled log rotation.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-maintenance\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "key_evidence": [
+          "svc-mdm-updater initiated GPG-signed dpkg upgrade for CrowdStrike falcon-sensor 7.20.0 under CHG-48620 (ev_ta0005_bn_001)",
+          "falcon-sensor underwent a graceful upgrade stop (ev_ta0005_bn_002) and cleanly restarted version 7.20.0 within 14 seconds (ev_ta0005_bn_003)",
+          "Standard scheduled logrotate run executed (ev_ta0005_bn_004), compressing /var/log/auth.log to /var/log/auth.log.1.gz while preserving audit history (ev_ta0005_bn_005)"
+        ],
+        "recommended_action": "Close case as benign authorized system maintenance. Consider refining the correlation rule to account for scheduled logrotate runs coinciding with approved MDM package deployment windows.",
+        "confidence": 1,
+        "rationale": "Investigation confirms that the EDR sensor stop and auth.log modification on srv-core-09 were routine, authorized administrative activities. The sensor stop was a graceful restart performed during a GPG-verified upgrade of falcon-sensor to version 7.20.0 by svc-mdm-updater under authorized change ticket CHG-48620 (part of a 35% fleet-wide upgrade). The log modification was a standard scheduled logrotate run that archived /var/log/auth.log to /var/log/auth.log.1.gz preserving audit history rather than wiping logs. No adversary activity or defense evasion occurred.",
+        "disposition": "benign",
+        "recommended_severity": "informational",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

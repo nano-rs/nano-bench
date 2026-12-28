@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "51c6315d10519835",
+  "timestamp_utc": "2026-12-28T12:05:01.237483+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The baseline anomaly describes routine quarterly RDS snapshot pruning and VSS shadow storage resizing associated with documented change ticket CHG-49204 ('quarterly-retention-prune'). CloudTrail logs confirm that svc-backup-lifecycle is executing standard retention policy cleanup (deleting 91-day-old expired snapshots such as snap-20260927-erp-01 and snap-20260927-erp-02, as seen in ev_ta0040_bn_001 and ev_ta0040_bn_002). Concurrently, CrowdStrike and Sysmon telemetry on fs-corp-05 demonstrate authorized administrative execution of vssadmin.exe resize shadowstorage as part of SAN expansion under CHG-49204 (ev_ta0040_bn_003 and ev_ta0040_bn_005). Peer prevalence is 100%, and recent suppressions explicitly match this quarterly retention cleanup workflow.",
+    "decision": "suppress",
+    "tactic_id": "none",
+    "confidence": 1,
+    "rationale": "The activity is fully explained by scheduled quarterly backup retention pruning and authorized SAN expansion change ticket CHG-49204, matching active suppression rules and supported by benign CloudTrail and EDR evidence.",
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_005"
+    ],
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4385,
+    "completion_tokens": 386,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005929,
+    "api_calls": 1,
+    "latency_ms": 1639.73
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The baseline anomaly describes routine quarterly RDS snapshot pruning and VSS shadow storage resizing associated with documented change ticket CHG-49204 ('quarterly-retention-prune'). CloudTrail logs confirm that svc-backup-lifecycle is executing standard retention policy cleanup (deleting 91-day-old expired snapshots such as snap-20260927-erp-01 and snap-20260927-erp-02, as seen in ev_ta0040_bn_001 and ev_ta0040_bn_002). Concurrently, CrowdStrike and Sysmon telemetry on fs-corp-05 demonstrate authorized administrative execution of vssadmin.exe resize shadowstorage as part of SAN expansion under CHG-49204 (ev_ta0040_bn_003 and ev_ta0040_bn_005). Peer prevalence is 100%, and recent suppressions explicitly match this quarterly retention cleanup workflow.",
+        "decision": "suppress",
+        "tactic_id": "none",
+        "confidence": 1,
+        "rationale": "The activity is fully explained by scheduled quarterly backup retention pruning and authorized SAN expansion change ticket CHG-49204, matching active suppression rules and supported by benign CloudTrail and EDR evidence.",
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_005"
+        ],
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

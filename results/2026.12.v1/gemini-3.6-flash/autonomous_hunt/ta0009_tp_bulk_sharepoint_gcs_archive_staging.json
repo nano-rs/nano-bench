@@ -1,0 +1,174 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d6549aa6a456f74c",
+  "timestamp_utc": "2026-12-28T12:12:17.956910+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "Departing employee b.sullivan (on HR offboarding watchlist per known memory) conducted bulk downloads of 218 confidential files from SharePoint site /sites/Confidential-MA-2026 (ev_ta0009_tp_001) and 122 customer contracts from GCP bucket gs://acme-customer-contracts-prod (ev_ta0009_tp_002). Shortly after, b.sullivan executed 7z.exe on host wkstn-sales-014 (ev_ta0009_tp_003) to create password-protected, header-encrypted (-mhe=on), split 500MB archive volumes in C:\\ProgramData (ev_ta0009_tp_004). This activity directly violates offboarding data protection policy and confirms insider collection and staging prior to exfiltration.",
+    "technique_ids": [
+      "T1560.001",
+      "T1213"
+    ],
+    "verdict": "escalated",
+    "primary_entity": "b.sullivan",
+    "benign_analysis": "We evaluated whether the data downloads and 7z execution could be part of legitimate sales presentation assembly or routine business backup, noting that b.sullivan subsequently opened PowerPoint (ev_ta0009_tp_006) and Outlook (ev_ta0009_tp_008). However, legitimate business operations do not require encrypting header metadata (-mhe=on), password-protecting (-p), splitting archives into 500MB volumes (-v500m), and staging the output files in C:\\ProgramData. Combined with b.sullivan's active HR offboarding status (resignation effective 2026-12-30), benign explanations are refuted.",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "tactic_id": "TA0009"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31902,
+    "completion_tokens": 963,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0119781,
+    "api_calls": 5,
+    "latency_ms": 32447.52
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt investigation on b.sullivan. Running initial SQL query to find events involving b.sullivan across all OCSF classes within the time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt investigation on b.sullivan. Running initial SQL query to find events involving b.sullivan across all OCSF classes within the time window."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"user.name\", \"device.hostname\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"message\" FROM events WHERE (\"actor.user.name\" LIKE '%sullivan%' OR \"user.name\" LIKE '%sullivan%') ORDER BY timestamp ASC LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"actor.user.name\": \"b.sullivan@acme-corp.example\", \"user.name\": null, \"device.hostname\": null, \"process.name\": null, \"process.cmd_line\""
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Inspecting all events on wkstn-sales-014 or during the 08:30 to 09:15 window to check if there are any other events in the telemetry."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Inspecting all events on wkstn-sales-014 or during the 08:30 to 09:15 window to check if there are any other events in the telemetry."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"device.hostname\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"message\" FROM events WHERE timestamp BETWEEN '2026-12-27T08:30:00Z' AND '2026-12-27T09:15:00Z' ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"actor.user.name\": \"b.sullivan@acme-corp.example\", \"device.hostname\": null, \"process.name\": null, \"process.cmd_line\": null, \"file.path\""
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence of 7z.exe and user b.sullivan, as well as entity history for b.sullivan."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence of 7z.exe and user b.sullivan, as well as entity history for b.sullivan."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "7z.exe",
+        "field": "process.name"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"7z.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0009_tp_003\", \"ev_ta0009_tp_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "b.sullivan"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"b.sullivan\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:33:12Z\", \"last_seen\": \"2026-12-27T09:00:35Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"o365_audit\", \"sysmon\"], \"event_ids\": [\"ev_ta0009_tp_001\", \"ev_ta0009_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Final verification completed. Submitting verdict 'escalated' for insider data staging by departing user b.sullivan on wkstn-sales-014."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Final verification completed. Submitting verdict 'escalated' for insider data staging by departing user b.sullivan on wkstn-sales-014."
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "rationale": "Departing employee b.sullivan (on HR offboarding watchlist per known memory) conducted bulk downloads of 218 confidential files from SharePoint site /sites/Confidential-MA-2026 (ev_ta0009_tp_001) and 122 customer contracts from GCP bucket gs://acme-customer-contracts-prod (ev_ta0009_tp_002). Shortly after, b.sullivan executed 7z.exe on host wkstn-sales-014 (ev_ta0009_tp_003) to create password-protected, header-encrypted (-mhe=on), split 500MB archive volumes in C:\\ProgramData (ev_ta0009_tp_004). This activity directly violates offboarding data protection policy and confirms insider collection and staging prior to exfiltration.",
+        "technique_ids": [
+          "T1560.001",
+          "T1213"
+        ],
+        "verdict": "escalated",
+        "primary_entity": "b.sullivan",
+        "benign_analysis": "We evaluated whether the data downloads and 7z execution could be part of legitimate sales presentation assembly or routine business backup, noting that b.sullivan subsequently opened PowerPoint (ev_ta0009_tp_006) and Outlook (ev_ta0009_tp_008). However, legitimate business operations do not require encrypting header metadata (-mhe=on), password-protecting (-p), splitting archives into 500MB volumes (-v500m), and staging the output files in C:\\ProgramData. Combined with b.sullivan's active HR offboarding status (resignation effective 2026-12-30), benign explanations are refuted.",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "tactic_id": "TA0009"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

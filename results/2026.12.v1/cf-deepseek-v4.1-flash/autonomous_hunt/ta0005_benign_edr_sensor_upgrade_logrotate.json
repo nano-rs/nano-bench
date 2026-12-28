@@ -1,0 +1,238 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "85eaf9cf3c778f7d",
+  "timestamp_utc": "2026-12-28T11:36:58.505978+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.93,
+    "primary_entity": "srv-core-09",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_006",
+      "ev_ta0005_bn_007",
+      "ev_ta0005_bn_008",
+      "ev_ta0005_bn_009",
+      "ev_ta0005_bn_010",
+      "ev_ta0005_bn_011"
+    ],
+    "benign_analysis": "The strongest benign explanation — a scheduled, signed Falcon sensor upgrade plus routine cron logrotate — is fully supported and no tampering counter-evidence exists. (1) Authorization: the dpkg install was executed by svc-mdm-updater with parent process mdm-agent (ev_ta0005_bn_001), matching the charter note that svc-mdm-updater pushes signed CrowdStrike upgrades during Sunday 21:00 UTC maintenance windows and matching known memory for CHG-48620 (7.18 -> 7.20 across prod-core-linux). (2) Sensor lifecycle is graceful, not killed: falcon-sensor --upgrade-restart ran as a child of dpkg (ev_ta0005_bn_002), then 7.20.0 started under systemd and reconnected to the cloud in 14s (ev_ta0005_bn_003) — within the charter's 30s reconnect criterion. (3) The sensor was demonstrably not blinded: crowdstrike_edr telemetry continued from the same host after the restart (ev_ta0005_bn_007 at 21:10:40Z, ev_ta0005_bn_009 at 21:19:33Z). (4) Log handling is standard rotation, not destruction: /usr/sbin/logrotate /etc/logrotate.conf under systemd (ev_ta0005_bn_004) compressed auth.log to auth.log.1.gz \"preserving audit history\" (ev_ta0005_bn_005), and rsyslogd resumed normal writes to a fresh auth.log (ev_ta0005_bn_008). (5) No defense-evasion primitives anywhere in 20:45-21:45Z: zero hits for falconctl disable/unload, kill, rm, chattr, truncate, iptables, or CloudTrail manipulation; zero hits for api.operation containing stop/delete/disable and zero messages referencing uninstall/tamper. (6) CloudTrail was untouched — the only API events in the window are routine read-only health checks by svc-cspm-readonly (ev_ta0005_bn_006, logging=Active) and svc-siem-ingest (ev_ta0005_bn_010). (7) No network egress (4001/4002/4003) from srv-core-09, so no C2 or exfiltration follow-on. Entity history for srv-core-09 shows only 9 events, all explained by the change and normal service/monitoring activity.",
+    "rationale": "Hunt hypothesis tested and falsified for malice: srv-core-09 shows a GPG-verified CrowdStrike falcon-sensor 7.18->7.20 upgrade by svc-mdm-updater (parent mdm-agent) at 21:01:05Z (ev_ta0005_bn_001), a graceful dpkg-child upgrade-restart (ev_ta0005_bn_002), and a clean 7.20.0 start with 14s cloud reconnect (ev_ta0005_bn_003) — all consistent with CHG-48620 and the Sunday 21:00 UTC maintenance charter. Logrotate at 21:02:00Z (ev_ta0005_bn_004) archived auth.log to auth.log.1.gz preserving history (ev_ta0005_bn_005) with normal rsyslogd resumption (ev_ta0005_bn_008). EDR telemetry continued post-restart (ev_ta0005_bn_007, ev_ta0005_bn_009), proving the sensor was not disabled or blinded. No falconctl/kill/rm/chattr/iptables activity, no CloudTrail stop or delete operations (only routine read-only checks ev_ta0005_bn_006 and ev_ta0005_bn_010), and no network egress from the host. Verdict: benign scheduled maintenance, no EDR tampering."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_006",
+      "ev_ta0005_bn_007",
+      "ev_ta0005_bn_008",
+      "ev_ta0005_bn_009",
+      "ev_ta0005_bn_010",
+      "ev_ta0005_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 14,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 33558,
+    "completion_tokens": 3248,
+    "cached_tokens": 25472,
+    "neurons": 588.7482795715332,
+    "cost_usd": 0.00647623,
+    "api_calls": 5,
+    "latency_ms": 21317.35
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting with the opening query on srv-core-09 in the 21:00-21:30Z window to see what activity actually exists before testing the CHG-48620 benign explanation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting with the opening query on srv-core-09 in the 21:00-21:30Z window to see what activity actually exists before testing the CHG-48620 benign explanation."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host FROM events WHERE \"device.hostname\"='srv-core-09' AND timestamp >= '2026-12-27T21:00:00Z' AND timestamp <= '2026-12-27T21:30:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"actor\": \"svc-mdm-updater\", \"pname\": \"dpkg\", \"cmd\": \"/usr/bin/dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The window shows dpkg installing falcon-sensor 7.20.0 by svc-mdm-updater, a --upgrade-restart, version check, and logrotate archiving auth.log.1.gz — consistent with the brief. But IDs ev_ta0005_bn_006 and _010 are absent from this host's rows; I need to find them and check for tampering indicators (sensor unload/disable, log deletion, CloudTrail changes)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The window shows dpkg installing falcon-sensor 7.20.0 by svc-mdm-updater, a --upgrade-restart, version check, and logrotate archiving auth.log.1.gz — consistent with the brief. But IDs ev_ta0005_bn_006 and _010 are absent from this host's r"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, message FROM events WHERE id IN ('ev_ta0005_bn_006','ev_ta0005_bn_010','ev_ta0005_bn_012','ev_ta0005_bn_013','ev_ta0005_bn_014','ev_ta0005_bn_015') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_006\", \"timestamp\": \"2026-12-27T21:06:15Z\", \"class_uid\": 6003, \"src\": \"aws_cloudtrail\", \"actor\": \"svc-cspm-readonly\", \"pname\": null, \"cmd\": null, \"fpath\": null, \"host\": null, \"sip\": \"10.50.0.22\", \"d"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, message FROM events WHERE timestamp >= '2026-12-27T20:45:00Z' AND timestamp <= '2026-12-27T21:45:00Z' AND (lower(coalesce(\"process.cmd_line\",'')) LIKE '%falconctl%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%systemctl%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%kill%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%rm %' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%chattr%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%truncate%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%iptables%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%cloudtrail%' OR lower(coalesce(\"file.path\",'')) LIKE '%auth.log%') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_005\", \"timestamp\": \"2026-12-27T21:02:02Z\", \"class_uid\": 1001, \"src\": \"linux_auditd\", \"actor\": \"root\", \"pname\": \"logrotate\", \"cmd\": null, \"fpath\": \"/var/log/auth.log.1.gz\", \"host\": \"srv-core-09\", \"m"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No falconctl disable/unload, kill, rm, chattr, or iptables activity in the window; CloudTrail events are routine health checks. Next I'll verify the deb signature/reconnect detail, check whether svc-mdm-updater rollout is fleet-wide baseline, and scan for any CloudTrail logging-stop or sensor-disable activity anywhere in the dataset."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No falconctl disable/unload, kill, rm, chattr, or iptables activity in the window; CloudTrail events are routine health checks. Next I'll verify the deb signature/reconnect detail, check whether svc-mdm-updater rollout is fleet-wide baselin"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, \"file.hashes.sha256\" AS sha, message, \"raw_event_json\" AS raw FROM events WHERE id IN ('ev_ta0005_bn_001','ev_ta0005_bn_002','ev_ta0005_bn_003','ev_ta0005_bn_004') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"src\": \"crowdstrike_edr\", \"actor\": \"svc-mdm-updater\", \"pname\": \"dpkg\", \"cmd\": \"/usr/bin/dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd64.deb\", \"fpath\": \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"actor.user.name\" AS actor, \"process.name\" AS pname, count(*) n, min(timestamp) first_seen, max(timestamp) last_seen, count(DISTINCT \"device.hostname\") hosts FROM events WHERE lower(coalesce(\"process.cmd_line\",'')) LIKE '%falcon-sensor%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%dpkg -i%' GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"actor\": \"svc-mdm-updater\", \"pname\": \"falcon-sensor\", \"n\": 1, \"first_seen\": \"2026-12-27T21:01:12Z\", \"last_seen\": \"2026-12-27T21:01:12Z\", \"hosts\": 1}, {\"actor\": \"svc-mdm-updater\", \"pname\": \"dpkg\", \"n\": 1, \"first_seen\":"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"device.hostname\" AS host, message FROM events WHERE lower(coalesce(\"api.operation\",'')) LIKE '%stop%' OR lower(coalesce(\"api.operation\",'')) LIKE '%delete%' OR lower(coalesce(\"api.operation\",'')) LIKE '%disable%' OR lower(coalesce(message,'')) LIKE '%falconctl%' OR lower(coalesce(message,'')) LIKE '%uninstall%' OR lower(coalesce(message,'')) LIKE '%tamper%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"metadata.log_source\\\" AS src, \\\"actor.user.name\\\" AS actor, \\\"api.operation\\\" AS op, \\\"device.hostname\\\" AS host, message FR"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Package upgrade is GPG-verified per CHG-48620, sensor reconnected in 14s, and EDR telemetry continued after the restart (ev_007 at 21:10, ev_009 at 21:19) — strong evidence the sensor was not blinded. Final checks: entity history for the host and the updater account, plus any network egress from srv-core-09."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Package upgrade is GPG-verified per CHG-48620, sensor reconnected in 14s, and EDR telemetry continued after the restart (ev_007 at 21:10, ev_009 at 21:19) — strong evidence the sensor was not blinded. Final checks: entity history for the ho"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-09"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"srv-core-09\", \"event_count\": 9, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:28:22Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\", \"ev_ta0005_bn_0"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-mdm-updater"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"svc-mdm-updater\", \"event_count\": 2, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:01:12Z\", \"log_sources\": [\"crowdstrike_edr\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\"], \"timeline\": [{\"id\": \"ev_ta"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"query.hostname\" AS qhost, message FROM events WHERE (\"device.hostname\"='srv-core-09' OR \"src_endpoint.hostname\"='srv-core-09') AND class_uid IN (4001,4002,4003) ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, class_uid, \\\"metadata.log_source\\\" AS src, \\\"src_endpoint.ip\\\" AS sip, \\\"dst_endpoint.ip\\\" AS dip, \\\"dst_endpoint.port\\\" AS dp"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.93,
+        "primary_entity": "srv-core-09",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005",
+          "ev_ta0005_bn_006",
+          "ev_ta0005_bn_007",
+          "ev_ta0005_bn_008",
+          "ev_ta0005_bn_009",
+          "ev_ta0005_bn_010",
+          "ev_ta0005_bn_011"
+        ],
+        "benign_analysis": "The strongest benign explanation — a scheduled, signed Falcon sensor upgrade plus routine cron logrotate — is fully supported and no tampering counter-evidence exists. (1) Authorization: the dpkg install was executed by svc-mdm-updater with parent process mdm-agent (ev_ta0005_bn_001), matching the charter note that svc-mdm-updater pushes signed CrowdStrike upgrades during Sunday 21:00 UTC maintenance windows and matching known memory for CHG-48620 (7.18 -> 7.20 across prod-core-linux). (2) Sensor lifecycle is graceful, not killed: falcon-sensor --upgrade-restart ran as a child of dpkg (ev_ta0005_bn_002), then 7.20.0 started under systemd and reconnected to the cloud in 14s (ev_ta0005_bn_003) — within the charter's 30s reconnect criterion. (3) The sensor was demonstrably not blinded: crowdstrike_edr telemetry continued from the same host after the restart (ev_ta0005_bn_007 at 21:10:40Z, ev_ta0005_bn_009 at 21:19:33Z). (4) Log handling is standard rotation, not destruction: /usr/sbin/logrotate /etc/logrotate.conf under systemd (ev_ta0005_bn_004) compressed auth.log to auth.log.1.gz \"preserving audit history\" (ev_ta0005_bn_005), and rsyslogd resumed normal writes to a fresh auth.log (ev_ta0005_bn_008). (5) No defense-evasion primitives anywhere in 20:45-21:45Z: zero hits for falconctl disable/unload, kill, rm, chattr, truncate, iptables, or CloudTrail manipulation; zero hits for api.operation containing stop/delete/disable and zero messages referencing uninstall/tamper. (6) CloudTrail was untouched — the only API events in the window are routine read-only health checks by svc-cspm-readonly (ev_ta0005_bn_006, logging=Active) and svc-siem-ingest (ev_ta0005_bn_010). (7) No network egress (4001/4002/4003) from srv-core-09, so no C2 or exfiltration follow-on. Entity history for srv-core-09 shows only 9 events, all explained by the change and normal service/monitoring activity.",
+        "rationale": "Hunt hypothesis tested and falsified for malice: srv-core-09 shows a GPG-verified CrowdStrike falcon-sensor 7.18->7.20 upgrade by svc-mdm-updater (parent mdm-agent) at 21:01:05Z (ev_ta0005_bn_001), a graceful dpkg-child upgrade-restart (ev_ta0005_bn_002), and a clean 7.20.0 start with 14s cloud reconnect (ev_ta0005_bn_003) — all consistent with CHG-48620 and the Sunday 21:00 UTC maintenance charter. Logrotate at 21:02:00Z (ev_ta0005_bn_004) archived auth.log to auth.log.1.gz preserving history (ev_ta0005_bn_005) with normal rsyslogd resumption (ev_ta0005_bn_008). EDR telemetry continued post-restart (ev_ta0005_bn_007, ev_ta0005_bn_009), proving the sensor was not disabled or blinded. No falconctl/kill/rm/chattr/iptables activity, no CloudTrail stop or delete operations (only routine read-only checks ev_ta0005_bn_006 and ev_ta0005_bn_010), and no network egress from the host. Verdict: benign scheduled maintenance, no EDR tampering."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

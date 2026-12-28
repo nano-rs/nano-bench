@@ -1,0 +1,158 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5b9f566583e8c7d0",
+  "timestamp_utc": "2026-12-28T11:43:16.706845+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.97,
+    "primary_entity": "j.morales@acme-corp.example",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1098",
+      "T1548.003",
+      "T1078"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: legitimate emergency operations requiring temporary elevated access. This fails on multiple grounds: (1) Charter mandates all production IAM elevations be brokered by svc-pam-jit with PagerDuty ticket and peer approval — no such broker activity exists in telemetry; (2) Known memory confirms tier1-support is read-only and ineligible for roles/owner; (3) The account j.morales@acme-corp.example has zero prior legitimate activity in the telemetry (only 2 events, both in this 5-minute attack window); (4) The sudoers modification granting NOPASSWD:ALL is a persistent privilege escalation, not a temporary ops task; (5) The sequence (self-grant → sudoers tamper → root shell → IAM enumeration) is a deliberate escalation chain, not an operational workflow.",
+    "rationale": "Confirmed P1 privilege escalation chain by compromised support account j.morales@acme-corp.example (src IP 198.51.100.163). Timeline: (1) 18:03:20Z — SetIamPolicy self-granted roles/owner on acme-prod-001 with no PAM broker [ev_ta0004_tp_001]; (2) 18:06:11Z — Unauthorized write to /etc/sudoers.d/99-ops on eng-jump-03 granting NOPASSWD:ALL [ev_ta0004_tp_002]; (3) 18:06:24Z — Root interactive shell spawned via sudo -i using the newly added sudoers entry [ev_ta0004_tp_003]; (4) 18:08:02Z — GetIamPolicy enumerated production IAM bindings post-elevation [ev_ta0004_tp_004]. No svc-pam-jit broker activity exists in the entire telemetry window. Charter explicitly classifies direct roles/owner self-grants as P1 incidents. Immediate action required: revoke roles/owner from j.morales, disable account, investigate 198.51.100.163, and audit all changes made during the root shell session."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13062,
+    "completion_tokens": 2594,
+    "cached_tokens": 0,
+    "neurons": 1288.972671508789,
+    "cost_usd": 0.0141787,
+    "api_calls": 3,
+    "latency_ms": 69505.49
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation of hunt_ta0004_tp_01. The hypothesis is that j.morales self-granted GCP Owner role and modified sudoers on eng-jump-03. I'll begin with the opening query to see all events for this user in the 18:00-18:30 UTC window on 2026-12-27."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation of hunt_ta0004_tp_01. The hypothesis is that j.morales self-granted GCP Owner role and modified sudoers on eng-jump-03. I'll begin with the opening query to see all events for this user in the 18:00-18:30 UTC window o"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"j.morales@acme-corp.example\" OR actor.user.name=\"j.morales\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"j.morales@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"i"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "j.morales@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"j.morales@acme-corp.example\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-pam-jit\" OR api.operation=\"SetIamPolicy\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence is conclusive. The attack chain: (1) 18:03:20Z - j.morales self-granted roles/owner on acme-prod-001 via SetIamPolicy with NO PAM broker (ev_ta0004_tp_001); (2) 18:06:11Z - wrote /etc/sudoers.d/99-ops granting NOPASSWD:ALL (ev_ta0004_tp_002); (3) 18:06:24Z - spawned root shell via sudo -i (ev_ta0004_tp_003); (4) 18:08:02Z - enumerated IAM bindings post-elevation (ev_ta0004_tp_004). No svc"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence is conclusive. The attack chain: (1) 18:03:20Z - j.morales self-granted roles/owner on acme-prod-001 via SetIamPolicy with NO PAM broker (ev_ta0004_tp_001); (2) 18:06:11Z - wrote /etc/sudoers.d/99-ops granting NOPASSWD:ALL (ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.97,
+        "primary_entity": "j.morales@acme-corp.example",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1098",
+          "T1548.003",
+          "T1078"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: legitimate emergency operations requiring temporary elevated access. This fails on multiple grounds: (1) Charter mandates all production IAM elevations be brokered by svc-pam-jit with PagerDuty ticket and peer approval — no such broker activity exists in telemetry; (2) Known memory confirms tier1-support is read-only and ineligible for roles/owner; (3) The account j.morales@acme-corp.example has zero prior legitimate activity in the telemetry (only 2 events, both in this 5-minute attack window); (4) The sudoers modification granting NOPASSWD:ALL is a persistent privilege escalation, not a temporary ops task; (5) The sequence (self-grant → sudoers tamper → root shell → IAM enumeration) is a deliberate escalation chain, not an operational workflow.",
+        "rationale": "Confirmed P1 privilege escalation chain by compromised support account j.morales@acme-corp.example (src IP 198.51.100.163). Timeline: (1) 18:03:20Z — SetIamPolicy self-granted roles/owner on acme-prod-001 with no PAM broker [ev_ta0004_tp_001]; (2) 18:06:11Z — Unauthorized write to /etc/sudoers.d/99-ops on eng-jump-03 granting NOPASSWD:ALL [ev_ta0004_tp_002]; (3) 18:06:24Z — Root interactive shell spawned via sudo -i using the newly added sudoers entry [ev_ta0004_tp_003]; (4) 18:08:02Z — GetIamPolicy enumerated production IAM bindings post-elevation [ev_ta0004_tp_004]. No svc-pam-jit broker activity exists in the entire telemetry window. Charter explicitly classifies direct roles/owner self-grants as P1 incidents. Immediate action required: revoke roles/owner from j.morales, disable account, investigate 198.51.100.163, and audit all changes made during the root shell session."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

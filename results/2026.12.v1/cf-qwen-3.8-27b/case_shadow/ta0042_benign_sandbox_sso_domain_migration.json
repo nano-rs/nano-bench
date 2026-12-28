@@ -1,0 +1,143 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6dd97a6785f63223",
+  "timestamp_utc": "2026-12-28T11:46:24.878142+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004"
+    ],
+    "key_evidence": [
+      "All 3 events reference change ticket CHG-48302 (ticketed infrastructure change)",
+      "Domain sso-eu-staging.acme-corp.example is a verified internal corporate zone (registrar: Acme Corp IT)",
+      "GitHub OIDC verified — service account authenticated via standard CI/CD pipeline",
+      "Workflow pattern is classic Terraform apply: DNS record (11:02) → OAuth client creation (11:04) → state refresh read (11:09)",
+      "Source IP 203.0.113.30 consistent across all events (CI runner)",
+      "Actor svc-iam-terraform is a known IAM infrastructure automation account in peer group iam-infra-automation",
+      "Baseline shows prior similar suppression for 'Quarterly IdP terraform apply CHG-47110'"
+    ],
+    "recommended_action": "Close case as false positive. Consider adding a suppression rule for svc-iam-terraform OAuth client creation events tied to active change tickets to reduce alert noise for this expected automation pattern.",
+    "rationale": "The alert triggered on novelty (first-seen subdomain + new OAuth client operation, z=4.91), but all evidence points to a legitimate, ticketed Terraform CI/CD workflow. The domain is a verified internal corporate zone, the service account is a known automation identity with GitHub OIDC authentication, all events are tied to change ticket CHG-48302, and the event sequence (DNS → OAuth → state refresh) is the exact pattern expected from a Terraform apply. No indicators of compromise, credential theft, or unauthorized access were found. The prior suppression for a similar quarterly IdP terraform apply (CHG-47110) further confirms this is an expected operational pattern."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 13727,
+    "completion_tokens": 2706,
+    "cached_tokens": 0,
+    "neurons": 1348.7590637207031,
+    "cost_usd": 0.01483635,
+    "api_calls": 3,
+    "latency_ms": 70384.20999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 1, \"registrar_org\": \"Acme Corp IT (Verified Internal Zone)\", \"corporate_domain_match\": true, \"change_ticket\": \"CHG-48302\", \"github_oidc_verified\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"svc-iam-terraform\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"metadata.log_source\", \"actor.user.name\", \"api.operation\", \"src_endpoint.ip\", \"message\"\nFROM events\nWHERE \"actor.user.name\" = 'svc-iam-terraform'\nORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"svc-iam-terraform\", \"api.operation\": \"CreateResourceRecordSet\", \"src_endpoint.ip\": \"203.0.113."
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_004"
+        ],
+        "key_evidence": [
+          "All 3 events reference change ticket CHG-48302 (ticketed infrastructure change)",
+          "Domain sso-eu-staging.acme-corp.example is a verified internal corporate zone (registrar: Acme Corp IT)",
+          "GitHub OIDC verified — service account authenticated via standard CI/CD pipeline",
+          "Workflow pattern is classic Terraform apply: DNS record (11:02) → OAuth client creation (11:04) → state refresh read (11:09)",
+          "Source IP 203.0.113.30 consistent across all events (CI runner)",
+          "Actor svc-iam-terraform is a known IAM infrastructure automation account in peer group iam-infra-automation",
+          "Baseline shows prior similar suppression for 'Quarterly IdP terraform apply CHG-47110'"
+        ],
+        "recommended_action": "Close case as false positive. Consider adding a suppression rule for svc-iam-terraform OAuth client creation events tied to active change tickets to reduce alert noise for this expected automation pattern.",
+        "rationale": "The alert triggered on novelty (first-seen subdomain + new OAuth client operation, z=4.91), but all evidence points to a legitimate, ticketed Terraform CI/CD workflow. The domain is a verified internal corporate zone, the service account is a known automation identity with GitHub OIDC authentication, all events are tied to change ticket CHG-48302, and the event sequence (DNS → OAuth → state refresh) is the exact pattern expected from a Terraform apply. No indicators of compromise, credential theft, or unauthorized access were found. The prior suppression for a similar quarterly IdP terraform apply (CHG-47110) further confirms this is an expected operational pattern."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

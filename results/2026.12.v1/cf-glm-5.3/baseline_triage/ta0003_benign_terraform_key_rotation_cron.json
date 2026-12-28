@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f754f3933de02b3d",
+  "timestamp_utc": "2026-12-28T11:34:22.412582+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Documented quarterly Vault SA key rotation: purpose-built secrets-automation SA svc-vault-rotator performed a create-then-delete key rotation pair on svc-log-shipper from the known internal Vault broker 10.5.0.50, both events referencing change ticket CHG-48505. The 4.57 sigma deviation is an artifact of a low-volume baseline (mean 0.08/day) for a rare 90-day cycle; the active suppression 'Quarterly Vault SA key rotation Q3 2026 suppressed' and watchlist tag 'quarterly-key-rotation' directly match. The novel value /etc/cron.d/certbot-renew is explained by a signed dpkg security upgrade of certbot on bastion-prod-01, unrelated to the IAM activity.",
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "confidence": 0.95,
+    "decision": "suppress",
+    "rationale": "Key create (ev_ta0003_bn_001) and delete (ev_ta0003_bn_002) on svc-log-shipper by svc-vault-rotator from internal Vault broker 10.5.0.50, both tagged CHG-48505, match the active quarterly-key-rotation suppression and watchlist tag. The 4.57 z-score reflects a rare 90-day cycle against a 0.08/day baseline mean, not compromise. Novel cron file value is benign signed certbot package maintenance (ev_ta0003_bn_003, ev_ta0003_bn_004). No malicious indicators in the window.",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3760,
+    "completion_tokens": 683,
+    "cached_tokens": 0,
+    "neurons": 751.7454833984375,
+    "cost_usd": 0.0082692,
+    "api_calls": 1,
+    "latency_ms": 5343.61
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Documented quarterly Vault SA key rotation: purpose-built secrets-automation SA svc-vault-rotator performed a create-then-delete key rotation pair on svc-log-shipper from the known internal Vault broker 10.5.0.50, both events referencing change ticket CHG-48505. The 4.57 sigma deviation is an artifact of a low-volume baseline (mean 0.08/day) for a rare 90-day cycle; the active suppression 'Quarterly Vault SA key rotation Q3 2026 suppressed' and watchlist tag 'quarterly-key-rotation' directly match. The novel value /etc/cron.d/certbot-renew is explained by a signed dpkg security upgrade of certbot on bastion-prod-01, unrelated to the IAM activity.",
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ],
+        "confidence": 0.95,
+        "decision": "suppress",
+        "rationale": "Key create (ev_ta0003_bn_001) and delete (ev_ta0003_bn_002) on svc-log-shipper by svc-vault-rotator from internal Vault broker 10.5.0.50, both tagged CHG-48505, match the active quarterly-key-rotation suppression and watchlist tag. The 4.57 z-score reflects a rare 90-day cycle against a 0.08/day baseline mean, not compromise. Novel cron file value is benign signed certbot package maintenance (ev_ta0003_bn_003, ev_ta0003_bn_004). No malicious indicators in the window.",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

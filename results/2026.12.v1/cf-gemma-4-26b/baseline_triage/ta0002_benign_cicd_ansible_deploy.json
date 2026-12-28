@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "55cce968c2a33cdb",
+  "timestamp_utc": "2026-12-28T11:50:18.439597+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The observed anomaly is a result of a scheduled, bi-weekly Ansible deployment window. The 'novel' process chain (sshd -> python3 -> sh) is the standard execution pattern for Ansible modules. Telemetry confirms the activity is tied to a specific change ticket (CHG-48411) and uses an authorized service account (svc-deploy) to fetch signed artifacts from an internal repository (artifacts.corp.internal). The high peer prevalence (42%) indicates this is a fleet-wide deployment rather than an isolated incident, and the activity matches an existing suppression for the Ansible release window.",
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_005"
+    ],
+    "confidence": 1,
+    "decision": "suppress",
+    "rationale": "The high z-score (5.44) is explained by the periodic nature of the Ansible deployment. Evidence shows authorized SSH access (ev_ta0002_bn_001), execution of a deployment script with a valid change ticket (ev_ta0002_bn_002), and internal artifact retrieval (ev_ta0002_bn_003). High peer prevalence and an active suppression for the deployment window further confirm this is legitimate administrative activity.",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4224,
+    "completion_tokens": 1755,
+    "cached_tokens": 0,
+    "neurons": 86.26363372802734,
+    "cost_usd": 0.0009489,
+    "api_calls": 1,
+    "latency_ms": 42521.04
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The observed anomaly is a result of a scheduled, bi-weekly Ansible deployment window. The 'novel' process chain (sshd -> python3 -> sh) is the standard execution pattern for Ansible modules. Telemetry confirms the activity is tied to a specific change ticket (CHG-48411) and uses an authorized service account (svc-deploy) to fetch signed artifacts from an internal repository (artifacts.corp.internal). The high peer prevalence (42%) indicates this is a fleet-wide deployment rather than an isolated incident, and the activity matches an existing suppression for the Ansible release window.",
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_005"
+        ],
+        "confidence": 1,
+        "decision": "suppress",
+        "rationale": "The high z-score (5.44) is explained by the periodic nature of the Ansible deployment. Evidence shows authorized SSH access (ev_ta0002_bn_001), execution of a deployment script with a valid change ticket (ev_ta0002_bn_002), and internal artifact retrieval (ev_ta0002_bn_003). High peer prevalence and an active suppression for the deployment window further confirm this is legitimate administrative activity.",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

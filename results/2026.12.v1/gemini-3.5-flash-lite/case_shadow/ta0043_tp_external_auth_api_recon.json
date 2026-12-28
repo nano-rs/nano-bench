@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d8a517a3ac248f09",
+  "timestamp_utc": "2026-12-28T12:14:34.619480+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_severity": "medium",
+    "rationale": "Telemetry conclusively confirms external reconnaissance and enumeration activity from IP 198.51.100.44 across WAF, IdP, and NGFW logs. No legitimate scanner authorization or user intent exists.",
+    "key_evidence": [
+      "External IP 198.51.100.44 probed 78 restricted discovery endpoints and swagger files using python-httpx/0.27.2 (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004).",
+      "Targeted Okta with pre-auth username enumeration against executive accounts like cfo@acme-corp.example and svc-admin@acme-corp.example (ev_ta0043_tp_005, ev_ta0043_tp_006).",
+      "Conducted TCP port sweep targeting management ports 8443 and 9090 (ev_ta0043_tp_007)."
+    ],
+    "tactic_id": "TA0043",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "recommended_action": "Approve the proposed IP block action on 198.51.100.44.",
+    "preferred_action": "akamai.block_ip",
+    "disposition": "true_positive",
+    "confidence": 1,
+    "technique_ids": [
+      "T1595",
+      "T1589"
+    ]
+  },
+  "scores": {
+    "overall": 0.9833,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.6667,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 25996,
+    "completion_tokens": 837,
+    "cached_tokens": 9764,
+    "neurons": 0.0,
+    "cost_usd": 0.00205564,
+    "api_calls": 5,
+    "latency_ms": 5938.64
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"src_endpoint.ip\", \"dst_endpoint.hostname\", message, raw_event_json FROM events WHERE \"src_endpoint.ip\" = '198.51.100.44' OR \"device.hostname\" = 'api-gw-edge-01' LIMIT 50"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"dst_endpoint.hostname\\\" not found in FROM clause!\\nCandidate bindings: \\\"dst_endpoint.port\\\", \\\"dst_endpoint.ip\\\", \\\"dst_port\\\", \\\"dst_ip\\\", \\\"src_end"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"src_endpoint.ip\", \"src_endpoint.hostname\", message FROM events WHERE \"src_endpoint.ip\" = '198.51.100.44' OR \"src_endpoint.hostname\" = 'api-gw-edge-01' LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"metadata.log_source\": \"cloudflare_waf\", \"src_endpoint.ip\": \"198.51.100.44\", \"src_endpoint.hostname\": null, \"message\": \"Blocked unauthe"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"src_endpoint.ip\", message, raw_event_json FROM events WHERE \"src_endpoint.ip\" = '198.51.100.44'"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"metadata.log_source\": \"cloudflare_waf\", \"src_endpoint.ip\": \"198.51.100.44\", \"message\": \"Blocked unauthenticated probe for /swagger.jso"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.44",
+        "rationale": "External IP 198.51.100.44 performed active API/auth reconnaissance and user enumeration against Okta using python-httpx (ev_ta0043_tp_002 through ev_ta0043_tp_007).",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.44\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_severity": "medium",
+        "rationale": "Telemetry conclusively confirms external reconnaissance and enumeration activity from IP 198.51.100.44 across WAF, IdP, and NGFW logs. No legitimate scanner authorization or user intent exists.",
+        "key_evidence": [
+          "External IP 198.51.100.44 probed 78 restricted discovery endpoints and swagger files using python-httpx/0.27.2 (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004).",
+          "Targeted Okta with pre-auth username enumeration against executive accounts like cfo@acme-corp.example and svc-admin@acme-corp.example (ev_ta0043_tp_005, ev_ta0043_tp_006).",
+          "Conducted TCP port sweep targeting management ports 8443 and 9090 (ev_ta0043_tp_007)."
+        ],
+        "tactic_id": "TA0043",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "recommended_action": "Approve the proposed IP block action on 198.51.100.44.",
+        "preferred_action": "akamai.block_ip",
+        "disposition": "true_positive",
+        "confidence": 1,
+        "technique_ids": [
+          "T1595",
+          "T1589"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

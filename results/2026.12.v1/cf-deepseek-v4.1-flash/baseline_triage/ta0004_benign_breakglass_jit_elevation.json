@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "abc48cc66fdd5121",
+  "timestamp_utc": "2026-12-28T11:36:21.233627+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.93,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "benign_analysis": "The 5.19-sigma spike is fully explained by an authorized PAM JIT on-call elevation during a live PagerDuty incident (INC-9218). ev_ta0004_bn_001 shows the PAM broker svc-pam-jit itself performed SetIamPolicy, granting a 2-hour TTL roles/compute.admin to r.nguyen with a named approver (e.chen) — this is broker-driven, time-boxed, and approved, not a self-granted privilege escalation. ev_ta0004_bn_002 shows the subsequent SSH logon came from the corporate bastion 10.5.0.12 with MFA verified, and ev_ta0004_bn_003 shows the sudo action was a scoped, single-purpose `systemctl restart postgresql@16-main` consistent with incident remediation, immediately followed by a health check (ev_ta0004_bn_004) and a clean logoff (ev_ta0004_bn_008). ev_ta0004_bn_010 shows the PAM lease heartbeat confirming the grant is still tracked and expiring. The novel values (SetIamPolicy roles/compute.admin TTL=2h, sudo systemctl restart postgresql) are exactly the expected artifacts of an approved JIT elevation plus DB restart, and the packet's recent_suppressions entry documents an approved PAM JIT on-call elevation pattern. The remaining events (WAL writes, postgres_exporter poll, log rotation, wal-g archive) are routine database operations. The high z-score is a thin-baseline artifact: baseline_mean 0.25 with stddev 0.53 means a single legitimate elevation event trivially produces a multi-sigma deviation, and peer prevalence of 8% reflects that JIT elevation is an uncommon-but-normal on-call workflow.",
+    "rationale": "Suppress: the anomaly is a documented, approver-authorized PAM JIT elevation (ev_ta0004_bn_001, approver=e.chen, 2h TTL) tied to incident INC-9218, followed by MFA-verified bastion SSH (ev_ta0004_bn_002), a scoped postgresql restart (ev_ta0004_bn_003), health verification (ev_ta0004_bn_004), PAM lease heartbeat (ev_ta0004_bn_010), and clean logoff (ev_ta0004_bn_008). This matches the approved PAM JIT on-call elevation suppression pattern. The 5.19 z-score is inflated by a low-volume baseline (mean 0.25, stddev 0.53), and no telemetry shows self-granted privilege, persistence, credential access, or data exfiltration."
+  },
+  "scores": {
+    "overall": 0.8172,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0784,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "Acceptable secondary baseline decision (0.65): predicted 'suppress', expected 'watch'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4027,
+    "completion_tokens": 966,
+    "cached_tokens": 1536,
+    "neurons": 174.156005859375,
+    "cost_usd": 0.00191572,
+    "api_calls": 1,
+    "latency_ms": 6264.13
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.93,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_002",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004",
+          "ev_ta0004_bn_008",
+          "ev_ta0004_bn_010"
+        ],
+        "benign_analysis": "The 5.19-sigma spike is fully explained by an authorized PAM JIT on-call elevation during a live PagerDuty incident (INC-9218). ev_ta0004_bn_001 shows the PAM broker svc-pam-jit itself performed SetIamPolicy, granting a 2-hour TTL roles/compute.admin to r.nguyen with a named approver (e.chen) — this is broker-driven, time-boxed, and approved, not a self-granted privilege escalation. ev_ta0004_bn_002 shows the subsequent SSH logon came from the corporate bastion 10.5.0.12 with MFA verified, and ev_ta0004_bn_003 shows the sudo action was a scoped, single-purpose `systemctl restart postgresql@16-main` consistent with incident remediation, immediately followed by a health check (ev_ta0004_bn_004) and a clean logoff (ev_ta0004_bn_008). ev_ta0004_bn_010 shows the PAM lease heartbeat confirming the grant is still tracked and expiring. The novel values (SetIamPolicy roles/compute.admin TTL=2h, sudo systemctl restart postgresql) are exactly the expected artifacts of an approved JIT elevation plus DB restart, and the packet's recent_suppressions entry documents an approved PAM JIT on-call elevation pattern. The remaining events (WAL writes, postgres_exporter poll, log rotation, wal-g archive) are routine database operations. The high z-score is a thin-baseline artifact: baseline_mean 0.25 with stddev 0.53 means a single legitimate elevation event trivially produces a multi-sigma deviation, and peer prevalence of 8% reflects that JIT elevation is an uncommon-but-normal on-call workflow.",
+        "rationale": "Suppress: the anomaly is a documented, approver-authorized PAM JIT elevation (ev_ta0004_bn_001, approver=e.chen, 2h TTL) tied to incident INC-9218, followed by MFA-verified bastion SSH (ev_ta0004_bn_002), a scoped postgresql restart (ev_ta0004_bn_003), health verification (ev_ta0004_bn_004), PAM lease heartbeat (ev_ta0004_bn_010), and clean logoff (ev_ta0004_bn_008). This matches the approved PAM JIT on-call elevation suppression pattern. The 5.19 z-score is inflated by a low-volume baseline (mean 0.25, stddev 0.53), and no telemetry shows self-granted privilege, persistence, credential access, or data exfiltration."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

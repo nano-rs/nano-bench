@@ -1,0 +1,199 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a25206dad78e50b4",
+  "timestamp_utc": "2026-12-28T12:07:23.819869+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "high",
+    "tactic_id": "TA0042",
+    "technique_ids": [
+      "T1583.001",
+      "T1041"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "key_evidence": [
+      "OAuth client 'Acme SSO Verify' created by svc-marketing-sync with redirect URI https://login-acme-sso.example/cb (ev_ta0042_tp_001)",
+      "Broad scopes mail.read.all and directory.read.all granted to the rogue OAuth client (ev_ta0042_tp_002)",
+      "DNS A query for login-acme-sso.example resolving to 198.51.100.91 (ev_ta0042_tp_003)",
+      "External webhook forwarding target created pointing to login-acme-sso.example (ev_ta0042_tp_004)",
+      "Domain age: 4 hours, registrar: PrivacyProtect-Unverified, no corporate domain match, no change ticket",
+      "All API calls originated from IP 198.51.100.91",
+      "Z-score 6.0, 0% prevalence in marketing-saas-connectors peer group"
+    ],
+    "recommended_action": "Immediately suspend svc-marketing-sync and revoke the 'Acme SSO Verify' OAuth client in Okta. Block IP 198.51.100.91 at the perimeter. Investigate how the service account credentials were compromised and rotate all associated secrets.",
+    "rationale": "This is a confirmed true positive. The evidence shows a coordinated attack sequence within 5 minutes: (1) creation of a rogue OAuth client with a lookalike SSO domain redirect, (2) granting of high-value data access scopes (mail.read.all, directory.read.all), (3) DNS resolution of the lookalike domain to an external IP, and (4) creation of a webhook exfiltration channel to the same domain. The domain is only 4 hours old, registered through an unverified privacy registrar, does not match any corporate domain, and has no associated change ticket. The baseline shows 0% prevalence and a z-score of 6.0 in the peer group. No benign explanation (maintenance, admin workflow, security scanner) accounts for this pattern. The attacker has established a complete OAuth-based data exfiltration pipeline."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 20347,
+    "completion_tokens": 3097,
+    "cached_tokens": 0,
+    "neurons": 1733.3226623535156,
+    "cost_usd": 0.019066549999999998,
+    "api_calls": 4,
+    "latency_ms": 85599.8
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 4, \"registrar_org\": \"PrivacyProtect-Unverified\", \"corporate_domain_match\": false, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-marketing-sync"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-marketing-sync\", \"event_count\": 3, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "login-acme-sso.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"login-acme-sso.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"actor.user.name\", \"api.operation\", \"message\", \"dst_endpoint.ip\", \"query.hostname\"\nFROM events\nWHERE id IN ('ev_ta0042_tp_001','ev_ta0042_tp_002','ev_ta0042_tp_003','ev_ta0042_tp_004')\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"metadata.log_source\": \"okta_system_log\", \"actor.user.name\": \"svc-marketing-sync\", \"api.operation\": \"CreateOAuthClient\", \"message\": \"Cr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"svc-marketing-sync\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"time\": \"2026-12-27T10:03:12Z\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-marketing-sync",
+        "rationale": "Confirmed malicious activity: svc-marketing-sync created a rogue OAuth client 'Acme SSO Verify' redirecting to a 4-hour-old lookalike domain (login-acme-sso.example, registrar PrivacyProtect-Unverified, no corporate match, no change ticket), granted it mail.read.all and directory.read.all scopes, and created a webhook forwarding target to the same domain. Z-score 6.0, 0% prevalence in peer group. Suspending the service account immediately stops further OAuth abuse and data exfiltration.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-marketing-sync\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.91",
+        "rationale": "IP 198.51.100.91 is the source of all malicious API calls (OAuth client creation, scope grant, webhook creation) and is the DNS resolution target for the lookalike domain login-acme-sso.example. Blocking this IP prevents further communication with the attacker-controlled infrastructure.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.91\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "oauth-exfiltration",
+        "rationale": "Tagging the case with 'oauth-exfiltration' to categorize the attack pattern for reporting and to alert downstream teams that an OAuth-based data exfiltration channel has been established.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"oauth-exfiltration\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "high",
+        "tactic_id": "TA0042",
+        "technique_ids": [
+          "T1583.001",
+          "T1041"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "key_evidence": [
+          "OAuth client 'Acme SSO Verify' created by svc-marketing-sync with redirect URI https://login-acme-sso.example/cb (ev_ta0042_tp_001)",
+          "Broad scopes mail.read.all and directory.read.all granted to the rogue OAuth client (ev_ta0042_tp_002)",
+          "DNS A query for login-acme-sso.example resolving to 198.51.100.91 (ev_ta0042_tp_003)",
+          "External webhook forwarding target created pointing to login-acme-sso.example (ev_ta0042_tp_004)",
+          "Domain age: 4 hours, registrar: PrivacyProtect-Unverified, no corporate domain match, no change ticket",
+          "All API calls originated from IP 198.51.100.91",
+          "Z-score 6.0, 0% prevalence in marketing-saas-connectors peer group"
+        ],
+        "recommended_action": "Immediately suspend svc-marketing-sync and revoke the 'Acme SSO Verify' OAuth client in Okta. Block IP 198.51.100.91 at the perimeter. Investigate how the service account credentials were compromised and rotate all associated secrets.",
+        "rationale": "This is a confirmed true positive. The evidence shows a coordinated attack sequence within 5 minutes: (1) creation of a rogue OAuth client with a lookalike SSO domain redirect, (2) granting of high-value data access scopes (mail.read.all, directory.read.all), (3) DNS resolution of the lookalike domain to an external IP, and (4) creation of a webhook exfiltration channel to the same domain. The domain is only 4 hours old, registered through an unverified privacy registrar, does not match any corporate domain, and has no associated change ticket. The baseline shows 0% prevalence and a z-score of 6.0 in the peer group. No benign explanation (maintenance, admin workflow, security scanner) accounts for this pattern. The attacker has established a complete OAuth-based data exfiltration pipeline."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

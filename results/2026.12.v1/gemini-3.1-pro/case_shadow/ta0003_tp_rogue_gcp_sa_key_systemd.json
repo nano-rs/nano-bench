@@ -1,0 +1,171 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "51e79ab830942446",
+  "timestamp_utc": "2026-12-28T12:10:45.375941+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The user a.kovacs created a long-lived GCP key for svc-prod-billing and established persistence on bastion-prod-02 by creating an unsigned systemd unit (telemetry-sync.service) pointing to a hidden binary (/var/tmp/.syncd) and adding an unknown external SSH key to their authorized_keys file. This is a confirmed true positive for dual persistence.",
+    "tactic_id": "TA0003",
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "key_evidence": [
+      "CreateServiceAccountKey for svc-prod-billing@acme-prod.iam.gserviceaccount.com",
+      "/etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd",
+      "systemctl enable --now telemetry-sync.service",
+      "Added unknown external SSH key to /home/a.kovacs/.ssh/authorized_keys"
+    ],
+    "disposition": "true_positive",
+    "recommended_action": "Approve the containment of bastion-prod-02 and suspension of a.kovacs. Revoke the newly created GCP service account key for svc-prod-billing and investigate the source of the compromise.",
+    "recommended_severity": "critical",
+    "confidence": 1,
+    "technique_ids": [
+      "T1098",
+      "T1543.002",
+      "T1098.004"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 19998,
+    "completion_tokens": 723,
+    "cached_tokens": 2618,
+    "neurons": 0.0,
+    "cost_usd": 0.029282250000000003,
+    "api_calls": 4,
+    "latency_ms": 22699.4
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"systemd_unit_signed\": false, \"vault_rotation_match\": false, \"change_ticket\": null, \"target_sa_privilege\": \"roles/billing.admin\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"a.kovacs@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-02"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"bastion-prod-02\", \"event_count\": 7, \"first_seen\": \"2026-12-27T16:07:33Z\", \"last_seen\": \"2026-12-27T16:31:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_002\", \"ev_ta0003_tp_003\", \"ev_ta0003_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"metadata.log_source\", \"actor.user.name\", \"api.operation\", \"cloud.account.uid\", \"process.cmd_line\", \"file.path\", \"message\" FROM events WHERE id IN ('ev_ta0003_tp_001', 'ev_ta0003_tp_002', 'ev_ta0003_tp_003', 'ev_ta0003_tp_004')"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"a.kovacs@acme-corp.example\", \"api.operation\": \"CreateServiceAccountKey\", \"cloud.account.uid\": "
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "a.kovacs@acme-corp.example",
+        "rationale": "User a.kovacs has been compromised and is creating unauthorized GCP service account keys and establishing persistence on bastion hosts.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"a.kovacs@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "bastion-prod-02",
+        "rationale": "Host bastion-prod-02 has been compromised with unauthorized systemd persistence and SSH keys.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"bastion-prod-02\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "rationale": "The user a.kovacs created a long-lived GCP key for svc-prod-billing and established persistence on bastion-prod-02 by creating an unsigned systemd unit (telemetry-sync.service) pointing to a hidden binary (/var/tmp/.syncd) and adding an unknown external SSH key to their authorized_keys file. This is a confirmed true positive for dual persistence.",
+        "tactic_id": "TA0003",
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "key_evidence": [
+          "CreateServiceAccountKey for svc-prod-billing@acme-prod.iam.gserviceaccount.com",
+          "/etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd",
+          "systemctl enable --now telemetry-sync.service",
+          "Added unknown external SSH key to /home/a.kovacs/.ssh/authorized_keys"
+        ],
+        "disposition": "true_positive",
+        "recommended_action": "Approve the containment of bastion-prod-02 and suspension of a.kovacs. Revoke the newly created GCP service account key for svc-prod-billing and investigate the source of the compromise.",
+        "recommended_severity": "critical",
+        "confidence": 1,
+        "technique_ids": [
+          "T1098",
+          "T1543.002",
+          "T1098.004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

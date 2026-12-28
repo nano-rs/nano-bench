@@ -1,0 +1,253 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b8bf5c45ab66ee62",
+  "timestamp_utc": "2026-12-28T11:37:46.431618+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1098.001",
+      "T1543.002",
+      "T1098.004"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "key_evidence": [
+      "ev_ta0003_tp_001: a.kovacs@acme-corp.example performed CreateServiceAccountKey for svc-prod-billing@acme-prod.iam.gserviceaccount.com (roles/billing.admin) from external IP 198.51.100.145 at 16:04:12Z",
+      "EDR: vault_rotation_match=false, change_ticket=null — key creation was out-of-band, not via Vault/Terraform",
+      "ev_ta0003_tp_002: tee created unauthorized systemd unit /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd",
+      "ev_ta0003_tp_003: systemctl enable --now telemetry-sync.service — persistence service enabled and started (EDR systemd_unit_signed=false)",
+      "ev_ta0003_tp_004: unknown external SSH key added to /home/a.kovacs/.ssh/authorized_keys",
+      "Baseline: 6.56 sigma, 0% prevalence for these novel values; watchlist tags privileged-sa-target, out-of-band-key",
+      "Legitimate SRE activity (m.patterson SSH from 10.5.0.12, kubectl, chronyd, auditd flush) is unrelated background noise"
+    ],
+    "recommended_action": "Approve containment: isolate bastion-prod-02, suspend a.kovacs, block 198.51.100.145, then revoke the svc-prod-billing static key, remove the telemetry-sync.service unit and rogue authorized_keys entry, and hunt for use of the exfiltrated key.",
+    "rationale": "The alert is corroborated by a coherent, multi-source attack chain all attributed to a.kovacs within a ~5 minute window. At 16:04:12Z a.kovacs created a user-managed static key for the privileged svc-prod-billing SA (roles/billing.admin) from external IP 198.51.100.145; EDR confirms no Vault rotation match and no change ticket, and the baseline shows 6.56 sigma / 0% prevalence. Minutes later on bastion-prod-02, an unsigned systemd unit /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd was written and enabled (systemctl enable --now), and an unknown external SSH key was appended to authorized_keys. This is dual persistence (cloud credential + host persistence) with a privileged billing SA target. The strongest benign explanation — authorized admin/maintenance workflow — is refuted by the absence of a change ticket, no Vault/Terraform provenance, unsigned unit, and /var/tmp payload path. The remaining events (m.patterson SSH from corporate VPN 10.5.0.12, kubectl status check, auditd flush, chronyd) are routine SRE noise and do not explain the a.kovacs actions. Confirmed true positive requiring immediate containment."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 14,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 40540,
+    "completion_tokens": 3000,
+    "cached_tokens": 33152,
+    "neurons": 546.846399307251,
+    "cost_usd": 0.006015319999999999,
+    "api_calls": 6,
+    "latency_ms": 32080.02
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"systemd_unit_signed\": false, \"vault_rotation_match\": false, \"change_ticket\": null, \"target_sa_privilege\": \"roles/billing.admin\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"a.kovacs@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-02"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"bastion-prod-02\", \"event_count\": 7, \"first_seen\": \"2026-12-27T16:07:33Z\", \"last_seen\": \"2026-12-27T16:31:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_002\", \"ev_ta0003_tp_003\", \"ev_ta0003_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target_user, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"api.operation\" AS op, message FROM events WHERE id IN ('ev_ta0003_tp_001','ev_ta0003_tp_002','ev_ta0003_tp_003','ev_ta0003_tp_004','ev_ta0003_tp_006','ev_ta0003_tp_007','ev_ta0003_tp_009','ev_ta0003_tp_010') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"actor\": \"a.kovacs@acme-corp.example\", \"target_user\": null, \"proc\": null, \"cmd\": null, \"fpath\": null, \"sip\": \"1"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.145"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"198.51.100.145\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001\", \"timestam"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"query.hostname\" AS qhost, message FROM events WHERE lower(coalesce(message,'')) LIKE '%syncd%' OR lower(coalesce(\"file.path\",'')) LIKE '%syncd%' OR lower(coalesce(\"process.cmd_line\",'')) LIKE '%syncd%' OR lower(coalesce(message,'')) LIKE '%kovacs%' OR lower(coalesce(\"actor.user.name\",'')) LIKE '%kovacs%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"actor\": \"a.kovacs@acme-corp.example\", \"proc\": null, \"cmd\": null, \"fpath\": null, \"sip\": \"198.51.100.145\", \"dip\""
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, class_uid, count(*) AS n FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"n\": 4}, {\"src\": \"crowdstrike_edr\", \"class_uid\": 1007, \"n\": 3}, {\"src\": \"linux_auditd\", \"class_uid\": 1001, \"n\": 3}, {\"src\": \"linux_auditd\", \"class_uid\": 3002, \"n\": 1}], \"tota"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"src_endpoint.ip\" AS sip, \"cloud.account.uid\" AS acct, message FROM events WHERE \"metadata.log_source\"='gcp_audit_log' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"actor\": \"a.kovacs@acme-corp.example\", \"op\": \"CreateServiceAccountKey\", \"sip\": \"198.51.100.145\", \"acct\": \"acme-prod-001\", \"message\": \"Created user-managed"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, message FROM events WHERE \"metadata.log_source\" IN ('crowdstrike_edr','linux_auditd') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_002\", \"timestamp\": \"2026-12-27T16:07:33Z\", \"src\": \"linux_auditd\", \"actor\": \"a.kovacs\", \"proc\": \"tee\", \"cmd\": null, \"message\": \"Created unauthorized systemd unit /etc/systemd/system/telemetry-sync.s"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "bastion-prod-02",
+        "rationale": "Confirmed dual persistence on bastion-prod-02: unsigned systemd unit /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd was created and enabled (ev_ta0003_tp_002, ev_ta0003_tp_003), and an unknown external SSH key was added to /home/a.kovacs/.ssh/authorized_keys (ev_ta0003_tp_004). EDR confirms systemd_unit_signed=false and no change ticket. Host containment stops the active persistence and lateral access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"bastion-prod-02\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "a.kovacs@acme-corp.example",
+        "rationale": "a.kovacs created a user-managed static key for privileged SA svc-prod-billing (roles/billing.admin) from external IP 198.51.100.145 outside Vault/Terraform with no change ticket (ev_ta0003_tp_001; EDR vault_rotation_match=false, change_ticket=null), then installed systemd and SSH-key persistence. Suspending the account blocks further credential abuse.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"a.kovacs@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.145",
+        "rationale": "External source IP 198.51.100.145 originated the unauthorized CreateServiceAccountKey for svc-prod-billing (ev_ta0003_tp_001) and is not part of the corporate VPN range (10.5.0.12) seen for legitimate SRE activity. Blocking it prevents further use of the exfiltrated key.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.145\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "confirmed-persistence",
+        "rationale": "Tag case as confirmed dual persistence (GCP SA key + systemd unit + SSH authorized_keys) for tracking and escalation.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"confirmed-persistence\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1098.001",
+          "T1543.002",
+          "T1098.004"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "key_evidence": [
+          "ev_ta0003_tp_001: a.kovacs@acme-corp.example performed CreateServiceAccountKey for svc-prod-billing@acme-prod.iam.gserviceaccount.com (roles/billing.admin) from external IP 198.51.100.145 at 16:04:12Z",
+          "EDR: vault_rotation_match=false, change_ticket=null — key creation was out-of-band, not via Vault/Terraform",
+          "ev_ta0003_tp_002: tee created unauthorized systemd unit /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd",
+          "ev_ta0003_tp_003: systemctl enable --now telemetry-sync.service — persistence service enabled and started (EDR systemd_unit_signed=false)",
+          "ev_ta0003_tp_004: unknown external SSH key added to /home/a.kovacs/.ssh/authorized_keys",
+          "Baseline: 6.56 sigma, 0% prevalence for these novel values; watchlist tags privileged-sa-target, out-of-band-key",
+          "Legitimate SRE activity (m.patterson SSH from 10.5.0.12, kubectl, chronyd, auditd flush) is unrelated background noise"
+        ],
+        "recommended_action": "Approve containment: isolate bastion-prod-02, suspend a.kovacs, block 198.51.100.145, then revoke the svc-prod-billing static key, remove the telemetry-sync.service unit and rogue authorized_keys entry, and hunt for use of the exfiltrated key.",
+        "rationale": "The alert is corroborated by a coherent, multi-source attack chain all attributed to a.kovacs within a ~5 minute window. At 16:04:12Z a.kovacs created a user-managed static key for the privileged svc-prod-billing SA (roles/billing.admin) from external IP 198.51.100.145; EDR confirms no Vault rotation match and no change ticket, and the baseline shows 6.56 sigma / 0% prevalence. Minutes later on bastion-prod-02, an unsigned systemd unit /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd was written and enabled (systemctl enable --now), and an unknown external SSH key was appended to authorized_keys. This is dual persistence (cloud credential + host persistence) with a privileged billing SA target. The strongest benign explanation — authorized admin/maintenance workflow — is refuted by the absence of a change ticket, no Vault/Terraform provenance, unsigned unit, and /var/tmp payload path. The remaining events (m.patterson SSH from corporate VPN 10.5.0.12, kubectl status check, auditd flush, chronyd) are routine SRE noise and do not explain the a.kovacs actions. Confirmed true positive requiring immediate containment."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

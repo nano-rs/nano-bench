@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1e9dc83b25b8eaa9",
+  "timestamp_utc": "2026-12-28T11:36:28.351714+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009",
+      "ev_ta0009_bn_010"
+    ],
+    "benign_analysis": "The 48 GB spike is a scheduled monthly full DR backup, not exfiltration. The baseline measures daily incrementals (mean 4.2 GB), so a monthly full archive naturally exceeds it by ~4.7 sigma. Peer prevalence is 100% for database-backup-agents, the watchlist tag is monthly-full-backup, and a matching suppression from 2026-11-27 documents the identical prior-month pattern. Telemetry confirms the signed Veeam agent launched pg_basebackup (ev_ta0009_bn_001), created the dated archive (ev_ta0009_bn_002), uploaded to the approved internal corporate DR bucket gs://acme-dr-backups (ev_ta0009_bn_003), verified checksums cleanly (ev_ta0009_bn_004), wrote routine job logs (ev_ta0009_bn_009), and monitoring verified DR bucket retention (ev_ta0009_bn_010). No external/novel destination, credential access, or lateral movement is present.",
+    "rationale": "z=4.74 on a mature 60-day baseline is explained by the monthly full-backup cadence versus a daily-incremental baseline. 100% peer prevalence, the monthly-full-backup watchlist tag, and a matching prior-month suppression all point to authorized scheduled activity. OCSF evidence shows a signed Veeam agent, standard pg_basebackup/zstd tooling, upload to the approved corporate DR bucket, and clean checksum verification — no malicious indicators. Suppress as benign authorized backup."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009",
+      "ev_ta0009_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4074,
+    "completion_tokens": 1072,
+    "cached_tokens": 1536,
+    "neurons": 187.00144958496094,
+    "cost_usd": 0.00205702,
+    "api_calls": 1,
+    "latency_ms": 7369.3
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009",
+          "ev_ta0009_bn_010"
+        ],
+        "benign_analysis": "The 48 GB spike is a scheduled monthly full DR backup, not exfiltration. The baseline measures daily incrementals (mean 4.2 GB), so a monthly full archive naturally exceeds it by ~4.7 sigma. Peer prevalence is 100% for database-backup-agents, the watchlist tag is monthly-full-backup, and a matching suppression from 2026-11-27 documents the identical prior-month pattern. Telemetry confirms the signed Veeam agent launched pg_basebackup (ev_ta0009_bn_001), created the dated archive (ev_ta0009_bn_002), uploaded to the approved internal corporate DR bucket gs://acme-dr-backups (ev_ta0009_bn_003), verified checksums cleanly (ev_ta0009_bn_004), wrote routine job logs (ev_ta0009_bn_009), and monitoring verified DR bucket retention (ev_ta0009_bn_010). No external/novel destination, credential access, or lateral movement is present.",
+        "rationale": "z=4.74 on a mature 60-day baseline is explained by the monthly full-backup cadence versus a daily-incremental baseline. 100% peer prevalence, the monthly-full-backup watchlist tag, and a matching prior-month suppression all point to authorized scheduled activity. OCSF evidence shows a signed Veeam agent, standard pg_basebackup/zstd tooling, upload to the approved corporate DR bucket, and clean checksum verification — no malicious indicators. Suppress as benign authorized backup."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

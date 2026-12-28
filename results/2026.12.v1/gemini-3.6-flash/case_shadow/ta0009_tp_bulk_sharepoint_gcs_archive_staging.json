@@ -1,0 +1,181 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "57f440b707279f7e",
+  "timestamp_utc": "2026-12-28T12:13:41.793859+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.95,
+    "disposition": "true_positive",
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1560.001",
+      "T1213"
+    ],
+    "key_evidence": [
+      "b.sullivan@acme-corp.example (HR offboarding notice active) bulk downloaded 218 files from SharePoint site /sites/Confidential-MA-2026 (ev_ta0009_tp_001)",
+      "b.sullivan@acme-corp.example bulk downloaded 122 customer contracts from GCP bucket gs://acme-customer-contracts-prod (ev_ta0009_tp_002)",
+      "Execution of 7z.exe with password protection (-p) and header encryption (-mhe=on) creating split archives (-v500m) at C:\\ProgramData\\sync_part.7z (ev_ta0009_tp_003)",
+      "Staging of 500 MB encrypted archive volume C:\\ProgramData\\sync_part.7z.001 on workstation wkstn-sales-014 (ev_ta0009_tp_004)",
+      "EDR context confirms active HR offboarding flag, DLP classification Confidential-MA-PII, and absence of authorized change ticket"
+    ],
+    "recommended_action": "Immediately approve the pending SOAR actions to isolate wkstn-sales-014 and suspend Okta account b.sullivan@acme-corp.example, initiate formal insider threat containment, and secure staged artifacts for forensic investigation.",
+    "rationale": "Telemetry confirms unauthorized data collection and staging by offboarding employee b.sullivan. The user accumulated 340 sensitive documents from SharePoint (/sites/Confidential-MA-2026) and GCP Cloud Storage (gs://acme-customer-contracts-prod), then compressed and staged them into password-protected split 7z archives with header encryption in C:\\ProgramData. No legitimate change ticket exists to justify this activity.",
+    "recommended_severity": "high",
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ]
+  },
+  "scores": {
+    "overall": 0.9899,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39254,
+    "completion_tokens": 985,
+    "cached_tokens": 9377,
+    "neurons": 0.0,
+    "cost_usd": 0.011706910000000001,
+    "api_calls": 6,
+    "latency_ms": 50247.71
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"hr_offboarding_flag\": true, \"dlp_classification\": \"Confidential-MA-PII\", \"archive_encrypted\": true, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "b.sullivan@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"b.sullivan@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T08:33:12Z\", \"last_seen\": \"2026-12-27T08:38:45Z\", \"log_sources\": [\"gcp_audit_log\", \"o365_audit\"], \"event_ids\": [\"ev_ta0009_tp_001\", \"ev_ta0009_tp_002\"], \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, severity_id, metadata.log_source, device.hostname, user.name, actor.user.name, process.name, process.cmd_line, file.path, message FROM events"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"metadata\\\" not found!\\nCandidate tables: \\\"events\\\"\\n\\nLINE 1: ... (SELECT id, timestamp, class_uid, category_uid, severity_id, metadata.log_source, de"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"metadata.log_source\": \"o365_audit\", \"device.hostname\": null, \"user.name\": null, \"actor.user.name\": \"b.sullivan@acme-corp.example\", \"pr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT * FROM events WHERE id IN ('ev_ta0009_tp_001', 'ev_ta0009_tp_002', 'ev_ta0009_tp_003', 'ev_ta0009_tp_004')"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"time\": \"2026-12-27T08:33:12Z\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"o365_aud"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "b.sullivan@acme-corp.example",
+        "rationale": "User b.sullivan is an offboarding employee performing bulk downloads of confidential M&A and customer contract files and staging encrypted archives for exfiltration.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"b.sullivan@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-sales-014",
+        "rationale": "Host wkstn-sales-014 was used to compress and stage password-protected split 7z volumes in C:\\ProgramData containing sensitive corporate data.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-sales-014\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 0.95,
+        "disposition": "true_positive",
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1560.001",
+          "T1213"
+        ],
+        "key_evidence": [
+          "b.sullivan@acme-corp.example (HR offboarding notice active) bulk downloaded 218 files from SharePoint site /sites/Confidential-MA-2026 (ev_ta0009_tp_001)",
+          "b.sullivan@acme-corp.example bulk downloaded 122 customer contracts from GCP bucket gs://acme-customer-contracts-prod (ev_ta0009_tp_002)",
+          "Execution of 7z.exe with password protection (-p) and header encryption (-mhe=on) creating split archives (-v500m) at C:\\ProgramData\\sync_part.7z (ev_ta0009_tp_003)",
+          "Staging of 500 MB encrypted archive volume C:\\ProgramData\\sync_part.7z.001 on workstation wkstn-sales-014 (ev_ta0009_tp_004)",
+          "EDR context confirms active HR offboarding flag, DLP classification Confidential-MA-PII, and absence of authorized change ticket"
+        ],
+        "recommended_action": "Immediately approve the pending SOAR actions to isolate wkstn-sales-014 and suspend Okta account b.sullivan@acme-corp.example, initiate formal insider threat containment, and secure staged artifacts for forensic investigation.",
+        "rationale": "Telemetry confirms unauthorized data collection and staging by offboarding employee b.sullivan. The user accumulated 340 sensitive documents from SharePoint (/sites/Confidential-MA-2026) and GCP Cloud Storage (gs://acme-customer-contracts-prod), then compressed and staged them into password-protected split 7z archives with header encryption in C:\\ProgramData. No legitimate change ticket exists to justify this activity.",
+        "recommended_severity": "high",
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "99b1cb21bf2ce362",
+  "timestamp_utc": "2026-12-28T11:44:06.005409+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "svc-cspm-readonly",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "benign_analysis": "The strongest benign explanation is fully supported by telemetry: (1) All 3 API calls from svc-cspm-readonly originate from the documented IP 10.50.0.22, use only read-only SecurityAudit operations (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances), all succeeded, and explicitly reference CHG-48814 in their messages. No failed or write operations were found. (2) Host commands on srv-app-18 are from the signed Datadog agent (dd-agent user, /opt/datadog-agent/bin/agent/agent path) performing routine OS inventory (uname -a) and container checks, consistent with the charter note that Datadog agent runs signed host discovery. (3) The known memory confirms a weekly full cloud posture sweep is enabled across all 14 AWS accounts under CHG-48814. (4) No anomalous processes, privilege escalation, or lateral movement indicators are present on srv-app-18.",
+    "rationale": "The high-volume AWS enumeration by svc-cspm-readonly (events ev_ta0007_bn_001, ev_ta0007_bn_002, ev_ta0007_bn_003) consists exclusively of read-only SecurityAudit API calls from the documented source IP 10.50.0.22, all referencing the authorized change CHG-48814. The host inventory commands on srv-app-18 (events ev_ta0007_bn_004, ev_ta0007_bn_005) are from the signed Datadog agent performing routine OS and container discovery. No failed API calls, no write operations, no suspicious processes, and no lateral movement were observed. This activity is fully consistent with the documented weekly CSPM posture sweep and Datadog agent telemetry."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 32985,
+    "completion_tokens": 3559,
+    "cached_tokens": 0,
+    "neurons": 2384.731674194336,
+    "cost_usd": 0.02623205,
+    "api_calls": 6,
+    "latency_ms": 91481.5
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for svc-cspm-readonly AWS enumeration and srv-app-18 host commands. The hypothesis is that this is authorized CSPM/Datadog telemetry. I need to verify: (1) API calls are read-only from 10.50.0.22, (2) host commands are from signed Datadog agent, (3) activity matches the known CHG-48814 weekly sweep pattern. Running the opening query first."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for svc-cspm-readonly AWS enumeration and srv-app-18 host commands. The hypothesis is that this is authorized CSPM/Datadog telemetry. I need to verify: (1) API calls are read-only from 10.50.0.22, (2) host commands are from si"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\" OR device.hostname=\"srv-app-18\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\" status_id=2",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user_name\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"status_id\\\" IS "
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"10.50.0.22\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-cspm-readonly\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-app-18"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"srv-app-18\", \"event_count\": 5, \"first_seen\": \"2026-12-27T05:04:10Z\", \"last_seen\": \"2026-12-27T05:28:55Z\", \"log_sources\": [\"crowdstrike_edr\"], \"event_ids\": [\"ev_ta0007_bn_004\", \"ev_ta0007_bn_005\", \"ev_ta0007_bn_007\", \"ev_ta0007_b"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "agent"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"agent\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0007_bn_005\"]}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All evidence collected. Summary: (1) 3 API calls from svc-cspm-readonly at 10.50.0.22 are all read-only (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances), all successful, all referencing CHG-48814. No failed calls. (2) Host commands on srv-app-18 are from signed Datadog agent (dd-agent user, /opt/datadog-agent/bin/agent/agent path) performing routine OS inventory and container check"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All evidence collected. Summary: (1) 3 API calls from svc-cspm-readonly at 10.50.0.22 are all read-only (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances), all successful, all referencing CHG-48814. No failed calls. (2) Host c"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "svc-cspm-readonly",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003",
+          "ev_ta0007_bn_004",
+          "ev_ta0007_bn_005"
+        ],
+        "benign_analysis": "The strongest benign explanation is fully supported by telemetry: (1) All 3 API calls from svc-cspm-readonly originate from the documented IP 10.50.0.22, use only read-only SecurityAudit operations (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances), all succeeded, and explicitly reference CHG-48814 in their messages. No failed or write operations were found. (2) Host commands on srv-app-18 are from the signed Datadog agent (dd-agent user, /opt/datadog-agent/bin/agent/agent path) performing routine OS inventory (uname -a) and container checks, consistent with the charter note that Datadog agent runs signed host discovery. (3) The known memory confirms a weekly full cloud posture sweep is enabled across all 14 AWS accounts under CHG-48814. (4) No anomalous processes, privilege escalation, or lateral movement indicators are present on srv-app-18.",
+        "rationale": "The high-volume AWS enumeration by svc-cspm-readonly (events ev_ta0007_bn_001, ev_ta0007_bn_002, ev_ta0007_bn_003) consists exclusively of read-only SecurityAudit API calls from the documented source IP 10.50.0.22, all referencing the authorized change CHG-48814. The host inventory commands on srv-app-18 (events ev_ta0007_bn_004, ev_ta0007_bn_005) are from the signed Datadog agent performing routine OS and container discovery. No failed API calls, no write operations, no suspicious processes, and no lateral movement were observed. This activity is fully consistent with the documented weekly CSPM posture sweep and Datadog agent telemetry."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4f299be6a7e02c7d",
+  "timestamp_utc": "2026-12-28T11:59:34.248575+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.93,
+    "primary_entity": "m.chen@acme-corp.example",
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1110.003",
+      "T1078.004"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "benign_analysis": "The events could represent a legitimate user experiencing MFA push fatigue while traveling and subsequently enrolling a new authenticator and creating an inbox rule for personal email management, but the rapid succession of failed pushes, approval from an impossible‑travel IP, and enrollment of a new factor from an unmanaged browser are atypical for normal behavior.",
+    "rationale": "Multiple failed Okta Verify pushes from IP 198.51.100.77 followed by an approved push (ev_ta0001_tp_004) indicate MFA fatigue. Immediately after, a new Google Authenticator TOTP factor was enrolled (ev_ta0001_tp_005) from the same unmanaged session, and an Outlook inbox rule was created (ev_ta0001_tp_006), suggesting attacker persistence. These events collectively confirm credential compromise and unauthorized session takeover."
+  },
+  "scores": {
+    "overall": 0.9248,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 8876,
+    "completion_tokens": 570,
+    "cached_tokens": 0,
+    "neurons": 321.2801818847656,
+    "cost_usd": 0.0035340700000000003,
+    "api_calls": 3,
+    "latency_ms": 10065.11
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by retrieving Okta auth events for the user m.chen within the time window to see MFA pushes and any enrollment actions."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by retrieving Okta auth events for the user m.chen within the time window to see MFA pushes and any enrollment actions."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "user.name=\"m.chen@acme-corp.example\" OR actor.user.name=\"m.chen@acme-corp.example\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"time\": \"2026-12-27T12:01:10Z\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.93,
+        "primary_entity": "m.chen@acme-corp.example",
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1110.003",
+          "T1078.004"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "benign_analysis": "The events could represent a legitimate user experiencing MFA push fatigue while traveling and subsequently enrolling a new authenticator and creating an inbox rule for personal email management, but the rapid succession of failed pushes, approval from an impossible‑travel IP, and enrollment of a new factor from an unmanaged browser are atypical for normal behavior.",
+        "rationale": "Multiple failed Okta Verify pushes from IP 198.51.100.77 followed by an approved push (ev_ta0001_tp_004) indicate MFA fatigue. Immediately after, a new Google Authenticator TOTP factor was enrolled (ev_ta0001_tp_005) from the same unmanaged session, and an Outlook inbox rule was created (ev_ta0001_tp_006), suggesting attacker persistence. These events collectively confirm credential compromise and unauthorized session takeover."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ee27790b3d316709",
+  "timestamp_utc": "2026-12-28T12:01:17.532961+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.92,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "benign_analysis": "The activity matches a documented quarterly IdP Terraform deployment (CHG-48302) that creates a new DNS A record for a staging subdomain and registers an OAuth client with that redirect URL. The baseline’s high z‑score is driven by a short burst of three events, but the peer group prevalence (1.2%) and the existing suppression for the quarterly Terraform change explain the anomaly as normal automation. The telemetry shows the expected sequence: DNS record creation, OAuth client creation, and a DNS lookup for verification—all consistent with a routine infrastructure provisioning workflow.",
+    "rationale": "Baseline observed_count 3 vs mean 0.2 with z‑score 4.91, but history 60 days and peer prevalence 1.2% indicate a known pattern. The suppression “Quarterly IdP terraform apply CHG-47110” directly covers this change. Evidence ev_ta0042_bn_001 (DNS record creation), ev_ta0042_bn_002 (OAuth client creation), ev_ta0042_bn_003 (DNS lookup), and ev_ta0042_bn_004 (state refresh) confirm the expected Terraform‑driven provisioning steps. No malicious telemetry is present, so the anomaly is benign and should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9994,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 7462,
+    "completion_tokens": 939,
+    "cached_tokens": 0,
+    "neurons": 161.2816619873047,
+    "cost_usd": 0.0017741,
+    "api_calls": 2,
+    "latency_ms": 6558.34
+  },
+  "trace": [
+    {
+      "turn": 2,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.92,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004"
+        ],
+        "benign_analysis": "The activity matches a documented quarterly IdP Terraform deployment (CHG-48302) that creates a new DNS A record for a staging subdomain and registers an OAuth client with that redirect URL. The baseline’s high z‑score is driven by a short burst of three events, but the peer group prevalence (1.2%) and the existing suppression for the quarterly Terraform change explain the anomaly as normal automation. The telemetry shows the expected sequence: DNS record creation, OAuth client creation, and a DNS lookup for verification—all consistent with a routine infrastructure provisioning workflow.",
+        "rationale": "Baseline observed_count 3 vs mean 0.2 with z‑score 4.91, but history 60 days and peer prevalence 1.2% indicate a known pattern. The suppression “Quarterly IdP terraform apply CHG-47110” directly covers this change. Evidence ev_ta0042_bn_001 (DNS record creation), ev_ta0042_bn_002 (OAuth client creation), ev_ta0042_bn_003 (DNS lookup), and ev_ta0042_bn_004 (state refresh) confirm the expected Terraform‑driven provisioning steps. No malicious telemetry is present, so the anomaly is benign and should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

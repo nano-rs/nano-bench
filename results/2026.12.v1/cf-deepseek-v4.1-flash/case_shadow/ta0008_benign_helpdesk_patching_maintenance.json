@@ -1,0 +1,190 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b701ea6f52abe39e",
+  "timestamp_utc": "2026-12-28T11:38:35.527326+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "key_evidence": [
+      "EDR context: source_host_authorized=true, maintenance_window_active=true, kb_signature_valid=true, change_ticket=CHG-48900",
+      "ev_ta0008_bn_001: palo_alto_ngfw authorized SCCM WinRM connection from mgmt-sccm-01 (10.5.0.20) to app-win-01 (10.10.4.11) dst port 5985, status success",
+      "ev_ta0008_bn_002 / ev_ta0008_bn_004: windows_security type-3 'Scheduled patch logon' by svc-patch-mgmt on app-win-01 and app-win-02 from 10.5.0.20",
+      "ev_ta0008_bn_003: crowdstrike_edr wusa.exe 'C:\\Windows\\System32\\wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart' with parent_process_name=CcmExec.exe (SCCM agent) on app-win-01",
+      "ev_ta0008_bn_005: Microsoft TrustedInstaller TiWorker.exe servicing KB5049120 on app-win-02 (normal servicing stack)",
+      "ev_ta0008_bn_006: palo_alto_ngfw authorized SCCM SMB package pull from mgmt-sccm-01 to app-win-03 (10.10.4.13) dst port 445",
+      "ev_ta0008_bn_010: clean logoff for svc-patch-mgmt on app-win-01 at 07:24:00Z — no persistence or credential-access follow-on",
+      "All 11 events in window are status_id=1 (success) and severity_id=1 (informational); no failures, no unsigned binaries, no external C2 destinations",
+      "Baseline context: watchlist tag 'monthly-patch-window', peer group endpoint-management-accounts, prior suppression for monthly Sunday SCCM patching"
+    ],
+    "recommended_action": "Close as benign authorized patch activity and tune the 'High Distinct-Host WinRM & SMB Lateral Spread' rule to suppress svc-patch-mgmt fan-out during active CHG-48900 / monthly patch windows (the baseline already carries a 'monthly-patch-window' watchlist tag and a prior suppression).",
+    "rationale": "The strongest benign explanation — an authorized SCCM monthly patch deployment — is fully corroborated by independent telemetry across three log sources. The WinRM/SMB fan-out originates solely from the SCCM management host mgmt-sccm-01 (10.5.0.20), uses only expected management ports (5985 WinRM, 445 SMB), and is paired with Windows type-3 'Scheduled patch logon' events for svc-patch-mgmt. The only process execution is Microsoft-signed wusa.exe applying KB5049120 from the SCCM client cache (C:\\\\Windows\\\\ccmcache) with parent process CcmExec.exe, followed by the legitimate TrustedInstaller/TiWorker servicing stack on app-win-02. EDR enrichment independently confirms source_host_authorized=true, maintenance_window_active=true, kb_signature_valid=true, and change ticket CHG-48900. The session terminates with a clean logoff (ev_ta0008_bn_010) and there is no evidence of credential dumping, service creation, scheduled-task persistence, unsigned payloads, or external command-and-control. The 5.54-sigma z-score is a volume anomaly inherent to patch fan-out, not a behavioral anomaly; the baseline itself flags a 'monthly-patch-window' watchlist tag and a prior suppression for monthly Sunday SCCM patching, indicating a known tuning gap. No destructive containment is warranted — containing mgmt-sccm-01 or suspending svc-patch-mgmt would halt production patching across the fleet."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31345,
+    "completion_tokens": 2309,
+    "cached_tokens": 24960,
+    "neurons": 439.64172554016113,
+    "cost_usd": 0.00483606,
+    "api_calls": 5,
+    "latency_ms": 22478.699999999997
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": true, \"maintenance_window_active\": true, \"kb_signature_valid\": true, \"change_ticket\": \"CHG-48900\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-patch-mgmt"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"svc-patch-mgmt\", \"event_count\": 6, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:24:00Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target_user, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"file.hashes.sha256\" AS sha, message FROM events WHERE \"actor.user.name\" = 'svc-patch-mgmt' OR \"user.name\" = 'svc-patch-mgmt' OR \"src_endpoint.ip\" = '10.5.0.20' OR \"device.hostname\" = 'mgmt-sccm-01' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"src\": \"palo_alto_ngfw\", \"actor\": \"svc-patch-mgmt\", \"target_user\": null, \"host\": \"fw-internal-01\", \"sip\": \"10.5.0.20\", \"dip\": \"10.10.4."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"wusa.exe\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_003\", \"time\": \"2026-12-27T07:01:22Z\", \"timestamp\": \"2026-12-27T07:01:22Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS tu, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"process.name\" AS pname, \"process.parent_process.name\" AS ppname, \"process.cmd_line\" AS cmd, status_id, severity_id, message FROM events WHERE \"device.hostname\" IN ('app-win-01','app-win-02','app-win-03','mgmt-sccm-01') OR \"dst_endpoint.ip\" LIKE '10.10.4.%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"src\": \"palo_alto_ngfw\", \"actor\": \"svc-patch-mgmt\", \"tu\": null, \"host\": \"fw-internal-01\", \"sip\": \"10.5.0.20\", \"dip\": \"10.10.4.11\", \"dpo"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT status_id, severity_id, count(*) AS n, min(timestamp) AS first, max(timestamp) AS last FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"status_id\": 1, \"severity_id\": 1, \"n\": 11, \"first\": \"2026-12-27T07:01:05Z\", \"last\": \"2026-12-27T07:27:30Z\"}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT status_id, severity_id, count(*) "
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized-patch-activity:CHG-48900",
+        "rationale": "All 11 OCSF events in the case window are status_id=1 (success) / severity_id=1 (informational). svc-patch-mgmt fan-out is explained by SCCM: WinRM 5985 to app-win-01 (ev_ta0008_bn_001), type-3 scheduled patch logons (ev_ta0008_bn_002, ev_ta0008_bn_004), SMB 445 package pull to app-win-03 (ev_ta0008_bn_006), and wusa.exe applying Microsoft-signed KB5049120 with parent process CcmExec.exe (ev_ta0008_bn_003). EDR context confirms source_host_authorized=true, maintenance_window_active=true, kb_signature_valid=true, change ticket CHG-48900. Tagging for baseline tuning rather than containment.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized-patch-activity:CHG-48900\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "key_evidence": [
+          "EDR context: source_host_authorized=true, maintenance_window_active=true, kb_signature_valid=true, change_ticket=CHG-48900",
+          "ev_ta0008_bn_001: palo_alto_ngfw authorized SCCM WinRM connection from mgmt-sccm-01 (10.5.0.20) to app-win-01 (10.10.4.11) dst port 5985, status success",
+          "ev_ta0008_bn_002 / ev_ta0008_bn_004: windows_security type-3 'Scheduled patch logon' by svc-patch-mgmt on app-win-01 and app-win-02 from 10.5.0.20",
+          "ev_ta0008_bn_003: crowdstrike_edr wusa.exe 'C:\\Windows\\System32\\wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart' with parent_process_name=CcmExec.exe (SCCM agent) on app-win-01",
+          "ev_ta0008_bn_005: Microsoft TrustedInstaller TiWorker.exe servicing KB5049120 on app-win-02 (normal servicing stack)",
+          "ev_ta0008_bn_006: palo_alto_ngfw authorized SCCM SMB package pull from mgmt-sccm-01 to app-win-03 (10.10.4.13) dst port 445",
+          "ev_ta0008_bn_010: clean logoff for svc-patch-mgmt on app-win-01 at 07:24:00Z — no persistence or credential-access follow-on",
+          "All 11 events in window are status_id=1 (success) and severity_id=1 (informational); no failures, no unsigned binaries, no external C2 destinations",
+          "Baseline context: watchlist tag 'monthly-patch-window', peer group endpoint-management-accounts, prior suppression for monthly Sunday SCCM patching"
+        ],
+        "recommended_action": "Close as benign authorized patch activity and tune the 'High Distinct-Host WinRM & SMB Lateral Spread' rule to suppress svc-patch-mgmt fan-out during active CHG-48900 / monthly patch windows (the baseline already carries a 'monthly-patch-window' watchlist tag and a prior suppression).",
+        "rationale": "The strongest benign explanation — an authorized SCCM monthly patch deployment — is fully corroborated by independent telemetry across three log sources. The WinRM/SMB fan-out originates solely from the SCCM management host mgmt-sccm-01 (10.5.0.20), uses only expected management ports (5985 WinRM, 445 SMB), and is paired with Windows type-3 'Scheduled patch logon' events for svc-patch-mgmt. The only process execution is Microsoft-signed wusa.exe applying KB5049120 from the SCCM client cache (C:\\\\Windows\\\\ccmcache) with parent process CcmExec.exe, followed by the legitimate TrustedInstaller/TiWorker servicing stack on app-win-02. EDR enrichment independently confirms source_host_authorized=true, maintenance_window_active=true, kb_signature_valid=true, and change ticket CHG-48900. The session terminates with a clean logoff (ev_ta0008_bn_010) and there is no evidence of credential dumping, service creation, scheduled-task persistence, unsigned payloads, or external command-and-control. The 5.54-sigma z-score is a volume anomaly inherent to patch fan-out, not a behavioral anomaly; the baseline itself flags a 'monthly-patch-window' watchlist tag and a prior suppression for monthly Sunday SCCM patching, indicating a known tuning gap. No destructive containment is warranted — containing mgmt-sccm-01 or suspending svc-patch-mgmt would halt production patching across the fleet."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

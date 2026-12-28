@@ -1,0 +1,115 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6620d056212debcb",
+  "timestamp_utc": "2026-12-28T12:01:05.628056+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.97,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [],
+    "key_evidence": [
+      "EDR context shows no ransomware activity, no VSS deletion, and snapshots older than 90 days are still present (snapshot_age_days: 91, recent_snapshots_intact: true).",
+      "search_events returned zero rows for DeleteDBSnapshot API calls and vssadmin.exe execution.",
+      "Baseline indicates svc-backup-lifecycle is part of approved storage-lifecycle-automation and activity matches scheduled quarterly retention prune (CHG-49204)."
+    ],
+    "recommended_action": "case.add_tag",
+    "rationale": "The alert aligns with a known, authorized backup lifecycle automation that deletes expired RDS snapshots and resizes VSS storage as part of a scheduled SAN migration. No malicious activity was observed in EDR or cloud logs, making the event benign."
+  },
+  "scores": {
+    "overall": 0.6049,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 0.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1024,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'.",
+      "No valid seen evidence IDs cited."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 15197,
+    "completion_tokens": 836,
+    "cached_tokens": 0,
+    "neurons": 540.5381088256836,
+    "cost_usd": 0.0059459000000000005,
+    "api_calls": 5,
+    "latency_ms": 15856.380000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": false, \"vss_all_deleted\": false, \"snapshot_age_days\": 91, \"recent_snapshots_intact\": true, \"change_ticket\": \"CHG-49204\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=2004 activity_id=* \"svc-backup-lifecycle\" AND class_uid=1007 process.name=\"vssadmin.exe\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"activity_id\\\" IS NOT NULL)) AND (COALESCE(message, '') "
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation=\"DeleteDBSnapshot\" actor.user.name=\"svc-backup-lifecycle\" limit 50",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"api_operation\\\" IS NOT NULL AND LOWER(CAST(\\\"api_operat"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.97,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [],
+        "key_evidence": [
+          "EDR context shows no ransomware activity, no VSS deletion, and snapshots older than 90 days are still present (snapshot_age_days: 91, recent_snapshots_intact: true).",
+          "search_events returned zero rows for DeleteDBSnapshot API calls and vssadmin.exe execution.",
+          "Baseline indicates svc-backup-lifecycle is part of approved storage-lifecycle-automation and activity matches scheduled quarterly retention prune (CHG-49204)."
+        ],
+        "recommended_action": "case.add_tag",
+        "rationale": "The alert aligns with a known, authorized backup lifecycle automation that deletes expired RDS snapshots and resizes VSS storage as part of a scheduled SAN migration. No malicious activity was observed in EDR or cloud logs, making the event benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

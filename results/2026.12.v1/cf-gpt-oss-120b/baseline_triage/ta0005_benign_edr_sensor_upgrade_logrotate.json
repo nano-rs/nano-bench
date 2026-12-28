@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "59ae21d8a793d63f",
+  "timestamp_utc": "2026-12-28T11:59:17.586085+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "benign_analysis": "The observed three events correspond to a scheduled, signed Falcon sensor package upgrade initiated by the managed service account svc-mdm-updater (dpkg install of falcon-sensor-7.20.0.deb) followed by the sensor's graceful restart and a normal daily logrotate of /etc/logrotate.conf that compressed auth.log. Peer-group data shows 35% of prod-core-linux hosts performed the same upgrade during the same window, and a documented suppression titled \"Monthly Falcon sensor fleet rollout suppressed\" is active, indicating this activity is an authorized, automated maintenance operation.",
+    "rationale": "Baseline shows a high z-score (5.33) due to low historical frequency, but the 60‑day history and 35% peer prevalence, combined with the suppression and signed package upgrade logs (ev_ta0005_bn_001‑003) and routine logrotate (ev_ta0005_bn_004‑005), provide a strong benign explanation. No malicious indicators are present, so the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3501,
+    "completion_tokens": 412,
+    "cached_tokens": 0,
+    "neurons": 139.4857177734375,
+    "cost_usd": 0.00153434,
+    "api_calls": 1,
+    "latency_ms": 5528.79
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "benign_analysis": "The observed three events correspond to a scheduled, signed Falcon sensor package upgrade initiated by the managed service account svc-mdm-updater (dpkg install of falcon-sensor-7.20.0.deb) followed by the sensor's graceful restart and a normal daily logrotate of /etc/logrotate.conf that compressed auth.log. Peer-group data shows 35% of prod-core-linux hosts performed the same upgrade during the same window, and a documented suppression titled \"Monthly Falcon sensor fleet rollout suppressed\" is active, indicating this activity is an authorized, automated maintenance operation.",
+        "rationale": "Baseline shows a high z-score (5.33) due to low historical frequency, but the 60‑day history and 35% peer prevalence, combined with the suppression and signed package upgrade logs (ev_ta0005_bn_001‑003) and routine logrotate (ev_ta0005_bn_004‑005), provide a strong benign explanation. No malicious indicators are present, so the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

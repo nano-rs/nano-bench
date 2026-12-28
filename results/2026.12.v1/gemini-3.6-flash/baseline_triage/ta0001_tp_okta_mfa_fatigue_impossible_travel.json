@@ -1,0 +1,102 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f17ffc3a0a741535",
+  "timestamp_utc": "2026-12-28T12:03:39.837145+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "High-confidence account compromise via MFA prompt fatigue and post-exploitation persistence. Baseline metrics show a 6.82 sigma anomaly over a 90-day history with 0% peer prevalence. Telemetry confirms m.chen logged in from SF corporate network (ev_ta0001_tp_001), followed 9 minutes later by 11 rejected push prompts from an unmanaged Eastern European residential proxy (ev_ta0001_tp_002, ev_ta0001_tp_003). The user eventually approved the fatigue push (ev_ta0001_tp_004), after which the attacker immediately enrolled a new Google Authenticator TOTP factor (ev_ta0001_tp_005) and created an Exchange inbox rule to hide 'invoice' and 'wire' emails (ev_ta0001_tp_006) for BEC activity. Immediate escalation and account containment required.",
+    "confidence": 0.98,
+    "technique_ids": [
+      "T1621",
+      "T1098",
+      "T1114.003"
+    ],
+    "tactic_id": "TA0006",
+    "decision": "escalate",
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "benign_analysis": "A potential benign explanation is that executive user m.chen@acme-corp.example was legitimately traveling, using a residential roaming VPN/proxy (198.51.100.77), and experienced connectivity issues causing repeated failed Okta push attempts before successfully authenticating, setting up a replacement Google Authenticator TOTP factor, and configuring an email organization rule for finance keywords ('invoice', 'wire'). However, this benign hypothesis is contradicted by the mature 90-day baseline (mean 0.4, stddev 1.7, z-score 6.82, peer prevalence 0%), impossible travel (9 minutes between San Francisco corporate IP 203.0.113.50 and Eastern European proxy 198.51.100.77), 11 explicit push denials indicating MFA fatigue spamming, immediate factor enrollment to maintain backdoor access, and defensive inbox manipulation."
+  },
+  "scores": {
+    "overall": 0.85,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'.",
+      "MITRE technique mismatch: predicted ['T1621', 'T1098', 'T1114.003'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4232,
+    "completion_tokens": 595,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0027571,
+    "api_calls": 1,
+    "latency_ms": 17423.59
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "rationale": "High-confidence account compromise via MFA prompt fatigue and post-exploitation persistence. Baseline metrics show a 6.82 sigma anomaly over a 90-day history with 0% peer prevalence. Telemetry confirms m.chen logged in from SF corporate network (ev_ta0001_tp_001), followed 9 minutes later by 11 rejected push prompts from an unmanaged Eastern European residential proxy (ev_ta0001_tp_002, ev_ta0001_tp_003). The user eventually approved the fatigue push (ev_ta0001_tp_004), after which the attacker immediately enrolled a new Google Authenticator TOTP factor (ev_ta0001_tp_005) and created an Exchange inbox rule to hide 'invoice' and 'wire' emails (ev_ta0001_tp_006) for BEC activity. Immediate escalation and account containment required.",
+        "confidence": 0.98,
+        "technique_ids": [
+          "T1621",
+          "T1098",
+          "T1114.003"
+        ],
+        "tactic_id": "TA0006",
+        "decision": "escalate",
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "benign_analysis": "A potential benign explanation is that executive user m.chen@acme-corp.example was legitimately traveling, using a residential roaming VPN/proxy (198.51.100.77), and experienced connectivity issues causing repeated failed Okta push attempts before successfully authenticating, setting up a replacement Google Authenticator TOTP factor, and configuring an email organization rule for finance keywords ('invoice', 'wire'). However, this benign hypothesis is contradicted by the mature 90-day baseline (mean 0.4, stddev 1.7, z-score 6.82, peer prevalence 0%), impossible travel (9 minutes between San Francisco corporate IP 203.0.113.50 and Eastern European proxy 198.51.100.77), 11 explicit push denials indicating MFA fatigue spamming, immediate factor enrollment to maintain backdoor access, and defensive inbox manipulation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

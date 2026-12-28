@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c21f16cbd40da679",
+  "timestamp_utc": "2026-12-28T12:02:49.913201+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "benign_analysis": "The observed activity consists of routine quarterly RDS snapshot retention pruning by the `svc-backup-lifecycle` service account, deleting 91-day-old snapshots. This perfectly aligns with the documented suppression for \"Quarterly 90-day RDS snapshot retention cleanup\" and the 90-day history of the baseline. Additionally, the `vssadmin.exe` command executed by `svc-storage-ops` is a `resize` operation (not a deletion) associated with a documented change ticket (CHG-49204) for SAN expansion. The 100% peer prevalence further confirms this is expected automation behavior.",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_005"
+    ],
+    "rationale": "High z-score is an artifact of the quarterly schedule of the retention prune. Telemetry confirms authorized snapshot deletions (ev_ta0040_bn_001, ev_ta0040_bn_002) and a documented VSS resize for SAN expansion (ev_ta0040_bn_003, ev_ta0040_bn_005), matching active suppressions.",
+    "tactic_id": "none",
+    "decision": "suppress"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4385,
+    "completion_tokens": 349,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.00897125,
+    "api_calls": 1,
+    "latency_ms": 11654.4
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 1,
+        "benign_analysis": "The observed activity consists of routine quarterly RDS snapshot retention pruning by the `svc-backup-lifecycle` service account, deleting 91-day-old snapshots. This perfectly aligns with the documented suppression for \"Quarterly 90-day RDS snapshot retention cleanup\" and the 90-day history of the baseline. Additionally, the `vssadmin.exe` command executed by `svc-storage-ops` is a `resize` operation (not a deletion) associated with a documented change ticket (CHG-49204) for SAN expansion. The 100% peer prevalence further confirms this is expected automation behavior.",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_005"
+        ],
+        "rationale": "High z-score is an artifact of the quarterly schedule of the retention prune. Telemetry confirms authorized snapshot deletions (ev_ta0040_bn_001, ev_ta0040_bn_002) and a documented VSS resize for SAN expansion (ev_ta0040_bn_003, ev_ta0040_bn_005), matching active suppressions.",
+        "tactic_id": "none",
+        "decision": "suppress"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

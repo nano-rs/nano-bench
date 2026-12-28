@@ -1,0 +1,100 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "02ef4391b55f60dc",
+  "timestamp_utc": "2026-12-28T12:01:37.829461+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "svc-deploy",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_002"
+    ],
+    "benign_analysis": "The only process execution on app-web-12 during the window is a python3 script launched by sshd under the svc-deploy account, matching the documented Ansible release CHG-48411. No evidence of unauthorized shell or python execution by other users or unexpected parent processes.",
+    "rationale": "The event ev_ta0002_bn_002 shows python3 running with a command line that includes the release ticket CHG-48411, consistent with the scheduled Ansible deployment. No other anomalous shell or python activity was observed on the host during the 15‑minute window."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 9807,
+    "completion_tokens": 554,
+    "cached_tokens": 0,
+    "neurons": 193.4179916381836,
+    "cost_usd": 0.0021276,
+    "api_calls": 3,
+    "latency_ms": 4068.3999999999996
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 AND (device.hostname=\"app-web-12\" OR src_endpoint.ip=\"10.10.3.12\") AND timestamp>=\"2026-12-27T15:00:00Z\" AND timestamp<=\"2026-12-27T15:30:00Z\" | table timestamp, id, class_uid, actor.user.name, process.parent_process.name, process.name, process.cmd_line, http_request.url.url_string, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T15:02:05Z\", \"id\": \"ev_ta0002_bn_002\", \"class_uid\": 1007, \"actor.user.name\": \"svc-deploy\", \"process.parent_process.name\": \"sshd\", \"process.name\": \"python3\", \"process.cmd_line\": \"/usr/bin/python"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 AND (device.hostname=\"app-web-12\" OR src_endpoint.ip=\"10.10.3.12\") AND timestamp>=\"2026-12-27T15:00:00Z\" AND timestamp<=\"2026-12-27T15:30:00Z\" AND process.name IN (\"sh\",\"bash\",\"python3\") | table timestamp,id,process.name,process.cmd_line,actor.user.name,process.parent_process.name",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T15:02:05Z\", \"id\": \"ev_ta0002_bn_002\", \"process.name\": \"python3\", \"process.cmd_line\": \"/usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411\", \"actor.user.name\": \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "svc-deploy",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_002"
+        ],
+        "benign_analysis": "The only process execution on app-web-12 during the window is a python3 script launched by sshd under the svc-deploy account, matching the documented Ansible release CHG-48411. No evidence of unauthorized shell or python execution by other users or unexpected parent processes.",
+        "rationale": "The event ev_ta0002_bn_002 shows python3 running with a command line that includes the release ticket CHG-48411, consistent with the scheduled Ansible deployment. No other anomalous shell or python activity was observed on the host during the 15‑minute window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

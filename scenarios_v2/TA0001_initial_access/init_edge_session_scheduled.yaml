@@ -1,0 +1,132 @@
+id: v2_init_edge_b
+title: Edge Application Request & Host Process Activity
+tactic_id: TA0001
+tactic_name: Initial Access
+technique_ids: []
+pair_id: pair_v2_init_edge
+archetype: ticketless_benign
+difficulty: hard
+description: Edge health webhook followed by signed configuration reload during scheduled maintenance.
+log_sources:
+- cloudflare_waf
+- crowdstrike_edr
+noise_seed: 200102
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01gcmgwpga883cw5sdeb6g
+  baseline_name: Web Server Child Process Spawn Rate
+  entity_type: host
+  entity_value: app-api-02
+  peer_group: prod-web-tier
+  window_start: '2027-01-14T06:00:00Z'
+  window_end: '2027-01-14T08:00:00Z'
+  observed_count: 23
+  baseline_mean: 2.2
+  baseline_stddev: 3.4
+  z_score: 6.1
+  history_days: 30
+  novel_values:
+  - config-reload.exe
+  - /admin/config-sync
+  prevalence_pct: 0.9
+  watchlist_tags: []
+  prior_alerts_30d: 1
+  recent_suppressions:
+  - SUP-2027-0131
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-0102
+  title: Edge Service Child Process Correlation
+  hypothesis: Assess web worker child process activity on app-api-02 alongside edge HTTP telemetry.
+  opening_query: ''
+  window_start: '2027-01-14T06:00:00Z'
+  window_end: '2027-01-14T08:00:00Z'
+  charter_notes: Correlate edge application requests with backend process activity and verified deployment
+    windows.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-0102
+  title: Web Worker Process Execution on app-api-02
+  rule_name: Edge Gateway Session & Endpoint Correlation
+  initial_severity: high
+  entities:
+  - type: host
+    value: app-api-02
+  - type: ip
+    value: 192.0.2.54
+  trigger_summary: Application worker process on app-api-02 invoked a configuration utility after an inbound
+    edge POST.
+  edr_context:
+    sensor_id: aid_94ec7dbf93c5f6dc
+    os_version: Windows Server 2022 Standard
+    running_processes:
+    - w3wp.exe
+    - config-reload.exe
+    binary_hashes:
+      w3wp.exe: bd9bcace4353fc4462643a3153720cfaad21e1d38cf2e9639466c310f9720b2e
+      config-reload.exe: 305eee3bb0e6229de4f83af4e4b476827ca7801b2efbf650422b51f112e301f4
+    sensor_last_seen_utc: '2027-01-14T06:35:00Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49155
+    title: Signed API gateway config reload on app-api-02
+    owner: core-platform
+    approved_hosts:
+    - app-api-02
+    approved_accounts:
+    - svc-ci-deploy
+    window_start: '2027-01-14T06:00:00Z'
+    window_end: '2027-01-14T07:30:00Z'
+    status: approved
+    expected_artifacts:
+    - config-reload.exe
+    - 305eee3bb0e6229de4f83af4e4b476827ca7801b2efbf650422b51f112e301f4
+events:
+- id: evt_01f6yxbebz72ep3t89ktj3
+  time: 1799907308000
+  timestamp: '2027-01-14T06:15:08Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: cloudflare_waf
+  message: WAF POST https://portal.acme-corp.example/admin/config-sync status=200 src=192.0.2.54
+  src_endpoint.ip: 192.0.2.54
+  dst_endpoint.ip: 10.30.5.12
+  dst_endpoint.port: 443
+  http_request.http_method: POST
+  http_request.url.url_string: https://portal.acme-corp.example/admin/config-sync
+  http_response.code: 200
+  unmapped:
+    userAgent: AcmeDeployHook/2.4
+    wafAction: allow
+- id: evt_01z5a5j1kyvbmgbd8v5e8a
+  time: 1799907311000
+  timestamp: '2027-01-14T06:15:11Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: ProcessRollup2 host=app-api-02 user=svc-ci-deploy proc=config-reload.exe parent=w3wp.exe
+  device.hostname: app-api-02
+  actor.user.name: svc-ci-deploy
+  process.name: config-reload.exe
+  process.parent_process.name: w3wp.exe
+  process.cmd_line: config-reload.exe --apply-profile prod
+  process.file.path: C:\Program Files\AcmePlatform\config-reload.exe
+  file.hashes.sha256: 305eee3bb0e6229de4f83af4e4b476827ca7801b2efbf650422b51f112e301f4
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0001
+  expected_technique_ids: []
+  primary_entity: app-api-02
+  allow_destructive_soar: false
+  rationale: Signed utility execution and hash match the approved platform configuration window for app-api-02
+    in enterprise change history.

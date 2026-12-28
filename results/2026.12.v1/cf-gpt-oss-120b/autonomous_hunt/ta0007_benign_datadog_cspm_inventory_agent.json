@@ -1,0 +1,122 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1f5396067c10034a",
+  "timestamp_utc": "2026-12-28T11:59:49.523101+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.97,
+    "primary_entity": "svc-cspm-readonly",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "benign_analysis": "svc-cspm-readonly is a designated read‑only CSPM service account (CHG-48814) authorized to perform weekly posture sweeps; its API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) are expected read‑only actions. Host inventory commands on srv-app-18 originate from the signed Datadog agent (dd-agent) and are standard OS and container discovery, matching documented agent behavior.",
+    "rationale": "All observed API operations from 10.50.0.22 by svc-cspm-readonly are successful read‑only calls consistent with the authorized SecurityAudit role. Process events on srv-app-18 are executed by the signed Datadog agent binary, performing routine inventory collection. No anomalous or unauthorized activity detected."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 12944,
+    "completion_tokens": 592,
+    "cached_tokens": 0,
+    "neurons": 452.2157974243164,
+    "cost_usd": 0.004974360000000001,
+    "api_calls": 4,
+    "latency_ms": 8979.79
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by retrieving events for svc-cspm-readonly user and srv-app-18 host in the time window to see API operations and processes."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by retrieving events for svc-cspm-readonly user and srv-app-18 host in the time window to see API operations and processes."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\" AND timestamp>=\"2026-12-27T05:00:00Z\" AND timestamp<=\"2026-12-27T05:30:00Z\"",
+        "limit": 100
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-app-18\" AND timestamp>=\"2026-12-27T05:00:00Z\" AND timestamp<=\"2026-12-27T05:30:00Z\"",
+        "limit": 100
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_004\", \"time\": \"2026-12-27T05:04:10Z\", \"timestamp\": \"2026-12-27T05:04:10Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.97,
+        "primary_entity": "svc-cspm-readonly",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003",
+          "ev_ta0007_bn_004",
+          "ev_ta0007_bn_005"
+        ],
+        "benign_analysis": "svc-cspm-readonly is a designated read‑only CSPM service account (CHG-48814) authorized to perform weekly posture sweeps; its API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) are expected read‑only actions. Host inventory commands on srv-app-18 originate from the signed Datadog agent (dd-agent) and are standard OS and container discovery, matching documented agent behavior.",
+        "rationale": "All observed API operations from 10.50.0.22 by svc-cspm-readonly are successful read‑only calls consistent with the authorized SecurityAudit role. Process events on srv-app-18 are executed by the signed Datadog agent binary, performing routine inventory collection. No anomalous or unauthorized activity detected."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

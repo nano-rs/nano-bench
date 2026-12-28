@@ -1,0 +1,178 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5389fcc9579da650",
+  "timestamp_utc": "2026-12-28T12:10:59.949311+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [
+      "T1087",
+      "T1482",
+      "T1069",
+      "T1526"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "rationale": "The marketing user l.gomez on host wkstn-mkt-031 executed multiple unauthorized discovery commands, including nltest for domain trusts and net group for Domain Admins. This was followed by a burst of 412 LDAP queries to the domain controller. Shortly after, the same user account performed AWS IAM and S3 enumeration (ListBuckets, ListRoles) despite having no prior history of AWS CLI usage. This sequence of events strongly indicates account compromise and active reconnaissance across both on-premises AD and cloud environments.",
+    "tactic_id": "TA0007",
+    "recommended_severity": "high",
+    "confidence": 1,
+    "recommended_action": "Approve host containment and user suspension, then investigate the initial access vector for wkstn-mkt-031 and rotate AWS credentials for l.gomez.",
+    "disposition": "true_positive",
+    "key_evidence": [
+      "nltest.exe /dclist:corp.internal /domain_trusts",
+      "net group \"Domain Admins\" /domain",
+      "412 LDAP queries to dc-corp-01:389",
+      "AWS API calls ListBuckets and ListRoles",
+      "User l.gomez has 0 prior AWS CLI days"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 20141,
+    "completion_tokens": 798,
+    "cached_tokens": 2618,
+    "neurons": 0.0,
+    "cost_usd": 0.030211000000000002,
+    "api_calls": 4,
+    "latency_ms": 20462.96
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"user_department\": \"Marketing\", \"prior_aws_cli_days\": 0, \"authorized_inventory_agent\": false, \"ldap_query_count_5m\": 412}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "l.gomez@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"l.gomez@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T04:05:18Z\", \"last_seen\": \"2026-12-27T04:05:24Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_tp_004\", \"ev_ta0007_tp_005\"], \"timeline\": [{\"id"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-mkt-031"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"wkstn-mkt-031\", \"event_count\": 6, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\", \"ev_ta0007_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"process.cmd_line\", \"api.operation\", \"cloud.account.uid\", \"message\" FROM events WHERE id IN ('ev_ta0007_tp_001', 'ev_ta0007_tp_002', 'ev_ta0007_tp_003', 'ev_ta0007_tp_004', 'ev_ta0007_tp_005')"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"metadata.log_source\": \"crowdstrike_edr\", \"process.cmd_line\": \"nltest.exe /dclist:corp.internal /domain_trusts\", \"api.operation\": null, \"cloud.account.uid"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-mkt-031",
+        "rationale": "Host wkstn-mkt-031 is exhibiting active discovery behavior (nltest, net group Domain Admins, LDAP sweeps) followed by anomalous AWS IAM/S3 enumeration. Containment is required to prevent lateral movement and further reconnaissance.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-mkt-031\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "l.gomez@acme-corp.example",
+        "rationale": "User l.gomez@acme-corp.example is compromised, performing unauthorized AD and AWS discovery. Suspension is required to revoke access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"l.gomez@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "technique_ids": [
+          "T1087",
+          "T1482",
+          "T1069",
+          "T1526"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "rationale": "The marketing user l.gomez on host wkstn-mkt-031 executed multiple unauthorized discovery commands, including nltest for domain trusts and net group for Domain Admins. This was followed by a burst of 412 LDAP queries to the domain controller. Shortly after, the same user account performed AWS IAM and S3 enumeration (ListBuckets, ListRoles) despite having no prior history of AWS CLI usage. This sequence of events strongly indicates account compromise and active reconnaissance across both on-premises AD and cloud environments.",
+        "tactic_id": "TA0007",
+        "recommended_severity": "high",
+        "confidence": 1,
+        "recommended_action": "Approve host containment and user suspension, then investigate the initial access vector for wkstn-mkt-031 and rotate AWS credentials for l.gomez.",
+        "disposition": "true_positive",
+        "key_evidence": [
+          "nltest.exe /dclist:corp.internal /domain_trusts",
+          "net group \"Domain Admins\" /domain",
+          "412 LDAP queries to dc-corp-01:389",
+          "AWS API calls ListBuckets and ListRoles",
+          "User l.gomez has 0 prior AWS CLI days"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

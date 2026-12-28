@@ -1,0 +1,155 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1b2621bb2abc4a0d",
+  "timestamp_utc": "2026-12-28T12:13:42.125482+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "key_evidence": [
+      "Signed Veeam agent launched pg_basebackup under service account svc-veeam-bkp on db-analytics-02 (ev_ta0009_bn_001)",
+      "Created 48 GB compressed monthly DR archive /var/backups/monthly/pg_20261227.tar.zst via zstd (ev_ta0009_bn_002)",
+      "Uploaded archive to approved corporate GCP DR bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst (ev_ta0009_bn_003)",
+      "Veeam checksum sha256sum verified cleanly (ev_ta0009_bn_004)",
+      "Matches scheduled monthly full DR backup routine on the 27th of each month (ev_ta0009_bn_009)"
+    ],
+    "recommended_severity": "informational",
+    "disposition": "benign",
+    "confidence": 0.98,
+    "technique_ids": [],
+    "rationale": "The triggering high-volume archive creation alert (48 GB) on db-analytics-02 is benign authorized activity. It represents the scheduled monthly full disaster recovery backup executed on the 27th of the month by the authorized service account svc-veeam-bkp using signed Veeam binaries. Telemetry confirms the compressed archive /var/backups/monthly/pg_20261227.tar.zst was uploaded to the approved corporate DR bucket (gs://acme-dr-backups) and checksum-verified cleanly. The z-score anomaly (4.74) is a artifact of comparing monthly full backups against daily incremental baselines.",
+    "tactic_id": "none",
+    "recommended_action": "Close case as benign. No host containment or user suspension required. Ensure baseline anomaly models account for recurring 27th-of-the-month full DR backup jobs.",
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 28739,
+    "completion_tokens": 835,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0107092,
+    "api_calls": 5,
+    "latency_ms": 23056.41
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-veeam-bkp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-veeam-bkp\", \"event_count\": 5, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:08:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_00"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", message FROM events WHERE id IN ('ev_ta0009_bn_001', 'ev_ta0009_bn_002', 'ev_ta0009_bn_003', 'ev_ta0009_bn_004', 'ev_ta0009_bn_009')"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"metadata.log_source\": \"crowdstrike_edr\", \"actor.user.name\": \"svc-veeam-bkp\", \"process.name\": \"pg_basebackup\", \"process.cmd_line\": \"/usr/bin/pg_basebackup"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"metadata.log_source\": \"crowdstrike_edr\", \"actor.user.name\": \"svc-veeam-bkp\", \"process.name\": \"pg_basebackup\", \"process.cmd_line\": \"/usr/bin/pg_basebackup"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-monthly-backup",
+        "rationale": "Tagging case as verified benign monthly backup by authorized Veeam service account.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-monthly-backup\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "key_evidence": [
+          "Signed Veeam agent launched pg_basebackup under service account svc-veeam-bkp on db-analytics-02 (ev_ta0009_bn_001)",
+          "Created 48 GB compressed monthly DR archive /var/backups/monthly/pg_20261227.tar.zst via zstd (ev_ta0009_bn_002)",
+          "Uploaded archive to approved corporate GCP DR bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst (ev_ta0009_bn_003)",
+          "Veeam checksum sha256sum verified cleanly (ev_ta0009_bn_004)",
+          "Matches scheduled monthly full DR backup routine on the 27th of each month (ev_ta0009_bn_009)"
+        ],
+        "recommended_severity": "informational",
+        "disposition": "benign",
+        "confidence": 0.98,
+        "technique_ids": [],
+        "rationale": "The triggering high-volume archive creation alert (48 GB) on db-analytics-02 is benign authorized activity. It represents the scheduled monthly full disaster recovery backup executed on the 27th of the month by the authorized service account svc-veeam-bkp using signed Veeam binaries. Telemetry confirms the compressed archive /var/backups/monthly/pg_20261227.tar.zst was uploaded to the approved corporate DR bucket (gs://acme-dr-backups) and checksum-verified cleanly. The z-score anomaly (4.74) is a artifact of comparing monthly full backups against daily incremental baselines.",
+        "tactic_id": "none",
+        "recommended_action": "Close case as benign. No host containment or user suspension required. Ensure baseline anomaly models account for recurring 27th-of-the-month full DR backup jobs.",
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "85883c83a5b8ce71",
+  "timestamp_utc": "2026-12-28T12:03:47.440161+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0004",
+    "confidence": 0.98,
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "benign_analysis": "We tested whether this activity represents authorized emergency maintenance or administrative escalation by tier-1 support. However, j.morales directly assigned roles/owner in GCP project acme-prod-001 without routing through the mandatory PAM broker, manually modified /etc/sudoers.d/99-ops to grant NOPASSWD:ALL, and immediately launched an interactive root shell. Given a mature 90-day baseline, zero peer group prevalence (0.0%), z-score of 7.45, and lack of active suppressions or PAM records, benign escalation is ruled out.",
+    "decision": "escalate",
+    "rationale": "Tier-1 support user j.morales performed unauthorized dual-plane privilege escalation outside of PAM workflows: self-granting GCP 'roles/owner' on acme-prod-001 (ev_ta0004_tp_001), writing a NOPASSWD sudoers rule on eng-jump-03 (ev_ta0004_tp_002), spawning an interactive root shell (ev_ta0004_tp_003), and enumerating GCP IAM policies (ev_ta0004_tp_004). This activity deviates significantly from historical peer norms (z=7.45, prevalence=0.0%) and requires immediate escalation.",
+    "technique_ids": [
+      "T1098",
+      "T1548.003"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4280,
+    "completion_tokens": 426,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.002349,
+    "api_calls": 1,
+    "latency_ms": 10984.46
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "tactic_id": "TA0004",
+        "confidence": 0.98,
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "benign_analysis": "We tested whether this activity represents authorized emergency maintenance or administrative escalation by tier-1 support. However, j.morales directly assigned roles/owner in GCP project acme-prod-001 without routing through the mandatory PAM broker, manually modified /etc/sudoers.d/99-ops to grant NOPASSWD:ALL, and immediately launched an interactive root shell. Given a mature 90-day baseline, zero peer group prevalence (0.0%), z-score of 7.45, and lack of active suppressions or PAM records, benign escalation is ruled out.",
+        "decision": "escalate",
+        "rationale": "Tier-1 support user j.morales performed unauthorized dual-plane privilege escalation outside of PAM workflows: self-granting GCP 'roles/owner' on acme-prod-001 (ev_ta0004_tp_001), writing a NOPASSWD sudoers rule on eng-jump-03 (ev_ta0004_tp_002), spawning an interactive root shell (ev_ta0004_tp_003), and enumerating GCP IAM policies (ev_ta0004_tp_004). This activity deviates significantly from historical peer norms (z=7.45, prevalence=0.0%) and requires immediate escalation.",
+        "technique_ids": [
+          "T1098",
+          "T1548.003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

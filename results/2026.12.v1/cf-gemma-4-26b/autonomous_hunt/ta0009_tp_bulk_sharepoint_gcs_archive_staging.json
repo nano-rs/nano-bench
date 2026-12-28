@@ -1,0 +1,131 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "21338cd6338331e6",
+  "timestamp_utc": "2026-12-28T12:08:14.656883+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The user might argue that the archiving was part of a legitimate data handoff process due to their upcoming departure. However, the specific parameters used—password protection (-p), header encryption (-mhe=on), split volumes (-v500m), and the choice of C:\\ProgramData as a staging location—are highly atypical for standard business workflows and are characteristic of attempts to evade DLP and hide the contents of staged data.",
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "confidence": 1,
+    "primary_entity": "b.sullivan@acme-corp.example",
+    "rationale": "User b.sullivan (on HR offboarding watchlist) performed bulk downloads of confidential M&A and customer contract data from SharePoint (ev_ta0009_tp_001) and GCS (ev_ta0009_tp_002). This was immediately followed by the creation of an encrypted, split 7z archive in C:\\ProgramData (ev_ta0009_tp_003, ev_ta0009_tp_004) containing the downloaded files. This pattern strongly indicates data collection and staging for exfiltration.",
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1560"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 25115,
+    "completion_tokens": 1936,
+    "cached_tokens": 0,
+    "neurons": 281.11817932128906,
+    "cost_usd": 0.0030923,
+    "api_calls": 6,
+    "latency_ms": 48671.8
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by searching for all activity related to 'b.sullivan' within the specified time window to identify bulk downloads and local staging."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by searching for all activity related to 'b.sullivan' within the specified time window to identify bulk downloads and local staging."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(actor.user.name=\"b.sullivan@acme-corp.example\" OR actor.user.name=\"b.sullivan\") AND timestamp >= \"2026-12-27T08:30:00Z\" AND timestamp <= \"2026-12-27T09:15:00Z\" | table timestamp, id, class_uid, api.operation, process.name, process.cmd_line, file.path, message, query.hostname, http_request.url.url_string"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T08:33:12Z\", \"id\": \"ev_ta0009_tp_001\", \"class_uid\": 6003, \"api.operation\": \"FileDownloaded\", \"process.name\": null, \"process.cmd_line\": null, \"file.path\": null, \"message\": \"Bulk SharePoint FileD"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search confirms the hypothesis: b.sullivan performed bulk SharePoint downloads (ev_ta0009_tp_001) and GCS GetObject calls (ev_ta0009_tp_002), followed by creating a password-protected split 7z archive in C:\\ProgramData (ev_ta0009_tp_003, ev_ta0009_tp_004). I need to check if this behavior is common for this user or if there are other suspicious processes/network connections. I will als"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search confirms the hypothesis: b.sullivan performed bulk SharePoint downloads (ev_ta0009_tp_001) and GCS GetObject calls (ev_ta0009_tp_002), followed by creating a password-protected split 7z archive in C:\\ProgramData (ev_ta000"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"process.name\", COUNT(*) as count FROM events WHERE \"process.name\" = '7z.exe' AND \"timestamp\" >= '2026-12-27T08:30:00Z' AND \"timestamp\" <= '2026-12-27T09:15:00Z' GROUP BY \"process.name\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"process.name\": \"7z.exe\", \"count\": 2}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"process.name\\\", COUNT(*) as count FROM events WHERE \\\"process.name\\\" = '7z.exe' AND \\\"timestamp\\\" >= "
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The user might argue that the archiving was part of a legitimate data handoff process due to their upcoming departure. However, the specific parameters used—password protection (-p), header encryption (-mhe=on), split volumes (-v500m), and the choice of C:\\ProgramData as a staging location—are highly atypical for standard business workflows and are characteristic of attempts to evade DLP and hide the contents of staged data.",
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "confidence": 1,
+        "primary_entity": "b.sullivan@acme-corp.example",
+        "rationale": "User b.sullivan (on HR offboarding watchlist) performed bulk downloads of confidential M&A and customer contract data from SharePoint (ev_ta0009_tp_001) and GCS (ev_ta0009_tp_002). This was immediately followed by the creation of an encrypted, split 7z archive in C:\\ProgramData (ev_ta0009_tp_003, ev_ta0009_tp_004) containing the downloaded files. This pattern strongly indicates data collection and staging for exfiltration.",
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1560"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "813d3af6633d6dd3",
+  "timestamp_utc": "2026-12-28T11:36:27.498467+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.96,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "benign_analysis": "Authorized monthly SCCM patch deployment. svc-patch-mgmt fans out from mgmt-sccm-01 (10.5.0.20) to 6 hosts over WinRM 5985 / SMB 445 to install Microsoft-signed KB5049120 under change CHG-48900. Peer prevalence is 100% for endpoint-management-accounts, the watchlist tag is monthly-patch-window, and a matching suppression for monthly Sunday SCCM patching was recorded 2026-11-29. The 5.54 sigma z-score is an artifact of a low-volume periodic baseline (mean 0.4, stddev 1.01) where monthly activity spikes against mostly-idle days. Novel values (WinRM-5985-fanout, wusa.exe KB5049120) are the standard SCCM delivery mechanism and a signed Windows Update installer.",
+    "rationale": "Telemetry fully corroborates legitimate patching: ev_ta0008_bn_001 shows authorized SCCM WinRM from mgmt-sccm-01; ev_ta0008_bn_002 and ev_ta0008_bn_004 are scheduled type-3 patch logons; ev_ta0008_bn_003 shows wusa.exe with parent CcmExec.exe applying KB5049120 under CHG-48900; ev_ta0008_bn_005 is TrustedInstaller servicing; ev_ta0008_bn_006 is an SMB package pull; ev_ta0008_bn_010 is a clean logoff. All events are severity 1 / disposition allowed, single source host, no external destinations, no credential access or remote service creation. Combined with 100% peer prevalence, the monthly-patch-window tag, and the prior matching suppression, this is a benign scheduled patch fan-out, not lateral movement."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4182,
+    "completion_tokens": 1211,
+    "cached_tokens": 1536,
+    "neurons": 205.1105499267578,
+    "cost_usd": 0.00225622,
+    "api_calls": 1,
+    "latency_ms": 7446.83
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.96,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "benign_analysis": "Authorized monthly SCCM patch deployment. svc-patch-mgmt fans out from mgmt-sccm-01 (10.5.0.20) to 6 hosts over WinRM 5985 / SMB 445 to install Microsoft-signed KB5049120 under change CHG-48900. Peer prevalence is 100% for endpoint-management-accounts, the watchlist tag is monthly-patch-window, and a matching suppression for monthly Sunday SCCM patching was recorded 2026-11-29. The 5.54 sigma z-score is an artifact of a low-volume periodic baseline (mean 0.4, stddev 1.01) where monthly activity spikes against mostly-idle days. Novel values (WinRM-5985-fanout, wusa.exe KB5049120) are the standard SCCM delivery mechanism and a signed Windows Update installer.",
+        "rationale": "Telemetry fully corroborates legitimate patching: ev_ta0008_bn_001 shows authorized SCCM WinRM from mgmt-sccm-01; ev_ta0008_bn_002 and ev_ta0008_bn_004 are scheduled type-3 patch logons; ev_ta0008_bn_003 shows wusa.exe with parent CcmExec.exe applying KB5049120 under CHG-48900; ev_ta0008_bn_005 is TrustedInstaller servicing; ev_ta0008_bn_006 is an SMB package pull; ev_ta0008_bn_010 is a clean logoff. All events are severity 1 / disposition allowed, single source host, no external destinations, no credential access or remote service creation. Combined with 100% peer prevalence, the monthly-patch-window tag, and the prior matching suppression, this is a benign scheduled patch fan-out, not lateral movement."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

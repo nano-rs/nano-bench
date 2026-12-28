@@ -1,0 +1,98 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4457610883f1bc2c",
+  "timestamp_utc": "2026-12-28T12:07:23.841102+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_tp_webserver_lotl_script_exec",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "A potential benign explanation is an automated application update or maintenance script triggered by the Java runtime. However, this is invalidated by the zero peer prevalence (0.0%), the fact that the activity was preceded by a WAF-flagged exploit attempt (ev_ta0002_tp_001), the use of a hidden file in /tmp (ev_ta0002_tp_003), and the establishment of an outbound connection to an external IP on port 4444 (ev_ta0002_tp_005), which is highly characteristic of Command and Control (C2) rather than standard updates.",
+    "cited_evidence_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "confidence": 1,
+    "decision": "escalate",
+    "rationale": "The baseline anomaly (z-score 7.28) is corroborated by a complete Remote Code Execution (RCE) chain. A suspicious POST request containing a template expression payload (ev_ta0002_tp_001) was followed by the Java worker spawning a shell to download a binary via curl (ev_ta0002_tp_002, ev_ta0002_tp_003), which was then executed (ev_ta0002_tp_004), resulting in an outbound C2 connection to the same external IP on port 4444 (ev_ta0002_tp_005).",
+    "tactic_id": "TA0002",
+    "technique_ids": [
+      "T1190",
+      "T1059.004",
+      "T1105",
+      "T1571"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4357,
+    "completion_tokens": 3022,
+    "cached_tokens": 0,
+    "neurons": 122.02726745605469,
+    "cost_usd": 0.0013423,
+    "api_calls": 1,
+    "latency_ms": 48314.74
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "A potential benign explanation is an automated application update or maintenance script triggered by the Java runtime. However, this is invalidated by the zero peer prevalence (0.0%), the fact that the activity was preceded by a WAF-flagged exploit attempt (ev_ta0002_tp_001), the use of a hidden file in /tmp (ev_ta0002_tp_003), and the establishment of an outbound connection to an external IP on port 4444 (ev_ta0002_tp_005), which is highly characteristic of Command and Control (C2) rather than standard updates.",
+        "cited_evidence_ids": [
+          "ev_ta0002_tp_001",
+          "ev_ta0002_tp_002",
+          "ev_ta0002_tp_003",
+          "ev_ta0002_tp_004",
+          "ev_ta0002_tp_005"
+        ],
+        "confidence": 1,
+        "decision": "escalate",
+        "rationale": "The baseline anomaly (z-score 7.28) is corroborated by a complete Remote Code Execution (RCE) chain. A suspicious POST request containing a template expression payload (ev_ta0002_tp_001) was followed by the Java worker spawning a shell to download a binary via curl (ev_ta0002_tp_002, ev_ta0002_tp_003), which was then executed (ev_ta0002_tp_004), resulting in an outbound C2 connection to the same external IP on port 4444 (ev_ta0002_tp_005).",
+        "tactic_id": "TA0002",
+        "technique_ids": [
+          "T1190",
+          "T1059.004",
+          "T1105",
+          "T1571"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c4242dd34a5e0c2a",
+  "timestamp_utc": "2026-12-28T11:39:38.890658+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1543.002",
+      "T1098.004"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "benign_analysis": "Strongest benign hypothesis: a.kovacs is performing legitimate infrastructure work creating a billing SA key and deploying a telemetry service. This fails because: (1) 90-day mature baseline with mean 0.05 shows this user essentially never creates SA keys; (2) 0% peer prevalence among backend-developers confirms this is not role-norm; (3) the systemd unit points to /var/tmp/.syncd (hidden binary in temp dir), created via tee outside IaC — inconsistent with legitimate deployment; (4) the target svc-prod-billing is a production billing identity outside a backend developer's scope; (5) an unknown external SSH key added to authorized_keys has no benign explanation; (6) no active suppressions or documented patterns account for this activity.",
+    "rationale": "Clear multi-stage attack chain within 5 minutes on a 90-day mature baseline (z=6.56, mean=0.05, 0% peer prevalence, no suppressions): (1) ev_ta0003_tp_001 — created long-lived GCP key for privileged svc-prod-billing SA from external IP 198.51.100.145; (2) ev_ta0003_tp_002 — wrote unauthorized systemd unit pointing to hidden binary /var/tmp/.syncd; (3) ev_ta0003_tp_003 — enabled and started the persistence service via systemctl; (4) ev_ta0003_tp_004 — added unknown external SSH key to authorized_keys as backdoor. Watchlist tags (privileged-sa-target, out-of-band-key) corroborate risk. Remaining events (ev_ta0003_tp_005 through ev_ta0003_tp_011) are routine system activity by other identities and do not explain the anomaly."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4170,
+    "completion_tokens": 2687,
+    "cached_tokens": 0,
+    "neurons": 952.2636108398438,
+    "cost_usd": 0.0104749,
+    "api_calls": 1,
+    "latency_ms": 55435.22
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1543.002",
+          "T1098.004"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "benign_analysis": "Strongest benign hypothesis: a.kovacs is performing legitimate infrastructure work creating a billing SA key and deploying a telemetry service. This fails because: (1) 90-day mature baseline with mean 0.05 shows this user essentially never creates SA keys; (2) 0% peer prevalence among backend-developers confirms this is not role-norm; (3) the systemd unit points to /var/tmp/.syncd (hidden binary in temp dir), created via tee outside IaC — inconsistent with legitimate deployment; (4) the target svc-prod-billing is a production billing identity outside a backend developer's scope; (5) an unknown external SSH key added to authorized_keys has no benign explanation; (6) no active suppressions or documented patterns account for this activity.",
+        "rationale": "Clear multi-stage attack chain within 5 minutes on a 90-day mature baseline (z=6.56, mean=0.05, 0% peer prevalence, no suppressions): (1) ev_ta0003_tp_001 — created long-lived GCP key for privileged svc-prod-billing SA from external IP 198.51.100.145; (2) ev_ta0003_tp_002 — wrote unauthorized systemd unit pointing to hidden binary /var/tmp/.syncd; (3) ev_ta0003_tp_003 — enabled and started the persistence service via systemctl; (4) ev_ta0003_tp_004 — added unknown external SSH key to authorized_keys as backdoor. Watchlist tags (privileged-sa-target, out-of-band-key) corroborate risk. Remaining events (ev_ta0003_tp_005 through ev_ta0003_tp_011) are routine system activity by other identities and do not explain the anomaly."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

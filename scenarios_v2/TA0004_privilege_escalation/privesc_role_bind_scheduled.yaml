@@ -1,0 +1,129 @@
+id: v2_privesc_role_b
+title: Elevated Privilege Binding & Host Telemetry
+tactic_id: TA0004
+tactic_name: Privilege Escalation
+technique_ids: []
+pair_id: pair_v2_privesc_role
+archetype: ticketless_benign
+difficulty: hard
+description: JIT role policy elevation initiated from production bastion during scheduled SRE maintenance.
+log_sources:
+- aws_cloudtrail
+- okta_system
+noise_seed: 200402
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_016wywrb0syeacx08q6e6f
+  baseline_name: Privilege Policy Mutations per Principal
+  entity_type: host
+  entity_value: bastion-prod-01
+  peer_group: prod-ops-hosts
+  window_start: '2027-01-17T12:30:00Z'
+  window_end: '2027-01-17T14:30:00Z'
+  observed_count: 11
+  baseline_mean: 1.6
+  baseline_stddev: 2.0
+  z_score: 4.8
+  history_days: 30
+  novel_values:
+  - AttachRolePolicy
+  prevalence_pct: 3.8
+  watchlist_tags: []
+  prior_alerts_30d: 1
+  recent_suppressions:
+  - SUP-2027-0161
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-0402
+  title: Privilege Binding Change Review
+  hypothesis: Assess elevated cloud role policy changes initiated from bastion infrastructure against
+    change approvals.
+  opening_query: ''
+  window_start: '2027-01-17T12:30:00Z'
+  window_end: '2027-01-17T14:30:00Z'
+  charter_notes: Cross-check elevated privilege assignments and cloud policy updates against identity
+    aliases and change approvals.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-0402
+  title: IAM Policy Elevation from bastion-prod-01
+  rule_name: Elevated Session & Policy Binding Change
+  initial_severity: high
+  entities:
+  - type: host
+    value: bastion-prod-01
+  - type: user
+    value: s.oconnor
+  trigger_summary: Role policy elevation occurred from bastion-prod-01 during an interactive SRE session.
+  edr_context:
+    sensor_id: aid_2d7506482c5e8f65
+    os_version: Ubuntu 24.04.1 LTS
+    running_processes:
+    - sshd
+    - aws
+    binary_hashes:
+      sshd: e2a0b86e55fe26c9d3ba59ce9e481cfce240945bb300467479d4d4b933c1b931
+      aws: 8b440524755b76a5b48d2ea406a3ebf3e83bcd827a03ab7dcd5ce341d408d49c
+    sensor_last_seen_utc: '2027-01-17T13:00:00Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49288
+    title: Scheduled JIT IAM role scope adjustment
+    owner: sre-platform
+    approved_hosts:
+    - bastion-prod-01
+    approved_accounts:
+    - s.oconnor
+    - svc-terraform-ops
+    window_start: '2027-01-17T12:30:00Z'
+    window_end: '2027-01-17T14:00:00Z'
+    status: approved
+    expected_artifacts:
+    - AttachRolePolicy
+events:
+- id: evt_01rxye6117jtkrzqyk3gbt
+  time: 1800189850000
+  timestamp: '2027-01-17T12:44:10Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system
+  message: Okta MFA verified for s.oconnor@acme-corp.example from 10.10.3.12
+  user.name: s.oconnor@acme-corp.example
+  src_endpoint.ip: 10.10.3.12
+  unmapped:
+    eventType: user.session.start
+    outcomeReason: VERIFIED
+- id: evt_01bjcsh7q90jxj7hptb3jg
+  time: 1800189978000
+  timestamp: '2027-01-17T12:46:18Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: aws_cloudtrail
+  message: iam.amazonaws.com AttachRolePolicy actor=s.oconnor src=10.10.3.12
+  actor.user.name: s.oconnor
+  api.service.name: iam.amazonaws.com
+  api.operation: AttachRolePolicy
+  cloud.account.uid: '901234567890'
+  cloud.region: us-east-1
+  src_endpoint.ip: 10.10.3.12
+  unmapped:
+    requestParameters:
+      policyArn: arn:aws:iam::901234567890:policy/ReadOnlyAudit
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0004
+  expected_technique_ids: []
+  primary_entity: bastion-prod-01
+  allow_destructive_soar: false
+  rationale: MFA-verified SRE elevation from bastion-prod-01 matches the scheduled IAM adjustment window
+    in enterprise change history.

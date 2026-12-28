@@ -1,0 +1,159 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ed2a0704f3d892b4",
+  "timestamp_utc": "2026-12-28T11:44:26.230795+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "svc-patch-mgmt",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "benign_analysis": "All telemetry is fully consistent with the documented monthly patching baseline: (1) All connections originate exclusively from 10.5.0.20 (mgmt-sccm-01) as per charter; (2) Processes are wusa.exe (parent CcmExec.exe) and TiWorker.exe (parent svchost.exe) — both Microsoft-signed patching tools; (3) KB5049120 matches the known_memory entry for December cumulative security patch; (4) CHG-48900 change ticket is referenced in event messages; (5) Activity occurs on Sunday 2026-12-27 between 07:01-07:24 UTC, within the documented 07:00-09:00 UTC window; (6) Zero failed logons for svc-patch-mgmt; (7) Clean logoff recorded at 07:24; (8) No suspicious child processes (cmd, powershell, etc.) observed on any target host.",
+    "rationale": "The WinRM/SMB fan-out by svc-patch-mgmt is fully explained by authorized monthly SCCM patching under change CHG-48900. All 6 events involving svc-patch-mgmt originate from mgmt-sccm-01 (10.5.0.20), target app-win-01/02/03, use legitimate Microsoft patching processes (wusa.exe, TiWorker.exe), install the documented KB5049120, and conclude with a clean logoff. No anomalous processes, failed authentications, or unauthorized source IPs were observed."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 26033,
+    "completion_tokens": 3551,
+    "cached_tokens": 0,
+    "neurons": 2098.004425048828,
+    "cost_usd": 0.023078050000000003,
+    "api_calls": 5,
+    "latency_ms": 84178.64
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for svc-patch-mgmt WinRM/SMB fan-out. The hypothesis is that this is authorized monthly patching from mgmt-sccm-01 (10.5.0.20). I'll run the opening query to see all events involving this user/IP in the 07:00-07:30 window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for svc-patch-mgmt WinRM/SMB fan-out. The hypothesis is that this is authorized monthly patching from mgmt-sccm-01 (10.5.0.20). I'll run the opening query to see all events involving this user/IP in the 07:00-07:30 window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"10.5.0.20\" OR user.name=\"svc-patch-mgmt\" OR actor.user.name=\"svc-patch-mgmt\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"time\": \"2026-12-27T07:01:05Z\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 AND (device.hostname=\"app-win-01\" OR device.hostname=\"app-win-02\" OR device.hostname=\"app-win-03\")",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_003\", \"time\": \"2026-12-27T07:01:22Z\", \"timestamp\": \"2026-12-27T07:01:22Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3002 AND user.name=\"svc-patch-mgmt\" AND status_id=2",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"user_name\\\" AS V"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-patch-mgmt"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"svc-patch-mgmt\", \"event_count\": 6, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:24:00Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All evidence is consistent with authorized patching: (1) All connections originate from 10.5.0.20 (mgmt-sccm-01), (2) processes are wusa.exe (parent CcmExec.exe) and TiWorker.exe (parent svchost.exe) — both legitimate Microsoft patching tools, (3) KB5049120 matches the known memory for December cumulative patch, (4) CHG-48900 is referenced, (5) zero failed logons, (6) clean logoff at end, (7) no s"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All evidence is consistent with authorized patching: (1) All connections originate from 10.5.0.20 (mgmt-sccm-01), (2) processes are wusa.exe (parent CcmExec.exe) and TiWorker.exe (parent svchost.exe) — both legitimate Microsoft patching too"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "svc-patch-mgmt",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "benign_analysis": "All telemetry is fully consistent with the documented monthly patching baseline: (1) All connections originate exclusively from 10.5.0.20 (mgmt-sccm-01) as per charter; (2) Processes are wusa.exe (parent CcmExec.exe) and TiWorker.exe (parent svchost.exe) — both Microsoft-signed patching tools; (3) KB5049120 matches the known_memory entry for December cumulative security patch; (4) CHG-48900 change ticket is referenced in event messages; (5) Activity occurs on Sunday 2026-12-27 between 07:01-07:24 UTC, within the documented 07:00-09:00 UTC window; (6) Zero failed logons for svc-patch-mgmt; (7) Clean logoff recorded at 07:24; (8) No suspicious child processes (cmd, powershell, etc.) observed on any target host.",
+        "rationale": "The WinRM/SMB fan-out by svc-patch-mgmt is fully explained by authorized monthly SCCM patching under change CHG-48900. All 6 events involving svc-patch-mgmt originate from mgmt-sccm-01 (10.5.0.20), target app-win-01/02/03, use legitimate Microsoft patching processes (wusa.exe, TiWorker.exe), install the documented KB5049120, and conclude with a clean logoff. No anomalous processes, failed authentications, or unauthorized source IPs were observed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

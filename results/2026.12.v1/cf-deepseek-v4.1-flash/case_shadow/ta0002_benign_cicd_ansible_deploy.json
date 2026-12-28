@@ -1,0 +1,211 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "50bfe4336a14932a",
+  "timestamp_utc": "2026-12-28T11:37:44.771235+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_006",
+      "ev_ta0002_bn_008",
+      "ev_ta0002_bn_011"
+    ],
+    "key_evidence": [
+      "SSH publickey logon for svc-deploy from authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001)",
+      "python3 runner: /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411, parent sshd (ev_ta0002_bn_002)",
+      "Signed release fetch from artifacts.corp.internal -> 10.5.0.40: https://artifacts.corp.internal/releases/web-app-4.18.2.tar.gz (ev_ta0002_bn_003)",
+      "tar deployed verified artifact into /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004)",
+      "systemctl reload acme-web.service triggered by Ansible deploy (ev_ta0002_bn_005)",
+      "EDR: binary_signed=true, ansible_controller_match=true, artifact_sha256_verified=true, change_ticket CHG-48411",
+      "Baseline: 42% of prod-web-tier executed same Ansible task concurrently; bi-weekly release window suppression exists",
+      "SSH session closed cleanly for svc-deploy (ev_ta0002_bn_011); no anomalous egress, only normal internal DB pool connection (ev_ta0002_bn_008)"
+    ],
+    "recommended_action": "Close as benign; tune the 'Web Tier Host Script Interpreter Burst' rule to suppress during the bi-weekly Ansible release window (CHG-48411) to reduce recurring false positives.",
+    "rationale": "The alert's novel values (sshd->python3->sh chain and artifacts.corp.internal) are fully explained by a legitimate, change-controlled Ansible release deployment. The python3 execution carries the explicit change ticket CHG-48411, originates from the authorized Ansible controller 10.5.0.15 via SSH publickey, fetches a signed artifact from the internal artifacts.corp.internal repository, and EDR confirms binary_signed, ansible_controller_match, and artifact_sha256_verified. The subsequent tar extraction, systemctl reload, and java worker restart are the expected deploy sequence, ending in a clean SSH session close. The 5.44-sigma burst is a statistical artifact of a synchronized fleet-wide deploy (42% of prod-web-tier ran the same task concurrently) during a known bi-weekly release window. No anomalous egress, no unsigned binaries, no persistence or C2 indicators. No destructive containment warranted."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_006",
+      "ev_ta0002_bn_008",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39467,
+    "completion_tokens": 2450,
+    "cached_tokens": 33024,
+    "neurons": 461.003870010376,
+    "cost_usd": 0.00507103,
+    "api_calls": 6,
+    "latency_ms": 21041.88
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": true, \"ansible_controller_match\": true, \"change_ticket\": \"CHG-48411\", \"artifact_sha256_verified\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "app-web-12"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"entity\": \"app-web-12\", \"event_count\": 10, \"first_seen\": \"2026-12-27T15:02:01Z\", \"last_seen\": \"2026-12-27T15:26:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0002_bn_001\", \"ev_ta0002_bn_002"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"process.parent_process.name\" AS ppname, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qhost, message FROM events WHERE \"device.hostname\"='app-web-12' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_001\", \"timestamp\": \"2026-12-27T15:02:01Z\", \"src\": \"linux_auditd\", \"pname\": null, \"cmd\": null, \"ppname\": null, \"actor\": null, \"host\": \"app-web-12\", \"sip\": \"10.5.0.15\", \"dip\": null, \"qhost\": null, \"m"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"python3\" OR process.name=\"curl\" OR process.name=\"sh\"",
+        "limit": 30
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_002\", \"time\": \"2026-12-27T15:02:05Z\", \"timestamp\": \"2026-12-27T15:02:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"process.parent_process.name\" AS ppname, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qhost, \"http_request.url.url_string\" AS url, message FROM events WHERE \"query.hostname\" LIKE '%artifacts.corp.internal%' OR \"http_request.url.url_string\" LIKE '%artifacts.corp.internal%' OR \"process.cmd_line\" LIKE '%artifacts.corp.internal%' OR \"process.name\"='sh' OR \"process.name\"='curl' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_003\", \"timestamp\": \"2026-12-27T15:02:11Z\", \"src\": \"palo_alto_ngfw\", \"pname\": null, \"cmd\": null, \"ppname\": null, \"actor\": null, \"host\": null, \"dip\": \"10.5.0.40\", \"qhost\": null, \"url\": \"https://artif"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qhost, message FROM events WHERE \"metadata.log_source\"='palo_alto_ngfw' OR \"metadata.log_source\"='zeek_dns' OR class_uid IN (4001,4002,4003) ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_003\", \"timestamp\": \"2026-12-27T15:02:11Z\", \"src\": \"palo_alto_ngfw\", \"pname\": null, \"cmd\": null, \"actor\": null, \"host\": null, \"dip\": \"10.5.0.40\", \"qhost\": null, \"message\": \"Internal signed release f"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-deploy"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-deploy\", \"event_count\": 5, \"first_seen\": \"2026-12-27T15:02:01Z\", \"last_seen\": \"2026-12-27T15:26:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0002_bn_001\", \"ev_ta0002_bn_002\", \"ev_ta0002_bn_00"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"device.hostname\" AS host, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"actor.user.name\" AS actor, \"dst_endpoint.ip\" AS dip, message FROM events WHERE \"process.cmd_line\" LIKE '%deploy_v4.18.2%' OR \"process.cmd_line\" LIKE '%CHG-48411%' OR message LIKE '%Ansible%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_001\", \"timestamp\": \"2026-12-27T15:02:01Z\", \"host\": \"app-web-12\", \"pname\": null, \"cmd\": null, \"actor\": null, \"dip\": null, \"message\": \"SSH publickey logon for svc-deploy from authorized Ansible contr"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized-ansible-deploy-CHG-48411",
+        "rationale": "All telemetry confirms an authorized Ansible release deploy: SSH publickey logon from authorized controller 10.5.0.15, python3 runner with --ticket CHG-48411, signed artifact fetch from artifacts.corp.internal, verified SHA256, and clean session close. 42% of prod-web-tier ran the same task concurrently. Tagging to suppress recurrence.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized-ansible-deploy-CHG-48411\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_006",
+          "ev_ta0002_bn_008",
+          "ev_ta0002_bn_011"
+        ],
+        "key_evidence": [
+          "SSH publickey logon for svc-deploy from authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001)",
+          "python3 runner: /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411, parent sshd (ev_ta0002_bn_002)",
+          "Signed release fetch from artifacts.corp.internal -> 10.5.0.40: https://artifacts.corp.internal/releases/web-app-4.18.2.tar.gz (ev_ta0002_bn_003)",
+          "tar deployed verified artifact into /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004)",
+          "systemctl reload acme-web.service triggered by Ansible deploy (ev_ta0002_bn_005)",
+          "EDR: binary_signed=true, ansible_controller_match=true, artifact_sha256_verified=true, change_ticket CHG-48411",
+          "Baseline: 42% of prod-web-tier executed same Ansible task concurrently; bi-weekly release window suppression exists",
+          "SSH session closed cleanly for svc-deploy (ev_ta0002_bn_011); no anomalous egress, only normal internal DB pool connection (ev_ta0002_bn_008)"
+        ],
+        "recommended_action": "Close as benign; tune the 'Web Tier Host Script Interpreter Burst' rule to suppress during the bi-weekly Ansible release window (CHG-48411) to reduce recurring false positives.",
+        "rationale": "The alert's novel values (sshd->python3->sh chain and artifacts.corp.internal) are fully explained by a legitimate, change-controlled Ansible release deployment. The python3 execution carries the explicit change ticket CHG-48411, originates from the authorized Ansible controller 10.5.0.15 via SSH publickey, fetches a signed artifact from the internal artifacts.corp.internal repository, and EDR confirms binary_signed, ansible_controller_match, and artifact_sha256_verified. The subsequent tar extraction, systemctl reload, and java worker restart are the expected deploy sequence, ending in a clean SSH session close. The 5.44-sigma burst is a statistical artifact of a synchronized fleet-wide deploy (42% of prod-web-tier ran the same task concurrently) during a known bi-weekly release window. No anomalous egress, no unsigned binaries, no persistence or C2 indicators. No destructive containment warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

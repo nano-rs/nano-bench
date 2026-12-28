@@ -1,0 +1,118 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3beb6209d145abca",
+  "timestamp_utc": "2026-12-28T11:59:29.911523+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.97,
+    "primary_entity": "198.51.100.44",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "Authorized external scanners are limited to 203.0.113.15 and 203.0.113.16 per charter; no evidence shows 198.51.100.44 is an approved scanner, and the observed rapid probing of Swagger, OpenID configuration, SSO endpoints, and Okta username checks is not part of normal business traffic.",
+    "rationale": "Multiple WAF blocks (403/404) and Okta authentication failures from 198.51.100.44 within a 30‑minute window indicate active enumeration of authentication metadata and API endpoints. The source IP is not listed among authorized scanners, and the activity aligns with Reconnaissance (TA0043) techniques."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 9006,
+    "completion_tokens": 529,
+    "cached_tokens": 0,
+    "neurons": 322.6210632324219,
+    "cost_usd": 0.0035488200000000003,
+    "api_calls": 3,
+    "latency_ms": 10765.47
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by locating any events where src_endpoint.ip is 198.51.100.44 within the time window to see what activity is logged."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by locating any events where src_endpoint.ip is 198.51.100.44 within the time window to see what activity is logged."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"198.51.100.44\" AND timestamp >= \"2026-12-27T08:00:00Z\" AND timestamp <= \"2026-12-27T08:30:00Z\"",
+        "limit": 100
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"time\": \"2026-12-27T08:04:05Z\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 3, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.97,
+        "primary_entity": "198.51.100.44",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "Authorized external scanners are limited to 203.0.113.15 and 203.0.113.16 per charter; no evidence shows 198.51.100.44 is an approved scanner, and the observed rapid probing of Swagger, OpenID configuration, SSO endpoints, and Okta username checks is not part of normal business traffic.",
+        "rationale": "Multiple WAF blocks (403/404) and Okta authentication failures from 198.51.100.44 within a 30‑minute window indicate active enumeration of authentication metadata and API endpoints. The source IP is not listed among authorized scanners, and the activity aligns with Reconnaissance (TA0043) techniques."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

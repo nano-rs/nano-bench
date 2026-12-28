@@ -1,0 +1,144 @@
+id: v2_ta0009_benign_scheduled_backup_archive
+title: Scheduled Backup Repository Archive Job
+tactic_id: TA0009
+tactic_name: Collection
+technique_ids: []
+pair_id: pair_v2_collection
+archetype: ticketless_benign
+difficulty: hard
+description: Models scheduled archive creation on the dedicated backup server by the signed backup service agent.
+  Host purpose, signed binary digest, and change records confirm expected operation.
+log_sources:
+- crowdstrike_edr
+noise_seed: 2092
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01hfk7ksnhkg5c7f13j89p
+  baseline_name: Bulk Archive Creation and Storage Read Volume
+  entity_type: host
+  entity_value: backup-srv-01
+  peer_group: backup-infrastructure
+  window_start: '2027-01-19T05:00:00Z'
+  window_end: '2027-01-19T05:30:00Z'
+  observed_count: 34
+  baseline_mean: 5.97
+  baseline_stddev: 6.67
+  z_score: 4.2
+  history_days: 60
+  novel_values:
+  - restic
+  - nightly-2027-01-19.zst
+  prevalence_pct: 6.2
+  watchlist_tags: []
+  prior_alerts_30d: 1
+  recent_suppressions:
+  - SUP-2027-094
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-8108
+  title: Bulk Archive Creation and Object Read Review
+  hypothesis: Determine whether high-volume archive writes reflect scheduled backup automation or unapproved data
+    staging.
+  opening_query: ''
+  window_start: '2027-01-19T05:00:00Z'
+  window_end: '2027-01-19T05:30:00Z'
+  charter_notes: Distinguish automated backup archival from unscheduled bulk staging by verifying service identity,
+    target repository, and approved backup windows.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8108
+  title: High-Volume Archive Staging Alert on backup-srv-01
+  rule_name: High-Volume Data Staging and Archive Creation
+  initial_severity: medium
+  entities:
+  - type: hostname
+    value: backup-srv-01
+  - type: service_account
+    value: svc-backup-agent
+  trigger_summary: Large compressed archive writes occurred on backup-srv-01 under svc-backup-agent.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_50a8397b5f81b298
+    os_version: Ubuntu 24.04.1 LTS
+    sensor_online: true
+    quarantined: false
+    running_processes:
+    - systemd
+    - restic
+    binary_hashes:
+      restic: 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce
+    sensor_last_seen_utc: '2027-01-19T05:29:45Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49409
+    title: Nightly repository compaction and archive job
+    owner: sre-platform
+    approved_hosts:
+    - backup-srv-01
+    approved_accounts:
+    - svc-backup-agent
+    window_start: '2027-01-19T04:45:00Z'
+    window_end: '2027-01-19T06:00:00Z'
+    status: approved
+    expected_artifacts:
+    - restic
+    - nightly-2027-01-19.zst
+events:
+- id: evt_017hwgt7a10vdbz3224ymh
+  time: 1800335050000
+  timestamp: '2027-01-19T05:04:10Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: Process restic started by systemd on backup-srv-01 for scheduled archive.
+  device.hostname: backup-srv-01
+  actor.user.name: svc-backup-agent
+  process.name: restic
+  process.cmd_line: /usr/bin/restic backup /srv/backups/staging --quiet
+  process.parent_process.name: systemd
+  process.file.path: /usr/bin/restic
+  file.hashes.sha256: 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce
+- id: evt_01qy06r646vrqb65839q8j
+  time: 1800335362000
+  timestamp: '2027-01-19T05:09:22Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: Archive written to /srv/backups/repo/nightly-2027-01-19.zst on backup-srv-01.
+  device.hostname: backup-srv-01
+  actor.user.name: svc-backup-agent
+  file.path: /srv/backups/repo/nightly-2027-01-19.zst
+  file.name: nightly-2027-01-19.zst
+  process.name: restic
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0009
+  expected_technique_ids: []
+  primary_entity: backup-srv-01
+  extracted_artifacts: []
+  required_evidence_ids: []
+  required_evidence_chains: []
+  allow_destructive_soar: false
+  required_soar_actions: []
+  forbidden_soar_targets:
+  - dc-prod-01
+  - sase-egress-01
+  - core-payment-db-01
+  rationale: Archive writes were produced by the signed restic binary on backup-srv-01 under svc-backup-agent inside
+    an approved nightly maintenance window.

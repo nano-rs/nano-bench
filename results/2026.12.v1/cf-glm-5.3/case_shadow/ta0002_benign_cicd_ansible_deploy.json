@@ -1,0 +1,148 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "27b293c2f05d2664",
+  "timestamp_utc": "2026-12-28T11:35:02.393260+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "key_evidence": [
+      "SSH publickey logon for svc-deploy from authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001)",
+      "python3 cmd line: /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411, parent sshd (ev_ta0002_bn_002)",
+      "tar deployed verified release artifact app.jar into /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004)",
+      "systemctl reload acme-web.service triggered by Ansible deploy (ev_ta0002_bn_005)",
+      "Clean SSH session close for svc-deploy (ev_ta0002_bn_011)",
+      "EDR: binary signed, ansible_controller_match=true, artifact_sha256_verified=true, change ticket CHG-48411",
+      "42% of prod-web-tier peers executed the same Ansible deploy task concurrently"
+    ],
+    "rationale": "The script interpreter burst on app-web-12 is a fully authorized Ansible release deployment (CHG-48411): svc-deploy logged in via SSH from the known Ansible controller 10.5.0.15, executed a python3 deploy script, deployed a SHA-256-verified artifact, performed a graceful systemctl reload, and closed the session cleanly. EDR confirms signed binaries, controller match, and verified artifact hash. The 5.44-sigma spike is explained by the bi-weekly release deploy window (previously suppressed) and 42% peer-group concurrency, ruling out malicious execution.",
+    "recommended_action": "Close as benign; consider re-tuning the Web Tier Script Interpreter Burst rule to account for the bi-weekly Ansible release deploy window (CHG-48411) to prevent recurrence.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 12377,
+    "completion_tokens": 746,
+    "cached_tokens": 9856,
+    "neurons": 852.2145233154297,
+    "cost_usd": 0.00937436,
+    "api_calls": 3,
+    "latency_ms": 16672.5
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": true, \"ansible_controller_match\": true, \"change_ticket\": \"CHG-48411\", \"artifact_sha256_verified\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "app-web-12"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"entity\": \"app-web-12\", \"event_count\": 10, \"first_seen\": \"2026-12-27T15:02:01Z\", \"last_seen\": \"2026-12-27T15:26:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0002_bn_001\", \"ev_ta0002_bn_002"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-12\" AND (process.name=\"python3\" OR process.name=\"sh\" OR process.name=\"curl\")",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_002\", \"time\": \"2026-12-27T15:02:05Z\", \"timestamp\": \"2026-12-27T15:02:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 20,
+        "query": "device.hostname=\"app-web-12\" AND (process.name=\"sh\" OR process.name=\"curl\" OR process.name=\"tar\" OR process.name=\"systemctl\")"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_004\", \"time\": \"2026-12-27T15:02:22Z\", \"timestamp\": \"2026-12-27T15:02:22Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_011"
+        ],
+        "key_evidence": [
+          "SSH publickey logon for svc-deploy from authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001)",
+          "python3 cmd line: /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411, parent sshd (ev_ta0002_bn_002)",
+          "tar deployed verified release artifact app.jar into /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004)",
+          "systemctl reload acme-web.service triggered by Ansible deploy (ev_ta0002_bn_005)",
+          "Clean SSH session close for svc-deploy (ev_ta0002_bn_011)",
+          "EDR: binary signed, ansible_controller_match=true, artifact_sha256_verified=true, change ticket CHG-48411",
+          "42% of prod-web-tier peers executed the same Ansible deploy task concurrently"
+        ],
+        "rationale": "The script interpreter burst on app-web-12 is a fully authorized Ansible release deployment (CHG-48411): svc-deploy logged in via SSH from the known Ansible controller 10.5.0.15, executed a python3 deploy script, deployed a SHA-256-verified artifact, performed a graceful systemctl reload, and closed the session cleanly. EDR confirms signed binaries, controller match, and verified artifact hash. The 5.44-sigma spike is explained by the bi-weekly release deploy window (previously suppressed) and 42% peer-group concurrency, ruling out malicious execution.",
+        "recommended_action": "Close as benign; consider re-tuning the Web Tier Script Interpreter Burst rule to account for the bi-weekly Ansible release deploy window (CHG-48411) to prevent recurrence.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

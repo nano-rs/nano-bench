@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "baf3a9bc0056e411",
+  "timestamp_utc": "2026-12-28T12:04:56.946143+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The anomaly represents legitimate, scheduled quarterly service account key rotation performed by the internal Vault broker under change request CHG-48505, corroborated by GCP audit logs and signed package updates.",
+    "technique_ids": [],
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "benign_analysis": "The baseline anomaly highlights service account key creation and deletion activity by `svc-vault-rotator@acme-prod.iam.gserviceaccount.com` referencing change ticket CHG-48505. The telemetry confirms routine automated secret rotation by the internal Vault broker (IP 10.5.0.50), specifically creating a new key (`ev_ta0003_bn_001`) and deleting the expired 90-day key (`ev_ta0003_bn_002`) for `svc-log-shipper`. Furthermore, the file modification to `/etc/cron.d/certbot-renew` (`ev_ta0003_bn_004`) was part of a signed `dpkg` package upgrade (`ev_ta0003_bn_003`) on `bastion-prod-01` under change CHG-48505. This aligns precisely with scheduled administrative workflows and documented quarterly key rotation patterns (watchlist tag `quarterly-key-rotation`), explaining the statistical z-score due to low baseline frequency.",
+    "decision": "suppress",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4343,
+    "completion_tokens": 401,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005947,
+    "api_calls": 1,
+    "latency_ms": 1896.52
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "rationale": "The anomaly represents legitimate, scheduled quarterly service account key rotation performed by the internal Vault broker under change request CHG-48505, corroborated by GCP audit logs and signed package updates.",
+        "technique_ids": [],
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ],
+        "benign_analysis": "The baseline anomaly highlights service account key creation and deletion activity by `svc-vault-rotator@acme-prod.iam.gserviceaccount.com` referencing change ticket CHG-48505. The telemetry confirms routine automated secret rotation by the internal Vault broker (IP 10.5.0.50), specifically creating a new key (`ev_ta0003_bn_001`) and deleting the expired 90-day key (`ev_ta0003_bn_002`) for `svc-log-shipper`. Furthermore, the file modification to `/etc/cron.d/certbot-renew` (`ev_ta0003_bn_004`) was part of a signed `dpkg` package upgrade (`ev_ta0003_bn_003`) on `bastion-prod-01` under change CHG-48505. This aligns precisely with scheduled administrative workflows and documented quarterly key rotation patterns (watchlist tag `quarterly-key-rotation`), explaining the statistical z-score due to low baseline frequency.",
+        "decision": "suppress",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

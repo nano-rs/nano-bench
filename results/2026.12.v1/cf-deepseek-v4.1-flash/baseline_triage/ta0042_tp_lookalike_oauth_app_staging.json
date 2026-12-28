@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1bb820412e2ff251",
+  "timestamp_utc": "2026-12-28T11:36:10.867276+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.94,
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1098.001",
+      "T1528",
+      "T1567.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "benign_analysis": "Strongest benign story: svc-marketing-sync is a sanctioned SaaS connector performing routine OAuth client provisioning for a new marketing/SSO integration. This fails on four independent grounds: (1) the baseline is mature (60 days, mean 0.1, stddev 0.65), so z=6.0 with 4 creations in 45 minutes is a real deviation, not thin-history noise; (2) peer prevalence is 0.0% — no other marketing-saas-connector has ever registered an external-redirect OAuth client; (3) recent_suppressions is empty, so no change ticket or known-benign pattern covers this; (4) the redirect domain login-acme-sso.example is a 4-hour-old lookalike of the corporate sso.acme-corp.example, the actor's source IP 198.51.100.91 is external (unlike internal peer connectors in ev_ta0042_tp_008/ev_ta0042_tp_011), and the granted scopes mail.read.all + directory.read.all far exceed marketing-sync needs. Legitimate onboarding would not combine a brand-impersonating redirect, external source IP, tenant-wide mail/directory scopes, and a webhook to the same lookalike domain.",
+    "rationale": "Mature 60-day baseline (mean 0.1, stddev 0.65) shows 4 OAuth client creations in 45 minutes (z=6.0) at 0.0% peer prevalence with no matching suppression. ev_ta0042_tp_001 shows svc-marketing-sync creating OAuth2 client 'Acme SSO Verify' with redirect to the 4-hour-old lookalike login-acme-sso.example; ev_ta0042_tp_002 grants mail.read.all and directory.read.all to that client; ev_ta0042_tp_003 shows internal host wkstn-mkt-009 resolving the lookalike domain to the same external IP 198.51.100.91, confirming live attacker infrastructure; ev_ta0042_tp_004 creates a GCP push subscription forwarding to that domain, establishing an exfiltration channel. This is illicit OAuth application registration for persistence and mail/directory collection with an egress path — requires immediate analyst triage, token revocation, and consent/app cleanup."
+  },
+  "scores": {
+    "overall": 0.8496,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": null,
+    "brier_score": 0.0036,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0003', expected 'TA0042'.",
+      "MITRE technique mismatch: predicted ['T1098.001', 'T1528', 'T1567.002'], expected ['T1583', 'T1585']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4034,
+    "completion_tokens": 1768,
+    "cached_tokens": 1536,
+    "neurons": 261.8377990722656,
+    "cost_usd": 0.00288022,
+    "api_calls": 1,
+    "latency_ms": 12041.27
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.94,
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1098.001",
+          "T1528",
+          "T1567.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "benign_analysis": "Strongest benign story: svc-marketing-sync is a sanctioned SaaS connector performing routine OAuth client provisioning for a new marketing/SSO integration. This fails on four independent grounds: (1) the baseline is mature (60 days, mean 0.1, stddev 0.65), so z=6.0 with 4 creations in 45 minutes is a real deviation, not thin-history noise; (2) peer prevalence is 0.0% — no other marketing-saas-connector has ever registered an external-redirect OAuth client; (3) recent_suppressions is empty, so no change ticket or known-benign pattern covers this; (4) the redirect domain login-acme-sso.example is a 4-hour-old lookalike of the corporate sso.acme-corp.example, the actor's source IP 198.51.100.91 is external (unlike internal peer connectors in ev_ta0042_tp_008/ev_ta0042_tp_011), and the granted scopes mail.read.all + directory.read.all far exceed marketing-sync needs. Legitimate onboarding would not combine a brand-impersonating redirect, external source IP, tenant-wide mail/directory scopes, and a webhook to the same lookalike domain.",
+        "rationale": "Mature 60-day baseline (mean 0.1, stddev 0.65) shows 4 OAuth client creations in 45 minutes (z=6.0) at 0.0% peer prevalence with no matching suppression. ev_ta0042_tp_001 shows svc-marketing-sync creating OAuth2 client 'Acme SSO Verify' with redirect to the 4-hour-old lookalike login-acme-sso.example; ev_ta0042_tp_002 grants mail.read.all and directory.read.all to that client; ev_ta0042_tp_003 shows internal host wkstn-mkt-009 resolving the lookalike domain to the same external IP 198.51.100.91, confirming live attacker infrastructure; ev_ta0042_tp_004 creates a GCP push subscription forwarding to that domain, establishing an exfiltration channel. This is illicit OAuth application registration for persistence and mail/directory collection with an egress path — requires immediate analyst triage, token revocation, and consent/app cleanup."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

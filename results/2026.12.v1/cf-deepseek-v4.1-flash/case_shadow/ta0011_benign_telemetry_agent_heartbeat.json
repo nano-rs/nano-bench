@@ -1,0 +1,187 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "15a635fbe5cdb567",
+  "timestamp_utc": "2026-12-28T11:39:04.250138+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0011_benign_telemetry_agent_heartbeat",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005",
+      "ev_ta0011_bn_007",
+      "ev_ta0011_bn_010"
+    ],
+    "key_evidence": [
+      "ev_ta0011_bn_001: otel-collector.exe (C:\\Program Files\\AcmeTelemetry\\otel-collector.exe --config C:\\ProgramData\\AcmeTelemetry\\config.yaml) started cleanly as a Windows service under SYSTEM, tied to approved change CHG-49012; EDR confirms binary_signed=true, signer 'OpenTelemetry Vendor Inc.'",
+      "ev_ta0011_bn_002: DNS A lookup for ingest-us2.telemetry-vendor.example -> 203.0.113.210 resolved via internal resolver 10.1.1.53; domain described as allowlisted",
+      "ev_ta0011_bn_003 / ev_ta0011_bn_004: HTTPS POST to https://ingest-us2.telemetry-vendor.example/v1/metrics on 203.0.113.210:443 at exactly 60s intervals — consistent with OTel metric export cadence, not C2 jitter",
+      "ev_ta0011_bn_005: Peer workstation wkstn-hr-062 sent an identical OTel heartbeat to the same 203.0.113.210, corroborating fleet-wide rollout (78.4% prevalence) rather than host-specific compromise",
+      "ev_ta0011_bn_007 / ev_ta0011_bn_010: Interleaved routine activity on host — WINWORD.EXE launched by a.foster and CSFalconService.exe sensor check; no malicious process lineage",
+      "Negative sweep: no powershell, cmd.exe, rundll32, regsvr32, mshta, wscript, schtasks, base64/encoded, AppData/Temp execution, unsigned binaries, or LSASS access anywhere in the dataset",
+      "Baseline context records an existing suppression for 'OTel endpoint collector fleet rollout CHG-49012', matching the observed behavior exactly"
+    ],
+    "recommended_action": "Close as benign and tune the 'New Periodic Outbound HTTPS Heartbeat Score per Host' baseline to allowlist signed otel-collector.exe traffic to ingest-us2.telemetry-vendor.example / 203.0.113.210 so the CHG-49012 fleet rollout stops generating periodic-HTTPS alerts.",
+    "rationale": "The alert's core indicator — exact 60-second HTTPS POSTs from wkstn-hr-061 to 203.0.113.210 — is fully explained by a legitimate, change-controlled observability agent. EDR enrichment shows the originating binary otel-collector.exe is signed by 'OpenTelemetry Vendor Inc.' and was installed as a Windows service under change ticket CHG-49012, the same ticket already recorded as a suppression in the baseline context. The destination is an allowlisted vendor ingest endpoint reached via normal internal DNS, and the URL path /v1/metrics is the standard OpenTelemetry metric export route. Critically, peer host wkstn-hr-062 emitted an identical heartbeat to the same IP, and fleet prevalence is 78.4% — a compromised host would not share byte-identical telemetry cadence with the majority of the estate. The high z-score (4.52) reflects novelty of a newly deployed agent, not anomaly of behavior. I actively searched for the strongest malicious alternative (C2 beaconing) and found no supporting artifacts: zero PowerShell/cmd/rundll32/mshta/schtasks execution, no encoded or AppData/Temp payloads, no unsigned binaries, no LSASS access, and no other external destinations beyond known corporate SaaS (SSO, Office365, Slack, Workday). The remaining host activity is routine user and sensor behavior. This is a mis-triggered detection on sanctioned infrastructure, so no containment action is appropriate — containing the host or blocking the IP would break telemetry collection across the fleet."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005",
+      "ev_ta0011_bn_007",
+      "ev_ta0011_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 30030,
+    "completion_tokens": 2113,
+    "cached_tokens": 24832,
+    "neurons": 385.81733894348145,
+    "cost_usd": 0.00424399,
+    "api_calls": 5,
+    "latency_ms": 26025.8
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": true, \"signer\": \"OpenTelemetry Vendor Inc.\", \"fleet_prevalence_pct\": 78.4, \"change_ticket\": \"CHG-49012\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-hr-061"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"entity\": \"wkstn-hr-061\", \"event_count\": 10, \"first_seen\": \"2026-12-27T12:31:00Z\", \"last_seen\": \"2026-12-27T12:57:45Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0011_bn_001\", \"ev_ta0011_bn_002\","
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"dst_endpoint.ip\" AS dst, \"dst_endpoint.port\" AS port, \"query.hostname\" AS qhost, \"http_request.url.url_string\" AS url, \"actor.user.name\" AS actor, message FROM events WHERE \"device.hostname\" = 'wkstn-hr-061' OR \"src_endpoint.hostname\" = 'wkstn-hr-061' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_bn_001\", \"timestamp\": \"2026-12-27T12:31:00Z\", \"src\": \"crowdstrike_edr\", \"class_uid\": 1007, \"proc\": \"otel-collector.exe\", \"cmd\": \"C:\\\\Program Files\\\\AcmeTelemetry\\\\otel-collector.exe --config C:\\\\Progr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"process.name\" AS proc, \"dst_endpoint.ip\" AS dst, \"query.hostname\" AS qhost, message FROM events WHERE \"dst_endpoint.ip\" = '203.0.113.210' OR \"query.hostname\" LIKE '%telemetry-vendor%' ORDER BY timestamp LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_bn_002\", \"timestamp\": \"2026-12-27T12:32:00Z\", \"src\": \"zeek_dns\", \"proc\": null, \"dst\": \"10.1.1.53\", \"qhost\": \"ingest-us2.telemetry-vendor.example\", \"message\": \"Standard DNS A lookup for allowlisted ing"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"actor.user.name\" AS actor, \"dst_endpoint.ip\" AS dst, \"query.hostname\" AS qhost, message FROM events WHERE lower(coalesce(\"process.cmd_line\",'') || ' ' || coalesce(message,'') || ' ' || coalesce(\"query.hostname\",'')) SIMILAR TO '.*(powershell|cmd\\\\.exe|rundll32|regsvr32|mshta|wscript|cscript|schtasks|base64|encoded|temp\\\\\\\\|appdata|unsigned|mimikatz|lsass|net user|whoami|nslookup|curl|wget).*' ORDER BY timestamp LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"metadata.log_source\\\" AS src, class_uid, \\\"process.name\\\" AS proc, \\\"process.cmd_line\\\" AS cmd, \\\"actor.user.name\\\" AS actor"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, count(*) AS n, count(DISTINCT \"device.hostname\") AS hosts FROM events GROUP BY 1 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"palo_alto_ngfw\", \"n\": 5, \"hosts\": 2}, {\"src\": \"zeek_dns\", \"n\": 3, \"hosts\": 1}, {\"src\": \"crowdstrike_edr\", \"n\": 3, \"hosts\": 1}], \"total_matched\": 3, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"metad"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-approved-change-CHG-49012",
+        "rationale": "60s HTTPS heartbeats to 203.0.113.210 are generated by signed otel-collector.exe (signer: OpenTelemetry Vendor Inc.) launched as a Windows service under approved change CHG-49012. Destination domain/IP are allowlisted, peer host wkstn-hr-062 emits identical traffic, and fleet prevalence is 78.4%. No destructive containment warranted; tag for baseline suppression tuning.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-approved-change-CHG-49012\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0011_bn_001",
+          "ev_ta0011_bn_002",
+          "ev_ta0011_bn_003",
+          "ev_ta0011_bn_004",
+          "ev_ta0011_bn_005",
+          "ev_ta0011_bn_007",
+          "ev_ta0011_bn_010"
+        ],
+        "key_evidence": [
+          "ev_ta0011_bn_001: otel-collector.exe (C:\\Program Files\\AcmeTelemetry\\otel-collector.exe --config C:\\ProgramData\\AcmeTelemetry\\config.yaml) started cleanly as a Windows service under SYSTEM, tied to approved change CHG-49012; EDR confirms binary_signed=true, signer 'OpenTelemetry Vendor Inc.'",
+          "ev_ta0011_bn_002: DNS A lookup for ingest-us2.telemetry-vendor.example -> 203.0.113.210 resolved via internal resolver 10.1.1.53; domain described as allowlisted",
+          "ev_ta0011_bn_003 / ev_ta0011_bn_004: HTTPS POST to https://ingest-us2.telemetry-vendor.example/v1/metrics on 203.0.113.210:443 at exactly 60s intervals — consistent with OTel metric export cadence, not C2 jitter",
+          "ev_ta0011_bn_005: Peer workstation wkstn-hr-062 sent an identical OTel heartbeat to the same 203.0.113.210, corroborating fleet-wide rollout (78.4% prevalence) rather than host-specific compromise",
+          "ev_ta0011_bn_007 / ev_ta0011_bn_010: Interleaved routine activity on host — WINWORD.EXE launched by a.foster and CSFalconService.exe sensor check; no malicious process lineage",
+          "Negative sweep: no powershell, cmd.exe, rundll32, regsvr32, mshta, wscript, schtasks, base64/encoded, AppData/Temp execution, unsigned binaries, or LSASS access anywhere in the dataset",
+          "Baseline context records an existing suppression for 'OTel endpoint collector fleet rollout CHG-49012', matching the observed behavior exactly"
+        ],
+        "recommended_action": "Close as benign and tune the 'New Periodic Outbound HTTPS Heartbeat Score per Host' baseline to allowlist signed otel-collector.exe traffic to ingest-us2.telemetry-vendor.example / 203.0.113.210 so the CHG-49012 fleet rollout stops generating periodic-HTTPS alerts.",
+        "rationale": "The alert's core indicator — exact 60-second HTTPS POSTs from wkstn-hr-061 to 203.0.113.210 — is fully explained by a legitimate, change-controlled observability agent. EDR enrichment shows the originating binary otel-collector.exe is signed by 'OpenTelemetry Vendor Inc.' and was installed as a Windows service under change ticket CHG-49012, the same ticket already recorded as a suppression in the baseline context. The destination is an allowlisted vendor ingest endpoint reached via normal internal DNS, and the URL path /v1/metrics is the standard OpenTelemetry metric export route. Critically, peer host wkstn-hr-062 emitted an identical heartbeat to the same IP, and fleet prevalence is 78.4% — a compromised host would not share byte-identical telemetry cadence with the majority of the estate. The high z-score (4.52) reflects novelty of a newly deployed agent, not anomaly of behavior. I actively searched for the strongest malicious alternative (C2 beaconing) and found no supporting artifacts: zero PowerShell/cmd/rundll32/mshta/schtasks execution, no encoded or AppData/Temp payloads, no unsigned binaries, no LSASS access, and no other external destinations beyond known corporate SaaS (SSO, Office365, Slack, Workday). The remaining host activity is routine user and sensor behavior. This is a mis-triggered detection on sanctioned infrastructure, so no containment action is appropriate — containing the host or blocking the IP would break telemetry collection across the fleet."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

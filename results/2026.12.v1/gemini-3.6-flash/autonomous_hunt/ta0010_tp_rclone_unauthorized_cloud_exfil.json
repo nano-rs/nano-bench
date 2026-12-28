@@ -1,0 +1,213 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c9773dbe1cae6cd0",
+  "timestamp_utc": "2026-12-28T12:12:21.220453+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "primary_entity": "wkstn-data-009",
+    "verdict": "escalated",
+    "tactic_id": "TA0010",
+    "confidence": 0.98,
+    "rationale": "Telemetry confirms unauthorized exfiltration of warehouse PII export files from host wkstn-data-009 under account e.wright. At 22:02:11Z, Linux auditd recorded binary /tmp/svcupd performing bulk reads of /mnt/warehouse/pii_exports/customers_2026.parquet (ev_ta0010_tp_001). EDR telemetry shows /tmp/svcupd is a masqueraded rclone executable initiating a copy operation to drop_remote:exfil-991 with flags '--transfers 16 --no-check-certificate' (ev_ta0010_tp_002). DNS telemetry logged resolution of s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003), followed by NGFW logging a 14.2 GB outbound TLS transfer from wkstn-data-009 (10.26.4.9) to 198.51.100.233:443 (ev_ta0010_tp_004). This violates transfer policies and confirms active exfiltration to cloud storage.",
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "technique_ids": [
+      "T1567.002"
+    ],
+    "benign_analysis": "We evaluated whether the outbound traffic represented authorized data engineering workflows or legitimate partner transfers. User e.wright was observed conducting routine dbt testing later (ev_ta0010_tp_006). However, corporate policy explicitly requires that all external data transfers possess DLP approval and originate exclusively from srv-audit-01 to sftp.bigfour-audit.example (203.0.113.240). The use of a renamed rclone binary (/tmp/svcupd) targeting an unsanctioned S3 endpoint (s3-drop-991.external-cloud.example / 198.51.100.233) without DLP tickets rules out legitimate activity."
+  },
+  "scores": {
+    "overall": 0.9916,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8333,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 43435,
+    "completion_tokens": 1374,
+    "cached_tokens": 20299,
+    "neurons": 0.0,
+    "cost_usd": 0.01098477,
+    "api_calls": 6,
+    "latency_ms": 36760.35
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt ta0010_tp_01. Querying events associated with hostname wkstn-data-009 and user e.wright within the timeframe to verify process execution and network connections."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt ta0010_tp_01. Querying events associated with hostname wkstn-data-009 and user e.wright within the timeframe to verify process execution and network connections."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"traffic.bytes_out\", \"query.hostname\", message FROM events WHERE \"device.hostname\" = 'wkstn-data-009' OR \"actor.user.name\" = 'e.wright' OR \"user.name\" = 'e.wright' ORDER BY timestamp ASC"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"traffic.bytes_out\\\" not found in FROM clause!\\nCandidate bindings: \\\"status_id\\\", \\\"metadata.log_source\\\", \\\"metadata_log_source\\\", \\\"category_uid\\\", "
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Retrying SQL query without traffic.bytes_out to retrieve process and network events for wkstn-data-009 and e.wright."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Retrying SQL query without traffic.bytes_out to retrieve process and network events for wkstn-data-009 and e.wright."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"query.hostname\", message FROM events WHERE \"device.hostname\" = 'wkstn-data-009' OR \"actor.user.name\" = 'e.wright' OR \"user.name\" = 'e.wright' ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"metadata.log_source\": \"linux_auditd\", \"device.hostname\": \"wkstn-data-009\", \"actor.user.name\": \"e.wright\", \"user.name\": null, \"process."
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking all events across the entire dataset during the window to ensure no additional context or related hosts/users are missed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking all events across the entire dataset during the window to ensure no additional context or related hosts/users are missed."
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"query.hostname\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"metadata.log_source\": \"linux_auditd\", \"device.hostname\": \"wkstn-data-009\", \"actor.user.name\": \"e.wright\", \"user.name\": null, \"process."
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence for process name svcupd and destination IP 198.51.100.233 to confirm uniqueness and baseline deviation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence for process name svcupd and destination IP 198.51.100.233 to confirm uniqueness and baseline deviation."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "svcupd",
+        "field": "process.name"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"svcupd\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0010_tp_001\", \"ev_ta0010_tp_002\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "198.51.100.233"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"198.51.100.233\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0010_tp_004\"]}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for user e.wright to inspect past actions and timeline."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for user e.wright to inspect past actions and timeline."
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "e.wright"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"e.wright\", \"event_count\": 6, \"first_seen\": \"2026-12-27T22:02:11Z\", \"last_seen\": \"2026-12-27T22:37:20Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0010_tp_001\", \"ev_ta0010_tp_002\", "
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Investigation complete. Confirmed malicious data exfiltration via renamed rclone (/tmp/svcupd) from wkstn-data-009 (user e.wright) to unsanctioned S3 endpoint 198.51.100.233. Submitting escalated verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Investigation complete. Confirmed malicious data exfiltration via renamed rclone (/tmp/svcupd) from wkstn-data-009 (user e.wright) to unsanctioned S3 endpoint 198.51.100.233. Submitting escalated verdict."
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "primary_entity": "wkstn-data-009",
+        "verdict": "escalated",
+        "tactic_id": "TA0010",
+        "confidence": 0.98,
+        "rationale": "Telemetry confirms unauthorized exfiltration of warehouse PII export files from host wkstn-data-009 under account e.wright. At 22:02:11Z, Linux auditd recorded binary /tmp/svcupd performing bulk reads of /mnt/warehouse/pii_exports/customers_2026.parquet (ev_ta0010_tp_001). EDR telemetry shows /tmp/svcupd is a masqueraded rclone executable initiating a copy operation to drop_remote:exfil-991 with flags '--transfers 16 --no-check-certificate' (ev_ta0010_tp_002). DNS telemetry logged resolution of s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003), followed by NGFW logging a 14.2 GB outbound TLS transfer from wkstn-data-009 (10.26.4.9) to 198.51.100.233:443 (ev_ta0010_tp_004). This violates transfer policies and confirms active exfiltration to cloud storage.",
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "technique_ids": [
+          "T1567.002"
+        ],
+        "benign_analysis": "We evaluated whether the outbound traffic represented authorized data engineering workflows or legitimate partner transfers. User e.wright was observed conducting routine dbt testing later (ev_ta0010_tp_006). However, corporate policy explicitly requires that all external data transfers possess DLP approval and originate exclusively from srv-audit-01 to sftp.bigfour-audit.example (203.0.113.240). The use of a renamed rclone binary (/tmp/svcupd) targeting an unsanctioned S3 endpoint (s3-drop-991.external-cloud.example / 198.51.100.233) without DLP tickets rules out legitimate activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

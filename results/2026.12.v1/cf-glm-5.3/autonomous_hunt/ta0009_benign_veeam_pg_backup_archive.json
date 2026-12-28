@@ -1,0 +1,173 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b25d83412ffefa76",
+  "timestamp_utc": "2026-12-28T11:34:49.718295+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Activity matches the documented monthly DR backup baseline exactly: on the 27th at ~09:30 UTC, the signed Veeam agent (parent process veeamagent) launched pg_basebackup on db-analytics-02 under svc-veeam-bkp, created a 48 GB tar.zst archive in the charter-specified /var/backups/monthly path (size within the known 45-55 GB baseline), verified it with sha256sum, and uploaded it solely to the approved corporate bucket gs://acme-dr-backups via a single GCP InsertObject API call. No other network, DNS, HTTP, or API destinations were observed for the host or service account in the window; remaining events are routine postgres autovacuum, WAL writes, exporter polls, and Veeam job logging. No evidence of unauthorized collection or exfiltration.",
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "db-analytics-02",
+    "rationale": "Event ev_ta0009_bn_001 shows signed veeamagent launching pg_basebackup at 09:31 UTC on 2026-12-27, matching the charter's monthly schedule. ev_ta0009_bn_002 shows the 48 GB archive created at /var/backups/monthly/pg_20261227.tar.zst (within the 45-55 GB known baseline). ev_ta0009_bn_003 shows the only upload destination is the approved corporate bucket gs://acme-dr-backups. ev_ta0009_bn_004 shows clean checksum verification and ev_ta0009_bn_009 routine job logging. No network/DNS/HTTP events and no other API operations exist for the host or service account in the window, ruling out covert exfiltration. This is the scheduled monthly DR backup, not unauthorized data collection.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18782,
+    "completion_tokens": 900,
+    "cached_tokens": 15040,
+    "neurons": 1191.7454223632812,
+    "cost_usd": 0.0131092,
+    "api_calls": 4,
+    "latency_ms": 8431.34
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start: verify scheduled DR backup on db-analytics-02 by svc-veeam-bkp. First fetch process/file/network events for that host and actor in the window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start: verify scheduled DR backup on db-analytics-02 by svc-veeam-bkp. First fetch process/file/network events for that host and actor in the window."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"db-analytics-02\" OR actor.user.name=\"svc-veeam-bkp@acme-prod.iam.gserviceaccount.com\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"time\": \"2026-12-27T09:31:05Z\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Events show scheduled pg_basebackup → tar.zst → upload to gs://acme-dr-backups, matching charter. Next: check for any other network/DNS/API destinations or unusual processes on the host in the window to rule out covert exfil."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Events show scheduled pg_basebackup → tar.zst → upload to gs://acme-dr-backups, matching charter. Next: check for any other network/DNS/API destinations or unusual processes on the host in the window to rule out covert exfil."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "device.hostname=\"db-analytics-02\" AND (class_uid=4001 OR class_uid=4003 OR class_uid=4002 OR class_uid=6003)"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (((((\\\"class_uid\\\""
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No network/DNS/HTTP events on the host; only the GCP API InsertObject to the approved bucket. Check for any other API activity by svc-veeam-bkp or uploads to non-approved buckets, and check entity history."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No network/DNS/HTTP events on the host; only the GCP API InsertObject to the approved bucket. Check for any other API activity by svc-veeam-bkp or uploads to non-approved buckets, and check entity history."
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "actor.user.name=\"svc-veeam-bkp@acme-prod.iam.gserviceaccount.com\" AND class_uid=6003"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_003\", \"time\": \"2026-12-27T09:44:10Z\", \"timestamp\": \"2026-12-27T09:44:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-veeam-bkp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-veeam-bkp\", \"event_count\": 5, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:08:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_00"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Timeline fully matches charter: 27th 09:30 UTC, svc-veeam-bkp, 48 GB archive (within 45-55 GB baseline), only upload destination is approved gs://acme-dr-backups. No external network/DNS events, no other API operations. Benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Timeline fully matches charter: 27th 09:30 UTC, svc-veeam-bkp, 48 GB archive (within 45-55 GB baseline), only upload destination is approved gs://acme-dr-backups. No external network/DNS events, no other API operations. Benign."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "Activity matches the documented monthly DR backup baseline exactly: on the 27th at ~09:30 UTC, the signed Veeam agent (parent process veeamagent) launched pg_basebackup on db-analytics-02 under svc-veeam-bkp, created a 48 GB tar.zst archive in the charter-specified /var/backups/monthly path (size within the known 45-55 GB baseline), verified it with sha256sum, and uploaded it solely to the approved corporate bucket gs://acme-dr-backups via a single GCP InsertObject API call. No other network, DNS, HTTP, or API destinations were observed for the host or service account in the window; remaining events are routine postgres autovacuum, WAL writes, exporter polls, and Veeam job logging. No evidence of unauthorized collection or exfiltration.",
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "db-analytics-02",
+        "rationale": "Event ev_ta0009_bn_001 shows signed veeamagent launching pg_basebackup at 09:31 UTC on 2026-12-27, matching the charter's monthly schedule. ev_ta0009_bn_002 shows the 48 GB archive created at /var/backups/monthly/pg_20261227.tar.zst (within the 45-55 GB known baseline). ev_ta0009_bn_003 shows the only upload destination is the approved corporate bucket gs://acme-dr-backups. ev_ta0009_bn_004 shows clean checksum verification and ev_ta0009_bn_009 routine job logging. No network/DNS/HTTP events and no other API operations exist for the host or service account in the window, ruling out covert exfiltration. This is the scheduled monthly DR backup, not unauthorized data collection.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

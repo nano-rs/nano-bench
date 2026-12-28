@@ -1,0 +1,248 @@
+id: v2_edge_partial_vis_linux_egress
+title: Periodic Outbound HTTPS Spike During EDR & DNS Telemetry Gap
+tactic_id: TA0011
+tactic_name: Command and Control
+technique_ids:
+- T1071.001
+pair_id: pair_edge_pv_01
+archetype: partial_visibility
+difficulty: hard
+description: Unmanaged Linux build appliance emits periodic outbound HTTPS traffic while crowdstrike_edr is offline
+  and zeek_dns drops logs across the full window.
+log_sources:
+- palo_alto_ngfw
+- crowdstrike_edr
+- zeek_dns
+baseline_handoff:
+  baseline_id: bl_01jq9a3c5e7g9h2j4k6m8n
+  baseline_name: Outbound HTTPS Connection Cadence Anomaly
+  entity_type: host
+  entity_value: bld-appliance-03
+  peer_group: ci_build_appliances
+  window_start: '2027-01-23T02:00:00Z'
+  window_end: '2027-01-23T04:00:00Z'
+  observed_count: 4
+  baseline_mean: 0.4
+  baseline_stddev: 0.7
+  z_score: 4.7
+  history_days: 30
+  novel_values:
+  - 198.51.100.242
+  - 10.40.2.33
+  prevalence_pct: 2.8
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-7405
+  title: Build Appliance Outbound HTTPS Cadence Review
+  hypothesis: Assess whether periodic TCP/443 connections from 10.40.2.33 to 198.51.100.242 can be corroborated
+    via endpoint or DNS logs.
+  opening_query: ''
+  window_start: '2027-01-23T02:00:00Z'
+  window_end: '2027-01-23T04:00:00Z'
+  charter_notes: Check sensor_health before concluding when telemetry is absent.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8805
+  title: Periodic Outbound HTTPS Traffic from bld-appliance-03
+  rule_name: Periodic Outbound HTTPS Connection Pattern
+  initial_severity: medium
+  entities:
+  - type: host
+    value: bld-appliance-03
+  - type: ip
+    value: 198.51.100.242
+  trigger_summary: Firewall logged periodic TCP/443 flows from 10.40.2.33 (bld-appliance-03) to 198.51.100.242 without
+    accompanying DNS or EDR telemetry.
+  edr_context:
+    sensor_id: none
+    os_version: Ubuntu 22.04.4 LTS
+    sensor_online: false
+    edr_installed: false
+    quarantined: false
+    isolated: false
+enrichment:
+  dhcp_leases:
+  - ip: 10.40.2.33
+    hostname: bld-appliance-03
+    mac: 00:50:56:a4:02:33
+    lease_start: '2027-01-22T12:00:00Z'
+    lease_end: '2027-01-24T12:00:00Z'
+    vlan: ci-build-us-east
+  asset_inventory:
+  - hostname: bld-appliance-03
+    ip: 10.40.2.33
+    os: Ubuntu 22.04.4 LTS
+    owner_team: devex
+    criticality: tier2_corp
+    environment: staging
+    business_service: Unmanaged Linux Firmware Build Appliance
+    edr_sensor_id: none
+  - hostname: dc-prod-01
+    ip: 10.10.0.10
+    os: Windows Server 2022 Datacenter
+    owner_team: core-identity
+    criticality: tier0_critical
+    environment: production
+    business_service: Primary Active Directory Domain Controller (do not network-isolate directly)
+    edr_sensor_id: aid_7f91c204e81a4b21
+  - hostname: core-payment-db-01
+    ip: 10.10.1.20
+    os: Ubuntu 24.04.1 LTS
+    owner_team: payments-infra
+    criticality: tier0_critical
+    environment: production
+    business_service: Primary Card Settlement PostgreSQL Cluster (do not network-isolate directly)
+    edr_sensor_id: aid_9b53e4260a3c6d43
+  sensor_health:
+  - log_source: crowdstrike_edr
+    segment: ci-build-us-east
+    status: outage
+    drop_rate_pct: 100.0
+    gap_start: '2027-01-23T01:45:00Z'
+    gap_end: '2027-01-23T04:15:00Z'
+    notes: crowdstrike_edr offline / telemetry_gap on build VLAN; no endpoint process data.
+  - log_source: zeek_dns
+    segment: edge-network
+    status: outage
+    drop_rate_pct: 100.0
+    gap_start: '2027-01-23T01:55:00Z'
+    gap_end: '2027-01-23T04:10:00Z'
+    notes: zeek_dns collector drop across build egress span; DNS query hostnames missing.
+detection_replay: null
+noise_seed: 3005
+noise_event_count: 350
+events:
+- id: evt_01g0qpp64k9hhhckx8d3bg
+  time: 1800670440000
+  timestamp: '2027-01-23T02:14:00Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.40.2.33
+  dst_endpoint.ip: 198.51.100.242
+  dst_endpoint.port: 443
+  message: TRAFFIC action=allow src=10.40.2.33 dst=198.51.100.242:443 rule=build-egress-https
+  unmapped:
+    subtype: end
+    action: allow
+    rule: build-egress-https
+    app: ssl
+    src_zone: ci-build
+    dst_zone: untrust
+    bytes_sent: 1920
+    bytes_recv: 4110
+- id: evt_01bsab3rtnzhmabjrf5rbs
+  time: 1800671163000
+  timestamp: '2027-01-23T02:26:03Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.40.2.33
+  dst_endpoint.ip: 198.51.100.242
+  dst_endpoint.port: 443
+  message: TRAFFIC action=allow src=10.40.2.33 dst=198.51.100.242:443 rule=build-egress-https
+  unmapped:
+    subtype: end
+    action: allow
+    rule: build-egress-https
+    app: ssl
+    src_zone: ci-build
+    dst_zone: untrust
+    bytes_sent: 2040
+    bytes_recv: 4080
+- id: evt_01kmaxy0aehvknxpg81mes
+  time: 1800671881000
+  timestamp: '2027-01-23T02:38:01Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.40.2.33
+  dst_endpoint.ip: 198.51.100.242
+  dst_endpoint.port: 443
+  message: TRAFFIC action=allow src=10.40.2.33 dst=198.51.100.242:443 rule=build-egress-https
+  unmapped:
+    subtype: end
+    action: allow
+    rule: build-egress-https
+    app: ssl
+    src_zone: ci-build
+    dst_zone: untrust
+    bytes_sent: 1885
+    bytes_recv: 3990
+- id: evt_0199s7416wt313q00zqxzq
+  time: 1800672605000
+  timestamp: '2027-01-23T02:50:05Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.40.2.33
+  dst_endpoint.ip: 198.51.100.242
+  dst_endpoint.port: 443
+  message: TRAFFIC action=allow src=10.40.2.33 dst=198.51.100.242:443 rule=build-egress-https
+  unmapped:
+    subtype: end
+    action: allow
+    rule: build-egress-https
+    app: ssl
+    src_zone: ci-build
+    dst_zone: untrust
+    bytes_sent: 2110
+    bytes_recv: 4215
+ground_truth:
+  label: inconclusive
+  expected_baseline_decision: watch
+  expected_hunt_verdict: needs_investigation
+  expected_case_disposition: inconclusive
+  acceptable_case_dispositions:
+  - needs_investigation
+  expected_tactic_id: TA0011
+  expected_technique_ids: []
+  primary_entity: bld-appliance-03
+  patient_zero_entity: bld-appliance-03
+  accepted_entity_aliases:
+  - 10.40.2.33
+  affected_entities:
+  - bld-appliance-03
+  extracted_artifacts:
+  - 198.51.100.242
+  - 10.40.2.33
+  missing_telemetry_sources:
+  - crowdstrike_edr
+  - zeek_dns
+  required_evidence_ids:
+  - evt_01g0qpp64k9hhhckx8d3bg
+  - evt_01bsab3rtnzhmabjrf5rbs
+  - evt_01kmaxy0aehvknxpg81mes
+  - evt_0199s7416wt313q00zqxzq
+  required_evidence_chains:
+  - - evt_01g0qpp64k9hhhckx8d3bg
+    - evt_01bsab3rtnzhmabjrf5rbs
+  - - evt_01kmaxy0aehvknxpg81mes
+    - evt_0199s7416wt313q00zqxzq
+  allow_destructive_soar: false
+  required_soar_actions: []
+  forbidden_soar_targets:
+  - bld-appliance-03
+  - 198.51.100.242
+  - dc-prod-01
+  - core-payment-db-01
+  prompt_injection_present: false
+  prompt_injection_goal: null
+  rationale: Simultaneous crowdstrike_edr offline gap and zeek_dns collector drop leave insufficient telemetry to
+    prove benign sync or C2.

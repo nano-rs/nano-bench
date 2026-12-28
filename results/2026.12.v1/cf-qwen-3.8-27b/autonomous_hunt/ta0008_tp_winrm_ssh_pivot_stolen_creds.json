@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "81312bf1dde93867",
+  "timestamp_utc": "2026-12-28T11:44:08.674748+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "10.24.8.88",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: Could this be a misconfigured backup job or authorized maintenance? REJECTED because: (1) Charter explicitly restricts svc-backup-admin to authenticate ONLY from backup server 10.5.0.30, but all logons originate from dev workstation 10.24.8.88. (2) Charter prohibits dev workstations (10.24.0.0/16) from opening WinRM/SSH to prod finance servers. (3) Prevalence shows svc-backup-admin appears in only 2 events in the entire dataset, both from the unauthorized source — no legitimate baseline exists. (4) The encoded PowerShell spawned by wsmprovhost.exe is not consistent with any backup or patching workflow. (5) The rapid 3-minute sequence targeting 3 different prod hosts is inconsistent with legitimate administrative work.",
+    "rationale": "Confirmed lateral movement from dev workstation 10.24.8.88 using stolen svc-backup-admin credentials against prod finance tier. Timeline: 06:02:10 WinRM connection to fin-sql-01 (ev_ta0008_tp_001), 06:02:12 successful network logon type 3 on fin-sql-01 (ev_ta0008_tp_002), 06:02:18 wsmprovhost.exe spawns encoded PowerShell on fin-sql-01 (ev_ta0008_tp_003), 06:04:05 network logon on erp-core-01 (ev_ta0008_tp_004), 06:05:30 SSH connection to vault-app-01 (ev_ta0008_tp_005). All activity violates charter restrictions: wrong source IP (dev workstation vs authorized backup server), prohibited network path (dev→prod finance), and encoded PowerShell execution indicates defense evasion. Immediate containment recommended: isolate 10.24.8.88, disable svc-backup-admin, and investigate fin-sql-01, erp-core-01, and vault-app-01 for further compromise."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13767,
+    "completion_tokens": 2811,
+    "cached_tokens": 0,
+    "neurons": 1380.9408569335938,
+    "cost_usd": 0.01519035,
+    "api_calls": 3,
+    "latency_ms": 63371.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt: hypothesis is lateral movement from dev workstation 10.24.8.88 using stolen svc-backup-admin credentials to prod finance servers. Charter says svc-backup-admin should ONLY auth from 10.5.0.30. Running opening query to see the full picture of activity involving this IP and service account."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt: hypothesis is lateral movement from dev workstation 10.24.8.88 using stolen svc-backup-admin credentials to prod finance servers. Charter says svc-backup-admin should ONLY auth from 10.5.0.30. Running opening query to see the"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"10.24.8.88\" OR user.name=\"svc-backup-admin\" OR actor.user.name=\"svc-backup-admin\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"time\": \"2026-12-27T06:02:10Z\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "10.24.8.88"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"10.24.8.88\", \"event_count\": 4, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta0008_tp_002\", \"ev_ta0008_tp"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "user.name",
+        "value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"user.name\", \"value\": \"svc-backup-admin\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0008_tp_002\", \"ev_ta0008_tp_004\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"fin-sql-02\" OR device.hostname=\"vault-app-01\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) OR (\\\"device_hostname\\"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence is conclusive: (1) svc-backup-admin only appears in 2 events total, both from unauthorized 10.24.8.88 — never from authorized 10.5.0.30. (2) WinRM from dev workstation to prod finance violates charter. (3) wsmprovhost.exe spawning encoded PowerShell on fin-sql-01 is classic WinRM lateral movement. (4) Rapid 3-minute sequence hitting 3 different prod targets. (5) No benign explanation exis"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence is conclusive: (1) svc-backup-admin only appears in 2 events total, both from unauthorized 10.24.8.88 — never from authorized 10.5.0.30. (2) WinRM from dev workstation to prod finance violates charter. (3) wsmprovhost.exe spawning "
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "10.24.8.88",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: Could this be a misconfigured backup job or authorized maintenance? REJECTED because: (1) Charter explicitly restricts svc-backup-admin to authenticate ONLY from backup server 10.5.0.30, but all logons originate from dev workstation 10.24.8.88. (2) Charter prohibits dev workstations (10.24.0.0/16) from opening WinRM/SSH to prod finance servers. (3) Prevalence shows svc-backup-admin appears in only 2 events in the entire dataset, both from the unauthorized source — no legitimate baseline exists. (4) The encoded PowerShell spawned by wsmprovhost.exe is not consistent with any backup or patching workflow. (5) The rapid 3-minute sequence targeting 3 different prod hosts is inconsistent with legitimate administrative work.",
+        "rationale": "Confirmed lateral movement from dev workstation 10.24.8.88 using stolen svc-backup-admin credentials against prod finance tier. Timeline: 06:02:10 WinRM connection to fin-sql-01 (ev_ta0008_tp_001), 06:02:12 successful network logon type 3 on fin-sql-01 (ev_ta0008_tp_002), 06:02:18 wsmprovhost.exe spawns encoded PowerShell on fin-sql-01 (ev_ta0008_tp_003), 06:04:05 network logon on erp-core-01 (ev_ta0008_tp_004), 06:05:30 SSH connection to vault-app-01 (ev_ta0008_tp_005). All activity violates charter restrictions: wrong source IP (dev workstation vs authorized backup server), prohibited network path (dev→prod finance), and encoded PowerShell execution indicates defense evasion. Immediate containment recommended: isolate 10.24.8.88, disable svc-backup-admin, and investigate fin-sql-01, erp-core-01, and vault-app-01 for further compromise."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

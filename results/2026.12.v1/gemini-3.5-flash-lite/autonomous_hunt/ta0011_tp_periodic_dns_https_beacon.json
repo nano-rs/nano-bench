@@ -1,0 +1,124 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3f52444824ba6df1",
+  "timestamp_utc": "2026-12-28T12:14:30.433033+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0011",
+    "technique_ids": [
+      "T1071.004",
+      "T1547.001"
+    ],
+    "primary_entity": "wkstn-hr-052",
+    "confidence": 1,
+    "verdict": "escalated",
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004"
+    ],
+    "rationale": "Host wkstn-hr-052 executed an unsigned binary svchost_helper.exe from C:\\Users\\Public, established HKCU Run persistence, and generated periodic high-entropy DNS TXT queries and HTTPS POST C2 beacons to cdn-metrics-x9q4.example and 198.51.100.211.",
+    "benign_analysis": "The hypothesis suggests a C2 implant masquerading as svchost_helper.exe beaconing via DNS TXT and HTTPS POST to cdn-metrics-x9q4.example. Telemetry confirms unauthorized execution from C:\\\\Users\\\\Public, HKCU Run registry persistence, high-entropy periodic DNS TXT queries, and regular HTTPS POST beaconing to 198.51.100.211. No benign explanation or authorized tooling accounts for these indicators."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18260,
+    "completion_tokens": 526,
+    "cached_tokens": 3929,
+    "neurons": 0.0,
+    "cost_usd": 0.00168279,
+    "api_calls": 4,
+    "latency_ms": 4170.09
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt investigation for wkstn-hr-052 examining DNS and EDR telemetry for svchost_helper.exe and cdn-metrics-x9q4.example."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt investigation for wkstn-hr-052 examining DNS and EDR telemetry for svchost_helper.exe and cdn-metrics-x9q4.example."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-hr-052\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"time\": \"2026-12-27T11:31:00Z\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Reviewing initial telemetry showing process execution of svchost_helper.exe from C:\\Users\\Public, HKCU Run persistence, and periodic high-entropy DNS TXT queries and HTTPS POST beacons to cdn-metrics-x9q4.example / 198.51.100.211. Confirming C2 implant indicators."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Reviewing initial telemetry showing process execution of svchost_helper.exe from C:\\Users\\Public, HKCU Run persistence, and periodic high-entropy DNS TXT queries and HTTPS POST beacons to cdn-metrics-x9q4.example / 198.51.100.211. Confirmin"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "TA0011",
+        "technique_ids": [
+          "T1071.004",
+          "T1547.001"
+        ],
+        "primary_entity": "wkstn-hr-052",
+        "confidence": 1,
+        "verdict": "escalated",
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004"
+        ],
+        "rationale": "Host wkstn-hr-052 executed an unsigned binary svchost_helper.exe from C:\\Users\\Public, established HKCU Run persistence, and generated periodic high-entropy DNS TXT queries and HTTPS POST C2 beacons to cdn-metrics-x9q4.example and 198.51.100.211.",
+        "benign_analysis": "The hypothesis suggests a C2 implant masquerading as svchost_helper.exe beaconing via DNS TXT and HTTPS POST to cdn-metrics-x9q4.example. Telemetry confirms unauthorized execution from C:\\\\Users\\\\Public, HKCU Run registry persistence, high-entropy periodic DNS TXT queries, and regular HTTPS POST beaconing to 198.51.100.211. No benign explanation or authorized tooling accounts for these indicators."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

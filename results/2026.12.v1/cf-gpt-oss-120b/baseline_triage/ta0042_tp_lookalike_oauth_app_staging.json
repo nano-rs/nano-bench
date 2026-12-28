@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2ac74b7107e6bd16",
+  "timestamp_utc": "2026-12-28T11:58:57.108950+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.85,
+    "tactic_id": "TA0042",
+    "technique_ids": [
+      "T1583.001",
+      "T1584.006"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_004"
+    ],
+    "benign_analysis": "The marketing service account belongs to the peer group that routinely performs OAuth integrations; however, the peer prevalence for new OAuth client registrations with external redirect domains is 0%, indicating this behavior is not typical for the group. No recent suppressions cover OAuth client creation, and the observed redirect domain (login-acme-sso.example) is a newly registered lookalike domain, not part of known internal infrastructure. The granted scopes (mail.read.all, directory.read.all) are unusually broad for a marketing connector, and the simultaneous creation of a GCP Pub/Sub push subscription to the same external domain further suggests intentional exfiltration setup rather than a legitimate workflow.",
+    "rationale": "A spike of 4 OAuth client creations by svc-marketing-sync in a 45‑minute window yields a z‑score of 6 against a 60‑day baseline, with novel redirect domain and high‑privilege scopes. Evidence ev_ta0042_tp_001 shows creation of an OAuth client with a lookalike external redirect, ev_ta0042_tp_002 shows granting of broad mail and directory scopes, and ev_ta0042_tp_004 shows a GCP push subscription to the same domain, indicating coordinated resource development for credential and data exfiltration. The lack of peer prevalence and watchlist tags (newly‑registered‑domain, high‑scope‑oauth) reinforce malicious intent, warranting immediate escalation."
+  },
+  "scores": {
+    "overall": 0.9978,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0225,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3534,
+    "completion_tokens": 579,
+    "cached_tokens": 0,
+    "neurons": 151.9220733642578,
+    "cost_usd": 0.00167114,
+    "api_calls": 1,
+    "latency_ms": 6554.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.85,
+        "tactic_id": "TA0042",
+        "technique_ids": [
+          "T1583.001",
+          "T1584.006"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_004"
+        ],
+        "benign_analysis": "The marketing service account belongs to the peer group that routinely performs OAuth integrations; however, the peer prevalence for new OAuth client registrations with external redirect domains is 0%, indicating this behavior is not typical for the group. No recent suppressions cover OAuth client creation, and the observed redirect domain (login-acme-sso.example) is a newly registered lookalike domain, not part of known internal infrastructure. The granted scopes (mail.read.all, directory.read.all) are unusually broad for a marketing connector, and the simultaneous creation of a GCP Pub/Sub push subscription to the same external domain further suggests intentional exfiltration setup rather than a legitimate workflow.",
+        "rationale": "A spike of 4 OAuth client creations by svc-marketing-sync in a 45‑minute window yields a z‑score of 6 against a 60‑day baseline, with novel redirect domain and high‑privilege scopes. Evidence ev_ta0042_tp_001 shows creation of an OAuth client with a lookalike external redirect, ev_ta0042_tp_002 shows granting of broad mail and directory scopes, and ev_ta0042_tp_004 shows a GCP push subscription to the same domain, indicating coordinated resource development for credential and data exfiltration. The lack of peer prevalence and watchlist tags (newly‑registered‑domain, high‑scope‑oauth) reinforce malicious intent, warranting immediate escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

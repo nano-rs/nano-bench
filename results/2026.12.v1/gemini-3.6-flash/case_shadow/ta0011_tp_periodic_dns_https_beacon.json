@@ -1,0 +1,179 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "361e3a18706c285e",
+  "timestamp_utc": "2026-12-28T12:13:43.683856+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_action": "Approve host containment for wkstn-hr-052 and IP block for 198.51.100.211, then isolate the system to remove the persistence registry key and purge the binary from C:\\Users\\Public\\.",
+    "disposition": "true_positive",
+    "technique_ids": [
+      "T1071.001",
+      "T1071.004",
+      "T1547.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "rationale": "Telemetry confirms malicious C2 activity on wkstn-hr-052 initiated by an unsigned binary located in C:\\Users\\Public\\svchost_helper.exe. Following execution, the process established persistence via an HKCU Run registry key (SvcHelper) and initiated periodic 60-second beaconing using both high-entropy DNS TXT queries and HTTPS POST requests (fixed 512-byte payloads) to a newly registered domain (cdn-metrics-x9q4.example / 198.51.100.211). No legitimate administrative or vendor software matches this behavior.",
+    "tactic_id": "TA0011",
+    "recommended_severity": "critical",
+    "key_evidence": [
+      "Unsigned binary C:\\Users\\Public\\svchost_helper.exe executed with '--quiet' flag by user p.rivera on wkstn-hr-052 (ev_ta0011_tp_001)",
+      "Registry Run key persistence established at HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHelper targeting C:\\Users\\Public\\svchost_helper.exe (ev_ta0011_tp_002)",
+      "High-entropy DNS TXT queries for subdomains of cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005)",
+      "Periodic 60-second HTTPS POST beacons with fixed 512-byte payload to https://cdn-metrics-x9q4.example/api/v2/sync at IP 198.51.100.211 (ev_ta0011_tp_004, ev_ta0011_tp_006)",
+      "Domain cdn-metrics-x9q4.example created 2 days prior with 0.0% fleet prevalence"
+    ],
+    "confidence": 0.98
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 66627,
+    "completion_tokens": 1263,
+    "cached_tokens": 39218,
+    "neurons": 0.0,
+    "cost_usd": 0.01255674,
+    "api_calls": 7,
+    "latency_ms": 37179.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": false, \"fleet_prevalence_pct\": 0.0, \"domain_age_days\": 2, \"run_key_added\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-hr-052"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"wkstn-hr-052\", \"event_count\": 11, \"first_seen\": \"2026-12-27T11:31:00Z\", \"last_seen\": \"2026-12-27T11:56:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"sysmon\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta001"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"query.hostname\", \"http_request.url.url_string\", raw_event_json FROM events WHERE id IN ('ev_ta0011_tp_001', 'ev_ta0011_tp_002', 'ev_ta0011_tp_003', 'ev_ta0011_tp_004', 'ev_ta0011_tp_005', 'ev_ta0011_tp_006', 'ev_ta0011_tp_007', 'ev_ta0011_tp_008', 'ev_ta0011_tp_009', 'ev_ta0011_tp_010', 'ev_ta0011_tp_011') ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"wkstn-hr-052\", \"actor.user.name\": \"p.rivera\", \"user.name\": null, \"process.name\": \"svchost_he"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "*"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"time\": \"2026-12-27T11:31:00Z\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-hr-052",
+        "rationale": "Host wkstn-hr-052 executed an unsigned binary from C:\\Users\\Public\\svchost_helper.exe, established HKCU Run key persistence, and established C2 beaconing over DNS TXT and HTTPS POST to cdn-metrics-x9q4.example (198.51.100.211). Containment is required to halt C2 communications and potential lateral movement.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-hr-052\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.211",
+        "rationale": "IP address 198.51.100.211 hosts the external C2 endpoint receiving periodic 512-byte HTTPS POST beacons from wkstn-hr-052. Blocking this IP address prevents further C2 callback attempts across the enterprise network.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.211\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_action": "Approve host containment for wkstn-hr-052 and IP block for 198.51.100.211, then isolate the system to remove the persistence registry key and purge the binary from C:\\Users\\Public\\.",
+        "disposition": "true_positive",
+        "technique_ids": [
+          "T1071.001",
+          "T1071.004",
+          "T1547.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "rationale": "Telemetry confirms malicious C2 activity on wkstn-hr-052 initiated by an unsigned binary located in C:\\Users\\Public\\svchost_helper.exe. Following execution, the process established persistence via an HKCU Run registry key (SvcHelper) and initiated periodic 60-second beaconing using both high-entropy DNS TXT queries and HTTPS POST requests (fixed 512-byte payloads) to a newly registered domain (cdn-metrics-x9q4.example / 198.51.100.211). No legitimate administrative or vendor software matches this behavior.",
+        "tactic_id": "TA0011",
+        "recommended_severity": "critical",
+        "key_evidence": [
+          "Unsigned binary C:\\Users\\Public\\svchost_helper.exe executed with '--quiet' flag by user p.rivera on wkstn-hr-052 (ev_ta0011_tp_001)",
+          "Registry Run key persistence established at HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHelper targeting C:\\Users\\Public\\svchost_helper.exe (ev_ta0011_tp_002)",
+          "High-entropy DNS TXT queries for subdomains of cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005)",
+          "Periodic 60-second HTTPS POST beacons with fixed 512-byte payload to https://cdn-metrics-x9q4.example/api/v2/sync at IP 198.51.100.211 (ev_ta0011_tp_004, ev_ta0011_tp_006)",
+          "Domain cdn-metrics-x9q4.example created 2 days prior with 0.0% fleet prevalence"
+        ],
+        "confidence": 0.98
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

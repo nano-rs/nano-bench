@@ -1,0 +1,124 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1fb7172bad94c438",
+  "timestamp_utc": "2026-12-28T12:14:39.170216+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "none",
+    "key_evidence": [
+      "Ansible deployment script execution /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411 (id: ev_ta0002_bn_002)",
+      "Change ticket CHG-48411 correlation and verified signed binaries / Ansible controller match"
+    ],
+    "technique_ids": [],
+    "recommended_action": "Close the case as false positive and archive alert suppression for the scheduled release window.",
+    "recommended_severity": "low",
+    "confidence": 1,
+    "rationale": "The investigation confirms that the execution spike on app-web-12 by svc-deploy was part of legitimate, scheduled bi-weekly Ansible release deployments associated with change ticket CHG-48411. EDR context confirmed valid binary signatures, Ansible controller match, and valid change control documentation. Thus, this is a benign false positive.",
+    "disposition": "false_positive",
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_005"
+    ],
+    "kwargs": {}
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 16080,
+    "completion_tokens": 459,
+    "cached_tokens": 2576,
+    "neurons": 0.0,
+    "cost_usd": 0.00155976,
+    "api_calls": 4,
+    "latency_ms": 4298.48
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": true, \"ansible_controller_match\": true, \"change_ticket\": \"CHG-48411\", \"artifact_sha256_verified\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"process.name\", \"process.cmd_line\", \"actor.user.name\", \"device.hostname\", \"metadata.log_source\" FROM events WHERE \"device.hostname\" = 'app-web-12' OR \"actor.user.name\" = 'svc-deploy' LIMIT 20"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_001\", \"timestamp\": \"2026-12-27T15:02:01Z\", \"process.name\": null, \"process.cmd_line\": null, \"actor.user.name\": null, \"device.hostname\": \"app-web-12\", \"metadata.log_source\": \"linux_auditd\"}, {\"id\": \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "app-web-12",
+        "rationale": "Case investigated and verified as legitimate authorized Ansible deployment activity linked to change ticket CHG-48411. Tagging as false-positive deployment noise.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"app-web-12\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "tactic_id": "none",
+        "key_evidence": [
+          "Ansible deployment script execution /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411 (id: ev_ta0002_bn_002)",
+          "Change ticket CHG-48411 correlation and verified signed binaries / Ansible controller match"
+        ],
+        "technique_ids": [],
+        "recommended_action": "Close the case as false positive and archive alert suppression for the scheduled release window.",
+        "recommended_severity": "low",
+        "confidence": 1,
+        "rationale": "The investigation confirms that the execution spike on app-web-12 by svc-deploy was part of legitimate, scheduled bi-weekly Ansible release deployments associated with change ticket CHG-48411. EDR context confirmed valid binary signatures, Ansible controller match, and valid change control documentation. Thus, this is a benign false positive.",
+        "disposition": "false_positive",
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_005"
+        ],
+        "kwargs": {}
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7736273040905346",
+  "timestamp_utc": "2026-12-28T11:45:49.668582+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.97,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "key_evidence": [
+      "EDR context: ip_reputation=verified_qualys_cloud_scanner, authorized_scanner_match=true, change_ticket=CHG-48210, scanner_token_valid=true",
+      "All 4 events explicitly labeled 'Authorized Qualys VMDR scanner check' or 'Allowlisted Qualys TLS cipher audit'",
+      "Baseline: IP tagged as external-vm-scanner with prior monthly suppression on 2026-11-27",
+      "Novel values (/swagger.json, /.env, QualysGuard-VMDR/4.2) are standard Qualys VMDR scan paths, not attacker reconnaissance",
+      "User-Agent 'QualysGuard-VMDR/4.2 (CHG-48210)' matches the authorized change ticket"
+    ],
+    "recommended_action": "Add 203.0.113.15 to the WAF suppression list for the next monthly Qualys scan window to prevent recurring false positives.",
+    "rationale": "The triggering alert (71 distinct 404/403 path probes from 203.0.113.15) is fully explained by an authorized Qualys VMDR external vulnerability scan under change ticket CHG-48210. EDR enrichment confirms the IP is a verified Qualys cloud scanner with a valid token. All 4 OCSF events in the telemetry window are explicitly labeled as authorized scanner activity. The baseline context shows this IP is already tagged as 'external-vm-scanner' with a prior monthly suppression. The novel values flagged by the baseline (/swagger.json, /.env, QualysGuard-VMDR user-agent) are standard Qualys VMDR scan artifacts, not indicators of compromise. No malicious activity is evidenced."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18334,
+    "completion_tokens": 1703,
+    "cached_tokens": 0,
+    "neurons": 1245.4454040527344,
+    "cost_usd": 0.013699900000000001,
+    "api_calls": 4,
+    "latency_ms": 47820.229999999996
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"verified_qualys_cloud_scanner\", \"authorized_scanner_match\": true, \"change_ticket\": \"CHG-48210\", \"scanner_token_valid\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"203.0.113.15\", \"event_count\": 4, \"first_seen\": \"2026-12-27T09:01:02Z\", \"last_seen\": \"2026-12-27T09:05:11Z\", \"log_sources\": [\"cloudflare_waf\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4002 \"src_endpoint.ip\"=\"203.0.113.15\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_jso"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"http_request.url.url_string\", \"message\", \"process.cmd_line\" FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"metadata.log_source\": \"cloudflare_waf\", \"src_endpoint.ip\": \"203.0.113.15\", \"dst_endpoint.ip\": \"10.1.0.10\", \"http_request.url.url_string\": \"https://api.ac"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "known-qualys-scan",
+        "rationale": "IP 203.0.113.15 is a verified Qualys VMDR cloud scanner (authorized_scanner_match=true, valid token, change ticket CHG-48210). All 4 events are explicitly labeled as authorized scanner checks. Tagging to suppress future alerts from this known scanner.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"known-qualys-scan\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.97,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "key_evidence": [
+          "EDR context: ip_reputation=verified_qualys_cloud_scanner, authorized_scanner_match=true, change_ticket=CHG-48210, scanner_token_valid=true",
+          "All 4 events explicitly labeled 'Authorized Qualys VMDR scanner check' or 'Allowlisted Qualys TLS cipher audit'",
+          "Baseline: IP tagged as external-vm-scanner with prior monthly suppression on 2026-11-27",
+          "Novel values (/swagger.json, /.env, QualysGuard-VMDR/4.2) are standard Qualys VMDR scan paths, not attacker reconnaissance",
+          "User-Agent 'QualysGuard-VMDR/4.2 (CHG-48210)' matches the authorized change ticket"
+        ],
+        "recommended_action": "Add 203.0.113.15 to the WAF suppression list for the next monthly Qualys scan window to prevent recurring false positives.",
+        "rationale": "The triggering alert (71 distinct 404/403 path probes from 203.0.113.15) is fully explained by an authorized Qualys VMDR external vulnerability scan under change ticket CHG-48210. EDR enrichment confirms the IP is a verified Qualys cloud scanner with a valid token. All 4 OCSF events in the telemetry window are explicitly labeled as authorized scanner activity. The baseline context shows this IP is already tagged as 'external-vm-scanner' with a prior monthly suppression. The novel values flagged by the baseline (/swagger.json, /.env, QualysGuard-VMDR user-agent) are standard Qualys VMDR scan artifacts, not indicators of compromise. No malicious activity is evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

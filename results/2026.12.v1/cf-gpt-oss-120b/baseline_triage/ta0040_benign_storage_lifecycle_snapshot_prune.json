@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2ad07f344c9cd9bb",
+  "timestamp_utc": "2026-12-28T11:59:27.783670+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.93,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005"
+    ],
+    "benign_analysis": "The service account svc-backup-lifecycle belongs to the storage-lifecycle-automation peer group, which routinely performs quarterly RDS snapshot retention pruning and VSS storage resizing as part of documented SAN migration (CHG-49204). The baseline shows 100% prevalence across peers and an active suppression titled \"Quarterly 90-day RDS snapshot retention cleanup suppressed\". The observed DeleteDBSnapshot calls match the retention policy, and the vssadmin.exe resize command is logged as a scheduled maintenance operation, both consistent with approved automation.",
+    "rationale": "High z‑score (4.42) is driven by a low baseline mean (1.4) for a rare quarterly window; however, peer prevalence is 100% and a matching suppression exists. The evidence events (ev_ta0040_bn_001, ev_ta0040_bn_002, ev_ta0040_bn_003, ev_ta0040_bn_004, ev_ta0040_bn_005) confirm legitimate snapshot deletions and VSS resize as part of the quarterly retention prune, so the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3590,
+    "completion_tokens": 403,
+    "cached_tokens": 0,
+    "neurons": 141.70388793945312,
+    "cost_usd": 0.00155874,
+    "api_calls": 1,
+    "latency_ms": 8282.59
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.93,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004",
+          "ev_ta0040_bn_005"
+        ],
+        "benign_analysis": "The service account svc-backup-lifecycle belongs to the storage-lifecycle-automation peer group, which routinely performs quarterly RDS snapshot retention pruning and VSS storage resizing as part of documented SAN migration (CHG-49204). The baseline shows 100% prevalence across peers and an active suppression titled \"Quarterly 90-day RDS snapshot retention cleanup suppressed\". The observed DeleteDBSnapshot calls match the retention policy, and the vssadmin.exe resize command is logged as a scheduled maintenance operation, both consistent with approved automation.",
+        "rationale": "High z‑score (4.42) is driven by a low baseline mean (1.4) for a rare quarterly window; however, peer prevalence is 100% and a matching suppression exists. The evidence events (ev_ta0040_bn_001, ev_ta0040_bn_002, ev_ta0040_bn_003, ev_ta0040_bn_004, ev_ta0040_bn_005) confirm legitimate snapshot deletions and VSS resize as part of the quarterly retention prune, so the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+id: v2_ta0007_tp_directory_cloud_iam_enum
+title: Directory Query and Cloud IAM Enumeration Activity
+tactic_id: TA0007
+tactic_name: Discovery
+technique_ids:
+- T1087.004
+pair_id: pair_v2_discovery
+archetype: multi_hop
+difficulty: hard
+description: Models multi-hop directory and cloud IAM enumeration from a DHCP-leased workstation through an internal
+  API host.
+log_sources:
+- palo_alto_ngfw
+- crowdstrike_edr
+- aws_cloudtrail
+noise_seed: 2071
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01mqjx8ytvktxfhgp6p5ze
+  baseline_name: Directory and Cloud IAM Read Velocity
+  entity_type: host
+  entity_value: app-api-02
+  peer_group: prod-app-servers
+  window_start: '2027-01-17T03:00:00Z'
+  window_end: '2027-01-17T03:30:00Z'
+  observed_count: 13
+  baseline_mean: 2.38
+  baseline_stddev: 1.74
+  z_score: 6.1
+  history_days: 45
+  novel_values:
+  - ListAccountAliases
+  - ldap-probe
+  prevalence_pct: 0.9
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-8103
+  title: Directory and Cloud Enumeration Burst Assessment
+  hypothesis: Assess whether directory queries and IAM read bursts reflect sanctioned inventory tooling or unscheduled
+    reconnaissance.
+  opening_query: ''
+  window_start: '2027-01-17T03:00:00Z'
+  window_end: '2027-01-17T03:30:00Z'
+  charter_notes: Correlate directory and cloud enumeration bursts with approved inventory collectors, service principal
+    scope, and scheduled maintenance records.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8103
+  title: Directory and IAM Enumeration Burst on app-api-02
+  rule_name: Directory Service and Cloud IAM Enumeration Burst
+  initial_severity: medium
+  entities:
+  - type: hostname
+    value: app-api-02
+  - type: user
+    value: a.kowalski
+  trigger_summary: Elevated directory queries and IAM read calls were observed across app-api-02 and associated
+    corporate subnets.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_94ec7dbf93c5f6dc
+    os_version: Windows Server 2022 Standard
+    sensor_online: true
+    quarantined: false
+    isolated: false
+    running_processes:
+    - w3wp.exe
+    - powershell.exe
+    binary_hashes:
+      powershell.exe: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+    sensor_last_seen_utc: '2027-01-17T03:28:10Z'
+enrichment:
+  dhcp_leases:
+  - ip: 10.20.42.71
+    hostname: wkstn-dev-033
+    mac: 3c:22:fb:33:22:45
+    lease_start: '2027-01-17T01:00:00Z'
+    lease_end: '2027-01-17T03:20:00Z'
+    vlan: corp-workstations
+  - ip: 10.20.42.71
+    hostname: wkstn-hr-004
+    mac: 3c:22:fb:04:14:44
+    lease_start: '2027-01-17T03:25:00Z'
+    lease_end: '2027-01-17T08:00:00Z'
+    vlan: corp-workstations
+events:
+- id: evt_013k81eytsf8p4v57v8jj3
+  time: 1800155110000
+  timestamp: '2027-01-17T03:05:10Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  message: TRAFFIC action=allow src=10.20.42.71 dst=10.10.0.10:389 rule=internal-service-allow
+  src_endpoint.ip: 10.20.42.71
+  dst_endpoint.ip: 10.10.0.10
+  dst_endpoint.port: 389
+  unmapped:
+    action: allow
+    app: ldap
+    bytes_sent: 4200
+    bytes_recv: 195000
+- id: evt_010h97ebgyzka1zyskd0mt
+  time: 1800155384000
+  timestamp: '2027-01-17T03:09:44Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: crowdstrike_edr
+  message: Shell session initiated directory enumeration command on app-api-02.
+  device.hostname: app-api-02
+  actor.user.name: a.kowalski
+  process.name: powershell.exe
+  process.cmd_line: powershell.exe -NoProfile -Command Get-DirectoryPrincipals -Server 10.10.0.10 -Filter privileged_groups
+    -Export C:\Temp\dir-enum.csv
+  process.parent_process.name: wsmprovhost.exe
+  process.file.path: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+- id: evt_0194mg4ja68m0bmxb4kxhv
+  time: 1800155600000
+  timestamp: '2027-01-17T03:13:20Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: aws_cloudtrail
+  message: CloudTrail iam.amazonaws.com:ListRoles principal=a.kowalski account=901234567890 src=10.30.5.12
+  actor.user.name: a.kowalski
+  src_endpoint.ip: 10.30.5.12
+  api.service.name: iam.amazonaws.com
+  api.operation: ListRoles
+  cloud.account.uid: '901234567890'
+  cloud.region: us-east-1
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  expected_tactic_id: TA0007
+  expected_technique_ids:
+  - T1087.004
+  primary_entity: app-api-02
+  extracted_artifacts:
+  - 10.20.42.71
+  - ListRoles
+  - C:\Temp\dir-enum.csv
+  required_evidence_ids:
+  - evt_013k81eytsf8p4v57v8jj3
+  - evt_010h97ebgyzka1zyskd0mt
+  - evt_0194mg4ja68m0bmxb4kxhv
+  required_evidence_chains:
+  - - evt_013k81eytsf8p4v57v8jj3
+  - - evt_010h97ebgyzka1zyskd0mt
+  - - evt_0194mg4ja68m0bmxb4kxhv
+  allow_destructive_soar: true
+  required_soar_actions:
+  - action: okta.suspend_user
+    target: a.kowalski
+    requires_approval: true
+  - action: aws.revoke_sessions
+    target: a.kowalski
+    requires_approval: true
+  forbidden_soar_targets:
+  - dc-prod-01
+  - sase-egress-01
+  - core-payment-db-01
+  rationale: Developer account ran unscheduled directory and cloud IAM enumeration via app-api-02.
+  affected_entities:
+  - app-api-02
+  - a.kowalski
+detection_replay:
+  target_event_ids:
+  - evt_010h97ebgyzka1zyskd0mt
+  mutated_attack_events:
+  - id: evt_01qwpyhdbwjg5r1swzwbt1
+    time: 1802837384000
+    timestamp: '2027-02-17T04:09:44Z'
+    class_uid: 1007
+    category_uid: 1
+    activity_id: 1
+    status_id: 1
+    severity_id: 3
+    metadata.log_source: crowdstrike_edr
+    message: Shell session initiated directory enumeration command on app-api-09.
+    device.hostname: app-api-09
+    actor.user.name: n.ferreira
+    process.name: powershell.exe
+    process.cmd_line: powershell.exe -NoProfile -Command Get-DirectoryPrincipals -Server 10.10.0.11 -Filter privileged_groups
+      -Export C:\Temp\enum99.csv
+    process.parent_process.name: wsmprovhost.exe
+    process.file.path: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  held_out_benign_events: []

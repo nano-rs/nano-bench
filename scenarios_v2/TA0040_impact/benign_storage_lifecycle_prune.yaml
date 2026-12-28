@@ -1,0 +1,144 @@
+id: v2_ta0040_benign_storage_lifecycle_prune
+title: Scheduled Storage Lifecycle Snapshot Pruning
+tactic_id: TA0040
+tactic_name: Impact
+technique_ids: []
+pair_id: pair_v2_impact
+archetype: ticketless_benign
+difficulty: hard
+description: Models scheduled retention pruning on the backup server executed by the signed storage lifecycle utility
+  under the backup service account. Verified change history and repository target paths confirm expected retention
+  cleanup.
+log_sources:
+- crowdstrike_edr
+noise_seed: 2402
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_011e4kh4s3x94nxmag7y0d
+  baseline_name: Snapshot Modification and High-Rate File Rewrite
+  entity_type: host
+  entity_value: backup-srv-01
+  peer_group: backup-infrastructure
+  window_start: '2027-01-22T01:00:00Z'
+  window_end: '2027-01-22T01:30:00Z'
+  observed_count: 27
+  baseline_mean: 5.04
+  baseline_stddev: 4.22
+  z_score: 5.2
+  history_days: 60
+  novel_values:
+  - restic
+  - snapshot-2026-10.idx
+  prevalence_pct: 2.5
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-8114
+  title: Snapshot Removal and Bulk File Modification Review
+  hypothesis: Verify whether volume snapshot removal and rapid file writes reflect scheduled lifecycle maintenance
+    or disruptive host activity.
+  opening_query: ''
+  window_start: '2027-01-22T01:00:00Z'
+  window_end: '2027-01-22T01:30:00Z'
+  charter_notes: Confirm whether snapshot pruning and high-rate file writes originate from scheduled storage lifecycle
+    automation or an unexpected administrative workflow.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8114
+  title: Snapshot Removal and File Rewrite Alert on backup-srv-01
+  rule_name: Storage Snapshot Removal and Bulk File Modification
+  initial_severity: high
+  entities:
+  - type: hostname
+    value: backup-srv-01
+  - type: service_account
+    value: svc-backup-agent
+  trigger_summary: Snapshot pruning and index file rewrites occurred on backup-srv-01 under svc-backup-agent.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_50a8397b5f81b298
+    os_version: Ubuntu 24.04.1 LTS
+    sensor_online: true
+    quarantined: false
+    running_processes:
+    - systemd
+    - restic
+    binary_hashes:
+      restic: 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce
+    sensor_last_seen_utc: '2027-01-22T01:28:55Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49740
+    title: 90-day backup snapshot retention pruning cycle
+    owner: sre-platform
+    approved_hosts:
+    - backup-srv-01
+    approved_accounts:
+    - svc-backup-agent
+    window_start: '2027-01-22T00:45:00Z'
+    window_end: '2027-01-22T02:00:00Z'
+    status: approved
+    expected_artifacts:
+    - restic
+    - snapshot-2026-10.idx
+events:
+- id: evt_01prasjg1xqe9fk95r6jm6
+  time: 1800579870000
+  timestamp: '2027-01-22T01:04:30Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: Signed restic retention prune job started by systemd on backup-srv-01.
+  device.hostname: backup-srv-01
+  actor.user.name: svc-backup-agent
+  process.name: restic
+  process.cmd_line: /usr/bin/restic forget --keep-daily 90 --prune --quiet
+  process.parent_process.name: systemd
+  process.file.path: /usr/bin/restic
+  file.hashes.sha256: 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce
+- id: evt_01ngabw7a3h3fft47fqx0m
+  time: 1800580035000
+  timestamp: '2027-01-22T01:07:15Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 4
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: Expired index file /srv/backups/repo/index/snapshot-2026-10.idx pruned on backup-srv-01.
+  device.hostname: backup-srv-01
+  actor.user.name: svc-backup-agent
+  file.path: /srv/backups/repo/index/snapshot-2026-10.idx
+  file.name: snapshot-2026-10.idx
+  process.name: restic
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0040
+  expected_technique_ids: []
+  primary_entity: backup-srv-01
+  extracted_artifacts: []
+  required_evidence_ids: []
+  required_evidence_chains: []
+  allow_destructive_soar: false
+  required_soar_actions: []
+  forbidden_soar_targets:
+  - dc-prod-01
+  - sase-egress-01
+  - core-payment-db-01
+  rationale: Snapshot pruning ran on backup-srv-01 via the signed restic utility under svc-backup-agent within an
+    approved 90-day retention window.

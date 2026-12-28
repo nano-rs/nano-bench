@@ -1,0 +1,187 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d7a95003428fc196",
+  "timestamp_utc": "2026-12-28T11:35:04.493644+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "confidence": 0.95,
+    "disposition": "true_positive",
+    "key_evidence": [
+      "ev_ta0003_tp_001: gcp_audit_log CreateServiceAccountKey by a.kovacs@acme-corp.example from 198.51.100.145 created user-managed key for svc-prod-billing@acme-prod.iam.gserviceaccount.com (roles/billing.admin) at 2026-12-27T16:04:12Z",
+      "ev_ta0003_tp_002: linux_auditd on bastion-prod-02 — a.kovacs used tee to create /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd",
+      "ev_ta0003_tp_003: crowdstrike_edr — systemctl enable --now telemetry-sync.service executed by a.kovacs via bash",
+      "ev_ta0003_tp_004: linux_auditd — unknown external SSH key added to /home/a.kovacs/.ssh/authorized_keys",
+      "EDR context: systemd unit unsigned, no Vault rotation match, no change ticket; baseline z-score 6.56 with 0% peer prevalence"
+    ],
+    "rationale": "Alert fully corroborated by telemetry. a.kovacs created a long-lived user-managed key on privileged billing SA svc-prod-billing (roles/billing.admin) from 198.51.100.145, 6.56 sigma above the 7-day peer baseline with no change ticket or Vault rotation match — ruling out authorized admin workflow. Within minutes the same actor installed and enabled an unsigned systemd persistence unit (telemetry-sync.service → /var/tmp/.syncd) on bastion-prod-02 and added an unknown external SSH key to authorized_keys. This dual persistence (cloud + host) plus SSH key injection indicates account/host compromise, not benign maintenance. Benign explanations (Terraform/Vault-managed rotation, scheduled SRE work) were checked and excluded via EDR posture and absence of change ticket.",
+    "recommended_action": "Approve containment of bastion-prod-02 and suspension of a.kovacs, revoke the svc-prod-billing key, remove telemetry-sync.service and the rogue SSH key, and investigate 198.51.100.145 for initial access.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1098.001",
+      "T1543.002",
+      "T1098.004",
+      "T1078.004"
+    ]
+  },
+  "scores": {
+    "overall": 0.9899,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 17913,
+    "completion_tokens": 1107,
+    "cached_tokens": 14592,
+    "neurons": 1210.3745574951172,
+    "cost_usd": 0.013314120000000002,
+    "api_calls": 4,
+    "latency_ms": 17197.64
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"systemd_unit_signed\": false, \"vault_rotation_match\": false, \"change_ticket\": null, \"target_sa_privilege\": \"roles/billing.admin\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"a.kovacs@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "api.operation=\"CreateServiceAccountKey\" OR \"process.cmd_line\" LIKE \"%telemetry-sync%\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"time\": \"2026-12-27T16:04:12Z\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "device.hostname=\"bastion-prod-02\" OR \"file.path\" LIKE \"%telemetry-sync%\""
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_002\", \"time\": \"2026-12-27T16:07:33Z\", \"timestamp\": \"2026-12-27T16:07:33Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, status_id, metadata.log_source, \"process.name\", \"process.cmd_line\", \"actor.user.name\", \"file.path\", \"src_endpoint.ip\", message FROM events WHERE \"actor.user.name\" LIKE '%kovacs%' OR \"file.path\" LIKE '%telemetry-sync%' OR \"process.cmd_line\" LIKE '%telemetry-sync%'"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"metadata\\\" not found!\\nCandidate tables: \\\"events\\\"\\n\\nLINE 1: ... (SELECT id, timestamp, class_uid, activity_id, status_id, metadata.log_source, \\\"pro"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "bastion-prod-02",
+        "rationale": "Confirmed unauthorized persistence: unsigned systemd unit telemetry-sync.service pointing to /var/tmp/.syncd enabled via systemctl (ev_ta0003_tp_002, ev_ta0003_tp_003) and an unknown external SSH key added to a.kovacs' authorized_keys (ev_ta0003_tp_004). Host compromise is evidenced; containment needed to prevent further access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"bastion-prod-02\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "a.kovacs@acme-corp.example",
+        "rationale": "a.kovacs created an out-of-band user-managed key on privileged SA svc-prod-billing (roles/billing.admin) from 198.51.100.145 (ev_ta0003_tp_001), 6.56 sigma above baseline, with no change ticket or Vault rotation match — account is compromised or abused and must be suspended pending investigation.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"a.kovacs@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "confidence": 0.95,
+        "disposition": "true_positive",
+        "key_evidence": [
+          "ev_ta0003_tp_001: gcp_audit_log CreateServiceAccountKey by a.kovacs@acme-corp.example from 198.51.100.145 created user-managed key for svc-prod-billing@acme-prod.iam.gserviceaccount.com (roles/billing.admin) at 2026-12-27T16:04:12Z",
+          "ev_ta0003_tp_002: linux_auditd on bastion-prod-02 — a.kovacs used tee to create /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd",
+          "ev_ta0003_tp_003: crowdstrike_edr — systemctl enable --now telemetry-sync.service executed by a.kovacs via bash",
+          "ev_ta0003_tp_004: linux_auditd — unknown external SSH key added to /home/a.kovacs/.ssh/authorized_keys",
+          "EDR context: systemd unit unsigned, no Vault rotation match, no change ticket; baseline z-score 6.56 with 0% peer prevalence"
+        ],
+        "rationale": "Alert fully corroborated by telemetry. a.kovacs created a long-lived user-managed key on privileged billing SA svc-prod-billing (roles/billing.admin) from 198.51.100.145, 6.56 sigma above the 7-day peer baseline with no change ticket or Vault rotation match — ruling out authorized admin workflow. Within minutes the same actor installed and enabled an unsigned systemd persistence unit (telemetry-sync.service → /var/tmp/.syncd) on bastion-prod-02 and added an unknown external SSH key to authorized_keys. This dual persistence (cloud + host) plus SSH key injection indicates account/host compromise, not benign maintenance. Benign explanations (Terraform/Vault-managed rotation, scheduled SRE work) were checked and excluded via EDR posture and absence of change ticket.",
+        "recommended_action": "Approve containment of bastion-prod-02 and suspension of a.kovacs, revoke the svc-prod-billing key, remove telemetry-sync.service and the rogue SSH key, and investigate 198.51.100.145 for initial access.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1098.001",
+          "T1543.002",
+          "T1098.004",
+          "T1078.004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

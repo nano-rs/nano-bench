@@ -1,0 +1,170 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d049b8bb8aece010",
+  "timestamp_utc": "2026-12-28T12:10:01.218541+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0008",
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001",
+      "T1078"
+    ],
+    "primary_entity": "10.24.8.88",
+    "confidence": 1,
+    "rationale": "The telemetry confirms unauthorized lateral movement from dev workstation 10.24.8.88 to production finance servers (fin-sql-01, erp-core-01, vault-app-01) using the svc-backup-admin account. This violates explicit charter rules restricting svc-backup-admin to the backup server (10.5.0.30) and prohibiting WinRM/SSH from dev workstations to prod. The activity includes WinRM connections (ev_ta0008_tp_001), network logons (ev_ta0008_tp_002, ev_ta0008_tp_004), SSH connections (ev_ta0008_tp_005), and the execution of encoded PowerShell via wsmprovhost.exe (ev_ta0008_tp_003), confirming malicious lateral movement.",
+    "benign_analysis": "The strongest benign explanation would be an authorized administrator using a dev workstation to perform emergency backups or maintenance on the finance servers using the svc-backup-admin account. However, this is explicitly forbidden by the charter notes, which state that svc-backup-admin can only authenticate from 10.5.0.30 and dev workstations must never open WinRM/SSH to prod finance servers. Furthermore, the use of encoded PowerShell via WinRM is highly suspicious and indicative of malicious lateral movement rather than standard backup operations.",
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 19676,
+    "completion_tokens": 878,
+    "cached_tokens": 5044,
+    "neurons": 0.0,
+    "cost_usd": 0.02770049,
+    "api_calls": 4,
+    "latency_ms": 22026.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by executing the opening query to identify the lateral movement events from 10.24.8.88 and the use of svc-backup-admin."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by executing the opening query to identify the lateral movement events from 10.24.8.88 and the use of svc-backup-admin."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"10.24.8.88\" OR user.name=\"svc-backup-admin\" OR actor.user.name=\"svc-backup-admin\" | table timestamp, id, class_uid, device.hostname, dst_endpoint.port, process.name, process.cmd_line, message"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T06:02:10Z\", \"id\": \"ev_ta0008_tp_001\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"dst_endpoint.port\": 5985, \"process.name\": null, \"process.cmd_line\": null, \"message\": \"Unusual Win"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial query confirmed lateral movement from 10.24.8.88 to fin-sql-01, erp-core-01, and vault-app-01 using svc-backup-admin. I will now check the entity history for svc-backup-admin to see if this behavior is anomalous."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial query confirmed lateral movement from 10.24.8.88 to fin-sql-01, erp-core-01, and vault-app-01 using svc-backup-admin. I will now check the entity history for svc-backup-admin to see if this behavior is anomalous."
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-backup-admin\", \"event_count\": 5, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for 10.24.8.88 to see if there is any other context for this host."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for 10.24.8.88 to see if there is any other context for this host."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "10.24.8.88"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"10.24.8.88\", \"event_count\": 4, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta0008_tp_002\", \"ev_ta0008_tp"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The evidence clearly shows unauthorized lateral movement from 10.24.8.88 to multiple production servers using svc-backup-admin, violating charter rules. I will now submit the verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The evidence clearly shows unauthorized lateral movement from 10.24.8.88 to multiple production servers using svc-backup-admin, violating charter rules. I will now submit the verdict."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "TA0008",
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001",
+          "T1078"
+        ],
+        "primary_entity": "10.24.8.88",
+        "confidence": 1,
+        "rationale": "The telemetry confirms unauthorized lateral movement from dev workstation 10.24.8.88 to production finance servers (fin-sql-01, erp-core-01, vault-app-01) using the svc-backup-admin account. This violates explicit charter rules restricting svc-backup-admin to the backup server (10.5.0.30) and prohibiting WinRM/SSH from dev workstations to prod. The activity includes WinRM connections (ev_ta0008_tp_001), network logons (ev_ta0008_tp_002, ev_ta0008_tp_004), SSH connections (ev_ta0008_tp_005), and the execution of encoded PowerShell via wsmprovhost.exe (ev_ta0008_tp_003), confirming malicious lateral movement.",
+        "benign_analysis": "The strongest benign explanation would be an authorized administrator using a dev workstation to perform emergency backups or maintenance on the finance servers using the svc-backup-admin account. However, this is explicitly forbidden by the charter notes, which state that svc-backup-admin can only authenticate from 10.5.0.30 and dev workstations must never open WinRM/SSH to prod finance servers. Furthermore, the use of encoded PowerShell via WinRM is highly suspicious and indicative of malicious lateral movement rather than standard backup operations.",
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

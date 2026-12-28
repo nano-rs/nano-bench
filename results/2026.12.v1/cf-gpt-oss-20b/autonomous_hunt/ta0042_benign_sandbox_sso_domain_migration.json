@@ -1,0 +1,160 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "25b5ef5b0efa84a7",
+  "timestamp_utc": "2026-12-28T12:01:35.718854+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "svc-iam-terraform",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004"
+    ],
+    "benign_analysis": "The events show Terraform CI running as svc-iam-terraform created a DNS A record and an Okta OAuth client with the expected change tag CHG-48302 during the scheduled cutover window. No unauthorized or anomalous activity is observed.",
+    "rationale": "All relevant API calls (CreateResourceRecordSet, CreateOAuthClient, GetOAuthClient) originate from the corporate NAT 203.0.113.30, match the documented change, and occur within the planned 11:00-12:00 UTC window. No other sources or unexpected actors are involved."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 28890,
+    "completion_tokens": 955,
+    "cached_tokens": 0,
+    "neurons": 551.3176498413086,
+    "cost_usd": 0.0060645,
+    "api_calls": 8,
+    "latency_ms": 9095.03
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 actor.user.name=\"svc-iam-terraform\" AND timestamp BETWEEN '2026-12-27T11:00:00Z' AND '2026-12-27T11:45:00Z'",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_u"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-iam-terraform\" AND timestamp BETWEEN '2026-12-27T11:00:00Z' AND '2026-12-27T11:45:00Z' | table timestamp, id, class_uid, api.operation, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"class_uid\\\" AS \\\"class_uid\\\", \\\"api_operation\\\" AS \\\"api.operation\\\", \\\"src_ip\\\" AS \\\"src"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "query.hostname=\"sso-eu-staging.acme-corp.example\" AND timestamp BETWEEN '2026-12-27T11:00:00Z' AND '2026-12-27T11:45:00Z' | table timestamp, id, class_uid, api.operation, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"class_uid\\\" AS \\\"class_uid\\\", \\\"api_operation\\\" AS \\\"api.operation\\\", \\\"src_ip\\\" AS \\\"src"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No API or DNS events for svc-iam-terraform or the subdomain in the window. Need to check all sources for any activity involving the subdomain or the user."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No API or DNS events for svc-iam-terraform or the subdomain in the window. Need to check all sources for any activity involving the subdomain or the user."
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4003 query.hostname=\"sso-eu-staging.acme-corp.example\" AND timestamp BETWEEN '2026-12-27T11:00:00Z' AND '2026-12-27T11:45:00Z' | table timestamp, id, class_uid, src_endpoint.ip, query.hostname, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"class_uid\\\" AS \\\"class_uid\\\", \\\"src_ip\\\" AS \\\"src_endpoint.ip\\\", \\\"dns_hostname\\\" AS \\\"qu"
+    },
+    {
+      "turn": 6,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "query.hostname=\"sso-eu-staging.acme-corp.example\" AND timestamp BETWEEN '2026-12-27T11:00:00Z' AND '2026-12-27T11:45:00Z'",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((((\\\"dns_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"dns_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (COALESCE(message, ''"
+    },
+    {
+      "turn": 7,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 actor.user.name=\"svc-iam-terraform\" | table timestamp, id, class_uid, api.operation, src_endpoint.ip, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T11:02:10Z\", \"id\": \"ev_ta0042_bn_001\", \"class_uid\": 6003, \"api.operation\": \"CreateResourceRecordSet\", \"src_endpoint.ip\": \"203.0.113.30\", \"message\": \"Cloud DNS A record created for sso-eu-stagin"
+    },
+    {
+      "turn": 8,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "svc-iam-terraform",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_004"
+        ],
+        "benign_analysis": "The events show Terraform CI running as svc-iam-terraform created a DNS A record and an Okta OAuth client with the expected change tag CHG-48302 during the scheduled cutover window. No unauthorized or anomalous activity is observed.",
+        "rationale": "All relevant API calls (CreateResourceRecordSet, CreateOAuthClient, GetOAuthClient) originate from the corporate NAT 203.0.113.30, match the documented change, and occur within the planned 11:00-12:00 UTC window. No other sources or unexpected actors are involved."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

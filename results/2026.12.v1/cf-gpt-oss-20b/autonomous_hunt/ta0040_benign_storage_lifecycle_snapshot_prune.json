@@ -1,0 +1,108 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ff9cd4f45525b977",
+  "timestamp_utc": "2026-12-28T12:01:57.216111+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "svc-backup-lifecycle",
+    "tactic_id": "TA0040",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004"
+    ],
+    "benign_analysis": "The DeleteDBSnapshot events are consistent with the documented 90‑day retention policy, deleting only 91‑day‑old snapshots. The vssadmin resize command matches the known SAN expansion change CHG‑49204 and does not delete shadows. No anomalous processes or network activity were observed.",
+    "rationale": "All relevant events within the 30‑minute window show scheduled retention pruning and a planned VSS resize, confirming benign scheduled maintenance."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 9913,
+    "completion_tokens": 428,
+    "cached_tokens": 0,
+    "neurons": 191.90890884399414,
+    "cost_usd": 0.002111,
+    "api_calls": 3,
+    "latency_ms": 3943.9799999999996
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "timestamp >= '2026-12-27T01:00:00Z' AND timestamp <= '2026-12-27T01:30:00Z' AND (actor.user.name=\"svc-backup-lifecycle\" OR device.hostname=\"fs-corp-05\") | table timestamp, id, class_uid, api.operation, process.name, process.cmd_line, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T01:02:10Z\", \"id\": \"ev_ta0040_bn_001\", \"class_uid\": 6003, \"api.operation\": \"DeleteDBSnapshot\", \"process.name\": null, \"process.cmd_line\": null, \"message\": \"Retention policy pruned 91-day-old exp"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query returned expected retention deletions and VSS resize. No suspicious activity detected."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query returned expected retention deletions and VSS resize. No suspicious activity detected."
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "svc-backup-lifecycle",
+        "tactic_id": "TA0040",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004"
+        ],
+        "benign_analysis": "The DeleteDBSnapshot events are consistent with the documented 90‑day retention policy, deleting only 91‑day‑old snapshots. The vssadmin resize command matches the known SAN expansion change CHG‑49204 and does not delete shadows. No anomalous processes or network activity were observed.",
+        "rationale": "All relevant events within the 30‑minute window show scheduled retention pruning and a planned VSS resize, confirming benign scheduled maintenance."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

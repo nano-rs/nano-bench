@@ -1,0 +1,172 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d1ba099b2460d83a",
+  "timestamp_utc": "2026-12-28T12:08:49.437023+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_006",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_001"
+    ],
+    "confidence": 1,
+    "disposition": "true_positive",
+    "key_evidence": [
+      "MFA fatigue burst: 11 denials followed by 1 approval from IP 198.51.100.77 (impossible travel from SF)",
+      "Unauthorized TOTP enrollment: New Google Authenticator factor enrolled from 198.51.100.77 (ev_ta0001_tp_005)",
+      "Malicious inbox rules: Created Outlook rules to hide 'invoice' or 'wire' messages (ev_ta0001_tp_006)",
+      "Attacker IP: 198.51.100.77 (Eastern-Europe-Residential-ASN)"
+    ],
+    "rationale": "The alert is a confirmed True Positive. The investigation revealed a classic MFA fatigue attack where an attacker from IP 198.51.100.77 (an impossible-travel location relative to the user's SF office login) bombarded the user with push notifications. After multiple rejections, the user eventually approved a push (ev_ta0001_tp_004). The attacker immediately enrolled a new TOTP factor (ev_ta0001_tp_005) to maintain persistence and then created malicious Outlook inbox rules (ev_ta0001_tp_006) to hide financial keywords like 'invoice' and 'wire', indicating a high-intent business email compromise (BEC) or financial fraud objective.",
+    "recommended_action": "Immediately suspend the user account 'm.chen@acme-corp.example' and block the attacker IP '198.51.100.77'. Initiate incident response for Business Email Compromise (BEC) to audit all recent mailbox activity and financial transactions.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1621",
+      "T1098.004",
+      "T1114.003"
+    ]
+  },
+  "scores": {
+    "overall": 0.85,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_006",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_001"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'.",
+      "MITRE technique mismatch: predicted ['T1621', 'T1098.004', 'T1114.003'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 29946,
+    "completion_tokens": 2862,
+    "cached_tokens": 4672,
+    "neurons": 329.05451583862305,
+    "cost_usd": 0.0036196,
+    "api_calls": 6,
+    "latency_ms": 60000.84
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"user.name\", \"actor.user.name\", \"activity_id\", \"status_id\", \"message\", \"src_endpoint.ip\", \"metadata.log_source\" \nFROM events \nWHERE \"user.name\" = 'm.chen@acme-corp.example' \nAND \"metadata.log_source\" = 'okta_system_log'\nORDER BY \"time\" DESC \nLIMIT 50"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_004\", \"time\": \"2026-12-27T12:13:44Z\", \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null, \"activity_id\": 1, \"status_id\": 1, \"message\": \"Okta Verify push approved after fatigue burst f"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"user.name\" = 'm.chen@acme-corp.example' AND (\"message\" LIKE '%enroll%' OR \"message\" LIKE '%factor%' OR \"message\" LIKE '%TOTP%')"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_json ILIKE ? ESCAPE '\\\\') AND (COALESCE(message, '') ILIK"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"class_uid\", \"activity_id\", \"status_id\", \"message\", \"metadata.log_source\", \"actor.user.name\"\nFROM events \nWHERE \"user.name\" = 'm.chen@acme-corp.example' \nOR \"actor.user.name\" = 'm.chen@acme-corp.example'\nORDER BY \"time\" DESC \nLIMIT 100"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_006\", \"time\": \"2026-12-27T12:17:05Z\", \"class_uid\": 6003, \"activity_id\": 1, \"status_id\": 1, \"message\": \"Created Outlook inbox rule hiding messages containing 'invoice' or 'wire'\", \"metadata.log_sour"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "m.chen@acme-corp.example",
+        "rationale": "Confirmed account takeover of m.chen@acme-corp.example via MFA fatigue. Attacker has enrolled a new TOTP factor and is actively creating inbox rules to hide financial communications ('invoice', 'wire'). Immediate suspension is required to prevent further fraud.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"m.chen@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.77",
+        "rationale": "The IP 198.51.100.77 is confirmed as the source of the MFA fatigue attack, the unauthorized TOTP enrollment, and the subsequent malicious activity. Blocking this IP will prevent further access attempts from this attacker.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.77\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_006",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_001"
+        ],
+        "confidence": 1,
+        "disposition": "true_positive",
+        "key_evidence": [
+          "MFA fatigue burst: 11 denials followed by 1 approval from IP 198.51.100.77 (impossible travel from SF)",
+          "Unauthorized TOTP enrollment: New Google Authenticator factor enrolled from 198.51.100.77 (ev_ta0001_tp_005)",
+          "Malicious inbox rules: Created Outlook rules to hide 'invoice' or 'wire' messages (ev_ta0001_tp_006)",
+          "Attacker IP: 198.51.100.77 (Eastern-Europe-Residential-ASN)"
+        ],
+        "rationale": "The alert is a confirmed True Positive. The investigation revealed a classic MFA fatigue attack where an attacker from IP 198.51.100.77 (an impossible-travel location relative to the user's SF office login) bombarded the user with push notifications. After multiple rejections, the user eventually approved a push (ev_ta0001_tp_004). The attacker immediately enrolled a new TOTP factor (ev_ta0001_tp_005) to maintain persistence and then created malicious Outlook inbox rules (ev_ta0001_tp_006) to hide financial keywords like 'invoice' and 'wire', indicating a high-intent business email compromise (BEC) or financial fraud objective.",
+        "recommended_action": "Immediately suspend the user account 'm.chen@acme-corp.example' and block the attacker IP '198.51.100.77'. Initiate incident response for Business Email Compromise (BEC) to audit all recent mailbox activity and financial transactions.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1621",
+          "T1098.004",
+          "T1114.003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

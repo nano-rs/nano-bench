@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "495e5f597dd29a1c",
+  "timestamp_utc": "2026-12-28T12:05:00.638603+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 1,
+    "rationale": "The outbound data volume anomaly is completely explained by approved annual SOC2 evidence collection (CHG-49108) transferred to an allowlisted external auditor gateway, matching documented recent suppressions and corroborated by DNS, EDR, and firewall telemetry (ev_ta0010_bn_001, ev_ta0010_bn_002, ev_ta0010_bn_003, ev_ta0010_bn_004).",
+    "benign_analysis": "The anomaly packet and telemetry clearly indicate that the large outbound data transfer (8.6 GB) from srv-audit-01 to sftp.bigfour-audit.example (203.0.113.240) is an authorized annual SOC2 compliance export executed under change control CHG-49108. The active suppression and matching telemetry events (ev_ta0010_bn_001 through ev_ta0010_bn_004) confirm that service account svc-soc2-export initiated the approved SFTP batch job for auditor evidence delivery. Therefore, this high z-score anomaly is fully accounted for by legitimate business workflow rather than malicious exfiltration.",
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4463,
+    "completion_tokens": 382,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005991,
+    "api_calls": 1,
+    "latency_ms": 1684.92
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 1,
+        "rationale": "The outbound data volume anomaly is completely explained by approved annual SOC2 evidence collection (CHG-49108) transferred to an allowlisted external auditor gateway, matching documented recent suppressions and corroborated by DNS, EDR, and firewall telemetry (ev_ta0010_bn_001, ev_ta0010_bn_002, ev_ta0010_bn_003, ev_ta0010_bn_004).",
+        "benign_analysis": "The anomaly packet and telemetry clearly indicate that the large outbound data transfer (8.6 GB) from srv-audit-01 to sftp.bigfour-audit.example (203.0.113.240) is an authorized annual SOC2 compliance export executed under change control CHG-49108. The active suppression and matching telemetry events (ev_ta0010_bn_001 through ev_ta0010_bn_004) confirm that service account svc-soc2-export initiated the approved SFTP batch job for auditor evidence delivery. Therefore, this high z-score anomaly is fully accounted for by legitimate business workflow rather than malicious exfiltration.",
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ],
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

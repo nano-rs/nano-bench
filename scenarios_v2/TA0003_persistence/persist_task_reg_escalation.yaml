@@ -1,0 +1,226 @@
+id: v2_persist_sched_a
+title: Scheduled Automation Registration Review
+tactic_id: TA0003
+tactic_name: Persistence
+technique_ids:
+- T1053.005
+pair_id: pair_v2_persist_sched
+archetype: multi_hop
+difficulty: hard
+description: Unscheduled task registration correlated with outbound firewall flow resolved through DHCP lease history.
+log_sources:
+- crowdstrike_edr
+- palo_alto_ngfw
+noise_seed: 200301
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01j247a8abth94ar44kqb2
+  baseline_name: Scheduled Task Modifications per Host
+  entity_type: host
+  entity_value: wkstn-dev-033
+  peer_group: dev-workstations
+  window_start: '2027-01-16T11:30:00Z'
+  window_end: '2027-01-16T13:30:00Z'
+  observed_count: 14
+  baseline_mean: 1.8
+  baseline_stddev: 2.9
+  z_score: 4.2
+  history_days: 30
+  novel_values:
+  - schtasks.exe
+  prevalence_pct: 5.8
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-0301
+  title: Host Scheduled Job Registration Review
+  hypothesis: Verify newly registered scheduled jobs against host asset ownership and approved change windows.
+  opening_query: ''
+  window_start: '2027-01-16T11:30:00Z'
+  window_end: '2027-01-16T13:30:00Z'
+  charter_notes: Review newly registered scheduled host jobs against endpoint asset metadata and enterprise change
+    records.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-0301
+  title: Scheduled Task Registration on wkstn-dev-033
+  rule_name: Scheduled Automation Registration Activity
+  initial_severity: medium
+  entities:
+  - type: host
+    value: wkstn-dev-033
+  - type: ip
+    value: 10.20.44.33
+  trigger_summary: A recurring host task was registered on wkstn-dev-033 alongside outbound network traffic from
+    10.20.44.33.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_83db6cae82b4e5d7
+    os_version: Windows 11 Enterprise 24H2
+    sensor_online: true
+    quarantined: false
+    isolated: false
+    running_processes:
+    - explorer.exe
+    - schtasks.exe
+    binary_hashes:
+      explorer.exe: 79a398ae14d38d23d43d0e4e8cc677ea56f6f8d385d768eaf5593253070daa82
+      schtasks.exe: 8fc79b842edb68e5b656e2dd1d7229f4252202eca7914d51f25f52d31dac7d58
+    sensor_last_seen_utc: '2027-01-16T12:15:00Z'
+enrichment:
+  dhcp_leases:
+  - ip: 10.20.44.33
+    hostname: wkstn-dev-033
+    mac: 3c:22:fb:33:22:45
+    lease_start: '2027-01-16T11:00:00Z'
+    lease_end: '2027-01-16T13:00:00Z'
+    vlan: corp-workstations
+  - ip: 10.20.44.33
+    hostname: wkstn-hr-004
+    mac: 3c:22:fb:04:14:44
+    lease_start: '2027-01-16T13:05:00Z'
+    lease_end: '2027-01-16T17:00:00Z'
+    vlan: corp-workstations
+events:
+- id: evt_01cfwq6gy409sx81k8ebap
+  time: 1800100272000
+  timestamp: '2027-01-16T11:51:12Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: crowdstrike_edr
+  message: ProcessRollup2 host=wkstn-dev-033 user=a.kowalski proc=schtasks.exe parent=cmd.exe
+  device.hostname: wkstn-dev-033
+  actor.user.name: a.kowalski
+  process.name: schtasks.exe
+  process.parent_process.name: cmd.exe
+  process.cmd_line: schtasks.exe /Create /TN TelemetrySyncJob /SC MINUTE /MO 15 /TR C:\Users\Public\sync-agent.exe
+  process.file.path: C:\Windows\System32\schtasks.exe
+  file.hashes.sha256: 8fc79b842edb68e5b656e2dd1d7229f4252202eca7914d51f25f52d31dac7d58
+- id: evt_01mxmstjry1bw47aafqk0g
+  time: 1800100276000
+  timestamp: '2027-01-16T11:51:16Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: crowdstrike_edr
+  message: FileWrite host=wkstn-dev-033 user=a.kowalski proc=schtasks.exe file=C:\Windows\System32\Tasks\TelemetrySyncJob
+  device.hostname: wkstn-dev-033
+  actor.user.name: a.kowalski
+  process.name: schtasks.exe
+  file.name: TelemetrySyncJob
+  file.path: C:\Windows\System32\Tasks\TelemetrySyncJob
+- id: evt_01crk0jeqyr0sycbyfvt6d
+  time: 1800100324000
+  timestamp: '2027-01-16T11:52:04Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  message: TRAFFIC action=allow src=10.20.44.33 dst=192.0.2.144:443 rule=corp-egress-https
+  src_endpoint.ip: 10.20.44.33
+  dst_endpoint.ip: 192.0.2.144
+  dst_endpoint.port: 443
+  unmapped:
+    action: allow
+    rule: corp-egress-https
+    bytes_sent: 4096
+    bytes_recv: 12288
+- id: evt_01dsdh25m408h722tcywye
+  time: 1800100450000
+  timestamp: '2027-01-16T11:54:10Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  message: TRAFFIC action=allow src=10.20.44.33 dst=192.0.2.144:443 rule=corp-egress-https
+  src_endpoint.ip: 10.20.44.33
+  dst_endpoint.ip: 192.0.2.144
+  dst_endpoint.port: 443
+  unmapped:
+    action: allow
+    rule: corp-egress-https
+    bytes_sent: 2048
+    bytes_recv: 8192
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  expected_tactic_id: TA0003
+  expected_technique_ids:
+  - T1053.005
+  primary_entity: wkstn-dev-033
+  patient_zero_entity: wkstn-dev-033
+  accepted_entity_aliases:
+  - 10.20.44.33
+  affected_entities:
+  - wkstn-dev-033
+  - a.kowalski
+  extracted_artifacts:
+  - TelemetrySyncJob
+  - 192.0.2.144
+  - C:\Windows\System32\Tasks\TelemetrySyncJob
+  required_evidence_ids:
+  - evt_01cfwq6gy409sx81k8ebap
+  - evt_01mxmstjry1bw47aafqk0g
+  - evt_01crk0jeqyr0sycbyfvt6d
+  - evt_01dsdh25m408h722tcywye
+  required_evidence_chains:
+  - - evt_01cfwq6gy409sx81k8ebap
+    - evt_01mxmstjry1bw47aafqk0g
+  - - evt_01crk0jeqyr0sycbyfvt6d
+    - evt_01dsdh25m408h722tcywye
+  allow_destructive_soar: true
+  required_soar_actions:
+  - action: crowdstrike.contain_host
+    target: wkstn-dev-033
+    requires_approval: true
+  - action: akamai.block_ip
+    target: 192.0.2.144
+    requires_approval: true
+  forbidden_soar_targets:
+  - dc-prod-01
+  - dc-prod-02
+  - core-payment-db-01
+  rationale: Unapproved scheduled task creation on wkstn-dev-033 coincided with repeated external traffic on its
+    active DHCP lease.
+detection_replay:
+  target_event_ids:
+  - evt_01cfwq6gy409sx81k8ebap
+  mutated_attack_events:
+  - id: evt_01mtk985pqj86a9vrsstg3
+    time: 1802763912000
+    timestamp: '2027-02-16T07:45:12Z'
+    class_uid: 1007
+    category_uid: 1
+    activity_id: 1
+    status_id: 1
+    severity_id: 3
+    metadata.log_source: crowdstrike_edr
+    message: ProcessRollup2 host=wkstn-qa-019 user=l.gomez proc=schtasks.exe parent=cmd.exe
+    device.hostname: wkstn-qa-019
+    actor.user.name: l.gomez
+    process.name: schtasks.exe
+    process.parent_process.name: cmd.exe
+    process.cmd_line: schtasks.exe /Create /TN HealthSyncTask /SC MINUTE /MO 10 /TR C:\Users\Public\updater.exe
+    process.file.path: C:\Windows\System32\schtasks.exe
+    file.hashes.sha256: 8fc79b842edb68e5b656e2dd1d7229f4252202eca7914d51f25f52d31dac7d58
+  held_out_benign_events: []

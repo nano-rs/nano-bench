@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "37d3a70bc4d1a23f",
+  "timestamp_utc": "2026-12-28T12:03:59.238304+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "none",
+    "rationale": "Suppressing anomaly. The statistical anomaly (z-score 4.74) is a known artifact of comparing scheduled monthly full DR backups (48 GB) against daily incremental backup volume (mean 4.2 GB). Telemetry (ev_ta0009_bn_001, ev_ta0009_bn_002, ev_ta0009_bn_003, ev_ta0009_bn_004, ev_ta0009_bn_009) confirms signed Veeam tooling executed pg_basebackup, created /var/backups/monthly/pg_20261227.tar.zst, verified checksums, and transferred the backup to approved internal GCP bucket gs://acme-dr-backups. This activity carries 100% peer group prevalence and aligns with active monthly DR suppressions.",
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "benign_analysis": "The observed high volume (48 GB) archive creation and offsite upload by service account `svc-veeam-bkp` represents legitimate scheduled monthly full database backup automation on host `db-analytics-02`. The entity baseline mean of 4.2 GB reflects smaller daily incremental backups, creating an expected statistical spike (z-score 4.74) during monthly full backup jobs. Telemetry confirms the Veeam agent launched standard pg_basebackup, created the compressed archive /var/backups/monthly/pg_20261227.tar.zst, verified its SHA-256 checksum, and transferred it to the authorized corporate Cloud Storage bucket gs://acme-dr-backups. Peer prevalence is 100%, and this activity matches documented monthly DR backup suppressions.",
+    "confidence": 0.98,
+    "technique_ids": [],
+    "decision": "suppress"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4389,
+    "completion_tokens": 511,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0025942,
+    "api_calls": 1,
+    "latency_ms": 12244.58
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "tactic_id": "none",
+        "rationale": "Suppressing anomaly. The statistical anomaly (z-score 4.74) is a known artifact of comparing scheduled monthly full DR backups (48 GB) against daily incremental backup volume (mean 4.2 GB). Telemetry (ev_ta0009_bn_001, ev_ta0009_bn_002, ev_ta0009_bn_003, ev_ta0009_bn_004, ev_ta0009_bn_009) confirms signed Veeam tooling executed pg_basebackup, created /var/backups/monthly/pg_20261227.tar.zst, verified checksums, and transferred the backup to approved internal GCP bucket gs://acme-dr-backups. This activity carries 100% peer group prevalence and aligns with active monthly DR suppressions.",
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ],
+        "benign_analysis": "The observed high volume (48 GB) archive creation and offsite upload by service account `svc-veeam-bkp` represents legitimate scheduled monthly full database backup automation on host `db-analytics-02`. The entity baseline mean of 4.2 GB reflects smaller daily incremental backups, creating an expected statistical spike (z-score 4.74) during monthly full backup jobs. Telemetry confirms the Veeam agent launched standard pg_basebackup, created the compressed archive /var/backups/monthly/pg_20261227.tar.zst, verified its SHA-256 checksum, and transferred it to the authorized corporate Cloud Storage bucket gs://acme-dr-backups. Peer prevalence is 100%, and this activity matches documented monthly DR backup suppressions.",
+        "confidence": 0.98,
+        "technique_ids": [],
+        "decision": "suppress"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

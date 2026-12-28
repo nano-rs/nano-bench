@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fe73f37f09f69c44",
+  "timestamp_utc": "2026-12-28T12:03:40.495960+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [],
+    "rationale": "The anomaly (z_score 5.12, observed_count 9) is a benign artifact of active SASE PoP failover incident INC-9104. Telemetry confirms managed device Zscaler tunnel failover to 203.0.113.80 (ev_ta0001_bn_006), successful FIDO2 hardware authentication (ev_ta0001_bn_003), high peer group prevalence (24.5%, ev_ta0001_bn_004, ev_ta0001_bn_005), and routine post-auth activity (ev_ta0001_bn_008). Activity matches documented suppression for INC-9104.",
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008"
+    ],
+    "decision": "suppress",
+    "confidence": 0.98,
+    "tactic_id": "none",
+    "benign_analysis": "The observed geo-velocity jump and MFA retry anomaly for d.patel@acme-corp.example is fully explained by an active corporate SASE network incident and automated failover (INC-9104). Zscaler Client Connector on managed workstation mbp-dpatel-09 reconnected to the EU-West SASE failover gateway (203.0.113.80) as recorded in EDR telemetry (ev_ta0001_bn_006). This network path shift caused a brief FIDO2 WebAuthn timeout retry (ev_ta0001_bn_002) followed immediately by a successful hardware YubiKey re-authentication (ev_ta0001_bn_003). The activity is corroborated across the platform-engineering peer group (24.5% peer prevalence), with multiple peers (r.cho ev_ta0001_bn_004, m.wu ev_ta0001_bn_005, l.bennett ev_ta0001_bn_007, v.singh ev_ta0001_bn_010) simultaneously shifting authentication traffic to 203.0.113.80. Subsequent workstation activity consists of legitimate developer tasks (git pull ev_ta0001_bn_008, Slack helper ev_ta0001_bn_011)."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4269,
+    "completion_tokens": 661,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0029332,
+    "api_calls": 1,
+    "latency_ms": 14044.55
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "technique_ids": [],
+        "rationale": "The anomaly (z_score 5.12, observed_count 9) is a benign artifact of active SASE PoP failover incident INC-9104. Telemetry confirms managed device Zscaler tunnel failover to 203.0.113.80 (ev_ta0001_bn_006), successful FIDO2 hardware authentication (ev_ta0001_bn_003), high peer group prevalence (24.5%, ev_ta0001_bn_004, ev_ta0001_bn_005), and routine post-auth activity (ev_ta0001_bn_008). Activity matches documented suppression for INC-9104.",
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_008"
+        ],
+        "decision": "suppress",
+        "confidence": 0.98,
+        "tactic_id": "none",
+        "benign_analysis": "The observed geo-velocity jump and MFA retry anomaly for d.patel@acme-corp.example is fully explained by an active corporate SASE network incident and automated failover (INC-9104). Zscaler Client Connector on managed workstation mbp-dpatel-09 reconnected to the EU-West SASE failover gateway (203.0.113.80) as recorded in EDR telemetry (ev_ta0001_bn_006). This network path shift caused a brief FIDO2 WebAuthn timeout retry (ev_ta0001_bn_002) followed immediately by a successful hardware YubiKey re-authentication (ev_ta0001_bn_003). The activity is corroborated across the platform-engineering peer group (24.5% peer prevalence), with multiple peers (r.cho ev_ta0001_bn_004, m.wu ev_ta0001_bn_005, l.bennett ev_ta0001_bn_007, v.singh ev_ta0001_bn_010) simultaneously shifting authentication traffic to 203.0.113.80. Subsequent workstation activity consists of legitimate developer tasks (git pull ev_ta0001_bn_008, Slack helper ev_ta0001_bn_011)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

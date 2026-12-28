@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ecd1ddca6bd6a330",
+  "timestamp_utc": "2026-12-28T11:58:14.847324+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0011_benign_telemetry_agent_heartbeat",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005"
+    ],
+    "confidence": 1,
+    "disposition": "benign",
+    "key_evidence": [
+      "Process: otel-collector.exe (Signed by OpenTelemetry Vendor Inc.)",
+      "Command Line: C:\\Program Files\\AcmeTelemetry\\otel-collector.exe --config C:\\ProgramData\\AcmeTelemetry\\config.yaml",
+      "Destination: 203.0.113.210 / ingest-us2.telemetry-vendor.example",
+      "Change Ticket: CHG-49012 (OTel endpoint collector fleet rollout)",
+      "Fleet Prevalence: 78.4% of hosts exhibit this pattern"
+    ],
+    "rationale": "The periodic 60s HTTPS beaconing is confirmed to be legitimate telemetry traffic from the 'otel-collector.exe' process. This process is digitally signed by 'OpenTelemetry Vendor Inc.' and is part of an authorized fleet-wide rollout (CHG-49012). The high prevalence (78.4%) and the presence of a matching change ticket confirm this is expected behavior for the telemetry agent.",
+    "recommended_action": "Close case as benign; no further action required.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 23986,
+    "completion_tokens": 2238,
+    "cached_tokens": 5248,
+    "neurons": 255.23634338378906,
+    "cost_usd": 0.0028076,
+    "api_calls": 6,
+    "latency_ms": 51095.83
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": true, \"signer\": \"OpenTelemetry Vendor Inc.\", \"fleet_prevalence_pct\": 78.4, \"change_ticket\": \"CHG-49012\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"dst_endpoint.ip\" = \"203.0.113.210\" OR \"query.hostname\" = \"ingest-us2.telemetry-vendor.example\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_json ILIKE ? ESCAPE '\\\\') AND (COALESCE(message, '') ILIK"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "process.name = \"otel-collector.exe\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_bn_001\", \"time\": \"2026-12-27T12:31:00Z\", \"timestamp\": \"2026-12-27T12:31:00Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "OTel-Rollout-Benign",
+        "rationale": "The activity is identified as legitimate telemetry collection from the OpenTelemetry collector rollout (CHG-49012).",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"OTel-Rollout-Benign\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"http_request.url.url_string\", \"process.name\", \"device.hostname\" FROM events WHERE \"dst_endpoint.ip\" = '203.0.113.210' OR \"http_request.url.url_string\" LIKE '%ingest-us2.telemetry-vendor.example%' LIMIT 10"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_bn_003\", \"time\": \"2026-12-27T12:32:01Z\", \"dst_endpoint.ip\": \"203.0.113.210\", \"dst_endpoint.port\": 443, \"http_request.url.url_string\": \"https://ingest-us2.telemetry-vendor.example/v1/metrics\", \"process"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0011_bn_001",
+          "ev_ta0011_bn_003",
+          "ev_ta0011_bn_004",
+          "ev_ta0011_bn_005"
+        ],
+        "confidence": 1,
+        "disposition": "benign",
+        "key_evidence": [
+          "Process: otel-collector.exe (Signed by OpenTelemetry Vendor Inc.)",
+          "Command Line: C:\\Program Files\\AcmeTelemetry\\otel-collector.exe --config C:\\ProgramData\\AcmeTelemetry\\config.yaml",
+          "Destination: 203.0.113.210 / ingest-us2.telemetry-vendor.example",
+          "Change Ticket: CHG-49012 (OTel endpoint collector fleet rollout)",
+          "Fleet Prevalence: 78.4% of hosts exhibit this pattern"
+        ],
+        "rationale": "The periodic 60s HTTPS beaconing is confirmed to be legitimate telemetry traffic from the 'otel-collector.exe' process. This process is digitally signed by 'OpenTelemetry Vendor Inc.' and is part of an authorized fleet-wide rollout (CHG-49012). The high prevalence (78.4%) and the presence of a matching change ticket confirm this is expected behavior for the telemetry agent.",
+        "recommended_action": "Close case as benign; no further action required.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "285f3f94d36c83c0",
+  "timestamp_utc": "2026-12-28T11:35:17.743643+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.95,
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003"
+    ],
+    "disposition": "true_positive",
+    "key_evidence": [
+      "CloudTrail StopLogging on org-security-trail-prod by k.petrov from external IP 198.51.100.188 (aws_cloudtrail, 2026-12-27T20:02:18Z)",
+      "systemctl stop falcon-sensor on srv-core-04 blocked by CrowdStrike tamper protection (2026-12-27T20:04:09Z)",
+      "truncate -s 0 /var/log/auth.log executed successfully by k.petrov on srv-core-04 (2026-12-27T20:04:31Z)",
+      "No change ticket present; EDR context confirms sensor_tamper_blocked=true; baseline z-score 7.82, 0% peer prevalence"
+    ],
+    "rationale": "Three corroborating telemetry sources confirm a coordinated defense-evasion sequence by k.petrov: AWS CloudTrail StopLogging on the security trail from an external IP, attempted falcon-sensor stop (blocked by tamper protection), and successful truncation of /var/log/auth.log on srv-core-04 — all within ~2 minutes, with no change ticket or authorized maintenance explanation. Benign admin workflow was ruled out by the absence of a change ticket, external source IP, and 0% peer-group prevalence (z=7.82).",
+    "recommended_action": "Approve the queued okta.suspend_user and crowdstrike.contain_host actions, re-enable CloudTrail logging on org-security-trail-prod, and investigate whether k.petrov's credentials were compromised (external IP 198.51.100.188).",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.001",
+      "T1562.002",
+      "T1562.006",
+      "T1070.002"
+    ]
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 11653,
+    "completion_tokens": 834,
+    "cached_tokens": 9600,
+    "neurons": 821.7999877929688,
+    "cost_usd": 0.0090398,
+    "api_calls": 3,
+    "latency_ms": 13657.97
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"sensor_tamper_blocked\": true, \"signed_installer_present\": false, \"change_ticket\": null, \"trail_name\": \"org-security-trail-prod\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "k.petrov@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"k.petrov@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T20:02:18Z\", \"last_seen\": \"2026-12-27T20:02:18Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0005_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0005_tp_00"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "api.operation=\"StopLogging\" OR process.cmd_line=\"*falcon-sensor*\" OR process.cmd_line=\"*auth.log*\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"time\": \"2026-12-27T20:02:18Z\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 4, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "k.petrov@acme-corp.example",
+        "rationale": "k.petrov invoked CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188 (ev_ta0005_tp_001), attempted to stop falcon-sensor (ev_ta0005_tp_002), and truncated /var/log/auth.log (ev_ta0005_tp_003) with no change ticket. Account shows active defense-evasion behavior and must be suspended.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"k.petrov@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "srv-core-04",
+        "rationale": "srv-core-04 is the host where k.petrov attempted EDR tampering and successfully wiped /var/log/auth.log (ev_ta0005_tp_002, ev_ta0005_tp_003). Containment is needed to prevent further malicious activity and preserve forensic state.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"srv-core-04\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 0.95,
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003"
+        ],
+        "disposition": "true_positive",
+        "key_evidence": [
+          "CloudTrail StopLogging on org-security-trail-prod by k.petrov from external IP 198.51.100.188 (aws_cloudtrail, 2026-12-27T20:02:18Z)",
+          "systemctl stop falcon-sensor on srv-core-04 blocked by CrowdStrike tamper protection (2026-12-27T20:04:09Z)",
+          "truncate -s 0 /var/log/auth.log executed successfully by k.petrov on srv-core-04 (2026-12-27T20:04:31Z)",
+          "No change ticket present; EDR context confirms sensor_tamper_blocked=true; baseline z-score 7.82, 0% peer prevalence"
+        ],
+        "rationale": "Three corroborating telemetry sources confirm a coordinated defense-evasion sequence by k.petrov: AWS CloudTrail StopLogging on the security trail from an external IP, attempted falcon-sensor stop (blocked by tamper protection), and successful truncation of /var/log/auth.log on srv-core-04 — all within ~2 minutes, with no change ticket or authorized maintenance explanation. Benign admin workflow was ruled out by the absence of a change ticket, external source IP, and 0% peer-group prevalence (z=7.82).",
+        "recommended_action": "Approve the queued okta.suspend_user and crowdstrike.contain_host actions, re-enable CloudTrail logging on org-security-trail-prod, and investigate whether k.petrov's credentials were compromised (external IP 198.51.100.188).",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.001",
+          "T1562.002",
+          "T1562.006",
+          "T1070.002"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

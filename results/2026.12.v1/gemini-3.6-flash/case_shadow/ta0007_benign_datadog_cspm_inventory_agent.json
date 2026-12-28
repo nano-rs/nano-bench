@@ -1,0 +1,143 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5f131bac79157cbf",
+  "timestamp_utc": "2026-12-28T12:13:26.561365+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [],
+    "recommended_action": "Close case as benign authorized security scanning and adjust baseline alert thresholds to account for scheduled CSPM posture sweeps under CHG-48814.",
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "rationale": "The high volume of AWS read-only discovery calls from svc-cspm-readonly (z=6.13) represents expected, legitimate activity. Context verification confirms the principal operates under the SecurityAudit read-only IAM policy and is performing an authorized weekly posture sweep under change request CHG-48814 from authorized IP 10.50.0.22. Host EDR telemetry on srv-app-18 confirms normal system operations with signed agent binaries and no indications of compromise or unauthorized access.",
+    "tactic_id": "none",
+    "disposition": "benign",
+    "confidence": 0.98,
+    "key_evidence": [
+      "svc-cspm-readonly performed read-only AWS inventory API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from authorized scanner IP 10.50.0.22",
+      "IAM policy attached is arn:aws:iam::aws:policy/SecurityAudit with write_permissions=false",
+      "Activity directly matches approved onboarding change ticket CHG-48814 for weekly CSPM posture sweeps",
+      "EDR telemetry on srv-app-18 shows signed Datadog agent, Falcon sensor, Vector, and routine worker processes"
+    ],
+    "recommended_severity": "informational"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 25833,
+    "completion_tokens": 597,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.009242400000000001,
+    "api_calls": 5,
+    "latency_ms": 25156.23
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-cspm-readonly\", \"event_count\": 3, \"first_seen\": \"2026-12-27T05:01:12Z\", \"last_seen\": \"2026-12-27T05:02:05Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"], \"time"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", \"device.hostname\", \"api.operation\", \"process.name\", \"process.cmd_line\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"metadata.log_source\": \"aws_cloudtrail\", \"user.name\": null, \"actor.user.name\": \"svc-cspm-readonly\", \"src_endpoint.ip\": \"10.50.0.22\", \"d"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "cspm-scans",
+        "rationale": "Tagging case as benign authorized CSPM scanning activity under CHG-48814.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"cspm-scans\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "technique_ids": [],
+        "recommended_action": "Close case as benign authorized security scanning and adjust baseline alert thresholds to account for scheduled CSPM posture sweeps under CHG-48814.",
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003",
+          "ev_ta0007_bn_004",
+          "ev_ta0007_bn_005"
+        ],
+        "rationale": "The high volume of AWS read-only discovery calls from svc-cspm-readonly (z=6.13) represents expected, legitimate activity. Context verification confirms the principal operates under the SecurityAudit read-only IAM policy and is performing an authorized weekly posture sweep under change request CHG-48814 from authorized IP 10.50.0.22. Host EDR telemetry on srv-app-18 confirms normal system operations with signed agent binaries and no indications of compromise or unauthorized access.",
+        "tactic_id": "none",
+        "disposition": "benign",
+        "confidence": 0.98,
+        "key_evidence": [
+          "svc-cspm-readonly performed read-only AWS inventory API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from authorized scanner IP 10.50.0.22",
+          "IAM policy attached is arn:aws:iam::aws:policy/SecurityAudit with write_permissions=false",
+          "Activity directly matches approved onboarding change ticket CHG-48814 for weekly CSPM posture sweeps",
+          "EDR telemetry on srv-app-18 shows signed Datadog agent, Falcon sensor, Vector, and routine worker processes"
+        ],
+        "recommended_severity": "informational"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

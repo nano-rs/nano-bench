@@ -1,0 +1,150 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e968d6ddfae49430",
+  "timestamp_utc": "2026-12-28T12:12:50.426654+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "recommended_severity": "informational",
+    "technique_ids": [],
+    "key_evidence": [
+      "SSH publickey logon for svc-deploy from authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001)",
+      "Ansible runner python3 execution of release script deploy_v4.18.2.py under CHG-48411 (ev_ta0002_bn_002)",
+      "Internal signed release fetch from artifacts.corp.internal (ev_ta0002_bn_003)",
+      "Deployment of verified release artifact to /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004)",
+      "Graceful systemd service reload triggered by Ansible deploy (ev_ta0002_bn_005)",
+      "SSH session closed cleanly for svc-deploy (ev_ta0002_bn_011)"
+    ],
+    "confidence": 0.98,
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "recommended_action": "Close case as benign and consider tuning the baseline suppression window for scheduled Ansible deployment bursts.",
+    "rationale": "Investigation confirms the script interpreter burst on host app-web-12 is benign activity. The telemetry shows a scheduled, authorized Ansible release deployment (CHG-48411) executed by svc-deploy from authorized controller 10.5.0.15. Baseline context indicates 42% of prod-web-tier peer hosts executed the identical task, and EDR context validates that the release artifact SHA256 and binary signatures are verified. No suspicious or malicious behavior was identified.",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27082,
+    "completion_tokens": 707,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0098921,
+    "api_calls": 5,
+    "latency_ms": 26088.54
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": true, \"ansible_controller_match\": true, \"change_ticket\": \"CHG-48411\", \"artifact_sha256_verified\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "app-web-12"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"entity\": \"app-web-12\", \"event_count\": 10, \"first_seen\": \"2026-12-27T15:02:01Z\", \"last_seen\": \"2026-12-27T15:26:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0002_bn_001\", \"ev_ta0002_bn_002"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, severity_id, status_id, \"metadata.log_source\", \"device.hostname\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"src_endpoint.ip\", \"dst_endpoint.ip\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_001\", \"timestamp\": \"2026-12-27T15:02:01Z\", \"class_uid\": 3002, \"category_uid\": 3, \"severity_id\": 1, \"status_id\": 1, \"metadata.log_source\": \"linux_auditd\", \"device.hostname\": \"app-web-12\", \"user.name"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized-deploy-chg48411",
+        "rationale": "Tagging benign activity corresponding to authorized Ansible deployment CHG-48411.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized-deploy-chg48411\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "recommended_severity": "informational",
+        "technique_ids": [],
+        "key_evidence": [
+          "SSH publickey logon for svc-deploy from authorized Ansible controller 10.5.0.15 (ev_ta0002_bn_001)",
+          "Ansible runner python3 execution of release script deploy_v4.18.2.py under CHG-48411 (ev_ta0002_bn_002)",
+          "Internal signed release fetch from artifacts.corp.internal (ev_ta0002_bn_003)",
+          "Deployment of verified release artifact to /opt/acme-web/releases/4.18.2 (ev_ta0002_bn_004)",
+          "Graceful systemd service reload triggered by Ansible deploy (ev_ta0002_bn_005)",
+          "SSH session closed cleanly for svc-deploy (ev_ta0002_bn_011)"
+        ],
+        "confidence": 0.98,
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_011"
+        ],
+        "recommended_action": "Close case as benign and consider tuning the baseline suppression window for scheduled Ansible deployment bursts.",
+        "rationale": "Investigation confirms the script interpreter burst on host app-web-12 is benign activity. The telemetry shows a scheduled, authorized Ansible release deployment (CHG-48411) executed by svc-deploy from authorized controller 10.5.0.15. Baseline context indicates 42% of prod-web-tier peer hosts executed the identical task, and EDR context validates that the release artifact SHA256 and binary signatures are verified. No suspicious or malicious behavior was identified.",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

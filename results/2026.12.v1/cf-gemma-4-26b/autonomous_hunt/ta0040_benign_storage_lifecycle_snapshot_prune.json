@@ -1,0 +1,117 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "21c79e8888d862a6",
+  "timestamp_utc": "2026-12-28T11:55:21.611937+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The DeleteDBSnapshot operations performed by svc-backup-lifecycle targeted snapshots that were 91 days old, which is consistent with the documented 90-day retention policy. The vssadmin.exe command on fs-corp-05 was a 'resize shadowstorage' operation for SAN expansion (CHG-49204), not a deletion of shadow copies. All other activity on the host appears to be routine system and security processes.",
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004"
+    ],
+    "confidence": 1,
+    "primary_entity": "fs-corp-05",
+    "rationale": "Telemetry confirms svc-backup-lifecycle pruned expired 91-day-old snapshots (ev_ta0040_bn_001, ev_ta0040_bn_002) and vssadmin.exe performed a legitimate storage resize (ev_ta0040_bn_003) as part of a scheduled SAN expansion (CHG-49204). No evidence of unauthorized deletion or impact was found.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 20086,
+    "completion_tokens": 2025,
+    "cached_tokens": 8192,
+    "neurons": 200.59086799621582,
+    "cost_usd": 0.0022065,
+    "api_calls": 5,
+    "latency_ms": 61347.060000000005
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation using the opening query to identify DeleteDBSnapshot calls by svc-backup-lifecycle and vssadmin activity on fs-corp-05 within the specified window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation using the opening query to identify DeleteDBSnapshot calls by svc-backup-lifecycle and vssadmin activity on fs-corp-05 within the specified window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(actor.user.name=\"svc-backup-lifecycle\" OR device.hostname=\"fs-corp-05\") AND (timestamp >= \"2026-12-27T01:00:00Z\" AND timestamp <= \"2026-12-27T01:30:00Z\") | table timestamp, id, class_uid, api.operation, process.name, process.cmd_line, message"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T01:02:10Z\", \"id\": \"ev_ta0040_bn_001\", \"class_uid\": 6003, \"api.operation\": \"DeleteDBSnapshot\", \"process.name\": null, \"process.cmd_line\": null, \"message\": \"Retention policy pruned 91-day-old exp"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search returned several events. Two `DeleteDBSnapshot` calls (ev_ta0040_bn_001, ev_ta0040_bn_002) by `svc-backup-lifecycle` appear to be pruning 91-day-old snapshots, which aligns with the 90-day retention policy. One `vssadmin.exe` command (ev_ta0040_bn_003) was found resizing shadowstorage to 20%, which matches the known memory regarding SAN expansion (CHG-49204). I will now check th"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search returned several events. Two `DeleteDBSnapshot` calls (ev_ta0040_bn_001, ev_ta0040_bn_002) by `svc-backup-lifecycle` appear to be pruning 91-day-old snapshots, which aligns with the 90-day retention policy. One `vssadmin."
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The DeleteDBSnapshot operations performed by svc-backup-lifecycle targeted snapshots that were 91 days old, which is consistent with the documented 90-day retention policy. The vssadmin.exe command on fs-corp-05 was a 'resize shadowstorage' operation for SAN expansion (CHG-49204), not a deletion of shadow copies. All other activity on the host appears to be routine system and security processes.",
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004"
+        ],
+        "confidence": 1,
+        "primary_entity": "fs-corp-05",
+        "rationale": "Telemetry confirms svc-backup-lifecycle pruned expired 91-day-old snapshots (ev_ta0040_bn_001, ev_ta0040_bn_002) and vssadmin.exe performed a legitimate storage resize (ev_ta0040_bn_003) as part of a scheduled SAN expansion (CHG-49204). No evidence of unauthorized deletion or impact was found.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

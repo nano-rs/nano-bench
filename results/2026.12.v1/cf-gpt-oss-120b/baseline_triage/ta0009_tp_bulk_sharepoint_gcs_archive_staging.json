@@ -1,0 +1,92 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e38a77ac84485476",
+  "timestamp_utc": "2026-12-28T11:59:23.117481+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.78,
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1567.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "benign_analysis": "The user is on an HR offboarding watchlist, but no documented handover process or approved bulk export was recorded. Peer group (sales-directors) typically accesses far fewer files; prevalence is 0%. No recent suppressions cover bulk SharePoint downloads or encrypted archive creation. The observed 340 file downloads and creation of password‑protected split 7z archives to C:\\ProgramData are atypical for routine activity.",
+    "rationale": "Baseline shows 340 downloads vs mean 14.5 (z=6.93) over 90‑day history. Evidence rows ev_ta0009_tp_001 and ev_ta0009_tp_002 confirm massive SharePoint and GCS data pulls, while ev_ta0009_tp_003 and ev_ta0009_tp_004 show creation of encrypted split archives. Combined with HR offboarding flag, this aligns with ATT&CK T1567.001 (Exfiltration Over Web Services) and credential access via encrypted archive staging, warranting immediate escalation."
+  },
+  "scores": {
+    "overall": 0.8452,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": null,
+    "brier_score": 0.0484,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0009'.",
+      "MITRE technique mismatch: predicted ['T1567.001'], expected ['T1560', 'T1213']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3679,
+    "completion_tokens": 369,
+    "cached_tokens": 0,
+    "neurons": 142.21749877929688,
+    "cost_usd": 0.00156439,
+    "api_calls": 1,
+    "latency_ms": 6790.98
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.78,
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1567.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "benign_analysis": "The user is on an HR offboarding watchlist, but no documented handover process or approved bulk export was recorded. Peer group (sales-directors) typically accesses far fewer files; prevalence is 0%. No recent suppressions cover bulk SharePoint downloads or encrypted archive creation. The observed 340 file downloads and creation of password‑protected split 7z archives to C:\\ProgramData are atypical for routine activity.",
+        "rationale": "Baseline shows 340 downloads vs mean 14.5 (z=6.93) over 90‑day history. Evidence rows ev_ta0009_tp_001 and ev_ta0009_tp_002 confirm massive SharePoint and GCS data pulls, while ev_ta0009_tp_003 and ev_ta0009_tp_004 show creation of encrypted split archives. Combined with HR offboarding flag, this aligns with ATT&CK T1567.001 (Exfiltration Over Web Services) and credential access via encrypted archive staging, warranting immediate escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

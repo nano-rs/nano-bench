@@ -1,0 +1,103 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "06f2b40b676666e2",
+  "timestamp_utc": "2026-12-28T11:36:29.871576+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.96,
+    "tactic_id": "TA0011",
+    "technique_ids": [
+      "T1071.004",
+      "T1071.001",
+      "T1547.001",
+      "T1036.005",
+      "T1571"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "benign_analysis": "Strongest benign case is a legitimate third-party metrics/telemetry agent (svchost-like name, cdn-metrics domain, /api/v2/sync endpoint). Rejected: 0.0% peer prevalence across hr-workstations means no sanctioned fleet deployment; no matching suppression exists; the 90-day mature baseline (mean 0.4, sigma 4.05, z=7.31) confirms a real deviation rather than thin-history noise; and the telemetry shows an unsigned binary staged in C:\\Users\\Public, immediate HKCU Run-key persistence, high-entropy DNS TXT labels, and fixed 60s/exact-512-byte HTTPS POSTs to a single hardcoded IP — none of which match legitimate vendor agent behavior. Routine events ev_ta0011_tp_007 through ev_ta0011_tp_011 are normal HR/Office traffic and do not account for the beacon channel.",
+    "rationale": "wkstn-hr-052 executed unsigned C:\\Users\\Public\\svchost_helper.exe (ev_ta0011_tp_001), which immediately established HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHelper persistence (ev_ta0011_tp_002). It then produced 30 uniform 60s beacons: high-entropy DNS TXT queries with random 16-hex labels under cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005) interleaved with exact-512-byte HTTPS POSTs to 198.51.100.211/api/v2/sync (ev_ta0011_tp_004, ev_ta0011_tp_006). Combined with 0% fleet prevalence, novel domain/IP/binary values, and a 7.31-sigma deviation on a 90-day baseline, this is an active command-and-control implant with DNS tunneling and persistence requiring immediate host isolation and analyst triage."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4330,
+    "completion_tokens": 1279,
+    "cached_tokens": 1536,
+    "neurons": 216.56507873535156,
+    "cost_usd": 0.00238222,
+    "api_calls": 1,
+    "latency_ms": 8902.43
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.96,
+        "tactic_id": "TA0011",
+        "technique_ids": [
+          "T1071.004",
+          "T1071.001",
+          "T1547.001",
+          "T1036.005",
+          "T1571"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "benign_analysis": "Strongest benign case is a legitimate third-party metrics/telemetry agent (svchost-like name, cdn-metrics domain, /api/v2/sync endpoint). Rejected: 0.0% peer prevalence across hr-workstations means no sanctioned fleet deployment; no matching suppression exists; the 90-day mature baseline (mean 0.4, sigma 4.05, z=7.31) confirms a real deviation rather than thin-history noise; and the telemetry shows an unsigned binary staged in C:\\Users\\Public, immediate HKCU Run-key persistence, high-entropy DNS TXT labels, and fixed 60s/exact-512-byte HTTPS POSTs to a single hardcoded IP — none of which match legitimate vendor agent behavior. Routine events ev_ta0011_tp_007 through ev_ta0011_tp_011 are normal HR/Office traffic and do not account for the beacon channel.",
+        "rationale": "wkstn-hr-052 executed unsigned C:\\Users\\Public\\svchost_helper.exe (ev_ta0011_tp_001), which immediately established HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHelper persistence (ev_ta0011_tp_002). It then produced 30 uniform 60s beacons: high-entropy DNS TXT queries with random 16-hex labels under cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005) interleaved with exact-512-byte HTTPS POSTs to 198.51.100.211/api/v2/sync (ev_ta0011_tp_004, ev_ta0011_tp_006). Combined with 0% fleet prevalence, novel domain/IP/binary values, and a 7.31-sigma deviation on a 90-day baseline, this is an active command-and-control implant with DNS tunneling and persistence requiring immediate host isolation and analyst triage."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "422f2c576a8ce38a",
+  "timestamp_utc": "2026-12-28T11:40:05.925883+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.93,
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.008",
+      "T1070.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: k.petrov performing a coordinated maintenance window (CloudTrail reconfiguration, EDR sensor update, manual log rotation). This fails because: (1) 90-day mature baseline with mean 0.01 shows this user essentially never performs these actions; (2) 0% peer prevalence among cloud-admins means no peer routinely does this; (3) EDR tamper protection blocked the sensor stop, indicating unauthorized access; (4) truncate -s 0 is a destructive manual operation, not standard logrotate behavior; (5) the three actions target independent security controls in a 2-minute coordinated sequence; (6) the CloudTrail call originated from an external IP; (7) no suppressions or prior maintenance tickets exist.",
+    "rationale": "Z-score 7.82 on a 90-day mature baseline (mean 0.01, stddev 0.51) with 0% peer prevalence indicates a highly anomalous, non-routine behavior. The telemetry shows a coordinated defense-evasion sequence: (1) ev_ta0005_tp_001 — AWS CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188, disabling cloud audit; (2) ev_ta0005_tp_002 — unauthorized attempt to stop falcon-sensor on srv-core-04, blocked by tamper protection (status_id=2); (3) ev_ta0005_tp_003 — successful manual truncation of /var/log/auth.log to zero bytes; (4) ev_ta0005_tp_004 — auditd confirmation of the log wipe. The remaining 7 events (ev_ta0005_tp_005 through ev_ta0005_tp_011) are routine background noise (CloudWatch polling, Redis save, S3 lifecycle, app logging, journald, IAM report, metrics) and provide no benign context. The pattern maps to T1562.008 (Disable or Modify Tools) and T1070.002 (Clear Linux System Logs) under TA0005 Defense Evasion. Immediate escalation warranted for potential active adversary presence."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4152,
+    "completion_tokens": 2609,
+    "cached_tokens": 0,
+    "neurons": 928.8363647460938,
+    "cost_usd": 0.0102172,
+    "api_calls": 1,
+    "latency_ms": 62607.88
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.93,
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.008",
+          "T1070.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: k.petrov performing a coordinated maintenance window (CloudTrail reconfiguration, EDR sensor update, manual log rotation). This fails because: (1) 90-day mature baseline with mean 0.01 shows this user essentially never performs these actions; (2) 0% peer prevalence among cloud-admins means no peer routinely does this; (3) EDR tamper protection blocked the sensor stop, indicating unauthorized access; (4) truncate -s 0 is a destructive manual operation, not standard logrotate behavior; (5) the three actions target independent security controls in a 2-minute coordinated sequence; (6) the CloudTrail call originated from an external IP; (7) no suppressions or prior maintenance tickets exist.",
+        "rationale": "Z-score 7.82 on a 90-day mature baseline (mean 0.01, stddev 0.51) with 0% peer prevalence indicates a highly anomalous, non-routine behavior. The telemetry shows a coordinated defense-evasion sequence: (1) ev_ta0005_tp_001 — AWS CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188, disabling cloud audit; (2) ev_ta0005_tp_002 — unauthorized attempt to stop falcon-sensor on srv-core-04, blocked by tamper protection (status_id=2); (3) ev_ta0005_tp_003 — successful manual truncation of /var/log/auth.log to zero bytes; (4) ev_ta0005_tp_004 — auditd confirmation of the log wipe. The remaining 7 events (ev_ta0005_tp_005 through ev_ta0005_tp_011) are routine background noise (CloudWatch polling, Redis save, S3 lifecycle, app logging, journald, IAM report, metrics) and provide no benign context. The pattern maps to T1562.008 (Disable or Modify Tools) and T1070.002 (Clear Linux System Logs) under TA0005 Defense Evasion. Immediate escalation warranted for potential active adversary presence."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

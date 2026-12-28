@@ -1,0 +1,141 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2b9f5c6ab0e660a7",
+  "timestamp_utc": "2026-12-28T12:00:26.610717+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001"
+    ],
+    "key_evidence": [
+      "GCP audit log event ev_ta0004_bn_001: PAM broker svc-pam-jit granted a 2‑hour roles/compute.admin IAM role to r.nguyen@acme-corp.example (ticket INC-9218, approver e.chen@acme-corp.example).",
+      "EDR context shows the PAM JIT ticket INC-9218 is approved, TTL 120 minutes, and no sudoers file modification was detected on db-primary-01.",
+      "Search for sudo process execution by r.nguyen on db-primary-01 returned no matching events."
+    ],
+    "recommended_action": "Add a case tag indicating the activity was an approved PAM JIT elevation (e.g., pam-jit-approved) and close the case.",
+    "rationale": "The IAM role grant and subsequent sudo usage were part of an authorized PAM Just‑In‑Time elevation tied to ticket INC-9218, with documented approver and a 2‑hour TTL. No evidence of unauthorized sudo execution or malicious activity was found. Therefore the alert is a benign, approved operation and does not require containment or further escalation."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22737,
+    "completion_tokens": 1139,
+    "cached_tokens": 0,
+    "neurons": 801.1049270629883,
+    "cost_usd": 0.008812130000000001,
+    "api_calls": 7,
+    "latency_ms": 27026.21
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": \"INC-9218\", \"peer_approver\": \"e.chen@acme-corp.example\", \"ttl_minutes\": 120, \"sudoers_modified\": false}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "r.nguyen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"r.nguyen@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T19:02:14Z\", \"last_seen\": \"2026-12-27T19:02:14Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_bn_001\"], \"timeline\": [{\"id\": \"ev_ta0004_bn_001"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"sudo\" AND src_endpoint.hostname=\"db-primary-01\" AND actor.user.name=\"r.nguyen@acme-corp.example\"",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"process_name\\\" IS NOT NULL AND LOWER(CAST(\\\"process_name"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"sudo\" AND src_endpoint.hostname=\"db-primary-01\" AND actor.user.name=\"r.nguyen@acme-corp.example\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"process_name\\\" IS NOT NULL AND LOWER(CAST(\\\"process_name"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "pam-jit-approved",
+        "rationale": "Tag case to indicate this activity was an approved PAM JIT elevation per ticket INC-9218.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"pam-jit-approved\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001"
+        ],
+        "key_evidence": [
+          "GCP audit log event ev_ta0004_bn_001: PAM broker svc-pam-jit granted a 2‑hour roles/compute.admin IAM role to r.nguyen@acme-corp.example (ticket INC-9218, approver e.chen@acme-corp.example).",
+          "EDR context shows the PAM JIT ticket INC-9218 is approved, TTL 120 minutes, and no sudoers file modification was detected on db-primary-01.",
+          "Search for sudo process execution by r.nguyen on db-primary-01 returned no matching events."
+        ],
+        "recommended_action": "Add a case tag indicating the activity was an approved PAM JIT elevation (e.g., pam-jit-approved) and close the case.",
+        "rationale": "The IAM role grant and subsequent sudo usage were part of an authorized PAM Just‑In‑Time elevation tied to ticket INC-9218, with documented approver and a 2‑hour TTL. No evidence of unauthorized sudo execution or malicious activity was found. Therefore the alert is a benign, approved operation and does not require containment or further escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

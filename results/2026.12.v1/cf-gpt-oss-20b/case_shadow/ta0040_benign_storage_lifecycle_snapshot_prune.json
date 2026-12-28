@@ -1,0 +1,157 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e9bcddeafe5e5cd4",
+  "timestamp_utc": "2026-12-28T12:02:14.605023+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_003"
+    ],
+    "key_evidence": [
+      "svc-backup-lifecycle performed 2 DeleteDBSnapshot calls on 2026-12-27 at 01:02:10 and 01:02:24, matching retention policy for 91‑day‑old snapshots; vssadmin.exe resize command executed by svc-storage-ops on fs-corp-05 at 01:05:18 as part of SAN migration CHG-49204; EDR context confirms no ransomware or VSS deletion; snapshot_age_days 91 and recent_snapshots_intact true"
+    ],
+    "recommended_action": "No containment needed; add tag 'quarterly-retention-prune' to case for future reference",
+    "rationale": "The alert correlates with documented automated backup lifecycle tasks: two DeleteDBSnapshot API calls and a vssadmin resize command were executed by authorized service accounts within the same 15‑minute window. EDR and CloudTrail logs confirm the actions were legitimate and part of the scheduled retention cleanup and SAN migration. No anomalous activity or malicious indicators were observed."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 24173,
+    "completion_tokens": 867,
+    "cached_tokens": 0,
+    "neurons": 463.1541061401367,
+    "cost_usd": 0.005094700000000001,
+    "api_calls": 7,
+    "latency_ms": 7704.93
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": false, \"vss_all_deleted\": false, \"snapshot_age_days\": 91, \"recent_snapshots_intact\": true, \"change_ticket\": \"CHG-49204\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-lifecycle"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-backup-lifecycle\", \"event_count\": 3, \"first_seen\": \"2026-12-27T01:02:10Z\", \"last_seen\": \"2026-12-27T01:06:00Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0040_bn_001\", \"ev_ta0040_bn_002\", \"ev_ta0040_bn_004\"], \"t"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "hostname=fs-corp-05 AND process.name=\"vssadmin.exe\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_003\", \"time\": \"2026-12-27T01:05:18Z\", \"timestamp\": \"2026-12-27T01:05:18Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "hostname=fs-corp-05 AND activity_id=1 AND class_uid=2004 AND message LIKE \"%DeleteDBSnapshot%\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"activity_id"
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-backup-lifecycle\" AND class_uid=2004 AND message LIKE \"%DeleteDBSnapshot%\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((((\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user_name\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" "
+    },
+    {
+      "turn": 6,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-backup-lifecycle\" AND class_uid=2004 AND message LIKE \"%DeleteDBSnapshot%\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((((\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user_name\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" "
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_004",
+          "ev_ta0040_bn_003"
+        ],
+        "key_evidence": [
+          "svc-backup-lifecycle performed 2 DeleteDBSnapshot calls on 2026-12-27 at 01:02:10 and 01:02:24, matching retention policy for 91‑day‑old snapshots; vssadmin.exe resize command executed by svc-storage-ops on fs-corp-05 at 01:05:18 as part of SAN migration CHG-49204; EDR context confirms no ransomware or VSS deletion; snapshot_age_days 91 and recent_snapshots_intact true"
+        ],
+        "recommended_action": "No containment needed; add tag 'quarterly-retention-prune' to case for future reference",
+        "rationale": "The alert correlates with documented automated backup lifecycle tasks: two DeleteDBSnapshot API calls and a vssadmin resize command were executed by authorized service accounts within the same 15‑minute window. EDR and CloudTrail logs confirm the actions were legitimate and part of the scheduled retention cleanup and SAN migration. No anomalous activity or malicious indicators were observed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

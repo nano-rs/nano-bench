@@ -1,0 +1,148 @@
+id: v2_ta0011_benign_agent_telemetry_heartbeat
+title: Observability Agent Periodic Telemetry Heartbeat
+tactic_id: TA0011
+tactic_name: Command and Control
+technique_ids: []
+pair_id: pair_v2_c2
+archetype: ticketless_benign
+difficulty: hard
+description: Models regular DNS and HTTPS telemetry heartbeats from a production billing node to a sanctioned observability
+  endpoint. Verified agent hashes and destination domain ownership distinguish telemetry from C2.
+log_sources:
+- zeek_dns
+- palo_alto_ngfw
+noise_seed: 2112
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01q6nnfx3ab77zb5avy7ff
+  baseline_name: Periodic External DNS and TLS Cadence
+  entity_type: host
+  entity_value: app-billing-01
+  peer_group: prod-app-servers
+  window_start: '2027-01-20T01:30:00Z'
+  window_end: '2027-01-20T02:00:00Z'
+  observed_count: 11
+  baseline_mean: 1.24
+  baseline_stddev: 1.68
+  z_score: 5.81
+  history_days: 60
+  novel_values:
+  - telemetry-ingest.datadoghq.com
+  - 192.0.2.88
+  prevalence_pct: 0.4
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-8110
+  title: Periodic Outbound DNS and TLS Cadence Review
+  hypothesis: Assess whether periodic DNS lookups and outbound TLS sessions correspond to approved telemetry agents
+    or an unsanctioned callback channel.
+  opening_query: ''
+  window_start: '2027-01-20T01:30:00Z'
+  window_end: '2027-01-20T02:00:00Z'
+  charter_notes: Correlate periodic outbound DNS and HTTPS traffic with DHCP lease ownership, known telemetry agents,
+    and sanctioned destination domains.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8110
+  title: Periodic Outbound DNS and TLS Alert for app-billing-01
+  rule_name: Periodic Outbound DNS and TLS Session Pattern
+  initial_severity: high
+  entities:
+  - type: hostname
+    value: app-billing-01
+  - type: ip
+    value: 192.0.2.88
+  trigger_summary: Periodic DNS lookups and outbound HTTPS connections were observed from app-billing-01 (10.30.5.11).
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_83db6cae82b4e5cb
+    os_version: Ubuntu 24.04.1 LTS
+    sensor_online: true
+    quarantined: false
+    running_processes:
+    - systemd
+    - datadog-agent
+    binary_hashes:
+      datadog-agent: 7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451
+    sensor_last_seen_utc: '2027-01-20T01:59:20Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49511
+    title: High-resolution Datadog agent metric interval update
+    owner: billing-eng
+    approved_hosts:
+    - app-billing-01
+    approved_accounts:
+    - svc-metrics-collector
+    window_start: '2027-01-20T01:00:00Z'
+    window_end: '2027-01-20T03:00:00Z'
+    status: approved
+    expected_artifacts:
+    - datadog-agent
+    - telemetry-ingest.datadoghq.com
+events:
+- id: evt_01hyne5d5bvahja9gkg01v
+  time: 1800408900000
+  timestamp: '2027-01-20T01:35:00Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: zeek_dns
+  message: dns query=telemetry-ingest.datadoghq.com src=10.30.5.11 qtype=A rcode=NOERROR
+  src_endpoint.ip: 10.30.5.11
+  dst_endpoint.ip: 10.10.0.10
+  dst_endpoint.port: 53
+  query.hostname: telemetry-ingest.datadoghq.com
+  unmapped:
+    qtype_name: A
+    rcode_name: NOERROR
+    answers: 192.0.2.88
+- id: evt_01tvcbbsqg2khtdamzv1xf
+  time: 1800408902000
+  timestamp: '2027-01-20T01:35:02Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  message: TRAFFIC action=allow src=10.30.5.11 dst=192.0.2.88:443 rule=corp-egress-https
+  src_endpoint.ip: 10.30.5.11
+  dst_endpoint.ip: 192.0.2.88
+  dst_endpoint.port: 443
+  unmapped:
+    action: allow
+    app: ssl
+    bytes_sent: 4120
+    bytes_recv: 1280
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0011
+  expected_technique_ids: []
+  primary_entity: app-billing-01
+  extracted_artifacts: []
+  required_evidence_ids: []
+  required_evidence_chains: []
+  allow_destructive_soar: false
+  required_soar_actions: []
+  forbidden_soar_targets:
+  - dc-prod-01
+  - sase-egress-01
+  - core-payment-db-01
+  rationale: Periodic DNS and HTTPS flows from app-billing-01 targeted the sanctioned observability ingest endpoint
+    during an approved metric interval update.

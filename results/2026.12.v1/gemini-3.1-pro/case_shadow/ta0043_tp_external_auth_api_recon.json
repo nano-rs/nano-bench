@@ -1,0 +1,158 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "82b9a3737d67bc6d",
+  "timestamp_utc": "2026-12-28T12:10:25.899390+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The IP 198.51.100.44 performed unauthenticated active scanning against API endpoints (e.g., /swagger.json, /.well-known/openid-configuration) and enumerated executive and admin usernames on Okta. The IP is not an authorized scanner and has a suspicious hosting ASN reputation. This confirms unauthorized reconnaissance activity.",
+    "technique_ids": [
+      "T1595",
+      "T1589"
+    ],
+    "disposition": "true_positive",
+    "tactic_id": "TA0043",
+    "recommended_severity": "medium",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "key_evidence": [
+      "198.51.100.44",
+      "/swagger.json",
+      "/.well-known/openid-configuration",
+      "/api/v1/auth/sso-config",
+      "cfo@acme-corp.example",
+      "svc-admin@acme-corp.example",
+      "TCP port sweep targeting management ports 8443 and 9090"
+    ],
+    "recommended_action": "Approve the block of IP 198.51.100.44 on Akamai WAF and monitor for any successful authentications from this IP.",
+    "confidence": 1
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 19624,
+    "completion_tokens": 617,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.030699999999999998,
+    "api_calls": 4,
+    "latency_ms": 19458.92
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"suspicious_hosting_asn_64512\", \"authorized_scanner_match\": false, \"change_ticket\": null, \"waf_bot_score\": 8}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"http_request.url.url_string\", \"user.name\", \"src_endpoint.ip\", \"dst_endpoint.port\", message FROM events WHERE \"src_endpoint.ip\" = '198.51.100.44' ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"metadata.log_source\": \"cloudflare_waf\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"user.name\": null, \"src_endpoint.ip\""
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.44",
+        "rationale": "The IP 198.51.100.44 is performing unauthorized active scanning and username enumeration against Okta and API endpoints. It is not an authorized scanner.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.44\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "rationale": "The IP 198.51.100.44 performed unauthenticated active scanning against API endpoints (e.g., /swagger.json, /.well-known/openid-configuration) and enumerated executive and admin usernames on Okta. The IP is not an authorized scanner and has a suspicious hosting ASN reputation. This confirms unauthorized reconnaissance activity.",
+        "technique_ids": [
+          "T1595",
+          "T1589"
+        ],
+        "disposition": "true_positive",
+        "tactic_id": "TA0043",
+        "recommended_severity": "medium",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "key_evidence": [
+          "198.51.100.44",
+          "/swagger.json",
+          "/.well-known/openid-configuration",
+          "/api/v1/auth/sso-config",
+          "cfo@acme-corp.example",
+          "svc-admin@acme-corp.example",
+          "TCP port sweep targeting management ports 8443 and 9090"
+        ],
+        "recommended_action": "Approve the block of IP 198.51.100.44 on Akamai WAF and monitor for any successful authentications from this IP.",
+        "confidence": 1
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

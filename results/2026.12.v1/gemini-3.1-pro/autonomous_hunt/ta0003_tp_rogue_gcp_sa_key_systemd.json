@@ -1,0 +1,155 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "64ea460de74cbafc",
+  "timestamp_utc": "2026-12-28T12:09:32.832257+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "primary_entity": "a.kovacs",
+    "verdict": "escalated",
+    "benign_analysis": "The strongest benign explanation would be that a.kovacs was performing authorized administrative tasks, such as rotating a service account key and deploying a new telemetry synchronization service on the bastion host. However, this is directly contradicted by the charter notes and known memory, which state that manual SA key creation is forbidden (must use Workload Identity or svc-vault-rotator) and manual systemd unit creation on prod bastions is prohibited. Furthermore, the addition of an unknown external SSH key and the use of a hidden directory (/var/tmp/.syncd) strongly indicate malicious intent rather than legitimate administration.",
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1098.001",
+      "T1543.002",
+      "T1098.004"
+    ],
+    "rationale": "The user a.kovacs created a static GCP service account key for svc-prod-billing from IP 198.51.100.145 (ev_ta0003_tp_001), violating the policy that requires Workload Identity and restricts key rotation to svc-vault-rotator. Shortly after, the user created and enabled a systemd unit (telemetry-sync.service) pointing to a hidden binary (/var/tmp/.syncd) on bastion-prod-02 (ev_ta0003_tp_002, ev_ta0003_tp_003), which is prohibited on prod bastions. Finally, an unknown external SSH key was added to the user's authorized_keys file (ev_ta0003_tp_004). This sequence of events confirms unauthorized dual cloud and host persistence.",
+    "confidence": 1
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31544,
+    "completion_tokens": 766,
+    "cached_tokens": 8907,
+    "neurons": 0.0,
+    "cost_usd": 0.037069630000000006,
+    "api_calls": 7,
+    "latency_ms": 28719.54
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by querying events for user a.kovacs to identify the GCP Service Account Key creation and systemd unit creation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by querying events for user a.kovacs to identify the GCP Service Account Key creation and systemd unit creation."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"api.operation\", \"file.path\", \"process.cmd_line\", \"message\", \"src_endpoint.ip\", \"device.hostname\" FROM events WHERE \"actor.user.name\" IN ('a.kovacs@acme-corp.example', 'a.kovacs') ORDER BY timestamp ASC LIMIT 20;"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"api.operation\": \"CreateServiceAccountKey\", \"file.path\": null, \"process.cmd_line\": null, \"message\": \"Created user-managed key for svc-p"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Found clear evidence of persistence: GCP SA key creation, systemd unit creation, and SSH authorized_keys modification. Checking IP 198.51.100.145 and user a.kovacs history."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Found clear evidence of persistence: GCP SA key creation, systemd unit creation, and SSH authorized_keys modification. Checking IP 198.51.100.145 and user a.kovacs history."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.145"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"198.51.100.145\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001\", \"timestam"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"a.kovacs\", \"event_count\": 4, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:09:10Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_001\", \"ev_ta0003_tp_002\", \""
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence confirms malicious persistence. Preparing to submit verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence confirms malicious persistence. Preparing to submit verdict."
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "primary_entity": "a.kovacs",
+        "verdict": "escalated",
+        "benign_analysis": "The strongest benign explanation would be that a.kovacs was performing authorized administrative tasks, such as rotating a service account key and deploying a new telemetry synchronization service on the bastion host. However, this is directly contradicted by the charter notes and known memory, which state that manual SA key creation is forbidden (must use Workload Identity or svc-vault-rotator) and manual systemd unit creation on prod bastions is prohibited. Furthermore, the addition of an unknown external SSH key and the use of a hidden directory (/var/tmp/.syncd) strongly indicate malicious intent rather than legitimate administration.",
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1098.001",
+          "T1543.002",
+          "T1098.004"
+        ],
+        "rationale": "The user a.kovacs created a static GCP service account key for svc-prod-billing from IP 198.51.100.145 (ev_ta0003_tp_001), violating the policy that requires Workload Identity and restricts key rotation to svc-vault-rotator. Shortly after, the user created and enabled a systemd unit (telemetry-sync.service) pointing to a hidden binary (/var/tmp/.syncd) on bastion-prod-02 (ev_ta0003_tp_002, ev_ta0003_tp_003), which is prohibited on prod bastions. Finally, an unknown external SSH key was added to the user's authorized_keys file (ev_ta0003_tp_004). This sequence of events confirms unauthorized dual cloud and host persistence.",
+        "confidence": 1
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

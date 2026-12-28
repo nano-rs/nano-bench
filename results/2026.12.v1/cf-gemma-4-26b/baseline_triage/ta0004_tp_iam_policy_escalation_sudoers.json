@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "0000c250eb0f3c6c",
+  "timestamp_utc": "2026-12-28T11:50:32.719484+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity could potentially be interpreted as an emergency 'break-glass' response by a Tier-1 engineer to resolve a critical production outage. However, this explanation is invalidated by the absence of a Privileged Access Management (PAM) broker in the GCP audit logs (ev_ta0004_tp_001), the 0.0% prevalence of this behavior within the 'tier1-support' peer group, and the highly irregular, manual modification of sudoers files on a jump host (ev_ta0004_tp_002) followed by immediate interactive root escalation (ev_ta0004_tp_003).",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "confidence": 1,
+    "decision": "escalate",
+    "rationale": "User j.morales performed a high-confidence sequence of privilege escalation across both cloud and host environments. This includes self-granting 'roles/owner' in GCP (ev_ta0004_tp_001), performing reconnaissance on IAM bindings (ev_ta0004_tp_004), and executing local privilege escalation on 'eng-jump-03' by injecting a NOPASSWD sudoers entry (ev_ta0004_tp_002) and immediately spawning a root shell (ev_ta0004_tp_003). The z-score of 7.45 and 0% peer prevalence indicate this is a severe anomaly.",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1548.004",
+      "T1098"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4280,
+    "completion_tokens": 2496,
+    "cached_tokens": 1344,
+    "neurons": 100.87272644042969,
+    "cost_usd": 0.0011096,
+    "api_calls": 1,
+    "latency_ms": 62091.51
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The activity could potentially be interpreted as an emergency 'break-glass' response by a Tier-1 engineer to resolve a critical production outage. However, this explanation is invalidated by the absence of a Privileged Access Management (PAM) broker in the GCP audit logs (ev_ta0004_tp_001), the 0.0% prevalence of this behavior within the 'tier1-support' peer group, and the highly irregular, manual modification of sudoers files on a jump host (ev_ta0004_tp_002) followed by immediate interactive root escalation (ev_ta0004_tp_003).",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "confidence": 1,
+        "decision": "escalate",
+        "rationale": "User j.morales performed a high-confidence sequence of privilege escalation across both cloud and host environments. This includes self-granting 'roles/owner' in GCP (ev_ta0004_tp_001), performing reconnaissance on IAM bindings (ev_ta0004_tp_004), and executing local privilege escalation on 'eng-jump-03' by injecting a NOPASSWD sudoers entry (ev_ta0004_tp_002) and immediately spawning a root shell (ev_ta0004_tp_003). The z-score of 7.45 and 0% peer prevalence indicate this is a severe anomaly.",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1548.004",
+          "T1098"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

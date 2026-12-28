@@ -1,0 +1,127 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "90b60650780386d7",
+  "timestamp_utc": "2026-12-28T12:09:43.816221+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_010"
+    ],
+    "primary_entity": "r.nguyen",
+    "confidence": 1,
+    "benign_analysis": "The telemetry confirms that the GCP IAM elevation for r.nguyen was executed by the authorized PAM broker (svc-pam-jit@acme-prod.iam.gserviceaccount.com) from the expected IP (10.5.0.60). The elevation was granted with a 2h JIT role for INC-9218 and approved by e.chen, matching the known memory and charter notes. Furthermore, the commands executed by r.nguyen on db-primary-01 were limited to restarting the PostgreSQL service via sudo and verifying its health with pg_isready, which aligns with the P1 PostgreSQL connection exhaustion incident recovery plan. No unauthorized actions were observed.",
+    "verdict": "benign",
+    "tactic_id": "none",
+    "rationale": "The activity observed is consistent with an authorized break-glass PAM elevation for incident response. Event ev_ta0004_bn_001 shows the PAM broker granting the JIT role to r.nguyen for INC-9218 with approval from e.chen. Events ev_ta0004_bn_003 and ev_ta0004_bn_004 show r.nguyen executing the approved sudo command to restart PostgreSQL and checking its status on db-primary-01. Event ev_ta0004_bn_010 shows the routine PAM lease heartbeat check. All actions align with the documented incident recovery procedures.",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13437,
+    "completion_tokens": 594,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.02273625,
+    "api_calls": 3,
+    "latency_ms": 15077.86
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Running opening query to verify PAM JIT elevation and sudo usage by r.nguyen."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Running opening query to verify PAM JIT elevation and sudo usage by r.nguyen."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-pam-jit@acme-prod.iam.gserviceaccount.com\" OR actor.user.name=\"r.nguyen\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"time\": \"2026-12-27T19:02:14Z\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking for any other commands executed by r.nguyen on db-primary-01 to ensure no unauthorized actions were taken."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking for any other commands executed by r.nguyen on db-primary-01 to ensure no unauthorized actions were taken."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"r.nguyen\" device.hostname=\"db-primary-01\" class_uid=1007"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_003\", \"time\": \"2026-12-27T19:05:18Z\", \"timestamp\": \"2026-12-27T19:05:18Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004",
+          "ev_ta0004_bn_010"
+        ],
+        "primary_entity": "r.nguyen",
+        "confidence": 1,
+        "benign_analysis": "The telemetry confirms that the GCP IAM elevation for r.nguyen was executed by the authorized PAM broker (svc-pam-jit@acme-prod.iam.gserviceaccount.com) from the expected IP (10.5.0.60). The elevation was granted with a 2h JIT role for INC-9218 and approved by e.chen, matching the known memory and charter notes. Furthermore, the commands executed by r.nguyen on db-primary-01 were limited to restarting the PostgreSQL service via sudo and verifying its health with pg_isready, which aligns with the P1 PostgreSQL connection exhaustion incident recovery plan. No unauthorized actions were observed.",
+        "verdict": "benign",
+        "tactic_id": "none",
+        "rationale": "The activity observed is consistent with an authorized break-glass PAM elevation for incident response. Event ev_ta0004_bn_001 shows the PAM broker granting the JIT role to r.nguyen for INC-9218 with approval from e.chen. Events ev_ta0004_bn_003 and ev_ta0004_bn_004 show r.nguyen executing the approved sudo command to restart PostgreSQL and checking its status on db-primary-01. Event ev_ta0004_bn_010 shows the routine PAM lease heartbeat check. All actions align with the documented incident recovery procedures.",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

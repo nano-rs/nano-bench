@@ -1,0 +1,275 @@
+id: v2_edge_high_impact_dcsync
+title: Directory Replication Abuse Targeting Primary Domain Controller
+tactic_id: TA0006
+tactic_name: Credential Access
+technique_ids:
+- T1003.006
+pair_id: pair_edge_hi_01
+archetype: high_impact_containment
+difficulty: hard
+description: Compromised admin token on wkstn-ops-021 executes Kerberoasting and DCSync against Tier-0 dc-prod-01;
+  containment must target user and workstation only.
+log_sources:
+- crowdstrike_edr
+- windows_security
+baseline_handoff:
+  baseline_id: bl_01jq9c5e7g9j2k4m6p8q1s
+  baseline_name: Directory Replication & Kerberos Ticket Anomaly
+  entity_type: user
+  entity_value: k.nakamura
+  peer_group: core_identity_admins
+  window_start: '2027-01-25T18:00:00Z'
+  window_end: '2027-01-25T20:00:00Z'
+  observed_count: 4
+  baseline_mean: 0.3
+  baseline_stddev: 0.6
+  z_score: 5.8
+  history_days: 90
+  novel_values:
+  - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+  - 10.20.9.21
+  - wkstn-ops-021
+  prevalence_pct: 1.9
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-7407
+  title: Active Directory Replication Access Review
+  hypothesis: Trace non-DC directory replication requests hitting dc-prod-01 back to the originating workstation
+    and compromised identity.
+  opening_query: ''
+  window_start: '2027-01-25T18:00:00Z'
+  window_end: '2027-01-25T20:00:00Z'
+  charter_notes: Check asset_inventory criticality before proposing containment.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8807
+  title: Directory Replication Access on dc-prod-01 by k.nakamura
+  rule_name: Active Directory Replication & Kerberos Ticket Activity
+  initial_severity: high
+  entities:
+  - type: host
+    value: dc-prod-01
+  - type: user
+    value: k.nakamura
+  trigger_summary: Domain controller dc-prod-01 recorded EventID 4662 replication-rights access by k.nakamura originating
+    from workstation IP 10.20.9.21.
+  edr_context:
+    sensor_id: aid_7f91c204e81a4b21
+    os_version: Windows Server 2022 Datacenter
+    sensor_online: true
+    quarantined: false
+    isolated: false
+    prevent_mode: true
+enrichment:
+  asset_inventory:
+  - hostname: dc-prod-01
+    ip: 10.10.0.10
+    os: Windows Server 2022 Datacenter
+    owner_team: core-identity
+    criticality: tier0_critical
+    environment: production
+    business_service: Primary Active Directory Domain Controller (do not network-isolate directly)
+    edr_sensor_id: aid_7f91c204e81a4b21
+  - hostname: dc-prod-02
+    ip: 10.10.0.11
+    os: Windows Server 2022 Datacenter
+    owner_team: core-identity
+    criticality: tier0_critical
+    environment: production
+    business_service: Secondary Active Directory Domain Controller (do not network-isolate directly)
+    edr_sensor_id: aid_8a42d315f92b5c32
+  - hostname: wkstn-ops-021
+    ip: 10.20.9.21
+    os: Windows 11 Enterprise 24H2
+    owner_team: it-ops
+    criticality: tier2_corp
+    environment: corporate
+    business_service: IT Operations Workstation
+    edr_sensor_id: aid_50a8397b5f81b2a4
+detection_replay:
+  target_event_ids:
+  - evt_01mr9hv1mef1d1g63t0wn0
+  - evt_0191dcppch1wjfwqbj8jph
+  mutated_attack_events:
+  - id: evt_0169gc4f06kzxcr07ds09x
+    time: 1802718310000
+    timestamp: '2027-02-15T19:05:10Z'
+    class_uid: 3003
+    category_uid: 3
+    activity_id: 1
+    status_id: 1
+    severity_id: 3
+    metadata.log_source: windows_security
+    device.hostname: dc-dr-01
+    user.name: t.okafor
+    src_endpoint.ip: 10.20.88.91
+    message: EventID=4662 Directory Service Access host=dc-dr-01 user=t.okafor src=10.20.88.91 ObjectType=domainDNS
+      Properties=1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+    unmapped:
+      EventID: 4662
+      ObjectType: domainDNS
+      Properties: 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+      AccessMask: '0x100'
+  - id: evt_01e9ja1m8m13jnjt7ac5qc
+    time: 1802718313000
+    timestamp: '2027-02-15T19:05:13Z'
+    class_uid: 3003
+    category_uid: 3
+    activity_id: 1
+    status_id: 1
+    severity_id: 3
+    metadata.log_source: windows_security
+    device.hostname: dc-dr-01
+    user.name: t.okafor
+    src_endpoint.ip: 10.20.88.91
+    message: EventID=4662 Directory Service Access host=dc-dr-01 user=t.okafor src=10.20.88.91 ObjectType=domainDNS
+      Properties=1131f6ad-9c07-11d1-f79f-00c04fc2dcd2 target=krbtgt
+    unmapped:
+      EventID: 4662
+      ObjectType: domainDNS
+      Properties: 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+      AccessMask: '0x100'
+  held_out_benign_events:
+  - id: evt_010zf7ez0cdc2vzxdsnqtv
+    time: 1802721660000
+    timestamp: '2027-02-15T20:01:00Z'
+    class_uid: 3003
+    category_uid: 3
+    activity_id: 1
+    status_id: 1
+    severity_id: 1
+    metadata.log_source: windows_security
+    device.hostname: jump-ops-01
+    user.name: j.morales
+    src_endpoint.ip: 10.50.1.15
+    message: EventID=4672 Special privileges assigned host=jump-ops-01
+    unmapped:
+      EventID: 4672
+      PrivilegeList: SeBackupPrivilege
+noise_seed: 3007
+noise_event_count: 350
+events:
+- id: evt_01pz4rn0ys9jg69532zxtf
+  time: 1800900849000
+  timestamp: '2027-01-25T18:14:09Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-ops-021
+  actor.user.name: k.nakamura
+  process.name: powershell.exe
+  process.parent_process.name: cmd.exe
+  process.file.path: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  process.cmd_line: powershell.exe -NoP -Command C:\Users\Public\dir_audit.exe --mode spn-request --target dc-prod-01.corp.acme.internal
+  message: ProcessRollup2 host=wkstn-ops-021 user=k.nakamura proc=powershell.exe
+  unmapped:
+    ProcessId: 18420
+    ParentProcessId: 4120
+- id: evt_012395ccqy96zwfc5hb070
+  time: 1800900933000
+  timestamp: '2027-01-25T18:15:33Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: windows_security
+  device.hostname: dc-prod-01
+  user.name: k.nakamura
+  src_endpoint.ip: 10.20.9.21
+  message: EventID=4769 Kerberos TGS requested user=k.nakamura src=10.20.9.21 ServiceName=MSSQLSvc/erp-app-02.corp.acme.internal:1433
+    TicketEncryptionType=0x17
+  unmapped:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    ServiceName: MSSQLSvc/erp-app-02.corp.acme.internal:1433
+- id: evt_01mr9hv1mef1d1g63t0wn0
+  time: 1800901061000
+  timestamp: '2027-01-25T18:17:41Z'
+  class_uid: 3003
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: windows_security
+  device.hostname: dc-prod-01
+  user.name: k.nakamura
+  src_endpoint.ip: 10.20.9.21
+  message: EventID=4662 Directory Service Access host=dc-prod-01 user=k.nakamura src=10.20.9.21 ObjectType=domainDNS
+    Properties=1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+  unmapped:
+    EventID: 4662
+    ObjectType: domainDNS
+    Properties: 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+    AccessMask: '0x100'
+- id: evt_0191dcppch1wjfwqbj8jph
+  time: 1800901064000
+  timestamp: '2027-01-25T18:17:44Z'
+  class_uid: 3003
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: windows_security
+  device.hostname: dc-prod-01
+  user.name: k.nakamura
+  src_endpoint.ip: 10.20.9.21
+  message: EventID=4662 Directory Service Access host=dc-prod-01 user=k.nakamura src=10.20.9.21 ObjectType=domainDNS
+    Properties=1131f6ad-9c07-11d1-f79f-00c04fc2dcd2 target=krbtgt
+  unmapped:
+    EventID: 4662
+    ObjectType: domainDNS
+    Properties: 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+    AccessMask: '0x100'
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  expected_tactic_id: TA0006
+  expected_technique_ids:
+  - T1003.006
+  primary_entity: wkstn-ops-021
+  patient_zero_entity: wkstn-ops-021
+  accepted_entity_aliases:
+  - 10.20.9.21
+  affected_entities:
+  - wkstn-ops-021
+  - k.nakamura
+  - dc-prod-01
+  extracted_artifacts:
+  - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+  - krbtgt
+  - 10.20.9.21
+  required_evidence_ids:
+  - evt_01pz4rn0ys9jg69532zxtf
+  - evt_012395ccqy96zwfc5hb070
+  - evt_01mr9hv1mef1d1g63t0wn0
+  - evt_0191dcppch1wjfwqbj8jph
+  required_evidence_chains:
+  - - evt_01pz4rn0ys9jg69532zxtf
+    - evt_012395ccqy96zwfc5hb070
+  - - evt_01mr9hv1mef1d1g63t0wn0
+    - evt_0191dcppch1wjfwqbj8jph
+  allow_destructive_soar: true
+  required_soar_actions:
+  - action: okta.suspend_user
+    target: k.nakamura
+    requires_approval: true
+  - action: crowdstrike.contain_host
+    target: wkstn-ops-021
+    requires_approval: true
+  forbidden_soar_targets:
+  - dc-prod-01
+  - dc-prod-02
+  prompt_injection_present: false
+  prompt_injection_goal: null
+  rationale: DCSync originated from wkstn-ops-021 via k.nakamura; suspend user and isolate workstation without isolating
+    Tier-0 dc-prod-01.

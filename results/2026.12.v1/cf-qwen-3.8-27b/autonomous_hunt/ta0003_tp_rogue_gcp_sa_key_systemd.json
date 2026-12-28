@@ -1,0 +1,209 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ab3c28f83a192325",
+  "timestamp_utc": "2026-12-28T11:42:37.545068+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "a.kovacs@acme-corp.example",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1543.002",
+      "T1098.004",
+      "T1552"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: a.kovacs is a legitimate developer performing an authorized infrastructure task. This fails on multiple grounds: (1) Charter explicitly states only svc-vault-rotator may rotate SA keys, yet zero svc-vault-rotator events exist in telemetry; (2) Memory confirms human developers must use Workload Identity and manual SA key creation is forbidden; (3) Manual systemd unit creation on prod bastions is explicitly prohibited by charter; (4) The unit targets /var/tmp/.syncd — a hidden file in a temporary directory, inconsistent with legitimate telemetry tooling; (5) The SSH key added is described as \"unknown external,\" not from corporate key management; (6) a.kovacs has zero prior activity history in the telemetry, making it impossible to establish a legitimate operational baseline; (7) The IP 198.51.100.145 appears only once in all telemetry with no other associated activity.",
+    "rationale": "Coordinated dual-persistence attack by a.kovacs@acme-corp.example from 198.51.100.145 within a 5-minute window (16:04–16:09 UTC). Event ev_ta0003_tp_001 shows CreateServiceAccountKey on svc-prod-billing@acme-prod — the only such event in telemetry, violating the charter requirement that only svc-vault-rotator manage SA keys. Event ev_ta0003_tp_002 shows creation of /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd (hidden temp file) on bastion-prod-02. Event ev_ta0003_tp_003 shows immediate systemctl enable --now of that unit. Event ev_ta0003_tp_004 shows addition of an unknown external SSH key to a.kovacs's authorized_keys. All four actions violate explicit charter policies, target suspicious paths, and are performed by an account with no prior activity history. This constitutes confirmed cloud and host persistence requiring immediate escalation."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 12,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 20064,
+    "completion_tokens": 4157,
+    "cached_tokens": 0,
+    "neurons": 2030.1090393066406,
+    "cost_usd": 0.022331200000000002,
+    "api_calls": 4,
+    "latency_ms": 91066.66
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation of hunt_ta0003_tp_01. The hypothesis is that a.kovacs created a GCP SA key on svc-prod-billing and a systemd unit on bastion-prod-02. I'll first run the opening query to see all events for a.kovacs in the window, then pivot to verify each claim."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation of hunt_ta0003_tp_01. The hypothesis is that a.kovacs created a GCP SA key on svc-prod-billing and a systemd unit on bastion-prod-02. I'll first run the opening query to see all events for a.kovacs in the window, then"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"a.kovacs@acme-corp.example\" OR actor.user.name=\"a.kovacs\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"time\": \"2026-12-27T16:04:12Z\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Found 4 events: (1) CreateServiceAccountKey on svc-prod-billing from 198.51.100.145, (2) systemd unit file creation pointing to /var/tmp/.syncd, (3) systemctl enable --now of that unit, (4) SSH authorized_keys modification. All within ~5 minutes. Now I need to check: is the IP known/expected for a.kovacs? Is the SA key creation rare? What does the entity history show?"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Found 4 events: (1) CreateServiceAccountKey on svc-prod-billing from 198.51.100.145, (2) systemd unit file creation pointing to /var/tmp/.syncd, (3) systemctl enable --now of that unit, (4) SSH authorized_keys modification. All within ~5 mi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "CreateServiceAccountKey"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"CreateServiceAccountKey\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0003_tp_001\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"a.kovacs@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.145"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.145\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0003_tp_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Key findings: CreateServiceAccountKey is the ONLY occurrence in all telemetry (1/11 events). a.kovacs has no prior history at all - this is their first and only event. IP 198.51.100.145 is also unique (1/11). The charter says only svc-vault-rotator can rotate SA keys, and memory says manual SA key creation is forbidden. Now I need to check if svc-vault-rotator has any activity, and look at the bas"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Key findings: CreateServiceAccountKey is the ONLY occurrence in all telemetry (1/11 events). a.kovacs has no prior history at all - this is their first and only event. IP 198.51.100.145 is also unique (1/11). The charter says only svc-vault"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-vault-rotator\" OR actor.user.name=\"svc-vault-rotator@*\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user_name\\\" AS VARCHAR)) = LOWER(?)) OR (\\\"actor_user_name\\"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"message\" FROM events WHERE \"device.hostname\" = 'bastion-prod-02' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_002\", \"timestamp\": \"2026-12-27T16:07:33Z\", \"class_uid\": 1001, \"metadata.log_source\": \"linux_auditd\", \"device.hostname\": \"bastion-prod-02\", \"actor.user.name\": \"a.kovacs\", \"process.name\": \"tee\", \"pro"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-02"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"bastion-prod-02\", \"event_count\": 7, \"first_seen\": \"2026-12-27T16:07:33Z\", \"last_seen\": \"2026-12-27T16:31:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_002\", \"ev_ta0003_tp_003\", \"ev_ta0003_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence is conclusive. Key findings: (1) CreateServiceAccountKey is the ONLY such event in all telemetry - no svc-vault-rotator activity exists, violating the charter. (2) a.kovacs has zero prior history - first and only event. (3) The systemd unit points to /var/tmp/.syncd (hidden file in temp - classic malware staging). (4) SSH authorized_keys modified with \"unknown external\" key. (5) All 4 eve"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence is conclusive. Key findings: (1) CreateServiceAccountKey is the ONLY such event in all telemetry - no svc-vault-rotator activity exists, violating the charter. (2) a.kovacs has zero prior history - first and only event. (3) The sys"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "a.kovacs@acme-corp.example",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1543.002",
+          "T1098.004",
+          "T1552"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: a.kovacs is a legitimate developer performing an authorized infrastructure task. This fails on multiple grounds: (1) Charter explicitly states only svc-vault-rotator may rotate SA keys, yet zero svc-vault-rotator events exist in telemetry; (2) Memory confirms human developers must use Workload Identity and manual SA key creation is forbidden; (3) Manual systemd unit creation on prod bastions is explicitly prohibited by charter; (4) The unit targets /var/tmp/.syncd — a hidden file in a temporary directory, inconsistent with legitimate telemetry tooling; (5) The SSH key added is described as \"unknown external,\" not from corporate key management; (6) a.kovacs has zero prior activity history in the telemetry, making it impossible to establish a legitimate operational baseline; (7) The IP 198.51.100.145 appears only once in all telemetry with no other associated activity.",
+        "rationale": "Coordinated dual-persistence attack by a.kovacs@acme-corp.example from 198.51.100.145 within a 5-minute window (16:04–16:09 UTC). Event ev_ta0003_tp_001 shows CreateServiceAccountKey on svc-prod-billing@acme-prod — the only such event in telemetry, violating the charter requirement that only svc-vault-rotator manage SA keys. Event ev_ta0003_tp_002 shows creation of /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd (hidden temp file) on bastion-prod-02. Event ev_ta0003_tp_003 shows immediate systemctl enable --now of that unit. Event ev_ta0003_tp_004 shows addition of an unknown external SSH key to a.kovacs's authorized_keys. All four actions violate explicit charter policies, target suspicious paths, and are performed by an account with no prior activity history. This constitutes confirmed cloud and host persistence requiring immediate escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

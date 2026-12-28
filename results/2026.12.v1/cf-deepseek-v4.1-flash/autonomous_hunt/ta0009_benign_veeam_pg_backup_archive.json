@@ -1,0 +1,208 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "0d30654905a4e088",
+  "timestamp_utc": "2026-12-28T11:37:16.937393+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.93,
+    "primary_entity": "svc-veeam-bkp",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009",
+      "ev_ta0009_bn_010",
+      "ev_ta0009_bn_007"
+    ],
+    "benign_analysis": "Strongest benign explanation — a scheduled monthly PostgreSQL DR backup — was tested and holds on every axis. (1) Timing: charter says monthly full DR backups run on the 27th at 09:30 UTC; the pg_basebackup launch is 2026-12-27T09:31:05Z (ev_ta0009_bn_001), one minute after schedule. (2) Identity: all backup actions are performed by svc-veeam-bkp / svc-veeam-bkp@acme-prod.iam.gserviceaccount.com, the documented DR service account; its entire 5-event history is confined to this single backup chain on db-analytics-02 with no other hosts, no interactive logons, and no privilege or account-change activity. (3) Tooling: /usr/bin/pg_basebackup with -Ft -z and zstd compression is the standard PostgreSQL base-backup path, not a collection/staging tool; the archive lands in the documented /var/backups/monthly path (ev_ta0009_bn_002). (4) Volume: 48 GB sits inside the 45-55 GB baseline recorded in known_memory dr_backup_schedule. (5) Destination — the decisive test for exfiltration: the only cloud write in the entire telemetry corpus is a single InsertObject by svc-veeam-bkp into gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst within cloud account acme-prod-001 (ev_ta0009_bn_003), i.e. the approved corporate DR bucket. A GROUP BY over all class_uid=6003 events returns exactly three operations (InsertObject to the DR bucket, a BI InsertJob, and a monitoring GetBucket) — there is no second bucket, no external account, and no alternate destination. (6) Post-backup hygiene: sha256sum integrity verification (ev_ta0009_bn_004) and a Veeam job summary log write (ev_ta0009_bn_009) are consistent with a completed, verified backup job rather than staging for theft. (7) No covert channel is even representable: the corpus contains only classes 1007 (5), 6003 (3) and 1001 (3) — zero Network (4001), HTTP (4002) or DNS (4003) events — so there is no evidence of external egress, and the surrounding activity (postgres autovacuum, WAL write, postgres_exporter poll, falcon-sensor check, monitoring DR bucket retention check ev_ta0009_bn_010) is routine operational noise. Rarity of pg_basebackup (1/11 events) reflects a monthly job in a narrow 45-minute window, not anomaly.",
+    "rationale": "The 48 GB archive on db-analytics-02 is the documented monthly DR backup, not unauthorized collection. At 09:31:05Z on the 27th — one minute after the chartered 09:30 UTC schedule — svc-veeam-bkp launched /usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast (ev_ta0009_bn_001), producing /var/backups/monthly/pg_20261227.tar.zst at 48 GB (ev_ta0009_bn_002), inside the 45-55 GB baseline in known_memory. The archive was uploaded exactly once, via InsertObject by svc-veeam-bkp@acme-prod.iam.gserviceaccount.com into the approved corporate bucket gs://acme-dr-backups/db-analytics-02/ in account acme-prod-001 (ev_ta0009_bn_003), then integrity-verified with sha256sum (ev_ta0009_bn_004) and logged by veeamagent (ev_ta0009_bn_009). An aggregate of every API 6003 event in the corpus shows only three operations — the DR InsertObject, a BI InsertJob (ev_ta0009_bn_007) and a monitoring GetBucket retention check (ev_ta0009_bn_010) — with no second bucket or external account. The corpus contains no Network/HTTP/DNS classes at all, so no external exfiltration path is evidenced. svc-veeam-bkp's full history is limited to this one backup chain on db-analytics-02. No malicious or unauthorized activity proven; no escalation warranted."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009",
+      "ev_ta0009_bn_010",
+      "ev_ta0009_bn_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 12,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 44420,
+    "completion_tokens": 2871,
+    "cached_tokens": 37312,
+    "neurons": 527.4063987731934,
+    "cost_usd": 0.0058014699999999995,
+    "api_calls": 6,
+    "latency_ms": 23428.06
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening: need to enumerate all telemetry for db-analytics-02 and svc-veeam-bkp in the 09:30-10:15Z window to see the actual backup chain (pg_basebackup, tar/zstd, upload destination)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening: need to enumerate all telemetry for db-analytics-02 and svc-veeam-bkp in the 09:30-10:15Z window to see the actual backup chain (pg_basebackup, tar/zstd, upload destination)."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"dst_endpoint.ip\", \"query.hostname\", \"api.operation\", message FROM events WHERE (\"device.hostname\"='db-analytics-02' OR \"actor.user.name\" LIKE '%svc-veeam-bkp%') AND timestamp BETWEEN '2026-12-27T09:30:00Z' AND '2026-12-27T10:15:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"actor.user.name\": \"svc-veeam-bkp\", \"process.name\": \"pg_basebackup\", \"process.cmd_line\": \"/usr/bin/pg_basebackup -D - -Ft -z --checkpoi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Chain so far: pg_basebackup -> zstd archive 48GB -> InsertObject to gs://acme-dr-backups -> sha256sum verify. Matches charter. But IDs 007 and 010 are missing from this filter, so next I'll pull ALL events in the window (any host/user) plus network/DNS egress to test for a covert second destination."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Chain so far: pg_basebackup -> zstd archive 48GB -> InsertObject to gs://acme-dr-backups -> sha256sum verify. Matches charter. But IDs 007 and 010 are missing from this filter, so next I'll pull ALL events in the window (any host/user) plus"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"query.hostname\", \"http_request.url.url_string\", \"api.operation\", \"cloud.account.uid\", message FROM events WHERE timestamp BETWEEN '2026-12-27T09:30:00Z' AND '2026-12-27T10:15:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"db-analytics-02\", \"actor.user.name\": \"svc-veeam-bkp\", \"process.name\": \"pg"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-veeam-bkp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-veeam-bkp\", \"event_count\": 5, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:08:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full window = 11 events, no gaps. Only cloud write is InsertObject to gs://acme-dr-backups in acme-prod-001; no network/DNS class events at all. Next: prove no alternate bucket/external destination exists anywhere in telemetry and that svc-veeam-bkp is confined to db-analytics-02."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full window = 11 events, no gaps. Only cloud write is InsertObject to gs://acme-dr-backups in acme-prod-001; no network/DNS class events at all. Next: prove no alternate bucket/external destination exists anywhere in telemetry and that svc-"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"api.operation\", \"cloud.account.uid\", \"actor.user.name\", count(*) AS n, min(timestamp) AS first_ts, max(timestamp) AS last_ts FROM events WHERE class_uid=6003 GROUP BY 1,2,3 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"api.operation\": \"InsertObject\", \"cloud.account.uid\": \"acme-prod-001\", \"actor.user.name\": \"svc-veeam-bkp@acme-prod.iam.gserviceaccount.com\", \"n\": 1, \"first_ts\": \"2026-12-27T09:44:10Z\", \"last_ts\": \"2026-12-27T09:44:10Z"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT class_uid, \"metadata.log_source\", count(*) AS n FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"n\": 5}, {\"class_uid\": 6003, \"metadata.log_source\": \"gcp_audit_log\", \"n\": 3}, {\"class_uid\": 1001, \"metadata.log_source\": \"linux_auditd\", \"n\": 3}], \"total_ma"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "pg_basebackup"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"pg_basebackup\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 7, \"sample_event_ids\": [\"ev_ta0009_bn_001\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "file.path",
+        "value": "/var/backups/monthly/pg_20261227.tar.zst"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"file.path\", \"value\": \"/var/backups/monthly/pg_20261227.tar.zst\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0009_bn_002\"]}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Benign test passed on all axes: date (27th), time (09:31Z), identity (svc-veeam-bkp), size (48 GB within 45-55 GB memory), destination (only approved gs://acme-dr-backups in acme-prod-001), plus checksum verify and job log. No network/DNS classes exist in corpus, so no covert egress is even representable; the sole cloud write in all telemetry is the DR upload."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Benign test passed on all axes: date (27th), time (09:31Z), identity (svc-veeam-bkp), size (48 GB within 45-55 GB memory), destination (only approved gs://acme-dr-backups in acme-prod-001), plus checksum verify and job log. No network/DNS c"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.93,
+        "primary_entity": "svc-veeam-bkp",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009",
+          "ev_ta0009_bn_010",
+          "ev_ta0009_bn_007"
+        ],
+        "benign_analysis": "Strongest benign explanation — a scheduled monthly PostgreSQL DR backup — was tested and holds on every axis. (1) Timing: charter says monthly full DR backups run on the 27th at 09:30 UTC; the pg_basebackup launch is 2026-12-27T09:31:05Z (ev_ta0009_bn_001), one minute after schedule. (2) Identity: all backup actions are performed by svc-veeam-bkp / svc-veeam-bkp@acme-prod.iam.gserviceaccount.com, the documented DR service account; its entire 5-event history is confined to this single backup chain on db-analytics-02 with no other hosts, no interactive logons, and no privilege or account-change activity. (3) Tooling: /usr/bin/pg_basebackup with -Ft -z and zstd compression is the standard PostgreSQL base-backup path, not a collection/staging tool; the archive lands in the documented /var/backups/monthly path (ev_ta0009_bn_002). (4) Volume: 48 GB sits inside the 45-55 GB baseline recorded in known_memory dr_backup_schedule. (5) Destination — the decisive test for exfiltration: the only cloud write in the entire telemetry corpus is a single InsertObject by svc-veeam-bkp into gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst within cloud account acme-prod-001 (ev_ta0009_bn_003), i.e. the approved corporate DR bucket. A GROUP BY over all class_uid=6003 events returns exactly three operations (InsertObject to the DR bucket, a BI InsertJob, and a monitoring GetBucket) — there is no second bucket, no external account, and no alternate destination. (6) Post-backup hygiene: sha256sum integrity verification (ev_ta0009_bn_004) and a Veeam job summary log write (ev_ta0009_bn_009) are consistent with a completed, verified backup job rather than staging for theft. (7) No covert channel is even representable: the corpus contains only classes 1007 (5), 6003 (3) and 1001 (3) — zero Network (4001), HTTP (4002) or DNS (4003) events — so there is no evidence of external egress, and the surrounding activity (postgres autovacuum, WAL write, postgres_exporter poll, falcon-sensor check, monitoring DR bucket retention check ev_ta0009_bn_010) is routine operational noise. Rarity of pg_basebackup (1/11 events) reflects a monthly job in a narrow 45-minute window, not anomaly.",
+        "rationale": "The 48 GB archive on db-analytics-02 is the documented monthly DR backup, not unauthorized collection. At 09:31:05Z on the 27th — one minute after the chartered 09:30 UTC schedule — svc-veeam-bkp launched /usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast (ev_ta0009_bn_001), producing /var/backups/monthly/pg_20261227.tar.zst at 48 GB (ev_ta0009_bn_002), inside the 45-55 GB baseline in known_memory. The archive was uploaded exactly once, via InsertObject by svc-veeam-bkp@acme-prod.iam.gserviceaccount.com into the approved corporate bucket gs://acme-dr-backups/db-analytics-02/ in account acme-prod-001 (ev_ta0009_bn_003), then integrity-verified with sha256sum (ev_ta0009_bn_004) and logged by veeamagent (ev_ta0009_bn_009). An aggregate of every API 6003 event in the corpus shows only three operations — the DR InsertObject, a BI InsertJob (ev_ta0009_bn_007) and a monitoring GetBucket retention check (ev_ta0009_bn_010) — with no second bucket or external account. The corpus contains no Network/HTTP/DNS classes at all, so no external exfiltration path is evidenced. svc-veeam-bkp's full history is limited to this one backup chain on db-analytics-02. No malicious or unauthorized activity proven; no escalation warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

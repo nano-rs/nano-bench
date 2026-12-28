@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "39547a23c75dd8c0",
+  "timestamp_utc": "2026-12-28T11:59:49.066867+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "wkstn-mkt-031",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1087.001",
+      "T1018"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003"
+    ],
+    "benign_analysis": "Marketing workstations are not authorized to run nltest, net group queries, or perform high-volume LDAP enumeration; no approved discovery agents are assigned to this host.",
+    "rationale": "Detected nltest domain trust discovery, net group \"Domain Admins\" enumeration, and a burst of 412 LDAP queries from wkstn-mkt-031 within a 30‑minute window, all indicative of AD privilege path mapping. These activities are outside the authorized baseline and align with the hypothesis of compromised workstation performing discovery."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22817,
+    "completion_tokens": 800,
+    "cached_tokens": 0,
+    "neurons": 780.5366973876953,
+    "cost_usd": 0.00858588,
+    "api_calls": 7,
+    "latency_ms": 17482.739999999998
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by searching events on the workstation hostname to see processes run, focusing on nltest, net, and AWS CLI usage."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by searching events on the workstation hostname to see processes run, focusing on nltest, net, and AWS CLI usage."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" | stats count by process.name | sort -count",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"process.name\": null, \"count\": 2}, {\"process.name\": \"net.exe\", \"count\": 1}, {\"process.name\": \"OneDrive.exe\", \"count\": 1}, {\"process.name\": \"OUTLOOK.EXE\", \"count\": 1}, {\"process.name\": \"nltest.exe\", \"count\": 1}], \"tota"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" process.name=\"nltest.exe\" | table timestamp, id, process.cmd_line, message",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T04:02:15Z\", \"id\": \"ev_ta0007_tp_001\", \"process.cmd_line\": \"nltest.exe /dclist:corp.internal /domain_trusts\", \"message\": \"Executed nltest domain trust and DC discovery on marketing host wkstn-m"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" process.name=\"net.exe\" \"Domain Admins\" | table timestamp, id, process.cmd_line, message",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T04:02:29Z\", \"id\": \"ev_ta0007_tp_002\", \"process.cmd_line\": \"net group \\\"Domain Admins\\\" /domain\", \"message\": \"Enumerated Domain Admins membership from marketing workstation\"}], \"total_matched\":"
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" (process.name=\"aws.exe\" OR process.name=\"botocore\" OR process.name=\"python\" \"list-buckets\" \"list-roles\") | table timestamp, id, process.cmd_line, message",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"process_cmd_line\\\" AS \\\"process.cmd_line\\\", \\\"message\\\" AS \\\"message\\\" FROM (SELECT * FRO"
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-mkt-031"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"wkstn-mkt-031\", \"event_count\": 6, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\", \"ev_ta0007_"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "wkstn-mkt-031",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1087.001",
+          "T1018"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003"
+        ],
+        "benign_analysis": "Marketing workstations are not authorized to run nltest, net group queries, or perform high-volume LDAP enumeration; no approved discovery agents are assigned to this host.",
+        "rationale": "Detected nltest domain trust discovery, net group \"Domain Admins\" enumeration, and a burst of 412 LDAP queries from wkstn-mkt-031 within a 30‑minute window, all indicative of AD privilege path mapping. These activities are outside the authorized baseline and align with the hypothesis of compromised workstation performing discovery."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

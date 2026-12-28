@@ -1,0 +1,149 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "54c1934dda214525",
+  "timestamp_utc": "2026-12-28T12:13:40.962984+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "recommended_action": "Close case as benign. Consider adding a rule tuning exception for service account svc-patch-mgmt operating from mgmt-sccm-01 during approved maintenance windows.",
+    "key_evidence": [
+      "Authorized SCCM WinRM/SMB traffic from mgmt-sccm-01 (10.5.0.20) to app-win-01, app-win-02, app-win-03",
+      "Type 3 scheduled patch logons by service account svc-patch-mgmt",
+      "Microsoft-signed wusa.exe executing 'C:\\Windows\\System32\\wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart' for approved change CHG-48900",
+      "EDR context corroborating active maintenance window, authorized source host, and valid KB digital signature"
+    ],
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "disposition": "benign",
+    "rationale": "Investigation confirms that the reported multi-host WinRM/SMB fan-out activity initiated by svc-patch-mgmt from mgmt-sccm-01 (10.5.0.20) is legitimate automated patching. The activity coincided with an active maintenance window under approved change ticket CHG-48900, deploying Microsoft-signed KB5049120 via wusa.exe from the local SCCM cache. Network firewalls logged authorized SCCM WinRM and SMB connections, Windows Security logged expected Type 3 scheduled logons followed by clean logoffs, and TiWorker servicing completed as expected. There is no evidence of unauthorized lateral movement or credential misuse.",
+    "confidence": 0.98
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 23149,
+    "completion_tokens": 706,
+    "cached_tokens": 1304,
+    "neurons": 0.0,
+    "cost_usd": 0.00835762,
+    "api_calls": 4,
+    "latency_ms": 20178.84
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": true, \"maintenance_window_active\": true, \"kb_signature_valid\": true, \"change_ticket\": \"CHG-48900\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-patch-mgmt"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"svc-patch-mgmt\", \"event_count\": 6, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:24:00Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"device.hostname\", \"src_endpoint.hostname\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"metadata.log_source\": \"palo_alto_ngfw\", \"device.hostname\": \"fw-internal-01\", \"src_endpoint.hostname\": null, \"src_endpoint.ip\": \"10.5.0.20\", \"dst_endpoint"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-sccm-patching",
+        "rationale": "Tag case as verified benign SCCM patch management activity under change request CHG-48900.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-sccm-patching\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "recommended_action": "Close case as benign. Consider adding a rule tuning exception for service account svc-patch-mgmt operating from mgmt-sccm-01 during approved maintenance windows.",
+        "key_evidence": [
+          "Authorized SCCM WinRM/SMB traffic from mgmt-sccm-01 (10.5.0.20) to app-win-01, app-win-02, app-win-03",
+          "Type 3 scheduled patch logons by service account svc-patch-mgmt",
+          "Microsoft-signed wusa.exe executing 'C:\\Windows\\System32\\wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart' for approved change CHG-48900",
+          "EDR context corroborating active maintenance window, authorized source host, and valid KB digital signature"
+        ],
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "disposition": "benign",
+        "rationale": "Investigation confirms that the reported multi-host WinRM/SMB fan-out activity initiated by svc-patch-mgmt from mgmt-sccm-01 (10.5.0.20) is legitimate automated patching. The activity coincided with an active maintenance window under approved change ticket CHG-48900, deploying Microsoft-signed KB5049120 via wusa.exe from the local SCCM cache. Network firewalls logged authorized SCCM WinRM and SMB connections, Windows Security logged expected Type 3 scheduled logons followed by clean logoffs, and TiWorker servicing completed as expected. There is no evidence of unauthorized lateral movement or credential misuse.",
+        "confidence": 0.98
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

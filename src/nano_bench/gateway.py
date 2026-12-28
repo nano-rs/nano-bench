@@ -638,6 +638,171 @@ def parse_anthropic_response(
     )
 
 
+def _convert_messages_to_openai_responses(
+    messages: list[dict[str, Any]],
+) -> tuple[str | None, list[dict[str, Any]]]:
+    """Translate OpenAI chat messages into OpenAI Responses API (instructions, input)."""
+    system_parts: list[str] = []
+    items: list[dict[str, Any]] = []
+    for msg in messages:
+        role = msg.get("role", "user")
+        content = msg.get("content")
+        if role == "system":
+            if isinstance(content, str) and content.strip():
+                system_parts.append(content)
+            continue
+        if role == "tool":
+            call_id = str(msg.get("tool_call_id") or msg.get("id") or "call_0")
+            output_text = (
+                content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
+            )
+            items.append(
+                {
+                    "type": "function_call_output",
+                    "call_id": call_id,
+                    "output": output_text,
+                }
+            )
+            continue
+        if role == "assistant":
+            if isinstance(content, str) and content.strip():
+                items.append({"role": "assistant", "content": content})
+            for idx, tc in enumerate(msg.get("tool_calls") or []):
+                if not isinstance(tc, dict):
+                    continue
+                fn = tc.get("function") if isinstance(tc.get("function"), dict) else {}
+                name = fn.get("name") or tc.get("name")
+                if not name:
+                    continue
+                raw_args = fn.get("arguments") if fn else tc.get("arguments", {})
+                args_str = (
+                    raw_args
+                    if isinstance(raw_args, str)
+                    else json.dumps(raw_args or {}, ensure_ascii=False)
+                )
+                call_id = str(tc.get("id") or f"call_{idx}")
+                items.append(
+                    {
+                        "type": "function_call",
+                        "call_id": call_id,
+                        "name": name,
+                        "arguments": args_str,
+                    }
+                )
+            continue
+        text = content if isinstance(content, str) else json.dumps(content or "", ensure_ascii=False)
+        items.append({"role": "user", "content": text})
+
+    instructions = "\n\n".join(system_parts) if system_parts else None
+    return instructions, items
+
+
+def _convert_tools_to_openai_responses(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    converted: list[dict[str, Any]] = []
+    for tool in tools:
+        if not isinstance(tool, dict):
+            continue
+        fn = tool.get("function") if isinstance(tool.get("function"), dict) else tool
+        name = fn.get("name")
+        if not isinstance(name, str) or not name:
+            continue
+        converted.append(
+            {
+                "type": "function",
+                "name": name,
+                "description": fn.get("description", ""),
+                "parameters": fn.get("parameters") or {"type": "object", "properties": {}},
+            }
+        )
+    return converted
+
+
+def _convert_tool_choice_to_openai_responses(tool_choice: Any) -> Any:
+    if tool_choice is None:
+        return None
+    if isinstance(tool_choice, str):
+        return tool_choice
+    if isinstance(tool_choice, dict) and tool_choice.get("type") == "function":
+        fn = tool_choice.get("function")
+        if isinstance(fn, dict) and fn.get("name"):
+            return {"type": "function", "name": fn["name"]}
+        if tool_choice.get("name"):
+            return {"type": "function", "name": tool_choice["name"]}
+    return tool_choice
+
+
+def parse_openai_responses_response(
+    data: dict[str, Any],
+    model: ModelSpec,
+    tools: list[dict[str, Any]] | None = None,
+    tool_choice: Any = None,
+    latency_ms: float = 0.0,
+) -> ChatResponse:
+    """Normalize an OpenAI /v1/responses response into ChatResponse."""
+    text_parts: list[str] = []
+    tool_calls: list[ToolCall] = []
+
+    for idx, item in enumerate(data.get("output") or []):
+        if not isinstance(item, dict):
+            continue
+        item_type = item.get("type")
+        if item_type == "function_call":
+            name = item.get("name")
+            if isinstance(name, str) and name:
+                args_dict, raw_str = parse_tool_arguments(item.get("arguments"))
+                call_id = str(item.get("call_id") or item.get("id") or f"call_{idx}")
+                tool_calls.append(
+                    ToolCall(id=call_id, name=name, arguments=args_dict, raw_arguments=raw_str)
+                )
+        elif item_type == "message":
+            for part in item.get("content") or []:
+                if isinstance(part, dict) and part.get("type") in ("output_text", "text"):
+                    txt = part.get("text")
+                    if isinstance(txt, str) and txt:
+                        text_parts.append(txt)
+
+    if not text_parts and isinstance(data.get("output_text"), str) and data["output_text"]:
+        text_parts.append(data["output_text"])
+
+    content = "\n".join(text_parts)
+    parsed_json: dict[str, Any] | None = None
+    if not tool_calls and content:
+        fallback_calls, parsed_json = _extract_fallback_tool_calls(content, tools, tool_choice)
+        tool_calls = fallback_calls
+    elif content:
+        parsed_json = extract_json_object(content)
+
+    usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+    prompt_tokens = int(usage.get("input_tokens") or usage.get("prompt_tokens") or 0)
+    completion_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+    input_details = usage.get("input_tokens_details")
+    cached_tokens = (
+        int(input_details.get("cached_tokens") or 0) if isinstance(input_details, dict) else 0
+    )
+    cost_usd = estimate_cost_usd(
+        model,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        cached_tokens=cached_tokens,
+        neurons=0.0,
+    )
+    finish_reason = "tool_calls" if tool_calls else str(data.get("status") or "stop")
+    return ChatResponse(
+        content=content,
+        tool_calls=tool_calls,
+        finish_reason=finish_reason,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        cached_tokens=cached_tokens,
+        neurons=0.0,
+        cost_usd=cost_usd,
+        latency_ms=round(latency_ms, 2),
+        model_id=model.id,
+        parsed_json=parsed_json,
+        raw_response=data,
+    )
+
+
 def _strip_provider_prefix(model_id: str, prefix: str) -> str:
     full_prefix = f"{prefix}/"
     if model_id.startswith(full_prefix):
@@ -915,14 +1080,23 @@ class GatewayClient:
                 f"Model {model.id} requires ANTHROPIC_API_KEY or Cloudflare AI Gateway BYOK credentials."
             )
 
-        # 5. OpenAI (CF GW + key, direct OpenAI, or CF GW BYOK/Unified Billing)
+        # 5. OpenAI (GPT-6.x / reasoning models use /openai/responses for multi-turn tools!)
         if model.provider == "openai":
+            bare = _strip_provider_prefix(model.id, "openai")
+            use_responses = bare.startswith(("gpt-6", "o3", "o4"))
             if self.config.openai_api_key and has_cf and gw and cf_token:
                 headers = {
                     **base_headers,
                     "Authorization": f"Bearer {self.config.openai_api_key}",
                     "cf-aig-authorization": f"Bearer {cf_token}",
                 }
+                if use_responses:
+                    return _Route(
+                        protocol="openai-responses",
+                        url=f"{gw}/openai/responses",
+                        headers=headers,
+                        wire_model=bare,
+                    )
                 return _Route(
                     protocol="openai",
                     url=f"{gw}/compat/chat/completions",
@@ -934,14 +1108,28 @@ class GatewayClient:
                     **base_headers,
                     "Authorization": f"Bearer {self.config.openai_api_key}",
                 }
+                if use_responses:
+                    return _Route(
+                        protocol="openai-responses",
+                        url="https://api.openai.com/v1/responses",
+                        headers=headers,
+                        wire_model=bare,
+                    )
                 return _Route(
                     protocol="openai",
                     url="https://api.openai.com/v1/chat/completions",
                     headers=headers,
-                    wire_model=_strip_provider_prefix(model.id, "openai"),
+                    wire_model=bare,
                 )
             if has_cf and gw and cf_token:
                 headers = {**base_headers, "cf-aig-authorization": f"Bearer {cf_token}"}
+                if use_responses:
+                    return _Route(
+                        protocol="openai-responses",
+                        url=f"{gw}/openai/responses",
+                        headers=headers,
+                        wire_model=bare,
+                    )
                 return _Route(
                     protocol="openai",
                     url=f"{gw}/compat/chat/completions",
@@ -1003,11 +1191,34 @@ class GatewayClient:
                     payload["tool_choice"] = tc
             return payload
 
+        if route.protocol == "openai-responses":
+            instructions, input_items = _convert_messages_to_openai_responses(messages)
+            payload = {
+                "model": route.wire_model,
+                "input": input_items,
+                "max_output_tokens": model.max_tokens,
+            }
+            if instructions:
+                payload["instructions"] = instructions
+            if model.reasoning_effort:
+                payload["reasoning"] = {"effort": model.reasoning_effort}
+            if tools:
+                payload["tools"] = _convert_tools_to_openai_responses(tools)
+                tc = _convert_tool_choice_to_openai_responses(tool_choice)
+                if tc is not None:
+                    payload["tool_choice"] = tc
+            return payload
+
         # OpenAI / Cloudflare AI Gateway compat payload
+        token_limit_key = (
+            "max_completion_tokens"
+            if model.provider == "openai"
+            else "max_tokens"
+        )
         payload = {
             "model": route.wire_model,
             "messages": messages,
-            "max_tokens": model.max_tokens,
+            token_limit_key: model.max_tokens,
         }
         if model.supports_temperature and model.temperature is not None:
             payload["temperature"] = model.temperature
@@ -1075,6 +1286,10 @@ class GatewayClient:
                     ) from exc
                 if route.protocol == "anthropic":
                     return parse_anthropic_response(
+                        data, model, tools=tools, tool_choice=tool_choice, latency_ms=elapsed_ms
+                    )
+                if route.protocol == "openai-responses":
+                    return parse_openai_responses_response(
                         data, model, tools=tools, tool_choice=tool_choice, latency_ms=elapsed_ms
                     )
                 return parse_openai_response(

@@ -1,0 +1,90 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4471f3f601ecf88b",
+  "timestamp_utc": "2026-12-28T11:59:08.177847+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.92,
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1543.003",
+      "T1552.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "benign_analysis": "While a developer might legitimately create a service account key for billing automation and deploy a telemetry sync service, the activity is unprecedented for this user (0% peer prevalence), spikes dramatically (6.56 sigma) within a 40‑minute window, and involves an unsigned systemd unit not managed by Vault/Terraform, all matching known malicious patterns of credential exfiltration and persistence.",
+    "rationale": "Observed three high‑severity events (key creation, systemd unit file creation, and enabling the unit) from user a.kovacs within minutes. Baseline mean 0.05 with stddev 0.45 over 90 days makes the 6.56‑sigma deviation statistically significant. No peer group precedent and watchlist tags flag privileged SA key and out‑of‑band key. These map to ATT&CK Persistence (T1543.003) and Credential Access (T1552.001). Immediate escalation is warranted."
+  },
+  "scores": {
+    "overall": 0.9244,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1543.003', 'T1552.001'], expected ['T1098', 'T1053']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3507,
+    "completion_tokens": 635,
+    "cached_tokens": 0,
+    "neurons": 154.88116455078125,
+    "cost_usd": 0.00170369,
+    "api_calls": 1,
+    "latency_ms": 10843.38
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.92,
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1543.003",
+          "T1552.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003"
+        ],
+        "benign_analysis": "While a developer might legitimately create a service account key for billing automation and deploy a telemetry sync service, the activity is unprecedented for this user (0% peer prevalence), spikes dramatically (6.56 sigma) within a 40‑minute window, and involves an unsigned systemd unit not managed by Vault/Terraform, all matching known malicious patterns of credential exfiltration and persistence.",
+        "rationale": "Observed three high‑severity events (key creation, systemd unit file creation, and enabling the unit) from user a.kovacs within minutes. Baseline mean 0.05 with stddev 0.45 over 90 days makes the 6.56‑sigma deviation statistically significant. No peer group precedent and watchlist tags flag privileged SA key and out‑of‑band key. These map to ATT&CK Persistence (T1543.003) and Credential Access (T1552.001). Immediate escalation is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

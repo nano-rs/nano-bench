@@ -1,0 +1,148 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "91d18f40e2ed6c1c",
+  "timestamp_utc": "2026-12-28T11:54:36.942868+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity observed on db-analytics-02 is consistent with the documented monthly DR backup schedule. The user `svc-veeam-bkp@acme-prod.iam.gserviceaccount.com` executed `pg_basebackup` (ev_ta0009_bn_001), created a 48 GB compressed archive in the authorized directory `/var/backups/monthly/` (ev_ta0009_bn_002), and uploaded it to the approved corporate bucket `gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst` (ev_ta0009_bn_003). The file size (48 GB) falls within the expected range (45-55 GB) defined in the known memory. No unauthorized destinations or unusual process behaviors were detected.",
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "confidence": 1,
+    "primary_entity": "svc-veeam-bkp@acme-prod.iam.gserviceaccount.com",
+    "rationale": "The telemetry confirms a scheduled monthly PostgreSQL backup performed by the authorized service account `svc-veeam-bkp`. The process chain (`pg_basebackup` -> `zstd` -> `gsutil/cloud upload`) and the destination (`gs://acme-dr-backups`) align perfectly with the charter notes and known DR procedures. The archive size of 48 GB is within the expected 45-55 GB range.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31850,
+    "completion_tokens": 1493,
+    "cached_tokens": 5632,
+    "neurons": 304.6636047363281,
+    "cost_usd": 0.0033512999999999998,
+    "api_calls": 7,
+    "latency_ms": 54403.450000000004
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by executing the opening query to identify activity related to db-analytics-02 or svc-veeam-bkp during the specified window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by executing the opening query to identify activity related to db-analytics-02 or svc-veeam-bkp during the specified window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(device.hostname=\"db-analytics-02\" OR actor.user.name=\"svc-veeam-bkp@acme-prod.iam.gserviceaccount.com\") AND timestamp >= \"2026-12-27T09:30:00Z\" AND timestamp <= \"2026-12-27T10:15:00Z\" | table timestamp, id, class_uid, actor.user.name, process.name, process.cmd_line, file.path, message"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T09:31:05Z\", \"id\": \"ev_ta0009_bn_001\", \"class_uid\": 1007, \"actor.user.name\": \"svc-veeam-bkp\", \"process.name\": \"pg_basebackup\", \"process.cmd_line\": \"/usr/bin/pg_basebackup -D - -Ft -z --checkpoi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search returned several events that align perfectly with the charter notes and known memory. Specifically, `pg_basebackup` was run by `svc-veeam-bkp`, a 48 GB archive was created in `/var/backups/monthly/`, and the archive was uploaded to the approved bucket `gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst`. I will now check the prevalence of the destination bucket and the use"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search returned several events that align perfectly with the charter notes and known memory. Specifically, `pg_basebackup` was run by `svc-veeam-bkp`, a 48 GB archive was created in `/var/backups/monthly/`, and the archive was u"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst\", \"count\": 0, \"total_events\": 11, \"percentage\": 0.0, \"prevalence_pct\": 0.0, \"distinct_values\": 3, \"sample_event_ids\": []}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"api.operation\", count(*) as count FROM events WHERE \"actor.user.name\" = 'svc-veeam-bkp@acme-prod.iam.gserviceaccount.com' AND class_uid = 6003 GROUP BY 1"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"api.operation\": \"InsertObject\", \"count\": 1}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"api.operation\\\", count(*) as count FROM events WHERE \\\"actor.user.name\\\" = 'svc-veeam-bkp@acme"
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The prevalence check for the specific bucket path returned 0 (as expected for a unique file path), but the SQL query shows that `svc-veeam-bkp@acme-prod.iam.gserviceaccount.com` only performed one `InsertObject` operation in the telemetry, which matches the single upload event `ev_ta0009_bn_003`. This confirms the activity is highly targeted and matches the expected DR backup pattern. I have suffi"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The prevalence check for the specific bucket path returned 0 (as expected for a unique file path), but the SQL query shows that `svc-veeam-bkp@acme-prod.iam.gserviceaccount.com` only performed one `InsertObject` operation in the telemetry, "
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The activity observed on db-analytics-02 is consistent with the documented monthly DR backup schedule. The user `svc-veeam-bkp@acme-prod.iam.gserviceaccount.com` executed `pg_basebackup` (ev_ta0009_bn_001), created a 48 GB compressed archive in the authorized directory `/var/backups/monthly/` (ev_ta0009_bn_002), and uploaded it to the approved corporate bucket `gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst` (ev_ta0009_bn_003). The file size (48 GB) falls within the expected range (45-55 GB) defined in the known memory. No unauthorized destinations or unusual process behaviors were detected.",
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004"
+        ],
+        "confidence": 1,
+        "primary_entity": "svc-veeam-bkp@acme-prod.iam.gserviceaccount.com",
+        "rationale": "The telemetry confirms a scheduled monthly PostgreSQL backup performed by the authorized service account `svc-veeam-bkp`. The process chain (`pg_basebackup` -> `zstd` -> `gsutil/cloud upload`) and the destination (`gs://acme-dr-backups`) align perfectly with the charter notes and known DR procedures. The archive size of 48 GB is within the expected 45-55 GB range.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

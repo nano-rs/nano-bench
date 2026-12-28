@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "eb7d3ea16d295f3a",
+  "timestamp_utc": "2026-12-28T11:59:12.522778+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1078",
+      "T1548.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "benign_analysis": "A possible benign explanation could be that the tier‑1 support engineer was performing an authorized emergency escalation using a documented SOP that permits temporary owner role assignment and sudo NOPASSWD entries via a privileged access management (PAM) system. However, the audit logs explicitly state the SetIamPolicy was performed \"no PAM broker\", the sudoers file was written without any change‑control record, and the user is not a known admin in the peer‑group (prevalence 0%). No recent suppressions or scheduled automation cover this activity, making the benign hypothesis unsupported.",
+    "rationale": "The baseline shows a 7.45‑sigma spike (3 events vs 0.02 mean) over a mature 90‑day history with 0% peer prevalence. Evidence ev_ta0004_tp_001 records the user adding themselves to the owner role in GCP, ev_ta0004_tp_002 records an unauthorized write to /etc/sudoers.d granting NOPASSWD, and ev_ta0004_tp_003 shows the user obtaining a root shell via that sudoers entry. These actions constitute self‑privilege escalation (TA0004) using valid accounts (T1078) and abuse of elevation control mechanisms (T1548.002). Immediate escalation is warranted."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3532,
+    "completion_tokens": 564,
+    "cached_tokens": 0,
+    "neurons": 150.83570861816406,
+    "cost_usd": 0.00165919,
+    "api_calls": 1,
+    "latency_ms": 8551.4
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1078",
+          "T1548.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003"
+        ],
+        "benign_analysis": "A possible benign explanation could be that the tier‑1 support engineer was performing an authorized emergency escalation using a documented SOP that permits temporary owner role assignment and sudo NOPASSWD entries via a privileged access management (PAM) system. However, the audit logs explicitly state the SetIamPolicy was performed \"no PAM broker\", the sudoers file was written without any change‑control record, and the user is not a known admin in the peer‑group (prevalence 0%). No recent suppressions or scheduled automation cover this activity, making the benign hypothesis unsupported.",
+        "rationale": "The baseline shows a 7.45‑sigma spike (3 events vs 0.02 mean) over a mature 90‑day history with 0% peer prevalence. Evidence ev_ta0004_tp_001 records the user adding themselves to the owner role in GCP, ev_ta0004_tp_002 records an unauthorized write to /etc/sudoers.d granting NOPASSWD, and ev_ta0004_tp_003 shows the user obtaining a root shell via that sudoers entry. These actions constitute self‑privilege escalation (TA0004) using valid accounts (T1078) and abuse of elevation control mechanisms (T1548.002). Immediate escalation is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

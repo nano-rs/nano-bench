@@ -1,0 +1,101 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d12e518c4bed934c",
+  "timestamp_utc": "2026-12-28T12:04:55.150506+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0001",
+    "decision": "escalate",
+    "technique_ids": [
+      "T1562.001",
+      "T1588.004",
+      "T1114.003"
+    ],
+    "benign_analysis": "We test whether executive travel, a legitimate device change, or a mistaken push prompt could explain the telemetry. However, the telemetry shows a rapid transition from a corporate office login in San Francisco to an unmanaged residential proxy in Eastern Europe 9 minutes later, followed by 11 MFA push rejections (MFA fatigue/prompt bombing), approval of the push, enrollment of a new TOTP authenticator (`ev_ta0001_tp_005`), and creation of a suspicious inbox rule to hide emails about 'invoice' or 'wire' (`ev_ta0001_tp_006`). No benign explanation accounts for this sequence of impossible travel, MFA fatigue, attacker persistence setup, and malicious inbox rules.",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "rationale": "The baseline anomaly is strongly corroborated by telemetry showing a clear account compromise sequence: impossible travel from San Francisco to Eastern Europe, MFA fatigue (11 push rejections followed by an approval), enrollment of a new authenticator, and creation of a malicious inbox rule hiding financial communications."
+  },
+  "scores": {
+    "overall": 0.925,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1562.001', 'T1588.004', 'T1114.003'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4232,
+    "completion_tokens": 400,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005832,
+    "api_calls": 1,
+    "latency_ms": 1794.79
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "tactic_id": "TA0001",
+        "decision": "escalate",
+        "technique_ids": [
+          "T1562.001",
+          "T1588.004",
+          "T1114.003"
+        ],
+        "benign_analysis": "We test whether executive travel, a legitimate device change, or a mistaken push prompt could explain the telemetry. However, the telemetry shows a rapid transition from a corporate office login in San Francisco to an unmanaged residential proxy in Eastern Europe 9 minutes later, followed by 11 MFA push rejections (MFA fatigue/prompt bombing), approval of the push, enrollment of a new TOTP authenticator (`ev_ta0001_tp_005`), and creation of a suspicious inbox rule to hide emails about 'invoice' or 'wire' (`ev_ta0001_tp_006`). No benign explanation accounts for this sequence of impossible travel, MFA fatigue, attacker persistence setup, and malicious inbox rules.",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "rationale": "The baseline anomaly is strongly corroborated by telemetry showing a clear account compromise sequence: impossible travel from San Francisco to Eastern Europe, MFA fatigue (11 push rejections followed by an approval), enrollment of a new authenticator, and creation of a malicious inbox rule hiding financial communications."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

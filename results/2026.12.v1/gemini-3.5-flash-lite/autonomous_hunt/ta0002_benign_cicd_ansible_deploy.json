@@ -1,0 +1,123 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d9fb19e9bce2b982",
+  "timestamp_utc": "2026-12-28T12:14:17.874477+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [],
+    "tactic_id": "none",
+    "primary_entity": "app-web-12",
+    "verdict": "benign",
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "confidence": 1,
+    "benign_analysis": "The Python and shell/Ansible activity on app-web-12 is fully accounted for by authorized release CHG-48411. Authentication originated from the approved Ansible controller (10.5.0.15) using service account svc-deploy via SSH public key. The python3 process executed an ephemeral Ansible deployment script referencing ticket CHG-48411, fetched a signed release archive from artifacts.corp.internal, deployed the application jar, and gracefully reloaded the service via systemctl without any unauthorized persistence, credential theft, or lateral movement.",
+    "rationale": "Investigation confirmed that Python execution on app-web-12 was part of the scheduled Ansible deployment under CHG-48411. SSH login from 10.5.0.15 as svc-deploy (ev_ta0002_bn_001), python deployment script execution referencing CHG-48411 (ev_ta0002_bn_002), retrieval of signed artifact from artifacts.corp.internal (ev_ta0002_bn_003), archive deployment (ev_ta0002_bn_004), and systemctl service reload (ev_ta0002_bn_005) substantiate legitimate administrative automation."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 17702,
+    "completion_tokens": 617,
+    "cached_tokens": 3686,
+    "neurons": 0.0,
+    "cost_usd": 0.0016852599999999998,
+    "api_calls": 4,
+    "latency_ms": 4692.39
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query to explore process and network events on app-web-12 or involving the Ansible controller IP 10.5.0.15 / target 10.10.3.12."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query to explore process and network events on app-web-12 or involving the Ansible controller IP 10.5.0.15 / target 10.10.3.12."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"app-web-12\" OR src_endpoint.ip=\"10.10.3.12\" OR src_endpoint.ip=\"10.5.0.15\""
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_001\", \"time\": \"2026-12-27T15:02:01Z\", \"timestamp\": \"2026-12-27T15:02:01Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Submitting benign verdict as telemetry confirms authorized Ansible release rollout under CHG-48411 executed by svc-deploy from 10.5.0.15."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Submitting benign verdict as telemetry confirms authorized Ansible release rollout under CHG-48411 executed by svc-deploy from 10.5.0.15."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "technique_ids": [],
+        "tactic_id": "none",
+        "primary_entity": "app-web-12",
+        "verdict": "benign",
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_011"
+        ],
+        "confidence": 1,
+        "benign_analysis": "The Python and shell/Ansible activity on app-web-12 is fully accounted for by authorized release CHG-48411. Authentication originated from the approved Ansible controller (10.5.0.15) using service account svc-deploy via SSH public key. The python3 process executed an ephemeral Ansible deployment script referencing ticket CHG-48411, fetched a signed release archive from artifacts.corp.internal, deployed the application jar, and gracefully reloaded the service via systemctl without any unauthorized persistence, credential theft, or lateral movement.",
+        "rationale": "Investigation confirmed that Python execution on app-web-12 was part of the scheduled Ansible deployment under CHG-48411. SSH login from 10.5.0.15 as svc-deploy (ev_ta0002_bn_001), python deployment script execution referencing CHG-48411 (ev_ta0002_bn_002), retrieval of signed artifact from artifacts.corp.internal (ev_ta0002_bn_003), archive deployment (ev_ta0002_bn_004), and systemctl service reload (ev_ta0002_bn_005) substantiate legitimate administrative automation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

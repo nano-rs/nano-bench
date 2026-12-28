@@ -1,0 +1,182 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "359dbbcb8e2a6825",
+  "timestamp_utc": "2026-12-28T11:35:35.545855+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "disposition": "true_positive",
+    "key_evidence": [
+      "WinRM TCP/5985 from 10.24.8.88 (wkstn-dev-088) to fin-sql-01 (10.10.8.11) flagged unusual by Palo Alto",
+      "Type 3 network logons by svc-backup-admin on fin-sql-01 and erp-core-01 from unauthorized dev host 10.24.8.88",
+      "wsmprovhost.exe spawned powershell.exe -NoP -NonI -Enc <base64> on fin-sql-01 under svc-backup-admin (CrowdStrike EDR)",
+      "SSH TCP/22 from 10.24.8.88 to vault-app-01 (10.10.8.40)",
+      "EDR context: source_host_authorized=false, maintenance_window_active=false, change_ticket=null, remote_shell_spawned=true",
+      "Baseline: 7.13 sigma, 0% prevalence, novel source 10.24.8.88 and novel targets fin-sql-01/erp-core-01/vault-app-01"
+    ],
+    "rationale": "Corroborated across three independent log sources (palo_alto_ngfw, windows_security, crowdstrike_edr): a never-before-seen dev workstation (10.24.8.88) authenticated as svc-backup-admin to four production servers over WinRM/SSH within ~3.5 minutes, spawning encoded PowerShell on fin-sql-01. Benign explanations ruled out: EDR confirms the source host is not authorized, no maintenance window is active, and no change ticket exists; the service account's peer-group baseline (7.13 sigma, 0% prevalence) confirms this is anomalous. This is confirmed lateral movement (TA0008) with likely credential compromise of the service account.",
+    "recommended_action": "Approve containment of wkstn-dev-088 and suspension of svc-backup-admin (both queued for approval), then rotate the service account credentials and hunt for the initial access vector on the workstation.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.005",
+      "T1021.004",
+      "T1059.001",
+      "T1078"
+    ]
+  },
+  "scores": {
+    "overall": 0.9875,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.25,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "Missing confidence; defaulted to 0.50 for Brier calibration."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 17813,
+    "completion_tokens": 941,
+    "cached_tokens": 14720,
+    "neurons": 1117.9817657470703,
+    "cost_usd": 0.012297800000000001,
+    "api_calls": 4,
+    "latency_ms": 9909.189999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": false, \"maintenance_window_active\": false, \"remote_shell_spawned\": true, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-backup-admin\", \"event_count\": 5, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta00"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "user.name=\"svc-backup-admin\" AND (class_uid=3002 OR class_uid=3003)"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_002\", \"time\": \"2026-12-27T06:02:12Z\", \"timestamp\": \"2026-12-27T06:02:12Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"windows_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "id=\"ev_ta0008_tp_003\" OR id=\"ev_ta0008_tp_001\" OR id=\"ev_ta0008_tp_005\""
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"time\": \"2026-12-27T06:02:10Z\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-dev-088",
+        "rationale": "wkstn-dev-088 (10.24.8.88) is an unauthorized source pivoting to prod finance/ERP/vault servers via WinRM/SSH using svc-backup-admin, spawning encoded PowerShell on fin-sql-01 (ev_ta0008_tp_003). EDR confirms source host is not authorized, no maintenance window, no change ticket.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-dev-088\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-backup-admin",
+        "rationale": "svc-backup-admin credentials are being used interactively from an unauthorized dev workstation for lateral movement (type 3 logons to fin-sql-01 and erp-core-01, ev_ta0008_tp_002/004), indicating compromise or misuse of the service account.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-backup-admin\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "disposition": "true_positive",
+        "key_evidence": [
+          "WinRM TCP/5985 from 10.24.8.88 (wkstn-dev-088) to fin-sql-01 (10.10.8.11) flagged unusual by Palo Alto",
+          "Type 3 network logons by svc-backup-admin on fin-sql-01 and erp-core-01 from unauthorized dev host 10.24.8.88",
+          "wsmprovhost.exe spawned powershell.exe -NoP -NonI -Enc <base64> on fin-sql-01 under svc-backup-admin (CrowdStrike EDR)",
+          "SSH TCP/22 from 10.24.8.88 to vault-app-01 (10.10.8.40)",
+          "EDR context: source_host_authorized=false, maintenance_window_active=false, change_ticket=null, remote_shell_spawned=true",
+          "Baseline: 7.13 sigma, 0% prevalence, novel source 10.24.8.88 and novel targets fin-sql-01/erp-core-01/vault-app-01"
+        ],
+        "rationale": "Corroborated across three independent log sources (palo_alto_ngfw, windows_security, crowdstrike_edr): a never-before-seen dev workstation (10.24.8.88) authenticated as svc-backup-admin to four production servers over WinRM/SSH within ~3.5 minutes, spawning encoded PowerShell on fin-sql-01. Benign explanations ruled out: EDR confirms the source host is not authorized, no maintenance window is active, and no change ticket exists; the service account's peer-group baseline (7.13 sigma, 0% prevalence) confirms this is anomalous. This is confirmed lateral movement (TA0008) with likely credential compromise of the service account.",
+        "recommended_action": "Approve containment of wkstn-dev-088 and suspension of svc-backup-admin (both queued for approval), then rotate the service account credentials and hunt for the initial access vector on the workstation.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.005",
+          "T1021.004",
+          "T1059.001",
+          "T1078"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "00116f6ea9f848dd",
+  "timestamp_utc": "2026-12-28T12:04:59.256179+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "tactic_id": "none",
+    "confidence": 1,
+    "benign_analysis": "The anomaly represents a high z-score (6.13) triggered by `svc-cspm-readonly` performing 148 read-only AWS inventory API calls (`ListBuckets`, `GetAccountAuthorizationDetails`, `DescribeInstances`) during its scheduled weekly full posture sweep. This activity is explicitly covered by an ongoing change request (`CHG-48814` for Initial CSPM onboarding scan) as noted in the recent suppressions list and verified by CloudTrail evidence events (`ev_ta0007_bn_001`, `ev_ta0007_bn_002`, `ev_ta0007_bn_003`). The source IP `10.50.0.22` corresponds to an authorized posture scanner, and peer prevalence is 100% for security posture scanners. Thus, the anomaly is entirely benign and authorized administrative automation.",
+    "rationale": "The baseline deviation is fully accounted for by authorized CSPM onboarding scanning activity under change control CHG-48814. CloudTrail logs confirm expected read-only inventory API calls executed from the authorized posture-scanner IP.",
+    "technique_ids": [],
+    "decision": "suppress"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4337,
+    "completion_tokens": 346,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005721,
+    "api_calls": 1,
+    "latency_ms": 1979.04
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "tactic_id": "none",
+        "confidence": 1,
+        "benign_analysis": "The anomaly represents a high z-score (6.13) triggered by `svc-cspm-readonly` performing 148 read-only AWS inventory API calls (`ListBuckets`, `GetAccountAuthorizationDetails`, `DescribeInstances`) during its scheduled weekly full posture sweep. This activity is explicitly covered by an ongoing change request (`CHG-48814` for Initial CSPM onboarding scan) as noted in the recent suppressions list and verified by CloudTrail evidence events (`ev_ta0007_bn_001`, `ev_ta0007_bn_002`, `ev_ta0007_bn_003`). The source IP `10.50.0.22` corresponds to an authorized posture scanner, and peer prevalence is 100% for security posture scanners. Thus, the anomaly is entirely benign and authorized administrative automation.",
+        "rationale": "The baseline deviation is fully accounted for by authorized CSPM onboarding scanning activity under change control CHG-48814. CloudTrail logs confirm expected read-only inventory API calls executed from the authorized posture-scanner IP.",
+        "technique_ids": [],
+        "decision": "suppress"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

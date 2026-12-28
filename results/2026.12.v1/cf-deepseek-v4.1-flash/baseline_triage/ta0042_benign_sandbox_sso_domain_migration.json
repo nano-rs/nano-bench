@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8ae37ab979c52282",
+  "timestamp_utc": "2026-12-28T11:36:12.283647+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.86,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005",
+      "ev_ta0042_bn_003"
+    ],
+    "benign_analysis": "Authorized Terraform IAM change: svc-iam-terraform (peer group iam-infra-automation) created a Cloud DNS record and Okta OAuth client for the first-party subdomain sso-eu-staging.acme-corp.example, all tagged with change ticket CHG-48302 and terraform-ci. An IAM engineer (n.silva) signed in to validate the staging portal. Novel values are corporate-owned (acme-corp.example) and CreateOAuthClient is the expected Terraform IdP API call. The 4.91 sigma z-score is inflated by a thin low-volume baseline (mean 0.2, stddev 0.57), and prior_alerts_30d is 0. The documented CHG-47110 terraform-apply suppression reflects the same benign automation pattern, though the current ticket is CHG-48302.",
+    "rationale": "Telemetry corroborates a legitimate change-managed Terraform apply rather than OAuth abuse. ev_ta0042_bn_001 (DNS A record for sso-eu-staging.acme-corp.example, CHG-48302, terraform-ci), ev_ta0042_bn_002 (OAuth2 client creation with first-party redirect, CHG-48302), ev_ta0042_bn_004 (Terraform state refresh), and ev_ta0042_bn_005 (engineer validation sign-in) all align with an authorized staging SSO rollout. ev_ta0042_bn_003 is the expected DNS verification lookup from the IAM CI runner. No external/attacker-controlled redirect domain or consent-grant TTP is present. High z-score is a low-volume baseline artifact. Suppress as benign authorized activity."
+  },
+  "scores": {
+    "overall": 0.998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005",
+      "ev_ta0042_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0196,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4044,
+    "completion_tokens": 1552,
+    "cached_tokens": 1600,
+    "neurons": 236.8363800048828,
+    "cost_usd": 0.0026052,
+    "api_calls": 1,
+    "latency_ms": 11211.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.86,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_004",
+          "ev_ta0042_bn_005",
+          "ev_ta0042_bn_003"
+        ],
+        "benign_analysis": "Authorized Terraform IAM change: svc-iam-terraform (peer group iam-infra-automation) created a Cloud DNS record and Okta OAuth client for the first-party subdomain sso-eu-staging.acme-corp.example, all tagged with change ticket CHG-48302 and terraform-ci. An IAM engineer (n.silva) signed in to validate the staging portal. Novel values are corporate-owned (acme-corp.example) and CreateOAuthClient is the expected Terraform IdP API call. The 4.91 sigma z-score is inflated by a thin low-volume baseline (mean 0.2, stddev 0.57), and prior_alerts_30d is 0. The documented CHG-47110 terraform-apply suppression reflects the same benign automation pattern, though the current ticket is CHG-48302.",
+        "rationale": "Telemetry corroborates a legitimate change-managed Terraform apply rather than OAuth abuse. ev_ta0042_bn_001 (DNS A record for sso-eu-staging.acme-corp.example, CHG-48302, terraform-ci), ev_ta0042_bn_002 (OAuth2 client creation with first-party redirect, CHG-48302), ev_ta0042_bn_004 (Terraform state refresh), and ev_ta0042_bn_005 (engineer validation sign-in) all align with an authorized staging SSO rollout. ev_ta0042_bn_003 is the expected DNS verification lookup from the IAM CI runner. No external/attacker-controlled redirect domain or consent-grant TTP is present. High z-score is a low-volume baseline artifact. Suppress as benign authorized activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

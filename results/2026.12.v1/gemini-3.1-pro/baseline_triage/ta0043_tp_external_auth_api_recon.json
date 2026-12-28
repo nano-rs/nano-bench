@@ -1,0 +1,99 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fce0edb5dac742a2",
+  "timestamp_utc": "2026-12-28T12:02:15.822770+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The strongest plausible benign explanation is an authorized vulnerability scan or penetration test. However, this is refuted by the lack of VM scanner authorization, the source IP originating from a bulletproof ASN, the use of a generic Python HTTP client (python-httpx/0.27.2), and targeted Okta username enumeration against specific high-value accounts (CFO, svc-admin), which falls outside typical automated scanner behavior.",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "tactic_id": "TA0043",
+    "decision": "escalate",
+    "rationale": "The baseline anomaly (z-score 6.42 on a 30-day history) is strongly corroborated by telemetry showing active API/auth path discovery and TCP port sweeps from 198.51.100.44. This reconnaissance is compounded by targeted Okta username enumeration against high-value corporate accounts. The lack of scanner authorization and the source IP's bulletproof ASN context confirm malicious intent.",
+    "technique_ids": [
+      "T1595.002",
+      "T1589.002",
+      "T1046"
+    ],
+    "confidence": 1
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4838,
+    "completion_tokens": 364,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0096875,
+    "api_calls": 1,
+    "latency_ms": 13421.83
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The strongest plausible benign explanation is an authorized vulnerability scan or penetration test. However, this is refuted by the lack of VM scanner authorization, the source IP originating from a bulletproof ASN, the use of a generic Python HTTP client (python-httpx/0.27.2), and targeted Okta username enumeration against specific high-value accounts (CFO, svc-admin), which falls outside typical automated scanner behavior.",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "tactic_id": "TA0043",
+        "decision": "escalate",
+        "rationale": "The baseline anomaly (z-score 6.42 on a 30-day history) is strongly corroborated by telemetry showing active API/auth path discovery and TCP port sweeps from 198.51.100.44. This reconnaissance is compounded by targeted Okta username enumeration against high-value corporate accounts. The lack of scanner authorization and the source IP's bulletproof ASN context confirm malicious intent.",
+        "technique_ids": [
+          "T1595.002",
+          "T1589.002",
+          "T1046"
+        ],
+        "confidence": 1
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

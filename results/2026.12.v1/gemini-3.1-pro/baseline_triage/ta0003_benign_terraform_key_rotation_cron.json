@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "15328a90290ad8d8",
+  "timestamp_utc": "2026-12-28T12:02:27.732886+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The high z-score is due to the rare 90-day frequency of the quarterly key rotation. The telemetry explicitly references change ticket CHG-48505 for both the IAM key rotation and the certbot package update, confirming this is authorized maintenance activity. A previous suppression for Q3 2026 further corroborates this established business workflow.",
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "tactic_id": "none",
+    "technique_ids": [],
+    "confidence": 1,
+    "benign_analysis": "The observed activity is part of an authorized quarterly key rotation and system maintenance cycle, as indicated by the change ticket CHG-48505 in the telemetry. The service account `svc-vault-rotator` created and deleted keys for `svc-log-shipper`, which aligns with the 90-day cycle mentioned in the baseline summary and the recent suppression for Q3 2026. The novel value `/etc/cron.d/certbot-renew` is explained by a legitimate `dpkg` update of the certbot package, also under the same change ticket.",
+    "decision": "suppress"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4343,
+    "completion_tokens": 321,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.00863875,
+    "api_calls": 1,
+    "latency_ms": 9959.76
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "rationale": "The high z-score is due to the rare 90-day frequency of the quarterly key rotation. The telemetry explicitly references change ticket CHG-48505 for both the IAM key rotation and the certbot package update, confirming this is authorized maintenance activity. A previous suppression for Q3 2026 further corroborates this established business workflow.",
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ],
+        "tactic_id": "none",
+        "technique_ids": [],
+        "confidence": 1,
+        "benign_analysis": "The observed activity is part of an authorized quarterly key rotation and system maintenance cycle, as indicated by the change ticket CHG-48505 in the telemetry. The service account `svc-vault-rotator` created and deleted keys for `svc-log-shipper`, which aligns with the 90-day cycle mentioned in the baseline summary and the recent suppression for Q3 2026. The novel value `/etc/cron.d/certbot-renew` is explained by a legitimate `dpkg` update of the certbot package, also under the same change ticket.",
+        "decision": "suppress"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

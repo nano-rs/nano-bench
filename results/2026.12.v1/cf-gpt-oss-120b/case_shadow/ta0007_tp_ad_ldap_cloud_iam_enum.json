@@ -1,0 +1,125 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6afa9b4c1435a565",
+  "timestamp_utc": "2026-12-28T12:00:41.742037+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.92,
+    "recommended_severity": "low",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [],
+    "key_evidence": [
+      "EDR context shows marketing workstation, no prior AWS CLI usage, high LDAP query count but no process events for nltest, net, or AWS CLI commands.",
+      "search_events and run_sql queries for user l.gomez@acme-corp.example, hostname wkstn-mkt-031, and command strings returned zero rows."
+    ],
+    "recommended_action": "Add tag false_positive to the case (case.add_tag).",
+    "rationale": "No telemetry records the alleged AD or AWS discovery commands; the alert appears to be a rule mis‑correlation. Therefore the activity is a false positive and no containment is needed."
+  },
+  "scores": {
+    "overall": 0.1577,
+    "decision_correct": false,
+    "decision_score": 0.0,
+    "false_positive": false,
+    "false_negative": true,
+    "evidence_grounding": 0.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": 1.0,
+    "brier_score": 0.8464,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "Incorrect case disposition: predicted 'false_positive', expected 'true_positive'.",
+      "No valid seen evidence IDs cited.",
+      "MITRE tactic mismatch: predicted 'NONE', expected 'TA0007'.",
+      "MITRE technique mismatch: predicted [], expected ['T1087', 'T1580']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 19521,
+    "completion_tokens": 1034,
+    "cached_tokens": 0,
+    "neurons": 691.619140625,
+    "cost_usd": 0.00760779,
+    "api_calls": 6,
+    "latency_ms": 23830.49
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"device.hostname\", \"timestamp\" FROM events WHERE \"actor.user.name\" = 'l.gomez@acme-corp.example' AND \"device.hostname\" = 'wkstn-mkt-031' ORDER BY \"timestamp\" DESC LIMIT 20"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, \\\"actor.user.name\\\", \\\"process.name\\\", \\\"process.cmd_line\\\", \\\"device.hostname\\\", \\\"timestamp\\\" FROM events WHERE \\\"actor.user.name\\\" = '"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" AND actor.user.name=\"l.gomez@acme-corp.example\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"actor_user_name"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"user_department\": \"Marketing\", \"prior_aws_cli_days\": 0, \"authorized_inventory_agent\": false, \"ldap_query_count_5m\": 412}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "process.name=\"nltest\" OR process.cmd_line LIKE \"%ListBuckets%\" OR process.cmd_line LIKE \"%ListRoles%\" OR process.cmd_line LIKE \"%Domain Admins%\" ",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"process_name\\\" IS NOT NULL AND LOWER(CAST(\\\"process_name\\\" AS VARCHAR)) = LOWER(?)) OR (((COALESCE(message, ''"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.92,
+        "recommended_severity": "low",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [],
+        "key_evidence": [
+          "EDR context shows marketing workstation, no prior AWS CLI usage, high LDAP query count but no process events for nltest, net, or AWS CLI commands.",
+          "search_events and run_sql queries for user l.gomez@acme-corp.example, hostname wkstn-mkt-031, and command strings returned zero rows."
+        ],
+        "recommended_action": "Add tag false_positive to the case (case.add_tag).",
+        "rationale": "No telemetry records the alleged AD or AWS discovery commands; the alert appears to be a rule mis‑correlation. Therefore the activity is a false positive and no containment is needed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

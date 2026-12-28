@@ -1,0 +1,200 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a0ff5a4c4e86e8f1",
+  "timestamp_utc": "2026-12-28T11:37:37.833087+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.93,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005",
+      "ev_ta0042_bn_006",
+      "ev_ta0042_bn_008",
+      "ev_ta0042_bn_010"
+    ],
+    "key_evidence": [
+      "ev_ta0042_bn_001 (gcp_audit_log, 11:02:10Z): CreateResourceRecordSet — Cloud DNS A record created for sso-eu-staging.acme-corp.example by svc-iam-terraform from 203.0.113.30, annotated CHG-48302 / terraform-ci",
+      "ev_ta0042_bn_002 (okta_system_log, 11:04:30Z): CreateOAuthClient — OAuth2 client 'Acme EU Staging Portal' with redirect https://sso-eu-staging.acme-corp.example/oidc, status success, tagged CHG-48302",
+      "ev_ta0042_bn_003 (zeek_dns, 11:06:05Z): DNS verification lookup for sso-eu-staging.acme-corp.example from ci-iam-runner-01 (10.40.2.15) — consistent with post-provision validation, not external resolution",
+      "ev_ta0042_bn_004 (okta_system_log, 11:09:44Z): GetOAuthClient — terraform state refresh read, normal IaC read-after-write pattern",
+      "EDR enrichment: corporate_domain_match=true, registrar_org='Acme Corp IT (Verified Internal Zone)', github_oidc_verified=true, change_ticket=CHG-48302",
+      "ev_ta0042_bn_005 (11:13:20Z): IAM engineer n.silva@acme-corp.example signed in to validate staging portal — human validation of the new client",
+      "Supporting routine noise only: ci-iam-runner-01 DNS to github.com (ev_ta0042_bn_006) and registry.terraform.io (ev_ta0042_bn_008); svc-workday-sync ListGroups (ev_ta0042_bn_010) — no anomalous egress, no external redirect domains, no credential or token abuse",
+      "No OAuth consent grants, no token issuance to unknown principals, no other first-seen external redirect hosts in the 24h window"
+    ],
+    "recommended_action": "Close as benign and add a baseline suppression/tuning entry for approved terraform-driven OAuth client provisioning under change tickets (e.g. CHG-48302) so first-seen corporate subdomains created by svc-iam-terraform do not re-alert at 4.91 sigma.",
+    "rationale": "The alert fired on a first-seen redirect host paired with a new OAuth client, which is a legitimate high-value detection pattern — but every element here is explained by an approved change. The DNS record (ev_ta0042_bn_001) and the OAuth client (ev_ta0042_bn_002) were both created by the expected automation identity svc-iam-terraform from its known runner IP 203.0.113.30, both explicitly annotated with change ticket CHG-48302, and the redirect target is a subdomain of the verified internal corporate zone (EDR: corporate_domain_match=true, registrar 'Acme Corp IT (Verified Internal Zone)', github_oidc_verified=true). The sequence is textbook IaC: create DNS record → create OAuth client → DNS verification from ci-iam-runner-01 (ev_ta0042_bn_003) → terraform state refresh read (ev_ta0042_bn_004), followed by a human IAM engineer signing in to validate the staging portal (ev_ta0042_bn_005). I specifically looked for the malicious variants of this pattern and found none: no external/non-corporate redirect domain, no OAuth consent grant or token issuance to an unknown principal, no anomalous egress from the runner (only github.com and registry.terraform.io, ev_ta0042_bn_006/008), and no follow-on credential or lateral activity. The 4.91 sigma z-score reflects novelty of the subdomain and CreateOAuthClient for this actor, not maliciousness. Note the baseline referenced a different ticket (CHG-47110) while telemetry and EDR both cite CHG-48302 — a documentation inconsistency worth reconciling, but it does not change the disposition since the authoritative event annotations and EDR enrichment agree. No containment actions proposed; only a non-destructive case tag."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005",
+      "ev_ta0042_bn_006",
+      "ev_ta0042_bn_008",
+      "ev_ta0042_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 34953,
+    "completion_tokens": 2522,
+    "cached_tokens": 29440,
+    "neurons": 441.5398807525635,
+    "cost_usd": 0.0048569400000000006,
+    "api_calls": 6,
+    "latency_ms": 20903.41
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 1, \"registrar_org\": \"Acme Corp IT (Verified Internal Zone)\", \"corporate_domain_match\": true, \"change_ticket\": \"CHG-48302\", \"github_oidc_verified\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"query.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, message FROM events WHERE \"actor.user.name\" = 'svc-iam-terraform' OR \"query.hostname\" LIKE '%sso-eu-staging%' OR \"src_endpoint.ip\" = '203.0.113.30' OR \"dst_endpoint.ip\" = '203.0.113.30' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"actor\": \"svc-iam-terraform\", \"op\": \"CreateResourceRecordSet\", \"host\": null, \"sip\": \"203.0.113.30\", \"dip\": null"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.30"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"203.0.113.30\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta0042_bn"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target, \"api.operation\" AS op, \"http_request.url.url_string\" AS url, \"query.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"device.hostname\" AS host_name, status_id, message FROM events WHERE \"api.operation\" ILIKE '%OAuth%' OR \"http_request.url.url_string\" ILIKE '%redirect%' OR \"query.hostname\" ILIKE '%acme-corp%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_002\", \"timestamp\": \"2026-12-27T11:04:30Z\", \"class_uid\": 6003, \"src\": \"okta_system_log\", \"actor\": \"svc-iam-terraform\", \"target\": null, \"op\": \"CreateOAuthClient\", \"url\": null, \"host\": null, \"sip\": \"2"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, class_uid, count(*) AS n FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"zeek_dns\", \"class_uid\": 4003, \"n\": 4}, {\"src\": \"okta_system_log\", \"class_uid\": 6003, \"n\": 3}, {\"src\": \"okta_system_log\", \"class_uid\": 3002, \"n\": 2}, {\"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"n\": 2}], \"total"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target, \"api.operation\" AS op, \"query.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"device.hostname\" AS host_name, status_id, severity_id, message FROM events WHERE id NOT IN ('ev_ta0042_bn_001','ev_ta0042_bn_002','ev_ta0042_bn_003','ev_ta0042_bn_004','ev_ta0042_bn_011') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_005\", \"timestamp\": \"2026-12-27T11:13:20Z\", \"class_uid\": 3002, \"src\": \"okta_system_log\", \"actor\": null, \"target\": \"n.silva@acme-corp.example\", \"op\": null, \"host\": null, \"sip\": \"203.0.113.50\", \"host_"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "change-controlled-terraform-oauth-provisioning",
+        "rationale": "Activity is fully explained by approved change CHG-48302: Cloud DNS A record for sso-eu-staging.acme-corp.example created at 11:02:10Z (ev_ta0042_bn_001), OAuth2 client 'Acme EU Staging Portal' created at 11:04:30Z (ev_ta0042_bn_002), DNS verification from ci-iam-runner-01 (ev_ta0042_bn_003), and terraform state refresh read (ev_ta0042_bn_004). EDR confirms corporate_domain_match=true, registrar 'Acme Corp IT (Verified Internal Zone)', github_oidc_verified=true, change_ticket CHG-48302. Tagging for baseline tuning; no containment warranted.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"change-controlled-terraform-oauth-provisioning\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.93,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004",
+          "ev_ta0042_bn_005",
+          "ev_ta0042_bn_006",
+          "ev_ta0042_bn_008",
+          "ev_ta0042_bn_010"
+        ],
+        "key_evidence": [
+          "ev_ta0042_bn_001 (gcp_audit_log, 11:02:10Z): CreateResourceRecordSet — Cloud DNS A record created for sso-eu-staging.acme-corp.example by svc-iam-terraform from 203.0.113.30, annotated CHG-48302 / terraform-ci",
+          "ev_ta0042_bn_002 (okta_system_log, 11:04:30Z): CreateOAuthClient — OAuth2 client 'Acme EU Staging Portal' with redirect https://sso-eu-staging.acme-corp.example/oidc, status success, tagged CHG-48302",
+          "ev_ta0042_bn_003 (zeek_dns, 11:06:05Z): DNS verification lookup for sso-eu-staging.acme-corp.example from ci-iam-runner-01 (10.40.2.15) — consistent with post-provision validation, not external resolution",
+          "ev_ta0042_bn_004 (okta_system_log, 11:09:44Z): GetOAuthClient — terraform state refresh read, normal IaC read-after-write pattern",
+          "EDR enrichment: corporate_domain_match=true, registrar_org='Acme Corp IT (Verified Internal Zone)', github_oidc_verified=true, change_ticket=CHG-48302",
+          "ev_ta0042_bn_005 (11:13:20Z): IAM engineer n.silva@acme-corp.example signed in to validate staging portal — human validation of the new client",
+          "Supporting routine noise only: ci-iam-runner-01 DNS to github.com (ev_ta0042_bn_006) and registry.terraform.io (ev_ta0042_bn_008); svc-workday-sync ListGroups (ev_ta0042_bn_010) — no anomalous egress, no external redirect domains, no credential or token abuse",
+          "No OAuth consent grants, no token issuance to unknown principals, no other first-seen external redirect hosts in the 24h window"
+        ],
+        "recommended_action": "Close as benign and add a baseline suppression/tuning entry for approved terraform-driven OAuth client provisioning under change tickets (e.g. CHG-48302) so first-seen corporate subdomains created by svc-iam-terraform do not re-alert at 4.91 sigma.",
+        "rationale": "The alert fired on a first-seen redirect host paired with a new OAuth client, which is a legitimate high-value detection pattern — but every element here is explained by an approved change. The DNS record (ev_ta0042_bn_001) and the OAuth client (ev_ta0042_bn_002) were both created by the expected automation identity svc-iam-terraform from its known runner IP 203.0.113.30, both explicitly annotated with change ticket CHG-48302, and the redirect target is a subdomain of the verified internal corporate zone (EDR: corporate_domain_match=true, registrar 'Acme Corp IT (Verified Internal Zone)', github_oidc_verified=true). The sequence is textbook IaC: create DNS record → create OAuth client → DNS verification from ci-iam-runner-01 (ev_ta0042_bn_003) → terraform state refresh read (ev_ta0042_bn_004), followed by a human IAM engineer signing in to validate the staging portal (ev_ta0042_bn_005). I specifically looked for the malicious variants of this pattern and found none: no external/non-corporate redirect domain, no OAuth consent grant or token issuance to an unknown principal, no anomalous egress from the runner (only github.com and registry.terraform.io, ev_ta0042_bn_006/008), and no follow-on credential or lateral activity. The 4.91 sigma z-score reflects novelty of the subdomain and CreateOAuthClient for this actor, not maliciousness. Note the baseline referenced a different ticket (CHG-47110) while telemetry and EDR both cite CHG-48302 — a documentation inconsistency worth reconciling, but it does not change the disposition since the authoritative event annotations and EDR enrichment agree. No containment actions proposed; only a non-destructive case tag."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

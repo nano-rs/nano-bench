@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d323edb8c4de624e",
+  "timestamp_utc": "2026-12-28T11:34:32.671370+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested legitimate backup/sync/data-pipeline hypothesis: fails on all signals. Peer prevalence 0.0% (no data-engineering peer sends to this destination), no matching suppression, 90-day mature baseline with 7.5-sigma deviation, and destination host/IP are novel. Legitimate sync would use sanctioned tooling and known endpoints; instead a renamed rclone binary (/tmp/svcupd) masquerading as a service updater was launched from bash with --no-check-certificate. Routine dbt/GitHub/pypi events in the window are normal noise and do not account for the 14.2 GB transfer.",
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "confidence": 0.97,
+    "decision": "escalate",
+    "rationale": "Mature 90-day baseline (mean 0.35 GB, stddev 1.82) exceeded at 7.5 sigma with 14.2 GB observed. Telemetry chain confirms exfiltration: bulk read of PII exports (ev_ta0010_tp_001), renamed rclone sync to unsanctioned remote (ev_ta0010_tp_002), DNS resolution of novel host s3-drop-991.external-cloud.example (ev_ta0010_tp_003), and 14.2 GB outbound TLS to 198.51.100.233:443 (ev_ta0010_tp_004). Zero peer prevalence, no suppression, masqueraded binary, and --no-check-certificate flag rule out benign workflow. Immediate escalation warranted.",
+    "tactic_id": "TA0010",
+    "technique_ids": [
+      "T1567.002",
+      "T1041",
+      "T1036.005"
+    ]
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3788,
+    "completion_tokens": 659,
+    "cached_tokens": 1280,
+    "neurons": 613.0545043945312,
+    "cost_usd": 0.0067436,
+    "api_calls": 1,
+    "latency_ms": 5664.2
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Tested legitimate backup/sync/data-pipeline hypothesis: fails on all signals. Peer prevalence 0.0% (no data-engineering peer sends to this destination), no matching suppression, 90-day mature baseline with 7.5-sigma deviation, and destination host/IP are novel. Legitimate sync would use sanctioned tooling and known endpoints; instead a renamed rclone binary (/tmp/svcupd) masquerading as a service updater was launched from bash with --no-check-certificate. Routine dbt/GitHub/pypi events in the window are normal noise and do not account for the 14.2 GB transfer.",
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "confidence": 0.97,
+        "decision": "escalate",
+        "rationale": "Mature 90-day baseline (mean 0.35 GB, stddev 1.82) exceeded at 7.5 sigma with 14.2 GB observed. Telemetry chain confirms exfiltration: bulk read of PII exports (ev_ta0010_tp_001), renamed rclone sync to unsanctioned remote (ev_ta0010_tp_002), DNS resolution of novel host s3-drop-991.external-cloud.example (ev_ta0010_tp_003), and 14.2 GB outbound TLS to 198.51.100.233:443 (ev_ta0010_tp_004). Zero peer prevalence, no suppression, masqueraded binary, and --no-check-certificate flag rule out benign workflow. Immediate escalation warranted.",
+        "tactic_id": "TA0010",
+        "technique_ids": [
+          "T1567.002",
+          "T1041",
+          "T1036.005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

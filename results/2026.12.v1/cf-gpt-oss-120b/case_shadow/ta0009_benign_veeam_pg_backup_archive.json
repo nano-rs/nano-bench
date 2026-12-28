@@ -1,0 +1,105 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c2385fd74d679118",
+  "timestamp_utc": "2026-12-28T12:00:53.670644+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.97,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_002"
+    ],
+    "key_evidence": [
+      "File creation event id ev_ta0009_bn_002 shows svc-veeam-bkp created /var/backups/monthly/pg_20261227.tar.zst (48 GB) on db-analytics-02",
+      "EDR context confirms veeam agent is signed and destination bucket is corporate DR bucket as expected"
+    ],
+    "recommended_action": "Add tag 'validated_backup' to case for documentation.",
+    "rationale": "The archive creation aligns with scheduled monthly full backup performed by the authorized Veeam service account, matching baseline behavior and having no indicators of compromise. No malicious activity detected."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 8501,
+    "completion_tokens": 370,
+    "cached_tokens": 0,
+    "neurons": 295.7120666503906,
+    "cost_usd": 0.00325282,
+    "api_calls": 3,
+    "latency_ms": 8426.04
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1001 file.path=\"/var/backups/monthly/pg_20261227.tar.zst\"",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_002\", \"time\": \"2026-12-27T09:38:20Z\", \"timestamp\": \"2026-12-27T09:38:20Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.97,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_002"
+        ],
+        "key_evidence": [
+          "File creation event id ev_ta0009_bn_002 shows svc-veeam-bkp created /var/backups/monthly/pg_20261227.tar.zst (48 GB) on db-analytics-02",
+          "EDR context confirms veeam agent is signed and destination bucket is corporate DR bucket as expected"
+        ],
+        "recommended_action": "Add tag 'validated_backup' to case for documentation.",
+        "rationale": "The archive creation aligns with scheduled monthly full backup performed by the authorized Veeam service account, matching baseline behavior and having no indicators of compromise. No malicious activity detected."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

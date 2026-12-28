@@ -1,0 +1,157 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "efabb99ea71fc152",
+  "timestamp_utc": "2026-12-28T11:34:47.127020+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "All WinRM (5985) and SMB (445) connections to app-win-01/02/03 originated solely from 10.5.0.20 (mgmt-sccm-01) during the charter-approved Sunday 07:00-09:00 UTC patch window under active change CHG-48900. Executed processes were Microsoft-signed wusa.exe (parent CcmExec.exe, SCCM agent) and TiWorker.exe installing KB5049120, exactly matching the documented monthly patching baseline. No shells, no anomalous ports, no unexpected source IPs (10.5.0.14 traffic is routine monitoring/healthcheck), and a clean logoff followed.",
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "svc-patch-mgmt",
+    "rationale": "Telemetry confirms authorized patching: ev_001/006 show WinRM 5985 and SMB 445 connections from mgmt-sccm-01 (10.5.0.20) to app servers; ev_002/004 show scheduled type-3 logons by svc-patch-mgmt from that IP; ev_003 shows signed wusa.exe (parent CcmExec.exe) installing KB5049120 per CHG-48900; ev_005 shows TiWorker.exe servicing the same KB; ev_010 shows clean logoff. No suspicious child processes, lateral movement indicators, or off-baseline sources found in the window.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13200,
+    "completion_tokens": 941,
+    "cached_tokens": 9536,
+    "neurons": 1068.1235656738281,
+    "cost_usd": 0.01174936,
+    "api_calls": 3,
+    "latency_ms": 7675.17
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start: verify svc-patch-mgmt activity from 10.5.0.20 in window; check auth events, processes, and network fan-out."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start: verify svc-patch-mgmt activity from 10.5.0.20 in window; check auth events, processes, and network fan-out."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "user.name=\"svc-patch-mgmt\" OR actor.user.name=\"svc-patch-mgmt\" OR src_endpoint.ip=\"10.5.0.20\""
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"time\": \"2026-12-27T07:01:05Z\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Events show authorized WinRM/SMB from mgmt-sccm-01 with signed wusa.exe KB5049120. Check for any anomalies: other source IPs touching those servers, suspicious child processes, or non-5985/445 ports in window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Events show authorized WinRM/SMB from mgmt-sccm-01 with signed wusa.exe KB5049120. Check for any anomalies: other source IPs touching those servers, suspicious child processes, or non-5985/445 ports in window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"src_ip\", \"dst_ip\", \"dst_port\", \"device_hostname\", \"actor_user_name\", \"process_name\", \"process_cmd_line\", message FROM events WHERE timestamp BETWEEN '2026-12-27T07:00:00Z' AND '2026-12-27T07:30:00Z' AND (\"src_ip\" IS NULL OR \"src_ip\" <> '10.5.0.20') ORDER BY timestamp LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_003\", \"timestamp\": \"2026-12-27T07:01:22Z\", \"class_uid\": 1007, \"src_ip\": null, \"dst_ip\": null, \"dst_port\": null, \"device_hostname\": \"app-win-01\", \"actor_user_name\": \"svc-patch-mgmt\", \"process_name\":"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"device_hostname\", \"actor_user_name\", \"process_name\", \"process_cmd_line\", \"parent_process_name\" FROM events WHERE timestamp BETWEEN '2026-12-27T07:00:00Z' AND '2026-12-27T07:30:00Z' AND class_uid=1007 ORDER BY timestamp LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_003\", \"timestamp\": \"2026-12-27T07:01:22Z\", \"device_hostname\": \"app-win-01\", \"actor_user_name\": \"svc-patch-mgmt\", \"process_name\": \"wusa.exe\", \"process_cmd_line\": \"C:\\\\Windows\\\\System32\\\\wusa.exe C:\\"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All activity matches charter: Sunday 07:00-09:00 window, source 10.5.0.20 (mgmt-sccm-01), ports 5985/445, signed wusa.exe/TiWorker.exe installing KB5049120 (CHG-48900), clean logoff. No suspicious child processes or anomalous sources. Benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All activity matches charter: Sunday 07:00-09:00 window, source 10.5.0.20 (mgmt-sccm-01), ports 5985/445, signed wusa.exe/TiWorker.exe installing KB5049120 (CHG-48900), clean logoff. No suspicious child processes or anomalous sources. Benig"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "All WinRM (5985) and SMB (445) connections to app-win-01/02/03 originated solely from 10.5.0.20 (mgmt-sccm-01) during the charter-approved Sunday 07:00-09:00 UTC patch window under active change CHG-48900. Executed processes were Microsoft-signed wusa.exe (parent CcmExec.exe, SCCM agent) and TiWorker.exe installing KB5049120, exactly matching the documented monthly patching baseline. No shells, no anomalous ports, no unexpected source IPs (10.5.0.14 traffic is routine monitoring/healthcheck), and a clean logoff followed.",
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "svc-patch-mgmt",
+        "rationale": "Telemetry confirms authorized patching: ev_001/006 show WinRM 5985 and SMB 445 connections from mgmt-sccm-01 (10.5.0.20) to app servers; ev_002/004 show scheduled type-3 logons by svc-patch-mgmt from that IP; ev_003 shows signed wusa.exe (parent CcmExec.exe) installing KB5049120 per CHG-48900; ev_005 shows TiWorker.exe servicing the same KB; ev_010 shows clean logoff. No suspicious child processes, lateral movement indicators, or off-baseline sources found in the window.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

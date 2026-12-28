@@ -1,0 +1,129 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "89296a15dd49c32b",
+  "timestamp_utc": "2026-12-28T12:14:35.112617+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_severity": "low",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "recommended_action": "Close the case as a false positive due to authorized vulnerability scanning and verify tag / suppression rules remain up to date.",
+    "disposition": "false_positive",
+    "tactic_id": "TA0043",
+    "rationale": "The alerting traffic from external IP 203.0.113.15 corresponds to an authorized monthly Qualys vulnerability scan covered by change ticket CHG-48210 and tagged in baseline context as external-vm-scanner. WAF and firewall log messages confirm authorized scan checks. No malicious intent is present.",
+    "technique_ids": [
+      "T1595"
+    ],
+    "key_evidence": [
+      "IP 203.0.113.15 is tagged as external-vm-scanner with active monthly suppression under change ticket CHG-48210.",
+      "Cloudflare WAF and Palo Alto NGFW logs explicitly confirm authorized Qualys VMDR vulnerability scans (messages reference CHG-48210)."
+    ]
+  },
+  "scores": {
+    "overall": 0.9833,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.6667,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 17012,
+    "completion_tokens": 546,
+    "cached_tokens": 3304,
+    "neurons": 0.0,
+    "cost_usd": 0.0016222399999999998,
+    "api_calls": 4,
+    "latency_ms": 5264.6
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"src_endpoint.ip\", \"dst_endpoint.hostname\", http_request.url.url_string, http_request.status_code, http_request.user_agent.user_agent_string, metadata.log_source FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' OR \"dst_endpoint.hostname\" = 'api-gw-edge-01' LIMIT 50"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"dst_endpoint.hostname\\\" not found in FROM clause!\\nCandidate bindings: \\\"dst_endpoint.port\\\", \\\"dst_endpoint.ip\\\", \\\"dst_port\\\", \\\"dst_ip\\\", \\\"src_end"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"time\": \"2026-12-27T09:01:02Z\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 2, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"src_endpoint.ip\", \"dst_endpoint.ip\", \"metadata.log_source\", message FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' LIMIT 20"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"src_endpoint.ip\": \"203.0.113.15\", \"dst_endpoint.ip\": \"10.1.0.10\", \"metadata.log_source\": \"cloudflare_waf\", \"message\": \"Authorized Qual"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_severity": "low",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "recommended_action": "Close the case as a false positive due to authorized vulnerability scanning and verify tag / suppression rules remain up to date.",
+        "disposition": "false_positive",
+        "tactic_id": "TA0043",
+        "rationale": "The alerting traffic from external IP 203.0.113.15 corresponds to an authorized monthly Qualys vulnerability scan covered by change ticket CHG-48210 and tagged in baseline context as external-vm-scanner. WAF and firewall log messages confirm authorized scan checks. No malicious intent is present.",
+        "technique_ids": [
+          "T1595"
+        ],
+        "key_evidence": [
+          "IP 203.0.113.15 is tagged as external-vm-scanner with active monthly suppression under change ticket CHG-48210.",
+          "Cloudflare WAF and Palo Alto NGFW logs explicitly confirm authorized Qualys VMDR vulnerability scans (messages reference CHG-48210)."
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

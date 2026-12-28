@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b19544f2231b32c5",
+  "timestamp_utc": "2026-12-28T11:41:29.133123+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.97,
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1486",
+      "T1490.001",
+      "T1485"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "benign_analysis": "The strongest benign hypothesis is that svc-erp-batch is a legitimate service account performing backup rotation or maintenance. This fails because: (1) the encryption process is crypt_svc.exe, not a recognized backup tool; (2) files are renamed to .locked, a ransomware extension, not a backup extension; (3) a README_RESTORE.txt ransom note was dropped on the Finance share; (4) today's production RDS snapshot was deleted rather than an old one; (5) VSS was deleted with /all /quiet, which no maintenance workflow requires; (6) 0% peer prevalence and no matching suppression exist; (7) the 90-day mature baseline shows this is a novel, extreme outlier (z=8.21).",
+    "rationale": "Active ransomware attack on fs-corp-03 confirmed by four corroborating severity-5 events: (1) ev_ta0040_tp_001 — vssadmin.exe delete shadows /all /quiet executed by svc-erp-batch (T1490.001 Inhibit System Recovery); (2) ev_ta0040_tp_002 — mass file encryption renaming Q4_Ledger.xlsx to .locked by crypt_svc.exe (T1486 Data Encrypted for Impact); (3) ev_ta0040_tp_003 — ransom note README_RESTORE.txt dropped on Finance share (T1486); (4) ev_ta0040_tp_004 — production RDS snapshot prod-erp-20261227 deleted via DeleteDBSnapshot (T1485 Data Destruction / T1490.001). Baseline: 612 events vs mean 4.0 (z=8.21) on 90-day mature baseline, 0% peer prevalence, no suppressions, watchlist tags for ransomware-behavior and recovery-inhibit. Immediate escalation required for incident response, containment, and forensic preservation."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4249,
+    "completion_tokens": 2399,
+    "cached_tokens": 0,
+    "neurons": 871.713623046875,
+    "cost_usd": 0.00958885,
+    "api_calls": 1,
+    "latency_ms": 83575.14
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.97,
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1486",
+          "T1490.001",
+          "T1485"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "benign_analysis": "The strongest benign hypothesis is that svc-erp-batch is a legitimate service account performing backup rotation or maintenance. This fails because: (1) the encryption process is crypt_svc.exe, not a recognized backup tool; (2) files are renamed to .locked, a ransomware extension, not a backup extension; (3) a README_RESTORE.txt ransom note was dropped on the Finance share; (4) today's production RDS snapshot was deleted rather than an old one; (5) VSS was deleted with /all /quiet, which no maintenance workflow requires; (6) 0% peer prevalence and no matching suppression exist; (7) the 90-day mature baseline shows this is a novel, extreme outlier (z=8.21).",
+        "rationale": "Active ransomware attack on fs-corp-03 confirmed by four corroborating severity-5 events: (1) ev_ta0040_tp_001 — vssadmin.exe delete shadows /all /quiet executed by svc-erp-batch (T1490.001 Inhibit System Recovery); (2) ev_ta0040_tp_002 — mass file encryption renaming Q4_Ledger.xlsx to .locked by crypt_svc.exe (T1486 Data Encrypted for Impact); (3) ev_ta0040_tp_003 — ransom note README_RESTORE.txt dropped on Finance share (T1486); (4) ev_ta0040_tp_004 — production RDS snapshot prod-erp-20261227 deleted via DeleteDBSnapshot (T1485 Data Destruction / T1490.001). Baseline: 612 events vs mean 4.0 (z=8.21) on 90-day mature baseline, 0% peer prevalence, no suppressions, watchlist tags for ransomware-behavior and recovery-inhibit. Immediate escalation required for incident response, containment, and forensic preservation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

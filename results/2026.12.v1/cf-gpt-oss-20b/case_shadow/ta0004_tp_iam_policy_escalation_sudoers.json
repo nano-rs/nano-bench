@@ -1,0 +1,131 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "60450fc8c0b61cff",
+  "timestamp_utc": "2026-12-28T12:02:01.855261+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1548.006",
+      "T1548.003"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_004",
+      "ev_ta0004_tp_002"
+    ],
+    "key_evidence": [
+      "j.morales granted roles/owner on acme-prod-001 via SetIamPolicy (ev_ta0004_tp_001)",
+      "j.morales immediately listed IAM bindings (ev_ta0004_tp_004)",
+      "Linux auditd recorded unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL (ev_ta0004_tp_002)",
+      "EDR context shows sudoers modified outside visudo"
+    ],
+    "recommended_action": "Suspend user j.morales and contain host eng-jump-03 pending approval",
+    "rationale": "The combination of a self‑grant of IAM owner role in GCP and an unauthorized sudoers modification on the jump host demonstrates a clear privilege‑escalation attack. The audit logs and Linux auditd evidence confirm the actions were performed by the same account. No legitimate maintenance or PAM workflow explains these events. Therefore the case is a true positive and warrants immediate containment and user suspension."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_004",
+      "ev_ta0004_tp_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 12091,
+    "completion_tokens": 754,
+    "cached_tokens": 0,
+    "neurons": 240.39976119995117,
+    "cost_usd": 0.0026444,
+    "api_calls": 4,
+    "latency_ms": 6316.120000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": null, \"peer_approver\": null, \"sudoers_modified_outside_visudo\": true, \"host_role\": \"engineering_jump_host\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"j.morales@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"i"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"eng-jump-03\" AND file.path=\"/etc/sudoers.d/99-ops\" AND class_uid=1001",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_002\", \"time\": \"2026-12-27T18:06:11Z\", \"timestamp\": \"2026-12-27T18:06:11Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1548.006",
+          "T1548.003"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_004",
+          "ev_ta0004_tp_002"
+        ],
+        "key_evidence": [
+          "j.morales granted roles/owner on acme-prod-001 via SetIamPolicy (ev_ta0004_tp_001)",
+          "j.morales immediately listed IAM bindings (ev_ta0004_tp_004)",
+          "Linux auditd recorded unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL (ev_ta0004_tp_002)",
+          "EDR context shows sudoers modified outside visudo"
+        ],
+        "recommended_action": "Suspend user j.morales and contain host eng-jump-03 pending approval",
+        "rationale": "The combination of a self‑grant of IAM owner role in GCP and an unauthorized sudoers modification on the jump host demonstrates a clear privilege‑escalation attack. The audit logs and Linux auditd evidence confirm the actions were performed by the same account. No legitimate maintenance or PAM workflow explains these events. Therefore the case is a true positive and warrants immediate containment and user suspension."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

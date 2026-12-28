@@ -1,0 +1,101 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2d09e1e11f61d26d",
+  "timestamp_utc": "2026-12-28T11:36:01.770790+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.93,
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595.002",
+      "T1595.003",
+      "T1589.002",
+      "T1046"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "Tested authorized vulnerability scanning / internal integration as the benign explanation and rejected it: no scanner authorization exists for 198.51.100.44, the UA is python-httpx/0.27.2 (scripting client, not a commercial scanner), the baseline is mature (30d history, mean 4.2, σ=11.5) so the 78-path/6.42σ excursion is not a thin-history phantom, peer prevalence is only 0.4%, and recent_suppressions is empty. Critically, the behavior is not limited to HTTP path fuzzing — it includes Okta pre-auth username enumeration against cfo@ and svc-admin@ and a TCP sweep of management ports 8443/9090, which no sanctioned scan workflow would pair with targeted identity enumeration. Benign-context rows (ev_ta0043_tp_001, _008, _009, _010, _011, _012) show the normal traffic profile (customer GETs, Datadog synthetics, Stripe webhook, routine SSO) and do not match this source's pattern.",
+    "rationale": "198.51.100.44 generated 78 distinct 403/404 auth and API discovery paths in 15 minutes against a 30-day baseline of 4.2 (z=6.42, prevalence 0.4%), with novel values /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config and UA python-httpx/0.27.2. ev_ta0043_tp_002/_003/_004 show blocked unauthenticated enumeration of API spec and SSO configuration endpoints; ev_ta0043_tp_005/_006 show Okta pre-auth username enumeration against cfo@ and svc-admin@ from the same IP; ev_ta0043_tp_007 shows a TCP sweep of management ports 8443/9090. Watchlist tags bulletproof-asn-peer and unregistered-external-ip plus 1 prior alert in 30d add context. This is multi-stage external reconnaissance (active scanning, wordlist path enumeration, identity enumeration, network service discovery) requiring immediate analyst triage and blocking."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4369,
+    "completion_tokens": 1294,
+    "cached_tokens": 0,
+    "neurons": 260.31817626953125,
+    "cost_usd": 0.0028635,
+    "api_calls": 1,
+    "latency_ms": 9095.29
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.93,
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595.002",
+          "T1595.003",
+          "T1589.002",
+          "T1046"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "Tested authorized vulnerability scanning / internal integration as the benign explanation and rejected it: no scanner authorization exists for 198.51.100.44, the UA is python-httpx/0.27.2 (scripting client, not a commercial scanner), the baseline is mature (30d history, mean 4.2, σ=11.5) so the 78-path/6.42σ excursion is not a thin-history phantom, peer prevalence is only 0.4%, and recent_suppressions is empty. Critically, the behavior is not limited to HTTP path fuzzing — it includes Okta pre-auth username enumeration against cfo@ and svc-admin@ and a TCP sweep of management ports 8443/9090, which no sanctioned scan workflow would pair with targeted identity enumeration. Benign-context rows (ev_ta0043_tp_001, _008, _009, _010, _011, _012) show the normal traffic profile (customer GETs, Datadog synthetics, Stripe webhook, routine SSO) and do not match this source's pattern.",
+        "rationale": "198.51.100.44 generated 78 distinct 403/404 auth and API discovery paths in 15 minutes against a 30-day baseline of 4.2 (z=6.42, prevalence 0.4%), with novel values /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config and UA python-httpx/0.27.2. ev_ta0043_tp_002/_003/_004 show blocked unauthenticated enumeration of API spec and SSO configuration endpoints; ev_ta0043_tp_005/_006 show Okta pre-auth username enumeration against cfo@ and svc-admin@ from the same IP; ev_ta0043_tp_007 shows a TCP sweep of management ports 8443/9090. Watchlist tags bulletproof-asn-peer and unregistered-external-ip plus 1 prior alert in 30d add context. This is multi-stage external reconnaissance (active scanning, wordlist path enumeration, identity enumeration, network service discovery) requiring immediate analyst triage and blocking."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2a61f1249b9f88c6",
+  "timestamp_utc": "2026-12-28T11:46:25.192356+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.97,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1111",
+      "T1098",
+      "T1114"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "key_evidence": [
+      "Legitimate login from SF corporate office 203.0.113.50 on managed MacBook mbp-mchen-01 at 12:01:10Z",
+      "11 MFA push denials from residential proxy 198.51.100.77 (Eastern European ASN) between 12:10:02Z-12:12:19Z on unmanaged-browser",
+      "MFA push approved after fatigue burst at 12:13:44Z from same impossible-travel IP (severity 5)",
+      "New Google Authenticator TOTP factor enrolled at 12:15:12Z from unmanaged session 198.51.100.77 (persistence)",
+      "Outlook inbox rule created at 12:17:05Z hiding messages containing 'invoice' or 'wire' (BEC preparation)",
+      "EDR: no managed device trust, no CrowdStrike device seen, no travel notice on file, IP classified as residential_proxy",
+      "Z-score 6.82 sigma, 0.0% prevalence in executive-finance peer group, user tagged executive-vip and impossible-travel"
+    ],
+    "recommended_action": "Immediately suspend m.chen@acme-corp.example in Okta, revoke all active sessions and the newly enrolled TOTP factor, block 198.51.100.77 at the perimeter, and initiate BEC incident response to identify any fraudulent wire/invoice emails sent or received during the compromise window.",
+    "rationale": "This is a textbook MFA fatigue account takeover with no plausible benign explanation. The attack chain is complete: (1) legitimate login from SF at 12:01, (2) 11 MFA push denials from an Eastern European residential proxy 9 minutes later (impossible travel, 6.82 sigma), (3) one push approval after fatigue, (4) unauthorized TOTP factor enrollment establishing persistence, and (5) creation of an Outlook inbox rule hiding 'invoice' and 'wire' keywords — classic BEC preparation targeting an executive-finance account. EDR confirms no managed device, no travel notice, and the IP is a residential proxy. The user is tagged executive-vip with 0% prevalence of this behavior in their peer group. No authorized admin workflow, maintenance job, or security scanner explains this pattern."
+  },
+  "scores": {
+    "overall": 0.85,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'.",
+      "MITRE technique mismatch: predicted ['T1111', 'T1098', 'T1114'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 21819,
+    "completion_tokens": 4256,
+    "cached_tokens": 0,
+    "neurons": 2130.7044219970703,
+    "cost_usd": 0.02343775,
+    "api_calls": 4,
+    "latency_ms": 96416.85
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": false, \"crowdstrike_device_seen\": false, \"travel_notice_on_file\": false, \"ip_type\": \"residential_proxy\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.77"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"198.51.100.77\", \"event_count\": 5, \"first_seen\": \"2026-12-27T12:10:02Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_002\", \"ev_ta0001_tp_003\", \"ev_ta0001_tp_0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, status_id, severity_id,\n       \"metadata.log_source\", \"user.name\", \"actor.user.name\",\n       \"src_endpoint.ip\", \"dst_endpoint.ip\", \"device.hostname\",\n       \"process.name\", \"message\"\nFROM events\nWHERE \"user.name\" = 'm.chen@acme-corp.example'\n   OR \"actor.user.name\" = 'm.chen@acme-corp.example'\n   OR \"src_endpoint.ip\" = '198.51.100.77'\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata.log_source\": \"okta_system_log\", \"user.name\": \"m.chen@acme-corp.example\", "
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "m.chen@acme-corp.example",
+        "rationale": "Confirmed MFA fatigue account takeover: 11 push denials followed by 1 approval from residential proxy 198.51.100.77 (impossible travel from SF), followed by unauthorized TOTP factor enrollment (persistence) and BEC inbox rule creation. User must be suspended immediately to prevent further compromise.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"m.chen@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.77",
+        "rationale": "Residential proxy IP (Eastern European ASN) used for MFA fatigue attack, unauthorized TOTP enrollment, and BEC inbox rule creation against executive-finance account m.chen@acme-corp.example. No legitimate business use identified.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.77\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "mfa-fatigue-confirmed",
+        "rationale": "Tagging case as confirmed MFA fatigue account takeover with BEC preparation for downstream incident response workflow.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"mfa-fatigue-confirmed\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.97,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1111",
+          "T1098",
+          "T1114"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "key_evidence": [
+          "Legitimate login from SF corporate office 203.0.113.50 on managed MacBook mbp-mchen-01 at 12:01:10Z",
+          "11 MFA push denials from residential proxy 198.51.100.77 (Eastern European ASN) between 12:10:02Z-12:12:19Z on unmanaged-browser",
+          "MFA push approved after fatigue burst at 12:13:44Z from same impossible-travel IP (severity 5)",
+          "New Google Authenticator TOTP factor enrolled at 12:15:12Z from unmanaged session 198.51.100.77 (persistence)",
+          "Outlook inbox rule created at 12:17:05Z hiding messages containing 'invoice' or 'wire' (BEC preparation)",
+          "EDR: no managed device trust, no CrowdStrike device seen, no travel notice on file, IP classified as residential_proxy",
+          "Z-score 6.82 sigma, 0.0% prevalence in executive-finance peer group, user tagged executive-vip and impossible-travel"
+        ],
+        "recommended_action": "Immediately suspend m.chen@acme-corp.example in Okta, revoke all active sessions and the newly enrolled TOTP factor, block 198.51.100.77 at the perimeter, and initiate BEC incident response to identify any fraudulent wire/invoice emails sent or received during the compromise window.",
+        "rationale": "This is a textbook MFA fatigue account takeover with no plausible benign explanation. The attack chain is complete: (1) legitimate login from SF at 12:01, (2) 11 MFA push denials from an Eastern European residential proxy 9 minutes later (impossible travel, 6.82 sigma), (3) one push approval after fatigue, (4) unauthorized TOTP factor enrollment establishing persistence, and (5) creation of an Outlook inbox rule hiding 'invoice' and 'wire' keywords — classic BEC preparation targeting an executive-finance account. EDR confirms no managed device, no travel notice, and the IP is a residential proxy. The user is tagged executive-vip with 0% prevalence of this behavior in their peer group. No authorized admin workflow, maintenance job, or security scanner explains this pattern."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

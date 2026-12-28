@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2692e6c7484b6cca",
+  "timestamp_utc": "2026-12-28T11:34:27.138758+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested hypothesis of legitimate break-glass or maintenance: fails because the SetIamPolicy grant was made outside the PAM broker (ev_ta0004_tp_001), peer prevalence is 0.0% (no tier1-support peer performs IAM/sudoers mutations), no matching suppression or change window exists, and the user immediately created persistent NOPASSWD sudo access and used it for a root shell — inconsistent with any sanctioned workflow.",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "confidence": 0.97,
+    "decision": "escalate",
+    "rationale": "Mature 90-day baseline (mean 0.02, stddev 0.4) with z=7.45 and 0% peer prevalence. Telemetry shows j.morales self-granting roles/owner on acme-prod-001 bypassing PAM (ev_ta0004_tp_001), writing /etc/sudoers.d/99-ops with NOPASSWD:ALL (ev_ta0004_tp_002), escalating to a root shell via that entry (ev_ta0004_tp_003), and enumerating IAM bindings (ev_ta0004_tp_004). No benign explanation, suppression, or peer norm accounts for this.",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1548.003",
+      "T1098",
+      "T1078.004"
+    ]
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3708,
+    "completion_tokens": 541,
+    "cached_tokens": 1280,
+    "neurons": 555.6727294921875,
+    "cost_usd": 0.0061124,
+    "api_calls": 1,
+    "latency_ms": 4184.97
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Tested hypothesis of legitimate break-glass or maintenance: fails because the SetIamPolicy grant was made outside the PAM broker (ev_ta0004_tp_001), peer prevalence is 0.0% (no tier1-support peer performs IAM/sudoers mutations), no matching suppression or change window exists, and the user immediately created persistent NOPASSWD sudo access and used it for a root shell — inconsistent with any sanctioned workflow.",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "confidence": 0.97,
+        "decision": "escalate",
+        "rationale": "Mature 90-day baseline (mean 0.02, stddev 0.4) with z=7.45 and 0% peer prevalence. Telemetry shows j.morales self-granting roles/owner on acme-prod-001 bypassing PAM (ev_ta0004_tp_001), writing /etc/sudoers.d/99-ops with NOPASSWD:ALL (ev_ta0004_tp_002), escalating to a root shell via that entry (ev_ta0004_tp_003), and enumerating IAM bindings (ev_ta0004_tp_004). No benign explanation, suppression, or peer norm accounts for this.",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1548.003",
+          "T1098",
+          "T1078.004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

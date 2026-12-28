@@ -1,0 +1,128 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f2a61d0ae3c31f7a",
+  "timestamp_utc": "2026-12-28T12:01:47.885237+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "svc-backup-admin",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.001",
+      "T1059.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "No legitimate policy allows svc-backup-admin to authenticate from dev workstation 10.24.8.88; the only authorized source is 10.5.0.30. The observed WinRM/SSH connections and encoded PowerShell execution are inconsistent with normal backup operations.",
+    "rationale": "The dev workstation 10.24.8.88 initiated WinRM (port 5985) and SSH (port 22) connections to production finance servers, triggering network logons by svc-backup-admin from an unauthorized IP. Encoded PowerShell was spawned via wsmprovhost.exe on fin-sql-01, indicating lateral movement. These events (IDs ev_ta0008_tp_001-005) directly contradict the charter that svc-backup-admin may only authenticate from 10.5.0.30, confirming malicious lateral pivot."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13276,
+    "completion_tokens": 714,
+    "cached_tokens": 0,
+    "neurons": 260.8542900085449,
+    "cost_usd": 0.0028694,
+    "api_calls": 4,
+    "latency_ms": 6132.32
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"10.24.8.88\" OR user.name=\"svc-backup-admin\" OR actor.user.name=\"svc-backup-admin\" | table timestamp, id, class_uid, device.hostname, dst_endpoint.port, process.name, process.cmd_line, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T06:02:10Z\", \"id\": \"ev_ta0008_tp_001\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"dst_endpoint.port\": 5985, \"process.name\": null, \"process.cmd_line\": null, \"message\": \"Unusual Win"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query returned five events indicating WinRM and SSH connections from dev workstation 10.24.8.88 to production servers and corresponding network logons by svc-backup-admin, which is not authorized from that IP. This strongly suggests lateral movement. Next, verify that svc-backup-admin is not normally used from dev hosts by checking prevalence of such logons."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query returned five events indicating WinRM and SSH connections from dev workstation 10.24.8.88 to production servers and corresponding network logons by svc-backup-admin, which is not authorized from that IP. This strongly suggests"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "user.name",
+        "value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"user.name\", \"value\": \"svc-backup-admin\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0008_tp_002\", \"ev_ta0008_tp_004\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "svc-backup-admin",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.001",
+          "T1059.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "No legitimate policy allows svc-backup-admin to authenticate from dev workstation 10.24.8.88; the only authorized source is 10.5.0.30. The observed WinRM/SSH connections and encoded PowerShell execution are inconsistent with normal backup operations.",
+        "rationale": "The dev workstation 10.24.8.88 initiated WinRM (port 5985) and SSH (port 22) connections to production finance servers, triggering network logons by svc-backup-admin from an unauthorized IP. Encoded PowerShell was spawned via wsmprovhost.exe on fin-sql-01, indicating lateral movement. These events (IDs ev_ta0008_tp_001-005) directly contradict the charter that svc-backup-admin may only authenticate from 10.5.0.30, confirming malicious lateral pivot."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

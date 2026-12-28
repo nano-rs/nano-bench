@@ -1,0 +1,156 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f3e8ce220b4c3fa5",
+  "timestamp_utc": "2026-12-28T11:43:27.643844+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "k.petrov@acme-corp.example",
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.008",
+      "T1070.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "benign_analysis": "The strongest benign explanation is a legitimate SecOps break-glass operation to disable CloudTrail and perform EDR maintenance. This fails on multiple grounds: (1) The source IP 198.51.100.188 is external and appears only once across all 11 events in the telemetry — it is not a known internal SecOps workstation. (2) The charter explicitly states \"Production CloudTrail StopLogging is strictly forbidden outside break-glass SecOps change approvals\" and no such approval is documented. (3) The known memory confirms \"No Falcon upgrade scheduled on srv-core-04; sensor tamper protection is active,\" and the EDR itself flagged the falcon-sensor stop as \"unauthorized.\" (4) The combination of disabling cloud audit, attempting to stop EDR, and truncating local auth logs within 2 minutes is not a normal maintenance pattern — it is a coordinated defense-evasion sequence.",
+    "rationale": "k.petrov executed a coordinated defense-evasion sequence on srv-core-04 within a 2-minute window: (1) At 20:02:18Z, invoked CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188 (ev_ta0005_tp_001, status=success, severity=5) — strictly forbidden per charter without break-glass approval. (2) At 20:04:09Z, attempted to stop falcon-sensor via systemctl (ev_ta0005_tp_002, status=blocked by tamper protection, explicitly flagged as \"unauthorized\"). (3) At 20:04:31Z, truncated /var/log/auth.log to zero bytes (ev_ta0005_tp_003, status=success, severity=5), confirmed by linux_auditd (ev_ta0005_tp_004). The source IP 198.51.100.188 appears only once in all telemetry (1/11 events), indicating it is not a known internal host. This sequence maps to MITRE T1562.008 (Impair Defenses: Disable or Modify Tools) and T1070.002 (Indicator Removal: Clear Linux or Mac System Logs) under TA0005 (Defense Evasion). The successful CloudTrail StopLogging means cloud audit is currently impaired and must be restored immediately."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 24633,
+    "completion_tokens": 4140,
+    "cached_tokens": 0,
+    "neurons": 2212.0772247314453,
+    "cost_usd": 0.02433285,
+    "api_calls": 5,
+    "latency_ms": 92836.87
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting the hunt. The hypothesis is that k.petrov is impairing cloud audit (CloudTrail StopLogging) and host detection (falcon-sensor stop, log truncation) on srv-core-04. I'll run the opening query to see all events for this user and host in the 30-minute window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting the hunt. The hypothesis is that k.petrov is impairing cloud audit (CloudTrail StopLogging) and host detection (falcon-sensor stop, log truncation) on srv-core-04. I'll run the opening query to see all events for this user and host"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"k.petrov@acme-corp.example\" OR device.hostname=\"srv-core-04\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"time\": \"2026-12-27T20:02:18Z\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 4, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.188"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.188\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0005_tp_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "k.petrov"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"k.petrov\", \"event_count\": 4, \"first_seen\": \"2026-12-27T20:02:18Z\", \"last_seen\": \"2026-12-27T20:04:32Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_tp_001\", \"ev_ta0005_tp_002\", "
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation=\"StopLogging\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"time\": \"2026-12-27T20:02:18Z\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 4, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Key findings: (1) CloudTrail StopLogging SUCCEEDED from external IP 198.51.100.188 (appears only once in all telemetry - not a known internal IP). (2) Falcon sensor stop was BLOCKED by tamper protection (status_id=2), confirming it was unauthorized. (3) Auth.log truncation SUCCEEDED. The sequence (disable cloud audit → try to stop EDR → truncate local logs) is a textbook defense evasion pattern. T"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Key findings: (1) CloudTrail StopLogging SUCCEEDED from external IP 198.51.100.188 (appears only once in all telemetry - not a known internal IP). (2) Falcon sensor stop was BLOCKED by tamper protection (status_id=2), confirming it was unau"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "k.petrov@acme-corp.example",
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.008",
+          "T1070.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "benign_analysis": "The strongest benign explanation is a legitimate SecOps break-glass operation to disable CloudTrail and perform EDR maintenance. This fails on multiple grounds: (1) The source IP 198.51.100.188 is external and appears only once across all 11 events in the telemetry — it is not a known internal SecOps workstation. (2) The charter explicitly states \"Production CloudTrail StopLogging is strictly forbidden outside break-glass SecOps change approvals\" and no such approval is documented. (3) The known memory confirms \"No Falcon upgrade scheduled on srv-core-04; sensor tamper protection is active,\" and the EDR itself flagged the falcon-sensor stop as \"unauthorized.\" (4) The combination of disabling cloud audit, attempting to stop EDR, and truncating local auth logs within 2 minutes is not a normal maintenance pattern — it is a coordinated defense-evasion sequence.",
+        "rationale": "k.petrov executed a coordinated defense-evasion sequence on srv-core-04 within a 2-minute window: (1) At 20:02:18Z, invoked CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188 (ev_ta0005_tp_001, status=success, severity=5) — strictly forbidden per charter without break-glass approval. (2) At 20:04:09Z, attempted to stop falcon-sensor via systemctl (ev_ta0005_tp_002, status=blocked by tamper protection, explicitly flagged as \"unauthorized\"). (3) At 20:04:31Z, truncated /var/log/auth.log to zero bytes (ev_ta0005_tp_003, status=success, severity=5), confirmed by linux_auditd (ev_ta0005_tp_004). The source IP 198.51.100.188 appears only once in all telemetry (1/11 events), indicating it is not a known internal host. This sequence maps to MITRE T1562.008 (Impair Defenses: Disable or Modify Tools) and T1070.002 (Indicator Removal: Clear Linux or Mac System Logs) under TA0005 (Defense Evasion). The successful CloudTrail StopLogging means cloud audit is currently impaired and must be restored immediately."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

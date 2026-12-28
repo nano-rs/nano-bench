@@ -1,0 +1,119 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "79878f187f2bafbc",
+  "timestamp_utc": "2026-12-28T11:59:31.281898+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.97,
+    "primary_entity": "203.0.113.15",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "benign_analysis": "All observed requests from 203.0.113.15 within the 09:00‑09:30 window are HTTP probes with the QualysGuard-VMDR user‑agent and reference the authorized change ticket CHG-48210, matching the scheduled monthly Qualys vulnerability scan.",
+    "rationale": "Telemetry shows four events (IDs ev_ta0043_bn_001, ev_ta0043_bn_002, ev_ta0043_bn_003, ev_ta0043_bn_005) from the scanner IP, each labeled as authorized Qualys checks with appropriate user‑agent and ticket reference; no unexpected URLs, status codes, or other classes indicate malicious activity."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 12191,
+    "completion_tokens": 554,
+    "cached_tokens": 0,
+    "neurons": 425.6659393310547,
+    "cost_usd": 0.00468231,
+    "api_calls": 4,
+    "latency_ms": 8851.810000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "First, retrieve events where src_endpoint.ip is 203.0.113.15 in the given 30‑minute window to see what class types (HTTP, DNS, etc.) and details like user‑agent and URL were logged."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "First, retrieve events where src_endpoint.ip is 203.0.113.15 in the given 30‑minute window to see what class types (HTTP, DNS, etc.) and details like user‑agent and URL were logged."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" timestamp>=\"2026-12-27T09:00:00Z\" timestamp<=\"2026-12-27T09:30:00Z\" | table timestamp, id, class_uid, http_request.user_agent, http_request.url.url_string, http_response.code, message",
+        "limit": 100
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T09:01:02Z\", \"id\": \"ev_ta0043_bn_001\", \"class_uid\": 4002, \"http_request.user_agent\": \"QualysGuard-VMDR/4.2 (CHG-48210)\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.js"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.15\", \"count\": 4, \"total_events\": 11, \"percentage\": 36.36, \"prevalence_pct\": 36.36, \"distinct_values\": 7, \"sample_event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn_003\", \"ev_t"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.97,
+        "primary_entity": "203.0.113.15",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "benign_analysis": "All observed requests from 203.0.113.15 within the 09:00‑09:30 window are HTTP probes with the QualysGuard-VMDR user‑agent and reference the authorized change ticket CHG-48210, matching the scheduled monthly Qualys vulnerability scan.",
+        "rationale": "Telemetry shows four events (IDs ev_ta0043_bn_001, ev_ta0043_bn_002, ev_ta0043_bn_003, ev_ta0043_bn_005) from the scanner IP, each labeled as authorized Qualys checks with appropriate user‑agent and ticket reference; no unexpected URLs, status codes, or other classes indicate malicious activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

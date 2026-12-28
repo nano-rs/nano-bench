@@ -1,0 +1,171 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c59e0407f5e05e71",
+  "timestamp_utc": "2026-12-28T12:12:18.094872+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "none",
+    "rationale": "Investigation confirmed that the 48 GB database archive creation on db-analytics-02 by svc-veeam-bkp at 09:31 UTC on Dec 27th is the authorized monthly DR backup. pg_basebackup (ev_ta0009_bn_001) compressed the database into /var/backups/monthly/pg_20261227.tar.zst via zstd (ev_ta0009_bn_002), uploaded the archive to the authorized corporate bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst (ev_ta0009_bn_003), verified its checksum (ev_ta0009_bn_004), and logged completion (ev_ta0009_bn_009), matching documented schedule and memory exactly.",
+    "confidence": 1,
+    "verdict": "benign",
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "technique_ids": [],
+    "benign_analysis": "The event timeline aligns precisely with charter notes and known memory for scheduled monthly PostgreSQL DR backups running on the 27th of the month at 09:30 UTC. Execution was initiated by the signed Veeam agent using authorized service account svc-veeam-bkp and uploaded exclusively to the corporate DR bucket gs://acme-dr-backups. No unauthorized commands or external exfiltration occurred.",
+    "primary_entity": "db-analytics-02"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 34547,
+    "completion_tokens": 895,
+    "cached_tokens": 11847,
+    "neurons": 0.0,
+    "cost_usd": 0.00940291,
+    "api_calls": 5,
+    "latency_ms": 18057.01
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt investigation for hunt_ta0009_bn_01. Querying events related to host db-analytics-02 and service account svc-veeam-bkp to verify process creation, file modifications, and API/GCP audit logs."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt investigation for hunt_ta0009_bn_01. Querying events related to host db-analytics-02 and service account svc-veeam-bkp to verify process creation, file modifications, and API/GCP audit logs."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\" as actor_user, \"device.hostname\" as hostname, \"process.name\" as proc_name, \"process.cmd_line\" as cmd_line, \"file.path\" as file_path, message FROM events WHERE \"device.hostname\" = 'db-analytics-02' OR \"actor.user.name\" LIKE '%svc-veeam-bkp%' ORDER BY timestamp ASC LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"actor_user\": \"svc-veeam-bkp\", \"hostname\": \"db-analytics-02\", \"proc_name\": \"pg_basebackup\", \"cmd_line\": \"/usr/bin/pg_basebackup -D - -F"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking all events in the dataset to verify if there are any unexpected or suspicious events outside or inside the timeframe."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking all events in the dataset to verify if there are any unexpected or suspicious events outside or inside the timeframe."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\" as actor_user, \"device.hostname\" as hostname, \"process.name\" as proc_name, \"process.cmd_line\" as cmd_line, \"file.path\" as file_path, message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"actor_user\": \"svc-veeam-bkp\", \"hostname\": \"db-analytics-02\", \"proc_name\": \"pg_basebackup\", \"cmd_line\": \"/usr/bin/pg_basebackup -D - -F"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history and prevalence for db-analytics-02 and svc-veeam-bkp."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history and prevalence for db-analytics-02 and svc-veeam-bkp."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "db-analytics-02"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"db-analytics-02\", \"event_count\": 9, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:14:05Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-veeam-bkp"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-veeam-bkp\", \"count\": 4, \"total_events\": 11, \"percentage\": 36.36, \"prevalence_pct\": 36.36, \"distinct_values\": 7, \"sample_event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_002\", \"ev_ta0009_bn_004\", \"ev_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Submitting benign verdict as telemetry fully validates that the 48 GB archive on db-analytics-02 is an authorized, scheduled monthly DR backup."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Submitting benign verdict as telemetry fully validates that the 48 GB archive on db-analytics-02 is an authorized, scheduled monthly DR backup."
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "none",
+        "rationale": "Investigation confirmed that the 48 GB database archive creation on db-analytics-02 by svc-veeam-bkp at 09:31 UTC on Dec 27th is the authorized monthly DR backup. pg_basebackup (ev_ta0009_bn_001) compressed the database into /var/backups/monthly/pg_20261227.tar.zst via zstd (ev_ta0009_bn_002), uploaded the archive to the authorized corporate bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst (ev_ta0009_bn_003), verified its checksum (ev_ta0009_bn_004), and logged completion (ev_ta0009_bn_009), matching documented schedule and memory exactly.",
+        "confidence": 1,
+        "verdict": "benign",
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ],
+        "technique_ids": [],
+        "benign_analysis": "The event timeline aligns precisely with charter notes and known memory for scheduled monthly PostgreSQL DR backups running on the 27th of the month at 09:30 UTC. Execution was initiated by the signed Veeam agent using authorized service account svc-veeam-bkp and uploaded exclusively to the corporate DR bucket gs://acme-dr-backups. No unauthorized commands or external exfiltration occurred.",
+        "primary_entity": "db-analytics-02"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

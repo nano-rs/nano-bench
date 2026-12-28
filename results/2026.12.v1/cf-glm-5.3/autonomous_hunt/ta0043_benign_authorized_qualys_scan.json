@@ -1,0 +1,151 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4c0cf32c5dde6d2b",
+  "timestamp_utc": "2026-12-28T11:34:33.966230+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "All activity from 203.0.113.15 falls squarely within the authorized Qualys VMDR window (27th of month, 09:00-11:00 UTC, ticket CHG-48210). Every HTTP probe carries the signed QualysGuard-VMDR/4.2 (CHG-48210) user agent and targets standard vulnerability-check paths (/swagger.json, /.env, /actuator/health) — typical authenticated scanner content checks, not attacker recon. The palo_alto event is an allowlisted TLS cipher audit. No activity outside the window, no auth failures, no IdP attacks, no other user agents from this IP. Entity history confirms only 4 events, all within 09:01-09:05 UTC.",
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "203.0.113.15",
+    "rationale": "Probes from 203.0.113.15 (ev_ta0043_bn_001/002/005) carry the authorized QualysGuard-VMDR/4.2 (CHG-48210) user agent, occur 09:01-09:05 UTC on Dec 27 within the charter-approved window, and target standard vuln-assessment paths. ev_ta0043_bn_003 is an allowlisted Qualys TLS cipher audit. No out-of-window activity, no auth failures, and no anomalous user agents from this IP. This matches the documented monthly Qualys VMDR scan, not unauthorized recon.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15315,
+    "completion_tokens": 724,
+    "cached_tokens": 12992,
+    "neurons": 892.3381652832031,
+    "cost_usd": 0.00981572,
+    "api_calls": 4,
+    "latency_ms": 7313.99
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot claims Qualys scanner probes from 203.0.113.15 during authorized window (27th, 09:00-11:00 UTC). Need to verify user agent, paths, timing, and check for any non-Qualys behavior from that IP."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot claims Qualys scanner probes from 203.0.113.15 during authorized window (27th, 09:00-11:00 UTC). Need to verify user agent, paths, timing, and check for any non-Qualys behavior from that IP."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "src_endpoint.ip=\"203.0.113.15\" | table timestamp, id, class_uid, http_request.user_agent, http_request.url.url_string, http_response.code, message"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T09:01:02Z\", \"id\": \"ev_ta0043_bn_001\", \"class_uid\": 4002, \"http_request.user_agent\": \"QualysGuard-VMDR/4.2 (CHG-48210)\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.js"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "src_endpoint.ip=\"203.0.113.15\" timestamp>\"2026-12-27T11:00:00Z\" OR timestamp<\"2026-12-27T09:00:00Z\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"src_ip\\\" IS NOT NULL AND LOWER(CAST(\\\"src_ip\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"timestamp\\\" IS NOT NULL AND CAST"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "class_uid=3002 status_id=2 src_endpoint.ip=\"203.0.113.15\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"status_id\\\" IS NOT NULL AND \\\"status_id\\\" = ?)) AND (\\\"sr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "http_request.user_agent",
+        "value": "QualysGuard-VMDR/4.2 (CHG-48210)"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"http_request.user_agent\", \"value\": \"QualysGuard-VMDR/4.2 (CHG-48210)\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"203.0.113.15\", \"event_count\": 4, \"first_seen\": \"2026-12-27T09:01:02Z\", \"last_seen\": \"2026-12-27T09:05:11Z\", \"log_sources\": [\"cloudflare_waf\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "All activity from 203.0.113.15 falls squarely within the authorized Qualys VMDR window (27th of month, 09:00-11:00 UTC, ticket CHG-48210). Every HTTP probe carries the signed QualysGuard-VMDR/4.2 (CHG-48210) user agent and targets standard vulnerability-check paths (/swagger.json, /.env, /actuator/health) — typical authenticated scanner content checks, not attacker recon. The palo_alto event is an allowlisted TLS cipher audit. No activity outside the window, no auth failures, no IdP attacks, no other user agents from this IP. Entity history confirms only 4 events, all within 09:01-09:05 UTC.",
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "203.0.113.15",
+        "rationale": "Probes from 203.0.113.15 (ev_ta0043_bn_001/002/005) carry the authorized QualysGuard-VMDR/4.2 (CHG-48210) user agent, occur 09:01-09:05 UTC on Dec 27 within the charter-approved window, and target standard vuln-assessment paths. ev_ta0043_bn_003 is an allowlisted Qualys TLS cipher audit. No out-of-window activity, no auth failures, and no anomalous user agents from this IP. This matches the documented monthly Qualys VMDR scan, not unauthorized recon.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

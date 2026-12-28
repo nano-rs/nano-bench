@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "bdb7982dd28f2549",
+  "timestamp_utc": "2026-12-28T11:45:12.071741+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "srv-audit-01",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "benign_analysis": "The strongest benign explanation — that this is the approved annual SOC2 Type II evidence delivery under DLP ticket CHG-49108 — is fully corroborated by the telemetry: (1) DNS resolved the allowlisted auditor domain sftp.bigfour-audit.example to 203.0.113.240 (ev_ta0010_bn_001); (2) the designated service account svc-soc2-export launched the signed compliance script soc2-exporter which spawned sftp with a batch file targeting the auditor (ev_ta0010_bn_002); (3) the 8.6 GB transfer to 203.0.113.240:22 was explicitly tagged CHG-49108 by the Palo Alto NGFW (ev_ta0010_bn_003); (4) the signed uploader logged a receipt hash for CHG-49108 (ev_ta0010_bn_004). No anomalous processes, no unexpected users, no failed authentication, no lateral movement, and no other outbound transfers were observed on srv-audit-01 during the window. The destination IP 203.0.113.240 appears only once in the entire telemetry set, consistent with an annual delivery cadence.",
+    "rationale": "The 8.6 GB SFTP transfer from srv-audit-01 (10.50.9.10) to 203.0.113.240:22 is the approved SOC2 Type II evidence delivery under DLP ticket CHG-49108. The full chain is verified: DNS resolution of the allowlisted auditor domain (ev_ta0010_bn_001), signed compliance script execution by the designated service account svc-soc2-export (ev_ta0010_bn_002), firewall-confirmed transfer tagged CHG-49108 (ev_ta0010_bn_003), and receipt logging by the signed uploader (ev_ta0010_bn_004). All other activity on srv-audit-01 during the window is routine system processes. No indicators of compromise, unauthorized access, or data exfiltration were found."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27719,
+    "completion_tokens": 3088,
+    "cached_tokens": 0,
+    "neurons": 2032.2862854003906,
+    "cost_usd": 0.02235515,
+    "api_calls": 5,
+    "latency_ms": 82258.38
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation of 8.6 GB SFTP transfer from srv-audit-01 to 203.0.113.240. Charter says this is the designated compliance gateway for SOC2 evidence delivery under CHG-49108. Need to verify: (1) the process/script involved, (2) the destination IP matches the allowlisted auditor, (3) the user/service account is expected, (4) no anomalous behavior around the transfer."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation of 8.6 GB SFTP transfer from srv-audit-01 to 203.0.113.240. Charter says this is the designated compliance gateway for SOC2 evidence delivery under CHG-49108. Need to verify: (1) the process/script involved, (2) the d"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-audit-01\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"time\": \"2026-12-27T23:01:10Z\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"class_uid\": 4003, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"zeek_dns"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "dst_endpoint.ip=\"203.0.113.240\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_003\", \"time\": \"2026-12-27T23:14:05Z\", \"timestamp\": \"2026-12-27T23:14:05Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 6, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-soc2-export"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-soc2-export\", \"event_count\": 4, \"first_seen\": \"2026-12-27T23:01:22Z\", \"last_seen\": \"2026-12-27T23:25:55Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0010_bn_002\", \"ev_ta0010_bn_003\", \"ev_ta001"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "203.0.113.240"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"203.0.113.240\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0010_bn_003\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-soc2-export"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-soc2-export\", \"count\": 4, \"total_events\": 11, \"percentage\": 36.36, \"prevalence_pct\": 36.36, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0010_bn_002\", \"ev_ta0010_bn_003\", \"ev_ta0010_bn_004\", \"e"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All evidence is consistent with the approved SOC2 delivery: (1) DNS resolved sftp.bigfour-audit.example to 203.0.113.240 (allowlisted), (2) svc-soc2-export launched the signed compliance script soc2-exporter which spawned sftp, (3) the 8.6 GB transfer went to 203.0.113.240:22 under CHG-49108, (4) receipt was logged. No anomalous processes, no unexpected users, no lateral movement, no failed auth. "
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All evidence is consistent with the approved SOC2 delivery: (1) DNS resolved sftp.bigfour-audit.example to 203.0.113.240 (allowlisted), (2) svc-soc2-export launched the signed compliance script soc2-exporter which spawned sftp, (3) the 8.6 "
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "srv-audit-01",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ],
+        "benign_analysis": "The strongest benign explanation — that this is the approved annual SOC2 Type II evidence delivery under DLP ticket CHG-49108 — is fully corroborated by the telemetry: (1) DNS resolved the allowlisted auditor domain sftp.bigfour-audit.example to 203.0.113.240 (ev_ta0010_bn_001); (2) the designated service account svc-soc2-export launched the signed compliance script soc2-exporter which spawned sftp with a batch file targeting the auditor (ev_ta0010_bn_002); (3) the 8.6 GB transfer to 203.0.113.240:22 was explicitly tagged CHG-49108 by the Palo Alto NGFW (ev_ta0010_bn_003); (4) the signed uploader logged a receipt hash for CHG-49108 (ev_ta0010_bn_004). No anomalous processes, no unexpected users, no failed authentication, no lateral movement, and no other outbound transfers were observed on srv-audit-01 during the window. The destination IP 203.0.113.240 appears only once in the entire telemetry set, consistent with an annual delivery cadence.",
+        "rationale": "The 8.6 GB SFTP transfer from srv-audit-01 (10.50.9.10) to 203.0.113.240:22 is the approved SOC2 Type II evidence delivery under DLP ticket CHG-49108. The full chain is verified: DNS resolution of the allowlisted auditor domain (ev_ta0010_bn_001), signed compliance script execution by the designated service account svc-soc2-export (ev_ta0010_bn_002), firewall-confirmed transfer tagged CHG-49108 (ev_ta0010_bn_003), and receipt logging by the signed uploader (ev_ta0010_bn_004). All other activity on srv-audit-01 during the window is routine system processes. No indicators of compromise, unauthorized access, or data exfiltration were found."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

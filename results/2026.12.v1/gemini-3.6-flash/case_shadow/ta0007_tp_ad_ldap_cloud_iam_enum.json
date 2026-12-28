@@ -1,0 +1,192 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d9dbeaf522cc03b0",
+  "timestamp_utc": "2026-12-28T12:13:23.052953+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "key_evidence": [
+      "nltest.exe /dclist:corp.internal /domain_trusts executed on wkstn-mkt-031 by l.gomez (ev_ta0007_tp_001)",
+      "net group \"Domain Admins\" /domain executed on wkstn-mkt-031 by l.gomez (ev_ta0007_tp_002)",
+      "High-volume LDAP enumeration burst (412 queries in 5m) from 10.22.7.31 to dc-corp-01 (10.1.1.10:389) (ev_ta0007_tp_003)",
+      "AWS CloudTrail ListBuckets invoked by l.gomez@acme-corp.example from 10.22.7.31 (ev_ta0007_tp_004)",
+      "AWS CloudTrail ListRoles invoked by l.gomez@acme-corp.example from 10.22.7.31 (ev_ta0007_tp_005)",
+      "EDR context confirms user is in Marketing, not an authorized inventory agent, with 0 prior days of AWS CLI usage"
+    ],
+    "rationale": "Triage confirmed unauthorized cross-domain Active Directory and AWS IAM/S3 discovery executed by non-technical Marketing staff member l.gomez. Telemetry verifies CLI commands (nltest, net group), a 412-query LDAP sweep against dc-corp-01, and first-time AWS API calls (ListBuckets, ListRoles) from workstation wkstn-mkt-031 (10.22.7.31). EDR context rules out authorized IT/security administrative activities or automated inventory scanning (authorized_inventory_agent: false, prior_aws_cli_days: 0, z-score: 6.63).",
+    "confidence": 0.95,
+    "recommended_action": "Contain host wkstn-mkt-031 via CrowdStrike EDR, suspend user account l.gomez@acme-corp.example, revoke active sessions/credentials, and perform forensic triage on the host.",
+    "technique_ids": [
+      "T1087",
+      "T1069",
+      "T1482",
+      "T1580",
+      "T1018"
+    ],
+    "disposition": "true_positive",
+    "tactic_id": "TA0007",
+    "recommended_severity": "high",
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ]
+  },
+  "scores": {
+    "overall": 0.9899,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 29978,
+    "completion_tokens": 1131,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0118209,
+    "api_calls": 5,
+    "latency_ms": 30938.9
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"user_department\": \"Marketing\", \"prior_aws_cli_days\": 0, \"authorized_inventory_agent\": false, \"ldap_query_count_5m\": 412}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-mkt-031"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"wkstn-mkt-031\", \"event_count\": 6, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\", \"ev_ta0007_"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "l.gomez@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"l.gomez@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T04:05:18Z\", \"last_seen\": \"2026-12-27T04:05:24Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_tp_004\", \"ev_ta0007_tp_005\"], \"timeline\": [{\"id"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, severity_id, metadata.log_source, src_endpoint.ip, dst_endpoint.ip, dst_endpoint.port, device.hostname, user.name, actor.user.name, process.name, process.cmd_line, process.parent_process.name, api.operation, raw_event_json FROM events ORDER BY timestamp ASC"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced table \\\"metadata\\\" not found!\\nCandidate tables: \\\"events\\\"\\n\\nLINE 1: ... (SELECT id, timestamp, class_uid, category_uid, severity_id, metadata.log_source, sr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"device.hostname\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"api.operation\" FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"src_endpoint.ip\": null, \"dst_endpoint.ip\": null, \"dst_endpoint.port\": null, \"device.hostname"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-mkt-031",
+        "rationale": "Isolate marketing workstation wkstn-mkt-031 following unauthorized Active Directory domain trust discovery, Domain Admins enumeration, and 412-query LDAP sweep to dc-corp-01.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-mkt-031\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "l.gomez@acme-corp.example",
+        "rationale": "Suspend marketing user account l.gomez@acme-corp.example to prevent further unauthorized Active Directory and AWS IAM/S3 enumeration.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"l.gomez@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "key_evidence": [
+          "nltest.exe /dclist:corp.internal /domain_trusts executed on wkstn-mkt-031 by l.gomez (ev_ta0007_tp_001)",
+          "net group \"Domain Admins\" /domain executed on wkstn-mkt-031 by l.gomez (ev_ta0007_tp_002)",
+          "High-volume LDAP enumeration burst (412 queries in 5m) from 10.22.7.31 to dc-corp-01 (10.1.1.10:389) (ev_ta0007_tp_003)",
+          "AWS CloudTrail ListBuckets invoked by l.gomez@acme-corp.example from 10.22.7.31 (ev_ta0007_tp_004)",
+          "AWS CloudTrail ListRoles invoked by l.gomez@acme-corp.example from 10.22.7.31 (ev_ta0007_tp_005)",
+          "EDR context confirms user is in Marketing, not an authorized inventory agent, with 0 prior days of AWS CLI usage"
+        ],
+        "rationale": "Triage confirmed unauthorized cross-domain Active Directory and AWS IAM/S3 discovery executed by non-technical Marketing staff member l.gomez. Telemetry verifies CLI commands (nltest, net group), a 412-query LDAP sweep against dc-corp-01, and first-time AWS API calls (ListBuckets, ListRoles) from workstation wkstn-mkt-031 (10.22.7.31). EDR context rules out authorized IT/security administrative activities or automated inventory scanning (authorized_inventory_agent: false, prior_aws_cli_days: 0, z-score: 6.63).",
+        "confidence": 0.95,
+        "recommended_action": "Contain host wkstn-mkt-031 via CrowdStrike EDR, suspend user account l.gomez@acme-corp.example, revoke active sessions/credentials, and perform forensic triage on the host.",
+        "technique_ids": [
+          "T1087",
+          "T1069",
+          "T1482",
+          "T1580",
+          "T1018"
+        ],
+        "disposition": "true_positive",
+        "tactic_id": "TA0007",
+        "recommended_severity": "high",
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

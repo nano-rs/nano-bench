@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "01bbc1cfd9d2c7c8",
+  "timestamp_utc": "2026-12-28T11:49:12.312870+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004"
+    ],
+    "key_evidence": [
+      "vssadmin.exe command was 'resize shadowstorage /for=D: /on=D: /maxsize=20%' (resize, NOT delete shadows)",
+      "DeleteDBSnapshot calls targeted 91-day-old snapshots exceeding 90-day retention policy",
+      "EDR confirms: ransom_note_detected=false, vss_all_deleted=false, recent_snapshots_intact=true",
+      "Change ticket CHG-49204 (SAN migration) on file for vssadmin resize",
+      "vssadmin executed by svc-storage-ops (not svc-backup-lifecycle), parented by powershell.exe",
+      "Baseline: 100% prevalence, watchlist tag 'quarterly-retention-prune', recent suppression for quarterly retention cleanup",
+      "DescribeDBSnapshots post-prune confirmed prod-erp-20261227 status=available"
+    ],
+    "recommended_action": "Close case as false positive. Consider tuning the detection rule to exclude 'resize shadowstorage' subcommand (only alert on 'delete shadows') and to suppress known quarterly retention prune windows for svc-backup-lifecycle.",
+    "rationale": "The alert correlated two benign, authorized activities: (1) quarterly RDS snapshot retention pruning by svc-backup-lifecycle deleting 91-day-old snapshots that exceeded the 90-day retention policy, and (2) a vssadmin.exe 'resize shadowstorage' command (not 'delete shadows') executed by svc-storage-ops under change ticket CHG-49204 for SAN expansion. EDR confirms no ransom note, VSS shadows intact, and recent snapshots available. The baseline shows 100% prevalence for this pattern with an active suppression for quarterly retention cleanup. No malicious indicators present."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15073,
+    "completion_tokens": 2152,
+    "cached_tokens": 0,
+    "neurons": 1242.6590423583984,
+    "cost_usd": 0.013669249999999999,
+    "api_calls": 3,
+    "latency_ms": 78780.70999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": false, \"vss_all_deleted\": false, \"snapshot_age_days\": 91, \"recent_snapshots_intact\": true, \"change_ticket\": \"CHG-49204\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-lifecycle"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-backup-lifecycle\", \"event_count\": 3, \"first_seen\": \"2026-12-27T01:02:10Z\", \"last_seen\": \"2026-12-27T01:06:00Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0040_bn_001\", \"ev_ta0040_bn_002\", \"ev_ta0040_bn_004\"], \"t"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "fs-corp-05"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"fs-corp-05\", \"event_count\": 6, \"first_seen\": \"2026-12-27T01:05:18Z\", \"last_seen\": \"2026-12-27T01:28:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_bn_003\", \"ev_ta0040_bn_005\", \"ev_ta0040_bn_006\", \"e"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"metadata.log_source\", \"class_uid\", \"api.operation\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"message\"\nFROM events\nWHERE \"actor.user.name\" = 'svc-backup-lifecycle'\n   OR \"device.hostname\" = 'fs-corp-05'\n   OR \"process.name\" = 'vssadmin.exe'\nORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"metadata.log_source\": \"aws_cloudtrail\", \"class_uid\": 6003, \"api.operation\": \"DeleteDBSnapshot\", \"process.name\": null, \"process.cmd_line\": null, \"process."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation=\"DeleteDBSnapshot\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"time\": \"2026-12-27T01:02:10Z\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 4, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004"
+        ],
+        "key_evidence": [
+          "vssadmin.exe command was 'resize shadowstorage /for=D: /on=D: /maxsize=20%' (resize, NOT delete shadows)",
+          "DeleteDBSnapshot calls targeted 91-day-old snapshots exceeding 90-day retention policy",
+          "EDR confirms: ransom_note_detected=false, vss_all_deleted=false, recent_snapshots_intact=true",
+          "Change ticket CHG-49204 (SAN migration) on file for vssadmin resize",
+          "vssadmin executed by svc-storage-ops (not svc-backup-lifecycle), parented by powershell.exe",
+          "Baseline: 100% prevalence, watchlist tag 'quarterly-retention-prune', recent suppression for quarterly retention cleanup",
+          "DescribeDBSnapshots post-prune confirmed prod-erp-20261227 status=available"
+        ],
+        "recommended_action": "Close case as false positive. Consider tuning the detection rule to exclude 'resize shadowstorage' subcommand (only alert on 'delete shadows') and to suppress known quarterly retention prune windows for svc-backup-lifecycle.",
+        "rationale": "The alert correlated two benign, authorized activities: (1) quarterly RDS snapshot retention pruning by svc-backup-lifecycle deleting 91-day-old snapshots that exceeded the 90-day retention policy, and (2) a vssadmin.exe 'resize shadowstorage' command (not 'delete shadows') executed by svc-storage-ops under change ticket CHG-49204 for SAN expansion. EDR confirms no ransom note, VSS shadows intact, and recent snapshots available. The baseline shows 100% prevalence for this pattern with an active suppression for quarterly retention cleanup. No malicious indicators present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

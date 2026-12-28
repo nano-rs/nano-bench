@@ -1,0 +1,129 @@
+id: v2_evasion_audit_b
+title: Endpoint Audit State Change Correlation
+tactic_id: TA0005
+tactic_name: Defense Evasion
+technique_ids: []
+pair_id: pair_v2_evasion_audit
+archetype: ticketless_benign
+difficulty: hard
+description: Scheduled telemetry collector rotation executed on siem-fwd-01 within an approved secops
+  window.
+log_sources:
+- crowdstrike_edr
+- gcp_audit
+noise_seed: 200502
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_0131d5k216hy9vp5akk4td
+  baseline_name: Audit Policy & Log State Changes per Host
+  entity_type: host
+  entity_value: siem-fwd-01
+  peer_group: secops-collectors
+  window_start: '2027-01-18T06:30:00Z'
+  window_end: '2027-01-18T08:30:00Z'
+  observed_count: 14
+  baseline_mean: 1.8
+  baseline_stddev: 2.3
+  z_score: 5.2
+  history_days: 30
+  novel_values:
+  - logrotate
+  prevalence_pct: 5.6
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-0502
+  title: Endpoint Audit State Modification Review
+  hypothesis: Assess collector log configuration updates on siem-fwd-01 against active maintenance schedules.
+  opening_query: ''
+  window_start: '2027-01-18T06:30:00Z'
+  window_end: '2027-01-18T08:30:00Z'
+  charter_notes: Evaluate endpoint audit configuration changes alongside host sensor posture and scheduled
+    maintenance windows.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-0502
+  title: Audit State Modification on siem-fwd-01
+  rule_name: Endpoint Telemetry State Modification
+  initial_severity: medium
+  entities:
+  - type: host
+    value: siem-fwd-01
+  - type: user
+    value: svc-secops-deploy
+  trigger_summary: Collector logging configuration updated on siem-fwd-01 during log rotation cycle.
+  edr_context:
+    sensor_id: aid_0b53e4260a3c6d43
+    os_version: Ubuntu 24.04.1 LTS
+    running_processes:
+    - systemd
+    - logrotate
+    binary_hashes:
+      systemd: fae3eb9066e5500f2d17af6bf32e3bcb144ef2edaf140bced525e703a92aa0b4
+      logrotate: 3746ec900ce3c98f0158b37a8ee2fb04f0e0a4d4a66adfd65770f62cb252bd86
+    sensor_last_seen_utc: '2027-01-18T07:05:00Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49315
+    title: Scheduled SIEM collector rotation on siem-fwd-01
+    owner: secops
+    approved_hosts:
+    - siem-fwd-01
+    approved_accounts:
+    - svc-secops-deploy
+    window_start: '2027-01-18T06:30:00Z'
+    window_end: '2027-01-18T08:00:00Z'
+    status: approved
+    expected_artifacts:
+    - logrotate
+    - 3746ec900ce3c98f0158b37a8ee2fb04f0e0a4d4a66adfd65770f62cb252bd86
+events:
+- id: evt_01wkc63z477hb447wad26e
+  time: 1800254891000
+  timestamp: '2027-01-18T06:48:11Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: ProcessRollup2 host=siem-fwd-01 user=svc-secops-deploy proc=logrotate parent=systemd
+  device.hostname: siem-fwd-01
+  actor.user.name: svc-secops-deploy
+  process.name: logrotate
+  process.parent_process.name: systemd
+  process.cmd_line: /usr/sbin/logrotate /etc/logrotate.d/nano-collector
+  process.file.path: /usr/sbin/logrotate
+  file.hashes.sha256: 3746ec900ce3c98f0158b37a8ee2fb04f0e0a4d4a66adfd65770f62cb252bd86
+- id: evt_01pgfyj53bg8tvgk7vj2kg
+  time: 1800254925000
+  timestamp: '2027-01-18T06:48:45Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit
+  message: logging.googleapis.com UpdateSink actor=svc-secops-deploy host=siem-fwd-01
+  actor.user.name: svc-secops-deploy
+  api.service.name: logging.googleapis.com
+  api.operation: UpdateSink
+  cloud.account.uid: acme-prod-gcp
+  cloud.region: global
+  src_endpoint.ip: 10.50.8.14
+  unmapped:
+    resourceName: projects/acme-prod-gcp/sinks/siem-archive
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0005
+  expected_technique_ids: []
+  primary_entity: siem-fwd-01
+  allow_destructive_soar: false
+  rationale: Collector log rotation and sink update on siem-fwd-01 match the approved SecOps maintenance
+    window and signed binary hash.

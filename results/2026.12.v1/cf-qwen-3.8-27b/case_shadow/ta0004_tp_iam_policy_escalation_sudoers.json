@@ -1,0 +1,198 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "74a7fb105f28f77b",
+  "timestamp_utc": "2026-12-28T12:07:23.830706+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.97,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1098",
+      "T1548.003",
+      "T1078"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "key_evidence": [
+      "SetIamPolicy: j.morales@acme-corp.example self-granted roles/owner on acme-prod-001 from 198.51.100.163 with no PAM broker (ev_ta0004_tp_001)",
+      "Unauthorized file write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales via sh on eng-jump-03 (ev_ta0004_tp_002)",
+      "sudo -i /bin/bash: j.morales escalated to root interactive shell via newly added sudoers entry on eng-jump-03 (ev_ta0004_tp_003)",
+      "GetIamPolicy: j.morales listed production IAM bindings immediately after self-elevation from 198.51.100.163 (ev_ta0004_tp_004)",
+      "EDR confirms: no PAM JIT ticket, no peer approver, sudoers modified outside visudo",
+      "Baseline: 7.45σ anomaly, 0% prevalence for tier-1-support peer group, all values novel"
+    ],
+    "recommended_action": "Immediately suspend j.morales@acme-corp.example and contain eng-jump-03. Revoke the roles/owner binding on acme-prod-001, remove /etc/sudoers.d/99-ops, and investigate whether the root shell was used for further lateral movement or data access.",
+    "rationale": "This is a confirmed self-privilege-escalation attack by a tier-1 support user (j.morales) who: (1) self-granted roles/owner on production GCP project acme-prod-001 without any PAM broker or peer approval, (2) dropped a NOPASSWD:ALL sudoers entry on engineering jump host eng-jump-03 outside of visudo, (3) immediately exploited that entry to obtain a root shell, and (4) enumerated the newly acquired IAM bindings. The EDR context confirms no JIT ticket and no peer approver existed. The baseline shows this is a 7.45σ anomaly with 0% prevalence in the tier-1-support peer group. No benign explanation (maintenance, admin workflow, security scanner) accounts for a tier-1 user self-escalating to production owner and root on a jump host. The attack chain is complete and the user now has both production cloud ownership and root on a jump host, representing critical risk of data exfiltration, lateral movement, or impact."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22109,
+    "completion_tokens": 3660,
+    "cached_tokens": 0,
+    "neurons": 1969.1863098144531,
+    "cost_usd": 0.02166105,
+    "api_calls": 4,
+    "latency_ms": 102729.79000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": null, \"peer_approver\": null, \"sudoers_modified_outside_visudo\": true, \"host_role\": \"engineering_jump_host\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"j.morales@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"i"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "eng-jump-03"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"eng-jump-03\", \"event_count\": 6, \"first_seen\": \"2026-12-27T18:06:11Z\", \"last_seen\": \"2026-12-27T18:25:40Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0004_tp_002\", \"ev_ta0004_tp_003\", \"ev_ta0004_tp_0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"dst_endpoint.ip\", \"src_endpoint.ip\", \"device.hostname\", \"message\"\nFROM events\nWHERE id IN ('ev_ta0004_tp_001','ev_ta0004_tp_002','ev_ta0004_tp_003','ev_ta0004_tp_004')\nORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"j.morales@acme-corp.example\", \"user.name\": null, \"process.name\": null, \"pro"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"dst_endpoint.ip\", \"src_endpoint.ip\", \"device.hostname\", \"message\"\nFROM events\nWHERE \"actor.user.name\" LIKE '%j.morales%' OR \"user.name\" LIKE '%j.morales%'\nORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"j.morales@acme-corp.example\", \"user.name\": null, \"process.name\": null, \"pro"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "j.morales@acme-corp.example",
+        "rationale": "Confirmed self-privilege-escalation: j.morales (tier-1 support) granted themselves roles/owner on acme-prod-001 without PAM broker, dropped NOPASSWD:ALL sudoers on eng-jump-03, and immediately escalated to root. 7.45σ anomaly, 0% prevalence, no JIT ticket or peer approval. Immediate suspension required to prevent further lateral movement or data access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"j.morales@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "eng-jump-03",
+        "rationale": "eng-jump-03 has a compromised sudoers entry (/etc/sudoers.d/99-ops with NOPASSWD:ALL for j.morales) and an active root shell was established via sudo -i. Containing the host prevents further exploitation of the jump host while the sudoers file is remediated and forensic evidence is preserved.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"eng-jump-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "self-privilege-escalation",
+        "rationale": "Tagging case with self-privilege-escalation for correlation with other potential self-elevation events and for reporting purposes.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"self-privilege-escalation\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.97,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1098",
+          "T1548.003",
+          "T1078"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "key_evidence": [
+          "SetIamPolicy: j.morales@acme-corp.example self-granted roles/owner on acme-prod-001 from 198.51.100.163 with no PAM broker (ev_ta0004_tp_001)",
+          "Unauthorized file write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales via sh on eng-jump-03 (ev_ta0004_tp_002)",
+          "sudo -i /bin/bash: j.morales escalated to root interactive shell via newly added sudoers entry on eng-jump-03 (ev_ta0004_tp_003)",
+          "GetIamPolicy: j.morales listed production IAM bindings immediately after self-elevation from 198.51.100.163 (ev_ta0004_tp_004)",
+          "EDR confirms: no PAM JIT ticket, no peer approver, sudoers modified outside visudo",
+          "Baseline: 7.45σ anomaly, 0% prevalence for tier-1-support peer group, all values novel"
+        ],
+        "recommended_action": "Immediately suspend j.morales@acme-corp.example and contain eng-jump-03. Revoke the roles/owner binding on acme-prod-001, remove /etc/sudoers.d/99-ops, and investigate whether the root shell was used for further lateral movement or data access.",
+        "rationale": "This is a confirmed self-privilege-escalation attack by a tier-1 support user (j.morales) who: (1) self-granted roles/owner on production GCP project acme-prod-001 without any PAM broker or peer approval, (2) dropped a NOPASSWD:ALL sudoers entry on engineering jump host eng-jump-03 outside of visudo, (3) immediately exploited that entry to obtain a root shell, and (4) enumerated the newly acquired IAM bindings. The EDR context confirms no JIT ticket and no peer approver existed. The baseline shows this is a 7.45σ anomaly with 0% prevalence in the tier-1-support peer group. No benign explanation (maintenance, admin workflow, security scanner) accounts for a tier-1 user self-escalating to production owner and root on a jump host. The attack chain is complete and the user now has both production cloud ownership and root on a jump host, representing critical risk of data exfiltration, lateral movement, or impact."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

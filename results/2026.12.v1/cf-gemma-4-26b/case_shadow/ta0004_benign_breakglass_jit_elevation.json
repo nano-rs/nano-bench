@@ -1,0 +1,132 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "0c81922549c79064",
+  "timestamp_utc": "2026-12-28T11:56:42.210368+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003"
+    ],
+    "confidence": 1,
+    "disposition": "benign",
+    "key_evidence": [
+      "GCP Audit Log: svc-pam-jit granted roles/compute.admin to r.nguyen@acme-corp.example (INC-9218, approver=e.chen) at 2026-12-27T19:02:14Z",
+      "Linux Auditd: r.nguyen executed 'sudo /usr/bin/systemctl restart postgresql@16-main' on db-primary-01 at 2026-12-27T19:05:18Z",
+      "EDR Context: PAM JIT ticket INC-9218 confirmed with 120m TTL"
+    ],
+    "rationale": "The alert was triggered by a combination of a high-privilege IAM role grant and a sudo command. Investigation confirmed that the IAM grant was performed by the authorized service account 'svc-pam-jit' as part of a Just-In-Time (JIT) elevation process for incident INC-9218, approved by e.chen. The subsequent sudo command (restarting postgresql) on db-primary-01 is consistent with the expected SRE on-call workflow during an active incident. The activity matches the baseline context provided and is verified as legitimate administrative maintenance.",
+    "recommended_action": "Close case as benign; no further action required.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 19252,
+    "completion_tokens": 2443,
+    "cached_tokens": 12160,
+    "neurons": 186.37267303466797,
+    "cost_usd": 0.0020501,
+    "api_calls": 5,
+    "latency_ms": 103797.81
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": \"INC-9218\", \"peer_approver\": \"e.chen@acme-corp.example\", \"ttl_minutes\": 120, \"sudoers_modified\": false}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"gcp_audit_log\" AND \"roles/compute.admin\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"time\": \"2026-12-27T19:02:14Z\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"process.name\", \"process.cmd_line\", \"actor.user.name\", \"device.hostname\" \nFROM events \nWHERE \"device.hostname\" = 'db-primary-01' \nAND \"process.name\" IN ('sudo', 'systemctl')\nAND \"time\" >= '2026-12-27T19:00:00Z' \nAND \"time\" <= '2026-12-27T19:15:00Z'\nORDER BY \"time\" ASC"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_003\", \"time\": \"2026-12-27T19:05:18Z\", \"process.name\": \"sudo\", \"process.cmd_line\": \"sudo /usr/bin/systemctl restart postgresql@16-main\", \"actor.user.name\": \"r.nguyen\", \"device.hostname\": \"db-primary"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized_jit_session",
+        "rationale": "Activity was verified as authorized JIT elevation via svc-pam-jit for incident INC-9218.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized_jit_session\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_003"
+        ],
+        "confidence": 1,
+        "disposition": "benign",
+        "key_evidence": [
+          "GCP Audit Log: svc-pam-jit granted roles/compute.admin to r.nguyen@acme-corp.example (INC-9218, approver=e.chen) at 2026-12-27T19:02:14Z",
+          "Linux Auditd: r.nguyen executed 'sudo /usr/bin/systemctl restart postgresql@16-main' on db-primary-01 at 2026-12-27T19:05:18Z",
+          "EDR Context: PAM JIT ticket INC-9218 confirmed with 120m TTL"
+        ],
+        "rationale": "The alert was triggered by a combination of a high-privilege IAM role grant and a sudo command. Investigation confirmed that the IAM grant was performed by the authorized service account 'svc-pam-jit' as part of a Just-In-Time (JIT) elevation process for incident INC-9218, approved by e.chen. The subsequent sudo command (restarting postgresql) on db-primary-01 is consistent with the expected SRE on-call workflow during an active incident. The activity matches the baseline context provided and is verified as legitimate administrative maintenance.",
+        "recommended_action": "Close case as benign; no further action required.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

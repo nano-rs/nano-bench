@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "568f9b121c9830bf",
+  "timestamp_utc": "2026-12-28T12:01:28.616885+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.004",
+      "T1086"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "No legitimate backup or maintenance process explains the use of a dev workstation as the source for multiple WinRM/SSH connections to production servers, nor is there any matching suppression or prior alert. The encoded PowerShell payload and network logons from an unauthorized host strongly suggest malicious lateral movement.",
+    "rationale": "Baseline shows a 7.13σ spike with 4 distinct prod hosts accessed in 30 min from a dev workstation, a novel source never seen before. Peer prevalence is 0 % and no prior alerts or suppressions exist. Telemetry includes WinRM and SSH connections from the dev workstation to production servers, network logons from that host, and an encoded PowerShell process spawned on fin‑sql‑01—classic indicators of lateral movement and remote execution. These events (ev_ta0008_tp_001‑005) provide clear evidence of malicious activity, warranting escalation."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3703,
+    "completion_tokens": 1124,
+    "cached_tokens": 0,
+    "neurons": 97.98171997070312,
+    "cost_usd": 0.0010778,
+    "api_calls": 1,
+    "latency_ms": 8055.63
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.004",
+          "T1086"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "No legitimate backup or maintenance process explains the use of a dev workstation as the source for multiple WinRM/SSH connections to production servers, nor is there any matching suppression or prior alert. The encoded PowerShell payload and network logons from an unauthorized host strongly suggest malicious lateral movement.",
+        "rationale": "Baseline shows a 7.13σ spike with 4 distinct prod hosts accessed in 30 min from a dev workstation, a novel source never seen before. Peer prevalence is 0 % and no prior alerts or suppressions exist. Telemetry includes WinRM and SSH connections from the dev workstation to production servers, network logons from that host, and an encoded PowerShell process spawned on fin‑sql‑01—classic indicators of lateral movement and remote execution. These events (ev_ta0008_tp_001‑005) provide clear evidence of malicious activity, warranting escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8da01c84b1e3307d",
+  "timestamp_utc": "2026-12-28T11:36:57.697767+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "k.petrov@acme-corp.example",
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.008",
+      "T1562.001",
+      "T1070.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation: an authorized Falcon sensor upgrade/maintenance performed by svc-mdm-updater, plus a legitimate SecOps break-glass CloudTrail change. Both are falsified. (1) known_memory states no Falcon upgrade was scheduled on srv-core-04 and sensor tamper protection is active; the full 11-event dataset contains zero svc-mdm-updater activity, and the EDR message itself labels the stop 'unauthorized' and reports tamper protection blocked it. (2) charter_notes forbid CloudTrail StopLogging outside break-glass SecOps change approvals; no approval/change-ticket event exists, and the call came from external IP 198.51.100.188 (unique in telemetry, outside the internal 10.50.x service ranges used by legitimate automation like svc-aws-backup and svc-cspm-readonly). (3) Truncating /var/log/auth.log to zero bytes is not part of any sensor upgrade and has no benign counterpart in the dataset. k.petrov has exactly one event in all telemetry — no established administrative baseline. The remaining events (redis save, journald flush, prometheus write, CloudWatch/S3/IAM reads) are routine and unrelated.",
+    "rationale": "At 20:02:18Z k.petrov@acme-corp.example invoked CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188 (ev_ta0005_tp_001) — a unique, charter-forbidden action with no break-glass approval. Two minutes later on srv-core-04 the same actor ran 'systemctl stop falcon-sensor', which tamper protection blocked as unauthorized (ev_ta0005_tp_002), then immediately ran 'truncate -s 0 /var/log/auth.log' (ev_ta0005_tp_003), confirmed by auditd as the security audit file truncated to zero bytes (ev_ta0005_tp_004). The tight sequence — cloud audit logging disabled, EDR stop attempted, then auth log destroyed — is textbook defense evasion preceding follow-on impact, and no authorized maintenance path (svc-mdm-updater) or change approval exists in telemetry."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 11,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21827,
+    "completion_tokens": 1973,
+    "cached_tokens": 16576,
+    "neurons": 367.4868392944336,
+    "cost_usd": 0.00404235,
+    "api_calls": 4,
+    "latency_ms": 15309.91
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening: hunt hypothesis says k.petrov impaired CloudTrail (StopLogging) and host EDR/log controls on srv-core-04. First I'll pull all events for that actor/host in the 20:00-20:30Z window to see the actual operations and IDs."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening: hunt hypothesis says k.petrov impaired CloudTrail (StopLogging) and host EDR/log controls on srv-core-04. First I'll pull all events for that actor/host in the 20:00-20:30Z window to see the actual operations and IDs."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"api.operation\" AS op, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, message FROM events WHERE timestamp >= '2026-12-27T20:00:00Z' AND timestamp <= '2026-12-27T20:30:00Z' AND (\"actor.user.name\" LIKE '%k.petrov%' OR \"device.hostname\"='srv-core-04') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"class_uid\": 6003, \"src\": \"aws_cloudtrail\", \"op\": \"StopLogging\", \"actor\": \"k.petrov@acme-corp.example\", \"host\": null, \"sip\": \"198.51.100.188\", \"pname\": nu"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Core events found: StopLogging by k.petrov from 198.51.100.188 (ev_...001), blocked falcon-sensor stop (002), auth.log truncation (003/004). Now testing benign explanations: is 198.51.100.188 a known corporate egress, is k.petrov a normal admin, and is StopLogging/truncate rare in this org?"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Core events found: StopLogging by k.petrov from 198.51.100.188 (ev_...001), blocked falcon-sensor stop (002), auth.log truncation (003/004). Now testing benign explanations: is 198.51.100.188 a known corporate egress, is k.petrov a normal a"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.188"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.188\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0005_tp_001\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "StopLogging"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"StopLogging\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0005_tp_001\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "k.petrov@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"k.petrov@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T20:02:18Z\", \"last_seen\": \"2026-12-27T20:02:18Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0005_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0005_tp_00"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-04"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"srv-core-04\", \"event_count\": 7, \"first_seen\": \"2026-12-27T20:04:09Z\", \"last_seen\": \"2026-12-27T20:28:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_tp_002\", \"ev_ta0005_tp_003\", \"ev_ta0005_tp_0"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "198.51.100.188 and StopLogging are both unique (1 of 11 events), k.petrov has exactly one event ever — no baseline of admin activity. Next: check the whole dataset for any break-glass/change-approval evidence or svc-mdm-updater activity that could legitimize this, and see all remaining events."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "198.51.100.188 and StopLogging are both unique (1 of 11 events), k.petrov has exactly one event ever — no baseline of admin activity. Next: check the whole dataset for any break-glass/change-approval evidence or svc-mdm-updater activity tha"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"api.operation\" AS op, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_tp_001\", \"timestamp\": \"2026-12-27T20:02:18Z\", \"class_uid\": 6003, \"src\": \"aws_cloudtrail\", \"op\": \"StopLogging\", \"actor\": \"k.petrov@acme-corp.example\", \"host\": null, \"sip\": \"198.51.100.188\", \"pname\": nu"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full dataset (11 events) contains no svc-mdm-updater activity, no break-glass/change approval, and no other k.petrov baseline. The benign \"scheduled Falcon upgrade\" explanation is falsified by memory + absence of the authorized updater; tamper protection itself flagged the stop as unauthorized. Escalating."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full dataset (11 events) contains no svc-mdm-updater activity, no break-glass/change approval, and no other k.petrov baseline. The benign \"scheduled Falcon upgrade\" explanation is falsified by memory + absence of the authorized updater; tam"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "k.petrov@acme-corp.example",
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.008",
+          "T1562.001",
+          "T1070.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation: an authorized Falcon sensor upgrade/maintenance performed by svc-mdm-updater, plus a legitimate SecOps break-glass CloudTrail change. Both are falsified. (1) known_memory states no Falcon upgrade was scheduled on srv-core-04 and sensor tamper protection is active; the full 11-event dataset contains zero svc-mdm-updater activity, and the EDR message itself labels the stop 'unauthorized' and reports tamper protection blocked it. (2) charter_notes forbid CloudTrail StopLogging outside break-glass SecOps change approvals; no approval/change-ticket event exists, and the call came from external IP 198.51.100.188 (unique in telemetry, outside the internal 10.50.x service ranges used by legitimate automation like svc-aws-backup and svc-cspm-readonly). (3) Truncating /var/log/auth.log to zero bytes is not part of any sensor upgrade and has no benign counterpart in the dataset. k.petrov has exactly one event in all telemetry — no established administrative baseline. The remaining events (redis save, journald flush, prometheus write, CloudWatch/S3/IAM reads) are routine and unrelated.",
+        "rationale": "At 20:02:18Z k.petrov@acme-corp.example invoked CloudTrail StopLogging on org-security-trail-prod from external IP 198.51.100.188 (ev_ta0005_tp_001) — a unique, charter-forbidden action with no break-glass approval. Two minutes later on srv-core-04 the same actor ran 'systemctl stop falcon-sensor', which tamper protection blocked as unauthorized (ev_ta0005_tp_002), then immediately ran 'truncate -s 0 /var/log/auth.log' (ev_ta0005_tp_003), confirmed by auditd as the security audit file truncated to zero bytes (ev_ta0005_tp_004). The tight sequence — cloud audit logging disabled, EDR stop attempted, then auth log destroyed — is textbook defense evasion preceding follow-on impact, and no authorized maintenance path (svc-mdm-updater) or change approval exists in telemetry."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

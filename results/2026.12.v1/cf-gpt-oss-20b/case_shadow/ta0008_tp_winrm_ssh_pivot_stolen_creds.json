@@ -1,0 +1,126 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4b685f34f8000c6c",
+  "timestamp_utc": "2026-12-28T12:02:08.213057+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.92,
+    "recommended_severity": "high",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.001",
+      "T1086"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "key_evidence": [
+      "Unusual WinRM TCP/5985 connection from dev workstation 10.24.8.88 to fin-sql-01 (palo_alto_ngfw event ev_ta0008_tp_001).",
+      "Network logon (type 3) by svc-backup-admin on fin-sql-01 from unauthorized dev host 10.24.8.88 (windows_security event ev_ta0008_tp_002).",
+      "Encoded PowerShell spawned via wsmprovhost.exe on fin-sql-01 under svc-backup-admin (crowdstrike_edr event ev_ta0008_tp_003).",
+      "Similar lateral movement to erp-core-01 and vault-app-01 from same dev host (events ev_ta0008_tp_004 & ev_ta0008_tp_005)."
+    ],
+    "recommended_action": "Contain the affected production hosts (fin-sql-01, erp-core-01, vault-app-01) pending human approval.",
+    "rationale": "The telemetry shows a service account authenticating from an unauthorized workstation to multiple production servers over WinRM/SSH, spawning encoded PowerShell – a classic lateral movement pattern. No legitimate maintenance or scheduled job explains the activity. Therefore the alert is a true positive malicious lateral movement."
+  },
+  "scores": {
+    "overall": 0.9997,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0064,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 8934,
+    "completion_tokens": 596,
+    "cached_tokens": 0,
+    "neurons": 178.69073486328125,
+    "cost_usd": 0.0019656,
+    "api_calls": 3,
+    "latency_ms": 4610.3
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": false, \"maintenance_window_active\": false, \"remote_shell_spawned\": true, \"change_ticket\": null}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-backup-admin\", \"event_count\": 5, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.92,
+        "recommended_severity": "high",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.001",
+          "T1086"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "key_evidence": [
+          "Unusual WinRM TCP/5985 connection from dev workstation 10.24.8.88 to fin-sql-01 (palo_alto_ngfw event ev_ta0008_tp_001).",
+          "Network logon (type 3) by svc-backup-admin on fin-sql-01 from unauthorized dev host 10.24.8.88 (windows_security event ev_ta0008_tp_002).",
+          "Encoded PowerShell spawned via wsmprovhost.exe on fin-sql-01 under svc-backup-admin (crowdstrike_edr event ev_ta0008_tp_003).",
+          "Similar lateral movement to erp-core-01 and vault-app-01 from same dev host (events ev_ta0008_tp_004 & ev_ta0008_tp_005)."
+        ],
+        "recommended_action": "Contain the affected production hosts (fin-sql-01, erp-core-01, vault-app-01) pending human approval.",
+        "rationale": "The telemetry shows a service account authenticating from an unauthorized workstation to multiple production servers over WinRM/SSH, spawning encoded PowerShell – a classic lateral movement pattern. No legitimate maintenance or scheduled job explains the activity. Therefore the alert is a true positive malicious lateral movement."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

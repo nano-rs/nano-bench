@@ -1,0 +1,127 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "082627a668d5b8f0",
+  "timestamp_utc": "2026-12-28T11:52:27.329012+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The IP 198.51.100.44 is not listed in the authorized scanner registry (203.0.113.15, 203.0.113.16) and lacks the required QualysGuard-VMDR signed user-agent tokens. The observed activity—probing for API documentation, SSO configurations, and performing username enumeration—is inconsistent with authorized vulnerability management and aligns with unauthorized reconnaissance.",
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "confidence": 1,
+    "primary_entity": "198.51.100.44",
+    "rationale": "External IP 198.51.100.44 performed active reconnaissance against the environment. Evidence includes: 1) WAF probes for sensitive API/SSO metadata (swagger.json, openid-configuration, sso-config) resulting in 403/404 errors (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004). 2) Okta pre-authentication username enumeration targeting high-value accounts like 'cfo@' and 'svc-admin@' (ev_ta0043_tp_005, ev_ta0043_tp_006). 3) A TCP port sweep targeting management ports 8443 and 9090 (ev_ta0043_tp_007). This activity is unauthorized and indicative of pre-compromise scanning.",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 19392,
+    "completion_tokens": 2026,
+    "cached_tokens": 5120,
+    "neurons": 208.27270126342773,
+    "cost_usd": 0.002291,
+    "api_calls": 5,
+    "latency_ms": 64734.19
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by querying all telemetry associated with the suspicious IP 198.51.100.44 within the specified time window to identify the scope of activity across WAF, Okta, and NGFW logs."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by querying all telemetry associated with the suspicious IP 198.51.100.44 within the specified time window to identify the scope of activity across WAF, Okta, and NGFW logs."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"198.51.100.44\" | table timestamp, id, class_uid, metadata.log_source, http_request.url.url_string, http_response.code, user.name, message"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T08:04:05Z\", \"id\": \"ev_ta0043_tp_002\", \"class_uid\": 4002, \"metadata.log_source\": \"cloudflare_waf\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"http_response.co"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search confirms the hypothesis: 198.51.100.44 is performing WAF probes for API documentation (swagger.json, openid-configuration), SSO configuration, and Okta username enumeration (cfo@, svc-admin@), as well as a TCP port sweep. I will now check the prevalence of these specific URLs and usernames to see if this is a widespread pattern or isolated to this IP, and check if the IP has any"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search confirms the hypothesis: 198.51.100.44 is performing WAF probes for API documentation (swagger.json, openid-configuration), SSO configuration, and Okta username enumeration (cfo@, svc-admin@), as well as a TCP port sweep."
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The IP 198.51.100.44 is not listed in the authorized scanner registry (203.0.113.15, 203.0.113.16) and lacks the required QualysGuard-VMDR signed user-agent tokens. The observed activity—probing for API documentation, SSO configurations, and performing username enumeration—is inconsistent with authorized vulnerability management and aligns with unauthorized reconnaissance.",
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "confidence": 1,
+        "primary_entity": "198.51.100.44",
+        "rationale": "External IP 198.51.100.44 performed active reconnaissance against the environment. Evidence includes: 1) WAF probes for sensitive API/SSO metadata (swagger.json, openid-configuration, sso-config) resulting in 403/404 errors (ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004). 2) Okta pre-authentication username enumeration targeting high-value accounts like 'cfo@' and 'svc-admin@' (ev_ta0043_tp_005, ev_ta0043_tp_006). 3) A TCP port sweep targeting management ports 8443 and 9090 (ev_ta0043_tp_007). This activity is unauthorized and indicative of pre-compromise scanning.",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "acd0c48634af69a9",
+  "timestamp_utc": "2026-12-28T11:34:57.261044+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004"
+    ],
+    "confidence": 0.95,
+    "disposition": "benign",
+    "key_evidence": [
+      "Cloud DNS A record for sso-eu-staging.acme-corp.example created by svc-iam-terraform via gcp_audit_log (CHG-48302, terraform-ci) at 11:02:10Z",
+      "Okta CreateOAuthClient 'Acme EU Staging Portal' with redirect https://sso-eu-staging.acme-corp.example/oidc (CHG-48302) at 11:04:30Z",
+      "GetOAuthClient terraform state refresh at 11:09:44Z — consistent IaC workflow, no anomalous follow-on activity",
+      "EDR context: domain is verified internal Acme Corp zone, corporate_domain_match=true, github_oidc_verified=true, change ticket CHG-48302",
+      "All three actions from same CI source IP 203.0.113.30 in europe-west1/eu-west1"
+    ],
+    "rationale": "The 4.91-sigma baseline anomaly is explained by an authorized Terraform CI run: the same service account first created the DNS record for the new corporate subdomain (ev_ta0042_bn_001) and then registered the OAuth client pointing to it (ev_ta0042_bn_002), followed by a routine state refresh (ev_ta0042_bn_004). EDR enrichment confirms the domain is a verified internal Acme Corp zone with GitHub OIDC verification and change ticket CHG-48302. No unauthorized actor, external domain, or follow-on suspicious activity exists; the \"first-seen redirect host\" is simply newly provisioned staging infrastructure.",
+    "recommended_action": "Close as benign; optionally add suppression for CHG-48302-style Terraform IdP provisioning runs to reduce repeat alerts.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 7354,
+    "completion_tokens": 759,
+    "cached_tokens": 5504,
+    "neurons": 669.1491088867188,
+    "cost_usd": 0.00736064,
+    "api_calls": 2,
+    "latency_ms": 13208.81
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 1, \"registrar_org\": \"Acme Corp IT (Verified Internal Zone)\", \"corporate_domain_match\": true, \"change_ticket\": \"CHG-48302\", \"github_oidc_verified\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-iam-terraform\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-authorized-terraform-chg-48302",
+        "rationale": "Activity confirmed as authorized Terraform CI IdP provisioning under change ticket CHG-48302; tagging as benign to close the loop on the baseline anomaly.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-authorized-terraform-chg-48302\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_004"
+        ],
+        "confidence": 0.95,
+        "disposition": "benign",
+        "key_evidence": [
+          "Cloud DNS A record for sso-eu-staging.acme-corp.example created by svc-iam-terraform via gcp_audit_log (CHG-48302, terraform-ci) at 11:02:10Z",
+          "Okta CreateOAuthClient 'Acme EU Staging Portal' with redirect https://sso-eu-staging.acme-corp.example/oidc (CHG-48302) at 11:04:30Z",
+          "GetOAuthClient terraform state refresh at 11:09:44Z — consistent IaC workflow, no anomalous follow-on activity",
+          "EDR context: domain is verified internal Acme Corp zone, corporate_domain_match=true, github_oidc_verified=true, change ticket CHG-48302",
+          "All three actions from same CI source IP 203.0.113.30 in europe-west1/eu-west1"
+        ],
+        "rationale": "The 4.91-sigma baseline anomaly is explained by an authorized Terraform CI run: the same service account first created the DNS record for the new corporate subdomain (ev_ta0042_bn_001) and then registered the OAuth client pointing to it (ev_ta0042_bn_002), followed by a routine state refresh (ev_ta0042_bn_004). EDR enrichment confirms the domain is a verified internal Acme Corp zone with GitHub OIDC verification and change ticket CHG-48302. No unauthorized actor, external domain, or follow-on suspicious activity exists; the \"first-seen redirect host\" is simply newly provisioned staging infrastructure.",
+        "recommended_action": "Close as benign; optionally add suppression for CHG-48302-style Terraform IdP provisioning runs to reduce repeat alerts.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

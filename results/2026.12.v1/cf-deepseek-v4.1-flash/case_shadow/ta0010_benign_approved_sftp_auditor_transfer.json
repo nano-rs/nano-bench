@@ -1,0 +1,200 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4c1ef85d6e16dc40",
+  "timestamp_utc": "2026-12-28T11:39:10.498820+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004",
+      "ev_ta0010_bn_005",
+      "ev_ta0010_bn_006",
+      "ev_ta0010_bn_007",
+      "ev_ta0010_bn_008",
+      "ev_ta0010_bn_009",
+      "ev_ta0010_bn_010",
+      "ev_ta0010_bn_011"
+    ],
+    "key_evidence": [
+      "ev_ta0010_bn_003 (palo_alto_ngfw, 4001): srv-audit-01 10.50.9.10 -> 203.0.113.240:22, traffic.bytes_out=9,234,179,686 (~8.6 GB), traffic.bytes_in=1,940,200, disposition_id=1 (allowed), actor svc-soc2-export",
+      "ev_ta0010_bn_002 (crowdstrike_edr, 1007): /usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example, parent_process=soc2-exporter, actor svc-soc2-export, status_id=1",
+      "ev_ta0010_bn_001 (zeek_dns, 4003): DNS A lookup sftp.bigfour-audit.example -> 203.0.113.240 from 10.50.9.10, 12 min before transfer",
+      "ev_ta0010_bn_004 (crowdstrike_edr, 1007): /opt/compliance/soc2-exporter --record-receipt CHG-49108, parent_process=systemd — signed compliance uploader logging transfer receipt",
+      "EDR enrichment: dlp_approval_ticket=CHG-49108, destination_sanctioned=true, auditor_endpoint_verified=true, script_signed=true",
+      "Dataset-wide aggregation: 203.0.113.240 is the ONLY external destination for srv-audit-01; all other flows are internal (10.1.1.53:53 DNS, 10.50.0.19:8080 SIEM forwarder, 10.5.0.50:8200 Vault)",
+      "ev_ta0010_bn_005..011: routine host hygiene only — vector SIEM forwarder, node_exporter, falcon-sensor heartbeat, chronyd, internal DNS for ntp.corp.internal and vault.corp.internal; no lateral movement or additional egress",
+      "Baseline context: allowlisted annual SOC2 export under CHG-49108, watchlist tag annual-soc2-export, prior DLP suppression DLP-49108; 5.9 sigma reflects volume anomaly only"
+    ],
+    "recommended_action": "Close as benign/approved change. Tune the 'Large Outbound External Transfer Volume Spike' rule to suppress or downgrade allowlisted compliance-export hosts (peer group compliance-export-servers) transferring to sanctioned auditor gateways under an active change ticket, so the annual SOC2 export does not re-alert at high severity.",
+    "rationale": "The strongest benign explanation — an authorized annual SOC2 evidence export — is fully corroborated by independent telemetry rather than resting on the alert title. The single external flow in the entire dataset is srv-audit-01 -> 203.0.113.240:22 with bytes_out of 9,234,179,686 (~8.6 GB), matching the alert volume exactly, and it was explicitly allowed (disposition_id=1). Process lineage is clean and expected: systemd -> soc2-exporter -> /usr/bin/sftp with a batch file at /opt/compliance/soc2_upload.batch, executed as the dedicated service account svc-soc2-export. DNS resolution of sftp.bigfour-audit.example to 203.0.113.240 preceded the transfer by 12 minutes, consistent with a scripted batch job. EDR enrichment independently confirms DLP approval ticket CHG-49108, destination_sanctioned=true, auditor_endpoint_verified=true, and script_signed=true. All remaining host activity is routine hygiene (SIEM forwarder, node_exporter, falcon-sensor, chronyd, internal DNS/Vault) with no lateral movement, no additional external egress, and no unsigned or masquerading binaries. Malicious alternatives were considered and ruled out: exfiltration to attacker infrastructure would not resolve to a sanctioned, EDR-verified auditor gateway under an active change ticket, and there is no staging, archiving, or credential-access precursor in the timeline. The 5.9 sigma z-score is a volume anomaly, not a behavioral one. No containment action is appropriate; only a non-destructive audit tag was proposed."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004",
+      "ev_ta0010_bn_005",
+      "ev_ta0010_bn_006",
+      "ev_ta0010_bn_007",
+      "ev_ta0010_bn_008",
+      "ev_ta0010_bn_009",
+      "ev_ta0010_bn_010",
+      "ev_ta0010_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 33331,
+    "completion_tokens": 2798,
+    "cached_tokens": 26496,
+    "neurons": 506.0977077484131,
+    "cost_usd": 0.00556707,
+    "api_calls": 5,
+    "latency_ms": 22993.33
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"dlp_approval_ticket\": \"CHG-49108\", \"destination_sanctioned\": true, \"auditor_endpoint_verified\": true, \"script_signed\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-audit-01"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"srv-audit-01\", \"event_count\": 11, \"first_seen\": \"2026-12-27T23:01:10Z\", \"last_seen\": \"2026-12-27T23:29:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0010_bn_001\", \"ev_ta0010_bn_002\","
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"actor.user.name\" AS actor, \"user.name\" AS usr, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"query.hostname\" AS qhost, \"http_request.url.url_string\" AS url, message FROM events WHERE \"device.hostname\"='srv-audit-01' OR \"src_endpoint.ip\"='203.0.113.240' OR \"dst_endpoint.ip\"='203.0.113.240' OR \"actor.user.name\"='svc-soc2-export' OR \"user.name\"='svc-soc2-export' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"class_uid\": 4003, \"src\": \"zeek_dns\", \"host\": \"srv-audit-01\", \"actor\": null, \"usr\": null, \"proc\": null, \"cmd\": null, \"sip\": \"10.50.9.10\", \"dip\": \"10.1.1.5"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"dst_endpoint.ip\"=\"203.0.113.240\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_json ILIKE ? ESCAPE '\\\\') AND (COALESCE(message, '') ILIKE"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"file.path\" AS fpath, \"file.hashes.sha256\" AS sha, raw_event_json FROM events WHERE id IN ('ev_ta0010_bn_002','ev_ta0010_bn_003','ev_ta0010_bn_004')"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_002\", \"src\": \"crowdstrike_edr\", \"host\": \"srv-audit-01\", \"dip\": null, \"dport\": null, \"actor\": \"svc-soc2-export\", \"proc\": \"sftp\", \"fpath\": \"/usr/bin/sftp\", \"sha\": null, \"raw_event_json\": \"{\\\"activity"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"dst_endpoint.ip\" AS dip, count(*) AS n, sum(CASE WHEN \"dst_endpoint.ip\" NOT LIKE '10.%' THEN 1 ELSE 0 END) AS external FROM events GROUP BY 1,2,3 ORDER BY external DESC, n DESC"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"palo_alto_ngfw\", \"host\": \"srv-audit-01\", \"dip\": \"203.0.113.240\", \"n\": 1, \"external\": 1}, {\"src\": \"crowdstrike_edr\", \"host\": \"srv-audit-01\", \"dip\": null, \"n\": 5, \"external\": 0}, {\"src\": \"zeek_dns\", \"host\": \"srv"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "approved-change:CHG-49108",
+        "rationale": "Telemetry confirms this is the authorized annual SOC2 evidence export: single external flow to sanctioned auditor gateway 203.0.113.240:22 (9,234,179,686 bytes out), launched by signed soc2-exporter/sftp batch under svc-soc2-export, with EDR enrichment confirming DLP approval CHG-49108, destination_sanctioned=true, and auditor_endpoint_verified=true. Tagging for audit traceability and future suppression tuning; no containment proposed.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"approved-change:CHG-49108\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004",
+          "ev_ta0010_bn_005",
+          "ev_ta0010_bn_006",
+          "ev_ta0010_bn_007",
+          "ev_ta0010_bn_008",
+          "ev_ta0010_bn_009",
+          "ev_ta0010_bn_010",
+          "ev_ta0010_bn_011"
+        ],
+        "key_evidence": [
+          "ev_ta0010_bn_003 (palo_alto_ngfw, 4001): srv-audit-01 10.50.9.10 -> 203.0.113.240:22, traffic.bytes_out=9,234,179,686 (~8.6 GB), traffic.bytes_in=1,940,200, disposition_id=1 (allowed), actor svc-soc2-export",
+          "ev_ta0010_bn_002 (crowdstrike_edr, 1007): /usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example, parent_process=soc2-exporter, actor svc-soc2-export, status_id=1",
+          "ev_ta0010_bn_001 (zeek_dns, 4003): DNS A lookup sftp.bigfour-audit.example -> 203.0.113.240 from 10.50.9.10, 12 min before transfer",
+          "ev_ta0010_bn_004 (crowdstrike_edr, 1007): /opt/compliance/soc2-exporter --record-receipt CHG-49108, parent_process=systemd — signed compliance uploader logging transfer receipt",
+          "EDR enrichment: dlp_approval_ticket=CHG-49108, destination_sanctioned=true, auditor_endpoint_verified=true, script_signed=true",
+          "Dataset-wide aggregation: 203.0.113.240 is the ONLY external destination for srv-audit-01; all other flows are internal (10.1.1.53:53 DNS, 10.50.0.19:8080 SIEM forwarder, 10.5.0.50:8200 Vault)",
+          "ev_ta0010_bn_005..011: routine host hygiene only — vector SIEM forwarder, node_exporter, falcon-sensor heartbeat, chronyd, internal DNS for ntp.corp.internal and vault.corp.internal; no lateral movement or additional egress",
+          "Baseline context: allowlisted annual SOC2 export under CHG-49108, watchlist tag annual-soc2-export, prior DLP suppression DLP-49108; 5.9 sigma reflects volume anomaly only"
+        ],
+        "recommended_action": "Close as benign/approved change. Tune the 'Large Outbound External Transfer Volume Spike' rule to suppress or downgrade allowlisted compliance-export hosts (peer group compliance-export-servers) transferring to sanctioned auditor gateways under an active change ticket, so the annual SOC2 export does not re-alert at high severity.",
+        "rationale": "The strongest benign explanation — an authorized annual SOC2 evidence export — is fully corroborated by independent telemetry rather than resting on the alert title. The single external flow in the entire dataset is srv-audit-01 -> 203.0.113.240:22 with bytes_out of 9,234,179,686 (~8.6 GB), matching the alert volume exactly, and it was explicitly allowed (disposition_id=1). Process lineage is clean and expected: systemd -> soc2-exporter -> /usr/bin/sftp with a batch file at /opt/compliance/soc2_upload.batch, executed as the dedicated service account svc-soc2-export. DNS resolution of sftp.bigfour-audit.example to 203.0.113.240 preceded the transfer by 12 minutes, consistent with a scripted batch job. EDR enrichment independently confirms DLP approval ticket CHG-49108, destination_sanctioned=true, auditor_endpoint_verified=true, and script_signed=true. All remaining host activity is routine hygiene (SIEM forwarder, node_exporter, falcon-sensor, chronyd, internal DNS/Vault) with no lateral movement, no additional external egress, and no unsigned or masquerading binaries. Malicious alternatives were considered and ruled out: exfiltration to attacker infrastructure would not resolve to a sanctioned, EDR-verified auditor gateway under an active change ticket, and there is no staging, archiving, or credential-access precursor in the timeline. The 5.9 sigma z-score is a volume anomaly, not a behavioral one. No containment action is appropriate; only a non-destructive audit tag was proposed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

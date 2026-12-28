@@ -1,0 +1,170 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "522c8567a741db6d",
+  "timestamp_utc": "2026-12-28T11:34:36.905107+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "All activity is consistent with authorized Terraform IaC provisioning under scheduled change CHG-48302 (EU IdP cutover, 11:00-12:00 UTC): svc-iam-terraform created a Cloud DNS A record and an Okta OAuth client for sso-eu-staging.acme-corp.example (a subdomain of the verified corporate parent domain acme-corp.example), both tagged CHG-48302, originating from the documented corporate CI NAT 203.0.113.30. A follow-up GetOAuthClient is a routine Terraform state refresh. DNS verification came from the IAM staging runner (ci-iam-runner-01 / 10.40.2.15), and remaining window events are routine (engineer validation login, monitoring reads, routine DNS). No anomalous operations, unexpected redirect domains, or off-charter source IPs were found.",
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "svc-iam-terraform",
+    "rationale": "Events ev_ta0042_bn_001 (CreateResourceRecordSet for sso-eu-staging.acme-corp.example, CHG-48302, terraform-ci, from 203.0.113.30), ev_ta0042_bn_002 (CreateOAuthClient 'Acme EU Staging Portal' with redirect to the corporate subdomain, CHG-48302), ev_ta0042_bn_003 (DNS verification from IAM staging runner), and ev_ta0042_bn_004 (GetOAuthClient state refresh) all match the documented change window, charter CI egress IP, corporate parent domain, and change tag. Entity history shows only these three API operations with no lateral or unexpected activity; the rest of the window contains only routine logins, monitoring reads, and benign DNS. This is legitimate IaC provisioning, not resource development by an attacker.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 17005,
+    "completion_tokens": 936,
+    "cached_tokens": 13568,
+    "neurons": 1132.5345306396484,
+    "cost_usd": 0.012457880000000001,
+    "api_calls": 4,
+    "latency_ms": 8542.220000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start: pull events for svc-iam-terraform and the new subdomain in the window to verify CHG-48302 provisioning."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start: pull events for svc-iam-terraform and the new subdomain in the window to verify CHG-48302 provisioning."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "actor.user.name=\"svc-iam-terraform\" OR query.hostname=\"sso-eu-staging.acme-corp.example\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All 4 events match CHG-48302, from CI NAT 203.0.113.30, corporate parent domain. Check for any other activity by this service account or unexpected redirect domains to rule out hijacked CI identity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All 4 events match CHG-48302, from CI NAT 203.0.113.30, corporate parent domain. Check for any other activity by this service account or unexpected redirect domains to rule out hijacked CI identity."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "actor.user.name=\"svc-iam-terraform\" NOT (api.operation=\"CreateResourceRecordSet\" OR api.operation=\"CreateOAuthClient\" OR api.operation=\"GetOAuthClient\")"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user_name\\\" AS VARCHAR)) = LOWER(?)) AND (NOT COALESCE((((("
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-iam-terraform\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta0042_bn_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No anomalous operations by svc-iam-terraform; only the three CHG-48302-tagged API calls. Check entity history and any other events in the window (e.g., unexpected actors touching the domain) to close out."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No anomalous operations by svc-iam-terraform; only the three CHG-48302-tagged API calls. Check entity history and any other events in the window (e.g., unexpected actors touching the domain) to close out."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"actor.user.name\", \"query.hostname\", \"api.operation\", \"src_endpoint.ip\", message FROM events WHERE timestamp BETWEEN '2026-12-27T11:00:00Z' AND '2026-12-27T11:45:00Z' AND (\"actor.user.name\" IS NULL OR \"actor.user.name\" != 'svc-iam-terraform')"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_003\", \"timestamp\": \"2026-12-27T11:06:05Z\", \"class_uid\": 4003, \"actor.user.name\": null, \"query.hostname\": \"sso-eu-staging.acme-corp.example\", \"api.operation\": null, \"src_endpoint.ip\": \"10.40.2.15\", "
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "All activity is consistent with authorized Terraform IaC provisioning under scheduled change CHG-48302 (EU IdP cutover, 11:00-12:00 UTC): svc-iam-terraform created a Cloud DNS A record and an Okta OAuth client for sso-eu-staging.acme-corp.example (a subdomain of the verified corporate parent domain acme-corp.example), both tagged CHG-48302, originating from the documented corporate CI NAT 203.0.113.30. A follow-up GetOAuthClient is a routine Terraform state refresh. DNS verification came from the IAM staging runner (ci-iam-runner-01 / 10.40.2.15), and remaining window events are routine (engineer validation login, monitoring reads, routine DNS). No anomalous operations, unexpected redirect domains, or off-charter source IPs were found.",
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "svc-iam-terraform",
+        "rationale": "Events ev_ta0042_bn_001 (CreateResourceRecordSet for sso-eu-staging.acme-corp.example, CHG-48302, terraform-ci, from 203.0.113.30), ev_ta0042_bn_002 (CreateOAuthClient 'Acme EU Staging Portal' with redirect to the corporate subdomain, CHG-48302), ev_ta0042_bn_003 (DNS verification from IAM staging runner), and ev_ta0042_bn_004 (GetOAuthClient state refresh) all match the documented change window, charter CI egress IP, corporate parent domain, and change tag. Entity history shows only these three API operations with no lateral or unexpected activity; the rest of the window contains only routine logins, monitoring reads, and benign DNS. This is legitimate IaC provisioning, not resource development by an attacker.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

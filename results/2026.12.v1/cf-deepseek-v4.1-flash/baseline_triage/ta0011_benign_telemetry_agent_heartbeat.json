@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "76cb50f5be8de650",
+  "timestamp_utc": "2026-12-28T11:36:31.504433+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0011_benign_telemetry_agent_heartbeat",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005"
+    ],
+    "benign_analysis": "The 60s HTTPS heartbeat is the signed OpenTelemetry collector deployed fleet-wide under change CHG-49012, which is an active documented suppression. ev_ta0011_bn_001 shows otel-collector.exe starting cleanly as a Windows service (parent services.exe) citing CHG-49012. ev_ta0011_bn_002 resolves the allowlisted ingest-us2.telemetry-vendor.example to 203.0.113.210 via standard DNS. ev_ta0011_bn_003 and ev_ta0011_bn_004 show allowlisted 200-OK POSTs to /v1/metrics with the genuine OpenTelemetry-Collector/0.114.0 user-agent and uniform ~2KB payloads. ev_ta0011_bn_005 shows peer wkstn-hr-062 emitting the identical heartbeat, matching the 78.4% fleet prevalence. The z=4.52 is a step-change artifact from 0 to steady cadence on a low-volume baseline (mean 1.5, stddev 6.3), not malicious beaconing.",
+    "rationale": "All novel values (host, IP, binary) map to authorized, signed, allowlisted telemetry infrastructure covered by suppression CHG-49012 and corroborated by 78.4% peer prevalence (ev_ta0011_bn_005). Traffic is uniform small metrics POSTs with a legitimate OTel user-agent and 200 responses (ev_ta0011_bn_003, ev_ta0011_bn_004), and the process is a signed service install (ev_ta0011_bn_001). No C2, exfil, or follow-on malicious activity in the window. High z-score is a rollout step-change artifact on a thin low-volume baseline. Suppress as benign authorized activity."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_002",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004",
+      "ev_ta0011_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4371,
+    "completion_tokens": 1156,
+    "cached_tokens": 1536,
+    "neurons": 204.2650909423828,
+    "cost_usd": 0.00224692,
+    "api_calls": 1,
+    "latency_ms": 7627.54
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0011_bn_001",
+          "ev_ta0011_bn_002",
+          "ev_ta0011_bn_003",
+          "ev_ta0011_bn_004",
+          "ev_ta0011_bn_005"
+        ],
+        "benign_analysis": "The 60s HTTPS heartbeat is the signed OpenTelemetry collector deployed fleet-wide under change CHG-49012, which is an active documented suppression. ev_ta0011_bn_001 shows otel-collector.exe starting cleanly as a Windows service (parent services.exe) citing CHG-49012. ev_ta0011_bn_002 resolves the allowlisted ingest-us2.telemetry-vendor.example to 203.0.113.210 via standard DNS. ev_ta0011_bn_003 and ev_ta0011_bn_004 show allowlisted 200-OK POSTs to /v1/metrics with the genuine OpenTelemetry-Collector/0.114.0 user-agent and uniform ~2KB payloads. ev_ta0011_bn_005 shows peer wkstn-hr-062 emitting the identical heartbeat, matching the 78.4% fleet prevalence. The z=4.52 is a step-change artifact from 0 to steady cadence on a low-volume baseline (mean 1.5, stddev 6.3), not malicious beaconing.",
+        "rationale": "All novel values (host, IP, binary) map to authorized, signed, allowlisted telemetry infrastructure covered by suppression CHG-49012 and corroborated by 78.4% peer prevalence (ev_ta0011_bn_005). Traffic is uniform small metrics POSTs with a legitimate OTel user-agent and 200 responses (ev_ta0011_bn_003, ev_ta0011_bn_004), and the process is a signed service install (ev_ta0011_bn_001). No C2, exfil, or follow-on malicious activity in the window. High z-score is a rollout step-change artifact on a thin low-volume baseline. Suppress as benign authorized activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

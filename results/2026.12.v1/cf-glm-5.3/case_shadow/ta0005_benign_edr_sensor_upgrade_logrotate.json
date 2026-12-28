@@ -1,0 +1,146 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "1943be8570536706",
+  "timestamp_utc": "2026-12-28T11:35:22.253670+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "confidence": 0.95,
+    "disposition": "benign",
+    "key_evidence": [
+      "dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd64.deb run by svc-mdm-updater (parent mdm-agent), GPG signed by CrowdStrike Inc. Official Release Key, change ticket CHG-48620",
+      "Falcon sensor stopped gracefully during upgrade handoff and restarted cleanly, reconnecting to cloud in 14 seconds",
+      "Scheduled daily logrotate /etc/logrotate.conf run by root via systemd compressed /var/log/auth.log to /var/log/auth.log.1.gz — audit history preserved, not truncated",
+      "35% of prod-core-linux peer hosts upgraded Falcon to 7.20.0 concurrently (fleet rollout)"
+    ],
+    "rationale": "The alert's two triggers are both explained by an authorized, signed Falcon sensor fleet upgrade (CHG-48620) plus the standard scheduled daily logrotate run. The sensor stop was a graceful upgrade handoff with clean restart and 14s cloud reconnection; auth.log was rotated (compressed to auth.log.1.gz), not deleted or tampered with. GPG signature verification, expected service account svc-mdm-updater, and concurrent fleet-wide rollout across 35% of peer hosts rule out defense evasion or log tampering.",
+    "recommended_action": "Close as benign authorized maintenance; optionally tune the rule to exclude GPG-verified sensor upgrades tied to valid change tickets and scheduled logrotate runs.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 16660,
+    "completion_tokens": 821,
+    "cached_tokens": 13824,
+    "neurons": 1016.0945587158203,
+    "cost_usd": 0.01117704,
+    "api_calls": 4,
+    "latency_ms": 15675.13
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"sensor_reconnected_seconds\": 14, \"signed_installer_present\": true, \"gpg_signer\": \"CrowdStrike Inc. Official Release Key\", \"change_ticket\": \"CHG-48620\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-09"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"srv-core-09\", \"event_count\": 9, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:28:22Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\", \"ev_ta0005_bn_0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "device.hostname=\"srv-core-09\" AND (process.name=\"dpkg\" OR process.name=\"logrotate\")"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"time\": \"2026-12-27T21:01:05Z\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-authorized-maintenance",
+        "rationale": "Verified benign: signed Falcon 7.20.0 upgrade (CHG-48620, GPG CrowdStrike key) by svc-mdm-updater plus scheduled logrotate run; no containment needed.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-authorized-maintenance\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "confidence": 0.95,
+        "disposition": "benign",
+        "key_evidence": [
+          "dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd64.deb run by svc-mdm-updater (parent mdm-agent), GPG signed by CrowdStrike Inc. Official Release Key, change ticket CHG-48620",
+          "Falcon sensor stopped gracefully during upgrade handoff and restarted cleanly, reconnecting to cloud in 14 seconds",
+          "Scheduled daily logrotate /etc/logrotate.conf run by root via systemd compressed /var/log/auth.log to /var/log/auth.log.1.gz — audit history preserved, not truncated",
+          "35% of prod-core-linux peer hosts upgraded Falcon to 7.20.0 concurrently (fleet rollout)"
+        ],
+        "rationale": "The alert's two triggers are both explained by an authorized, signed Falcon sensor fleet upgrade (CHG-48620) plus the standard scheduled daily logrotate run. The sensor stop was a graceful upgrade handoff with clean restart and 14s cloud reconnection; auth.log was rotated (compressed to auth.log.1.gz), not deleted or tampered with. GPG signature verification, expected service account svc-mdm-updater, and concurrent fleet-wide rollout across 35% of peer hosts rule out defense evasion or log tampering.",
+        "recommended_action": "Close as benign authorized maintenance; optionally tune the rule to exclude GPG-verified sensor upgrades tied to valid change tickets and scheduled logrotate runs.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

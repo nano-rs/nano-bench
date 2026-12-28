@@ -1,0 +1,111 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fdcba6582f66dfb3",
+  "timestamp_utc": "2026-12-28T11:59:44.051639+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.97,
+    "primary_entity": "j.morales@acme-corp.example",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1078.004",
+      "T1548.003"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "benign_analysis": "The strongest benign explanation would be a legitimate privileged admin performing a scheduled role grant and sudoers update, but charter notes tier1-support accounts lack owner rights and require PAM broker approval, which is absent in the logs.",
+    "rationale": "GCP audit log event ev_ta0004_tp_001 shows j.morales self-granting roles/owner without PAM broker. Linux audit event ev_ta0004_tp_002 records unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD to the same user, followed by ev_ta0004_tp_003 where the user obtains a root shell via sudo. These actions violate policy and indicate privilege escalation."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 8716,
+    "completion_tokens": 521,
+    "cached_tokens": 0,
+    "neurons": 312.84839630126953,
+    "cost_usd": 0.0034413200000000003,
+    "api_calls": 3,
+    "latency_ms": 6622.12
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by finding any events where actor.user.name is j.morales within the time window to see GCP IAM changes and Linux activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by finding any events where actor.user.name is j.morales within the time window to see GCP IAM changes and Linux activity."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"j.morales@acme-corp.example\" OR actor.user.name=\"j.morales\" timestamp>=2026-12-27T18:00:00Z timestamp<=2026-12-27T18:30:00Z",
+        "limit": 100
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.97,
+        "primary_entity": "j.morales@acme-corp.example",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1078.004",
+          "T1548.003"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003"
+        ],
+        "benign_analysis": "The strongest benign explanation would be a legitimate privileged admin performing a scheduled role grant and sudoers update, but charter notes tier1-support accounts lack owner rights and require PAM broker approval, which is absent in the logs.",
+        "rationale": "GCP audit log event ev_ta0004_tp_001 shows j.morales self-granting roles/owner without PAM broker. Linux audit event ev_ta0004_tp_002 records unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD to the same user, followed by ev_ta0004_tp_003 where the user obtains a root shell via sudo. These actions violate policy and indicate privilege escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

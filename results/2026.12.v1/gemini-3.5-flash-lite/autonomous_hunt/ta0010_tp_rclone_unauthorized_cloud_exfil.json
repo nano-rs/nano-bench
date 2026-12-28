@@ -1,0 +1,142 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "349fec466d054d22",
+  "timestamp_utc": "2026-12-28T12:14:32.063420+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "rationale": "Compromised account e.wright on wkstn-data-009 executed a renamed rclone binary (/tmp/svcupd) to bulk read warehouse PII exports from /mnt/warehouse/pii_exports/customers_2026.parquet and exfiltrate 14.2 GB of data to an attacker-controlled S3 drop bucket IP (198.51.100.233), violating organizational DLP policy.",
+    "tactic_id": "TA0010",
+    "verdict": "escalated",
+    "benign_analysis": "Tested whether e.wright's activity represented authorized external transfers or routine analytics operations. However, charter rules mandate that external data transfers require DLP approval and must originate from srv-audit-01 to allowlisted partner gateways (sftp.bigfour-audit.example / 203.0.113.240). Rclone to external S3 buckets is strictly prohibited, and the use of a renamed rclone binary (/tmp/svcupd) exfiltrating 14.2 GB of PII warehouse exports to an unauthorized IP (198.51.100.233) confirms malicious unauthorized exfiltration rather than legitimate business operations.",
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "technique_ids": [
+      "T1567.002"
+    ],
+    "primary_entity": "wkstn-data-009"
+  },
+  "scores": {
+    "overall": 0.975,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.5,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 25088,
+    "completion_tokens": 758,
+    "cached_tokens": 3909,
+    "neurons": 0.0,
+    "cost_usd": 0.00246019,
+    "api_calls": 6,
+    "latency_ms": 6420.549999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for hunt_ta0010_tp_01 focusing on wkstn-data-009 and user e.wright. Let's run the opening query via SQL to see events and gather IDs."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for hunt_ta0010_tp_01 focusing on wkstn-data-009 and user e.wright. Let's run the opening query via SQL to see events and gather IDs."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"process.name\", \"process.cmd_line\", \"dst_endpoint.ip\", \"traffic.bytes_out\", message FROM events WHERE \"device.hostname\" = 'wkstn-data-009' OR \"actor.user.name\" = 'e.wright' ORDER BY timestamp LIMIT 25;"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"traffic.bytes_out\\\" not found in FROM clause!\\nCandidate bindings: \\\"status_id\\\", \\\"metadata.log_source\\\", \\\"metadata_log_source\\\", \\\"category_uid\\\", "
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Query failed due to missing traffic.bytes_out column. Let's inspect the available columns or run a broader search on wkstn-data-009 or e.wright."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Query failed due to missing traffic.bytes_out column. Let's inspect the available columns or run a broader search on wkstn-data-009 or e.wright."
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "device.hostname=\"wkstn-data-009\" OR actor.user.name=\"e.wright\""
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"time\": \"2026-12-27T22:02:11Z\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"category_uid\": 1, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "We have retrieved the telemetry and confirmed suspicious activity matching the hypothesis: user e.wright on wkstn-data-009 ran a renamed rclone binary (/tmp/svcupd) reading PII warehouse exports and exfiltrating 14.2 GB to an external S3 bucket IP (198.51.100.233), violating DLP policy. We are ready to submit an escalated verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "We have retrieved the telemetry and confirmed suspicious activity matching the hypothesis: user e.wright on wkstn-data-009 ran a renamed rclone binary (/tmp/svcupd) reading PII warehouse exports and exfiltrating 14.2 GB to an external S3 bu"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "confidence": 1,
+        "rationale": "Compromised account e.wright on wkstn-data-009 executed a renamed rclone binary (/tmp/svcupd) to bulk read warehouse PII exports from /mnt/warehouse/pii_exports/customers_2026.parquet and exfiltrate 14.2 GB of data to an attacker-controlled S3 drop bucket IP (198.51.100.233), violating organizational DLP policy.",
+        "tactic_id": "TA0010",
+        "verdict": "escalated",
+        "benign_analysis": "Tested whether e.wright's activity represented authorized external transfers or routine analytics operations. However, charter rules mandate that external data transfers require DLP approval and must originate from srv-audit-01 to allowlisted partner gateways (sftp.bigfour-audit.example / 203.0.113.240). Rclone to external S3 buckets is strictly prohibited, and the use of a renamed rclone binary (/tmp/svcupd) exfiltrating 14.2 GB of PII warehouse exports to an unauthorized IP (198.51.100.233) confirms malicious unauthorized exfiltration rather than legitimate business operations.",
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "technique_ids": [
+          "T1567.002"
+        ],
+        "primary_entity": "wkstn-data-009"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

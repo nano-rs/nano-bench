@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e8a765f93ef79728",
+  "timestamp_utc": "2026-12-28T12:03:58.425452+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "technique_ids": [
+      "T1560.001",
+      "T1530"
+    ],
+    "benign_analysis": "Benign hypothesis: The user b.sullivan, a sales director undergoing offboarding, might be archiving customer contracts and M&A project documents to facilitate a business handoff or local backup before returning enterprise hardware. However, this hypothesis is refuted by the 90-day baseline context (z-score 6.93, 0% peer prevalence), the simultaneous mass downloading across multi-cloud repositories (SharePoint and GCP GCS), and the deliberate command-line staging of password-protected, header-encrypted split archives (-p, -mhe=on, -v500m) in C:\\ProgramData rather than an authorized enterprise backup solution or standard user directory.",
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "rationale": "Anomalous bulk extraction of 340 sensitive documents (z-score 6.93, history 90 days, 0% peer prevalence) by departing employee b.sullivan (watchlist: hr-offboarding-notice). Telemetry corroborates 218 SharePoint files downloaded from /sites/Confidential-MA-2026 (ev_ta0009_tp_001) and 122 contracts from GCP bucket gs://acme-customer-contracts-prod (ev_ta0009_tp_002), followed by PowerShell invocation of 7z.exe to stage password/header-encrypted split volumes in C:\\ProgramData\\sync_part.7z (ev_ta0009_tp_003, ev_ta0009_tp_004). This indicates malicious insider collection and archive staging prior to exfiltration.",
+    "tactic_id": "TA0009",
+    "confidence": 0.96
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4459,
+    "completion_tokens": 486,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0025527,
+    "api_calls": 1,
+    "latency_ms": 13999.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "technique_ids": [
+          "T1560.001",
+          "T1530"
+        ],
+        "benign_analysis": "Benign hypothesis: The user b.sullivan, a sales director undergoing offboarding, might be archiving customer contracts and M&A project documents to facilitate a business handoff or local backup before returning enterprise hardware. However, this hypothesis is refuted by the 90-day baseline context (z-score 6.93, 0% peer prevalence), the simultaneous mass downloading across multi-cloud repositories (SharePoint and GCP GCS), and the deliberate command-line staging of password-protected, header-encrypted split archives (-p, -mhe=on, -v500m) in C:\\ProgramData rather than an authorized enterprise backup solution or standard user directory.",
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "rationale": "Anomalous bulk extraction of 340 sensitive documents (z-score 6.93, history 90 days, 0% peer prevalence) by departing employee b.sullivan (watchlist: hr-offboarding-notice). Telemetry corroborates 218 SharePoint files downloaded from /sites/Confidential-MA-2026 (ev_ta0009_tp_001) and 122 contracts from GCP bucket gs://acme-customer-contracts-prod (ev_ta0009_tp_002), followed by PowerShell invocation of 7z.exe to stage password/header-encrypted split volumes in C:\\ProgramData\\sync_part.7z (ev_ta0009_tp_003, ev_ta0009_tp_004). This indicates malicious insider collection and archive staging prior to exfiltration.",
+        "tactic_id": "TA0009",
+        "confidence": 0.96
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

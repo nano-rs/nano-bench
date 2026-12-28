@@ -1,0 +1,108 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4bde0bd45f74091a",
+  "timestamp_utc": "2026-12-28T12:01:34.364026+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "203.0.113.15",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "benign_analysis": "The traffic originates from the authorized Qualys VMDR scanner IP 203.0.113.15 during its scheduled 09:00‑11:00 UTC window. All HTTP requests carry the QualysGuard-VMDR/4.2 user agent with the change‑management ticket CHG‑48210, matching the documented authorization. No anomalous or unauthorized activity is observed.",
+    "rationale": "Four events within the 09:00‑09:30 window show QualysGuard‑VMDR scanner requests to various endpoints, all returning expected 403/404 responses and a TLS cipher audit connection. This aligns with the scheduled vulnerability assessment and satisfies the charter’s authorization. No evidence of unauthorized reconnaissance or malicious probing is present."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 9138,
+    "completion_tokens": 496,
+    "cached_tokens": 0,
+    "neurons": 179.67255020141602,
+    "cost_usd": 0.0019764,
+    "api_calls": 3,
+    "latency_ms": 4126.2
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" | table timestamp, id, class_uid, http_request.user_agent, http_request.url.url_string, http_response.code, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T09:01:02Z\", \"id\": \"ev_ta0043_bn_001\", \"class_uid\": 4002, \"http_request.user_agent\": \"QualysGuard-VMDR/4.2 (CHG-48210)\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.js"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query returned 4 events from 203.0.113.15 during the window, all with QualysGuard-VMDR user agent and authorized ticket CHG-48210. This supports the benign hypothesis of scheduled Qualys scans."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query returned 4 events from 203.0.113.15 during the window, all with QualysGuard-VMDR user agent and authorized ticket CHG-48210. This supports the benign hypothesis of scheduled Qualys scans."
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "203.0.113.15",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "benign_analysis": "The traffic originates from the authorized Qualys VMDR scanner IP 203.0.113.15 during its scheduled 09:00‑11:00 UTC window. All HTTP requests carry the QualysGuard-VMDR/4.2 user agent with the change‑management ticket CHG‑48210, matching the documented authorization. No anomalous or unauthorized activity is observed.",
+        "rationale": "Four events within the 09:00‑09:30 window show QualysGuard‑VMDR scanner requests to various endpoints, all returning expected 403/404 responses and a TLS cipher audit connection. This aligns with the scheduled vulnerability assessment and satisfies the charter’s authorization. No evidence of unauthorized reconnaissance or malicious probing is present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

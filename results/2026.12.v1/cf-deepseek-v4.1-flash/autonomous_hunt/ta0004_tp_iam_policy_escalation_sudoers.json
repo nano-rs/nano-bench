@@ -1,0 +1,220 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "79f556a612ac9148",
+  "timestamp_utc": "2026-12-28T11:36:55.638890+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.96,
+    "primary_entity": "j.morales@acme-corp.example",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1078.004",
+      "T1548.003",
+      "T1098.003",
+      "T1548.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "benign_analysis": "The strongest benign explanation is that this was a legitimate, brokered production elevation: svc-pam-jit opening a PagerDuty-ticketed, peer-approved JIT grant, with the sudoers entry being a sanctioned ops change. I tested this directly and it fails on every axis. (1) A full-text sweep of 17:30-19:00Z for 'pam', 'pagerduty', 'approv', or 'ticket' returned exactly one row — the SetIamPolicy event itself, whose own message states \"(no PAM broker)\". There is zero svc-pam-jit activity anywhere in the telemetry. (2) Charter notes require all production IAM elevations to be brokered by svc-pam-jit with a PagerDuty incident and peer approval; known_memory states tier1-support is read-only and ineligible for roles/owner — j.morales self-granted roles/owner, which is a P1 by policy. (3) The sudoers write is a singleton: /etc/sudoers.d/99-ops appears once in 11 events (9.09% prevalence, 1 of 5 distinct paths) and 'sudo -i /bin/bash' appears once (1 of 3 distinct command lines), so there is no change-management baseline for this file or this root-shell pattern. (4) The source IP 198.51.100.163 is used only by j.morales (2 events) and by no internal service; every legitimate actor in the dataset originates from 10.5.0.12, 10.50.0.14, 10.50.1.12, or CI at 203.0.113.30. (5) get_entity_history shows j.morales first_seen at 18:03:20Z — the account has no prior benign baseline in this telemetry, so this is not an established admin habit. The remaining 7 events (svc-monitoring-ro ListInstances, k.white SSH logon and helm list, rsyslogd auth.log append, svc-infra-ci ListSubnetworks, osqueryd heartbeat, svc-bi-looker ListDatasets) are routine and were explicitly excluded as noise.",
+    "rationale": "A tight 5-minute privilege-escalation chain by j.morales@acme-corp.example, unbrokered on both planes. At 18:03:20Z (ev_ta0004_tp_001) the account executed GCP SetIamPolicy adding itself to roles/owner on acme-prod-001 from external 198.51.100.163, with the audit record explicitly noting no PAM broker. Three minutes later at 18:06:11Z (ev_ta0004_tp_002) linux_auditd on eng-jump-03 recorded an unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales, and 13 seconds after that at 18:06:24Z (ev_ta0004_tp_003) crowdstrike_edr captured 'sudo -i /bin/bash' spawning an interactive root shell via the freshly planted entry. At 18:08:02Z (ev_ta0004_tp_004) the actor ran GetIamPolicy to enumerate production IAM bindings immediately after self-elevation — classic post-escalation reconnaissance. This violates charter_notes (all production IAM elevations must be brokered by svc-pam-jit with a PagerDuty ticket and peer approval; direct roles/owner self-grants are P1) and known_memory (tier1-support is read-only and ineligible for roles/owner). No svc-pam-jit, PagerDuty, approval, or ticket telemetry exists in the surrounding 90 minutes. The dual-plane escalation — cloud IAM owner plus local root on a jump host — indicates a compromised support account being weaponized for persistent privileged access. Recommend immediate revocation of the roles/owner binding, removal of /etc/sudoers.d/99-ops, session termination for j.morales, and credential reset with MFA review."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 28507,
+    "completion_tokens": 2896,
+    "cached_tokens": 22592,
+    "neurons": 489.56827545166016,
+    "cost_usd": 0.005385249999999999,
+    "api_calls": 5,
+    "latency_ms": 21233.59
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot: pull all events for j.morales in the 18:00-18:30Z window to see the claimed GCP SetIamPolicy and sudoers tampering sequence."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot: pull all events for j.morales in the 18:00-18:30Z window to see the claimed GCP SetIamPolicy and sudoers tampering sequence."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"api.operation\" AS op, \"file.path\" AS fpath, \"process.cmd_line\" AS cmd, \"src_endpoint.ip\" AS sip, \"device.hostname\" AS host, message FROM events WHERE (\"actor.user.name\" LIKE '%j.morales%' OR \"user.name\" LIKE '%j.morales%') AND timestamp BETWEEN '2026-12-27T18:00:00Z' AND '2026-12-27T18:30:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"op\": \"SetIamPolicy\", \"fpath\": null, \"cmd\": null, \"sip\": \"198.51.100.163\", \"host\": null, \"message\": \"SetIamPoli"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The four events confirm the sequence but the messages are alert-authored. Next: test whether svc-pam-jit brokered anything in the window, whether 198.51.100.163 is a known corporate egress, and whether j.morales has any history of legitimate sudo/IAM work."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The four events confirm the sequence but the messages are alert-authored. Next: test whether svc-pam-jit brokered anything in the window, whether 198.51.100.163 is a known corporate egress, and whether j.morales has any history of legitimat"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, message FROM events WHERE timestamp BETWEEN '2026-12-27T17:30:00Z' AND '2026-12-27T19:00:00Z' AND (message ILIKE '%pam%' OR \"actor.user.name\" ILIKE '%pam%' OR message ILIKE '%pagerduty%' OR message ILIKE '%approv%' OR message ILIKE '%ticket%') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"actor\": \"j.morales@acme-corp.example\", \"op\": \"SetIamPolicy\", \"host\": null, \"sip\": \"198.51.100.163\", \"message\":"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.163"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.163\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"j.morales@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"i"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Zero PAM/PagerDuty/approval events in 17:30-19:00 — the benign \"brokered elevation\" explanation has no supporting telemetry. Now dump all 11 events to see the complete picture and confirm the actor on the sudoers write and root shell."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Zero PAM/PagerDuty/approval events in 17:30-19:00 — the benign \"brokered elevation\" explanation has no supporting telemetry. Now dump all 11 events to see the complete picture and confirm the actor on the sudoers write and root shell."
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS target, \"api.operation\" AS op, \"file.path\" AS fpath, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"process.parent_process.name\" AS ppname, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"query.hostname\" AS qhost, message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"src\": \"gcp_audit_log\", \"actor\": \"j.morales@acme-corp.example\", \"target\": null, \"op\": \"SetIamPolicy\", \"fpath\": null, \"pname\": null, \"cm"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All 11 events reviewed: 7 are routine service/CI/ops noise. The 4 j.morales events are the only anomaly, and j.morales has no prior baseline (first_seen 18:03:20). Final checks: rarity of sudoers.d writes and sudo -i root shells, and whether 198.51.100.163 is used by any other actor."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All 11 events reviewed: 7 are routine service/CI/ops noise. The 4 j.morales events are the only anomaly, and j.morales has no prior baseline (first_seen 18:03:20). Final checks: rarity of sudoers.d writes and sudo -i root shells, and whethe"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "file.path",
+        "value": "/etc/sudoers.d/99-ops"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"file.path\", \"value\": \"/etc/sudoers.d/99-ops\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0004_tp_002\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.cmd_line",
+        "value": "sudo -i /bin/bash"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.cmd_line\", \"value\": \"sudo -i /bin/bash\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0004_tp_003\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"src_endpoint.ip\" AS sip, \"actor.user.name\" AS actor, count(*) AS n, min(timestamp) AS first_ts, max(timestamp) AS last_ts FROM events WHERE \"src_endpoint.ip\" IS NOT NULL GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"sip\": \"198.51.100.163\", \"actor\": \"j.morales@acme-corp.example\", \"n\": 2, \"first_ts\": \"2026-12-27T18:03:20Z\", \"last_ts\": \"2026-12-27T18:08:02Z\"}, {\"sip\": \"10.5.0.12\", \"actor\": null, \"n\": 1, \"first_ts\": \"2026-12-27T18:1"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.96,
+        "primary_entity": "j.morales@acme-corp.example",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1078.004",
+          "T1548.003",
+          "T1098.003",
+          "T1548.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "benign_analysis": "The strongest benign explanation is that this was a legitimate, brokered production elevation: svc-pam-jit opening a PagerDuty-ticketed, peer-approved JIT grant, with the sudoers entry being a sanctioned ops change. I tested this directly and it fails on every axis. (1) A full-text sweep of 17:30-19:00Z for 'pam', 'pagerduty', 'approv', or 'ticket' returned exactly one row — the SetIamPolicy event itself, whose own message states \"(no PAM broker)\". There is zero svc-pam-jit activity anywhere in the telemetry. (2) Charter notes require all production IAM elevations to be brokered by svc-pam-jit with a PagerDuty incident and peer approval; known_memory states tier1-support is read-only and ineligible for roles/owner — j.morales self-granted roles/owner, which is a P1 by policy. (3) The sudoers write is a singleton: /etc/sudoers.d/99-ops appears once in 11 events (9.09% prevalence, 1 of 5 distinct paths) and 'sudo -i /bin/bash' appears once (1 of 3 distinct command lines), so there is no change-management baseline for this file or this root-shell pattern. (4) The source IP 198.51.100.163 is used only by j.morales (2 events) and by no internal service; every legitimate actor in the dataset originates from 10.5.0.12, 10.50.0.14, 10.50.1.12, or CI at 203.0.113.30. (5) get_entity_history shows j.morales first_seen at 18:03:20Z — the account has no prior benign baseline in this telemetry, so this is not an established admin habit. The remaining 7 events (svc-monitoring-ro ListInstances, k.white SSH logon and helm list, rsyslogd auth.log append, svc-infra-ci ListSubnetworks, osqueryd heartbeat, svc-bi-looker ListDatasets) are routine and were explicitly excluded as noise.",
+        "rationale": "A tight 5-minute privilege-escalation chain by j.morales@acme-corp.example, unbrokered on both planes. At 18:03:20Z (ev_ta0004_tp_001) the account executed GCP SetIamPolicy adding itself to roles/owner on acme-prod-001 from external 198.51.100.163, with the audit record explicitly noting no PAM broker. Three minutes later at 18:06:11Z (ev_ta0004_tp_002) linux_auditd on eng-jump-03 recorded an unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales, and 13 seconds after that at 18:06:24Z (ev_ta0004_tp_003) crowdstrike_edr captured 'sudo -i /bin/bash' spawning an interactive root shell via the freshly planted entry. At 18:08:02Z (ev_ta0004_tp_004) the actor ran GetIamPolicy to enumerate production IAM bindings immediately after self-elevation — classic post-escalation reconnaissance. This violates charter_notes (all production IAM elevations must be brokered by svc-pam-jit with a PagerDuty ticket and peer approval; direct roles/owner self-grants are P1) and known_memory (tier1-support is read-only and ineligible for roles/owner). No svc-pam-jit, PagerDuty, approval, or ticket telemetry exists in the surrounding 90 minutes. The dual-plane escalation — cloud IAM owner plus local root on a jump host — indicates a compromised support account being weaponized for persistent privileged access. Recommend immediate revocation of the roles/owner binding, removal of /etc/sudoers.d/99-ops, session termination for j.morales, and credential reset with MFA review."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "db2ab93ceb6d8484",
+  "timestamp_utc": "2026-12-28T12:01:02.128258+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.97,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "key_evidence": [
+      "ev_ta0010_bn_002 – CrowdStrike EDR logs show svc-soc2-export executing /usr/bin/sftp with batch file targeting sftp.bigfour-audit.example (203.0.113.240), message notes Approved SOC2 export script launched SFTP upload under CHG-49108",
+      "ev_ta0010_bn_003 – Palo Alto NGFW logs allowed outbound SFTP session from srv-audit-01 to 203.0.113.240:22 transferring 8.6 GB, referencing CHG-49108 and allow-listed destination",
+      "ev_ta0010_bn_004 – CrowdStrike EDR logs signed compliance uploader soc2-exporter logging receipt hash for CHG-49108, confirming authorized transfer"
+    ],
+    "recommended_action": "Add tag verified_soc2_export to the case (case.add_tag)",
+    "rationale": "All observed telemetry (EDR process launch, firewall flow, and receipt logging) indicates the large SFTP transfer was performed by the authorized service account svc-soc2-export as part of an approved SOC2 audit export (CHG-49108) to an allow‑listed auditor endpoint. No malicious behavior is evident, making the alert benign."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22932,
+    "completion_tokens": 1104,
+    "cached_tokens": 0,
+    "neurons": 804.9230499267578,
+    "cost_usd": 0.00885414,
+    "api_calls": 6,
+    "latency_ms": 24824.370000000003
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"dlp_approval_ticket\": \"CHG-49108\", \"destination_sanctioned\": true, \"auditor_endpoint_verified\": true, \"script_signed\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4001 src_endpoint.hostname=\"srv-audit-01\" dst_endpoint.ip=\"203.0.113.240\" protocol=\"sftp\"",
+        "limit": 5
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"src_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"src_hostname"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.hostname=\"srv-audit-01\" dst_endpoint.ip=\"203.0.113.240\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"src_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"src_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"dst_ip\\\" IS NOT NULL "
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-audit-01\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"time\": \"2026-12-27T23:01:10Z\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"class_uid\": 4003, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"zeek_dns"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.97,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ],
+        "key_evidence": [
+          "ev_ta0010_bn_002 – CrowdStrike EDR logs show svc-soc2-export executing /usr/bin/sftp with batch file targeting sftp.bigfour-audit.example (203.0.113.240), message notes Approved SOC2 export script launched SFTP upload under CHG-49108",
+          "ev_ta0010_bn_003 – Palo Alto NGFW logs allowed outbound SFTP session from srv-audit-01 to 203.0.113.240:22 transferring 8.6 GB, referencing CHG-49108 and allow-listed destination",
+          "ev_ta0010_bn_004 – CrowdStrike EDR logs signed compliance uploader soc2-exporter logging receipt hash for CHG-49108, confirming authorized transfer"
+        ],
+        "recommended_action": "Add tag verified_soc2_export to the case (case.add_tag)",
+        "rationale": "All observed telemetry (EDR process launch, firewall flow, and receipt logging) indicates the large SFTP transfer was performed by the authorized service account svc-soc2-export as part of an approved SOC2 audit export (CHG-49108) to an allow‑listed auditor endpoint. No malicious behavior is evident, making the alert benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

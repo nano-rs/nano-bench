@@ -1,0 +1,99 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "42c79340441e5954",
+  "timestamp_utc": "2026-12-28T11:58:47.179397+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.85,
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1580",
+      "T1590"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "The activity could be explained as a legitimate security assessment or automated API documentation fetcher (e.g., a vendor scanning for OpenAPI specs) using a generic Python httpx client. However, the source IP is flagged as an unregistered external address, appears in a low-prevalence peer group, and the traffic includes rapid enumeration of multiple sensitive auth endpoints and Okta username‑enumeration attempts, which are not typical of benign health‑checks or partner webhooks.",
+    "rationale": "Baseline shows 78 distinct auth/API paths from IP 198.51.100.44 in a 30‑minute window (z‑score 6.42 over 30‑day history). Peer prevalence is only 0.4% and the IP is on a bullet‑proof ASN watchlist. Telemetry evidences blocked GETs to /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config (events ev_ta0043_tp_002‑004) and Okta pre‑auth username enumeration failures (ev_ta0043_tp_005‑006), plus a port sweep (ev_ta0043_tp_007). These behaviors align with reconnaissance tactics (TA0043) targeting API discovery and credential enumeration, warranting immediate escalation."
+  },
+  "scores": {
+    "overall": 0.9227,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0225,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1580', 'T1590'], expected ['T1595', 'T1592']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3893,
+    "completion_tokens": 626,
+    "cached_tokens": 0,
+    "neurons": 166.5492706298828,
+    "cost_usd": 0.00183204,
+    "api_calls": 1,
+    "latency_ms": 9926.37
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.85,
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1580",
+          "T1590"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "The activity could be explained as a legitimate security assessment or automated API documentation fetcher (e.g., a vendor scanning for OpenAPI specs) using a generic Python httpx client. However, the source IP is flagged as an unregistered external address, appears in a low-prevalence peer group, and the traffic includes rapid enumeration of multiple sensitive auth endpoints and Okta username‑enumeration attempts, which are not typical of benign health‑checks or partner webhooks.",
+        "rationale": "Baseline shows 78 distinct auth/API paths from IP 198.51.100.44 in a 30‑minute window (z‑score 6.42 over 30‑day history). Peer prevalence is only 0.4% and the IP is on a bullet‑proof ASN watchlist. Telemetry evidences blocked GETs to /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config (events ev_ta0043_tp_002‑004) and Okta pre‑auth username enumeration failures (ev_ta0043_tp_005‑006), plus a port sweep (ev_ta0043_tp_007). These behaviors align with reconnaissance tactics (TA0043) targeting API discovery and credential enumeration, warranting immediate escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

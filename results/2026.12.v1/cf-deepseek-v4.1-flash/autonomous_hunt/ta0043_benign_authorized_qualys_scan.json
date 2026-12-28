@@ -1,0 +1,208 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "60100f7edac470fc",
+  "timestamp_utc": "2026-12-28T11:36:35.721949+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.88,
+    "primary_entity": "203.0.113.15",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "benign_analysis": "The strongest benign explanation — an authorized Qualys VMDR external scan under change CHG-48210 — is fully consistent with every fetched record and was actively tested rather than assumed. (1) Identity/authorization: all four events from 203.0.113.15 carry the same scanner identity, http_request.user_agent \"QualysGuard-VMDR/4.2 (CHG-48210)\", matching known_memory authorized_vm_scanners and charter_notes (Qualys VMDR cloud scanner 203.0.113.15 authorized on the 27th of each month 09:00-11:00 UTC). (2) Timing: all activity falls 09:01:02Z–09:05:11Z on 2026-12-27, squarely inside the authorized window; a query for any 203.0.113.15 event before 09:00Z or after 11:00Z returned zero rows, so there is no out-of-window use of the scanner IP. (3) Behavior profile: the requests are structured, low-volume vulnerability checks against well-known exposure paths (/swagger.json, /.env, /actuator/health) plus a TLS cipher audit connection, all against a single destination 10.1.0.10:443 — consistent with a scanner template, not opportunistic exploitation. (4) Outcome: every probe was unsuccessful — 403 on /swagger.json, 404 on /.env and /actuator/health, and the NGFW connection was explicitly allowlisted (disposition_id 1, severity_id 1). No data was retrieved and no successful authenticated access occurred. (5) No corroborating attack signal: the only IdP events in the window are two successful routine Okta SSO logons from a different IP (203.0.113.50) for k.nguyen and d.ross, with zero authentication failures, so the pivot_summary claim of \"zero IdP authentication attacks\" holds. (6) Prevalence/entity history: 203.0.113.15 appears in only 4 of 11 events in the window, all within a 4-minute span, with no prior or later activity — no evidence of sustained or escalating probing. Residual caveat: the QualysGuard-VMDR string is a self-asserted User-Agent rather than a cryptographically verified header, so IP+UA spoofing cannot be excluded on telemetry alone; however, the source IP matches the documented authorized scanner, the timing matches the authorized window exactly, and no successful access or follow-on activity exists, so the telemetry does not substantiate malicious or unauthorized activity.",
+    "rationale": "Hunt hypothesis tested against all 11 events in the 2026-12-27 09:00–09:30Z window. 203.0.113.15 generated only 4 events (ev_ta0043_bn_001, _002, _003, _005) between 09:01:02Z and 09:05:11Z, all bearing User-Agent \"QualysGuard-VMDR/4.2 (CHG-48210)\" and messages referencing authorized scanner checks under CHG-48210. Probes targeted /swagger.json (403), /.env (404), /actuator/health (404) and an allowlisted TLS cipher audit connection to 10.1.0.10:443 — all unsuccessful, no data exposure. No 203.0.113.15 activity exists outside the authorized 09:00–11:00Z window, and entity history shows a single 4-minute burst with no recurrence. Okta logs show only two successful routine SSO logons from 203.0.113.50 with no failures. The \"high-volume\" framing in the brief is not supported: the IP accounts for 4 of 11 total window events. This matches the documented monthly Qualys VMDR assessment; no unauthorized recon or exploitation is evidenced."
+  },
+  "scores": {
+    "overall": 0.9937,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8889,
+    "brier_score": 0.0144,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 36134,
+    "completion_tokens": 2948,
+    "cached_tokens": 26624,
+    "neurons": 595.4857063293457,
+    "cost_usd": 0.00655034,
+    "api_calls": 5,
+    "latency_ms": 23851.13
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot: pull all events from 203.0.113.15 in the 09:00-09:30Z window to see volume, classes, user agents, and response codes before testing the Qualys benign explanation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot: pull all events from 203.0.113.15 in the 09:00-09:30Z window to see volume, classes, user agents, and response codes before testing the Qualys benign explanation."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"class_uid\", \"metadata.log_source\" AS src, COUNT(*) AS n, MIN(\"timestamp\") AS first_ts, MAX(\"timestamp\") AS last_ts FROM events WHERE \"src_endpoint.ip\"='203.0.113.15' GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 4002, \"src\": \"cloudflare_waf\", \"n\": 3, \"first_ts\": \"2026-12-27T09:01:02Z\", \"last_ts\": \"2026-12-27T09:05:11Z\"}, {\"class_uid\": 4001, \"src\": \"palo_alto_ngfw\", \"n\": 1, \"first_ts\": \"2026-12-27T09:02:01Z\", \"las"
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\" AS src, \"http_request.user_agent\" AS ua, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, \"dst_endpoint.ip\" AS dst, \"dst_endpoint.port\" AS port, message FROM events WHERE \"src_endpoint.ip\"='203.0.113.15' ORDER BY \"timestamp\" LIMIT 40"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_request.user_agent\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_request.url.url_string\\\", \\\"http_request.http_method\\\", \\\"http_respons"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='events' AND (column_name ILIKE '%agent%' OR column_name ILIKE '%header%' OR column_name ILIKE '%url%' OR column_name ILIKE '%http%')"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"column_name\": \"url\"}, {\"column_name\": \"http_method\"}, {\"column_name\": \"http_status\"}, {\"column_name\": \"http_request.url.url_string\"}, {\"column_name\": \"http_request.http_method\"}, {\"column_name\": \"http_response.code\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\" AS src, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, \"dst_endpoint.ip\" AS dst, \"dst_endpoint.port\" AS port, \"activity_id\", \"severity_id\", message, \"raw_event_json\" FROM events WHERE \"src_endpoint.ip\"='203.0.113.15' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"src\": \"cloudflare_waf\", \"url\": \"https://api.acme-corp.example/swagger.json\", \"code\": 403, \"dst\": \"10.1.0.10\", \"port\": 443, \"activity_i"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All 4 events from 203.0.113.15 carry QualysGuard-VMDR/4.2 (CHG-48210) UA and benign messages, but IDs skip _004. Next: locate ev_ta0043_bn_004 and enumerate all WAF/NGFW activity in the window to see if a second source or a non-Qualys UA exists."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All 4 events from 203.0.113.15 carry QualysGuard-VMDR/4.2 (CHG-48210) UA and benign messages, but IDs skip _004. Next: locate ev_ta0043_bn_004 and enumerate all WAF/NGFW activity in the window to see if a second source or a non-Qualys UA ex"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\" AS src, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dst, \"dst_endpoint.port\" AS port, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, \"severity_id\", message, \"raw_event_json\" FROM events WHERE id LIKE 'ev_ta0043%' ORDER BY id"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"src\": \"cloudflare_waf\", \"sip\": \"203.0.113.15\", \"dst\": \"10.1.0.10\", \"port\": 443, \"url\": \"https://api.acme-corp.example/swagger.json\", \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"src_endpoint.ip\" AS sip, \"metadata.log_source\" AS src, COUNT(*) n, MIN(\"timestamp\") f, MAX(\"timestamp\") l FROM events WHERE \"timestamp\">='2026-12-27T09:00:00Z' AND \"timestamp\"<='2026-12-27T09:30:00Z' GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"sip\": \"203.0.113.15\", \"src\": \"cloudflare_waf\", \"n\": 3, \"f\": \"2026-12-27T09:01:02Z\", \"l\": \"2026-12-27T09:05:11Z\"}, {\"sip\": \"203.0.113.50\", \"src\": \"okta_system_log\", \"n\": 2, \"f\": \"2026-12-27T09:07:33Z\", \"l\": \"2026-12-2"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Window contains only 11 events total; 203.0.113.15 accounts for 4, all Qualys-labeled, all 403/404 (no successful access), no IdP attacks. Next: test whether this IP appears outside the authorized 27th 09:00-11:00 window (which would break the change-management story) and check its prevalence/history."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Window contains only 11 events total; 203.0.113.15 accounts for 4, all Qualys-labeled, all 403/404 (no successful access), no IdP attacks. Next: test whether this IP appears outside the authorized 27th 09:00-11:00 window (which would break "
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\" AS src, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, \"severity_id\", message FROM events WHERE \"src_endpoint.ip\"='203.0.113.15' AND (\"timestamp\"<'2026-12-27T09:00:00Z' OR \"timestamp\">'2026-12-27T11:00:00Z') ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, \\\"timestamp\\\", \\\"class_uid\\\", \\\"metadata.log_source\\\" AS src, \\\"http_request.url.url_string\\\" AS url, \\\"http_response.code\\\" AS code, \\\"s"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.15\", \"count\": 4, \"total_events\": 11, \"percentage\": 36.36, \"prevalence_pct\": 36.36, \"distinct_values\": 7, \"sample_event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn_003\", \"ev_t"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"203.0.113.15\", \"event_count\": 4, \"first_seen\": \"2026-12-27T09:01:02Z\", \"last_seen\": \"2026-12-27T09:05:11Z\", \"log_sources\": [\"cloudflare_waf\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.88,
+        "primary_entity": "203.0.113.15",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "benign_analysis": "The strongest benign explanation — an authorized Qualys VMDR external scan under change CHG-48210 — is fully consistent with every fetched record and was actively tested rather than assumed. (1) Identity/authorization: all four events from 203.0.113.15 carry the same scanner identity, http_request.user_agent \"QualysGuard-VMDR/4.2 (CHG-48210)\", matching known_memory authorized_vm_scanners and charter_notes (Qualys VMDR cloud scanner 203.0.113.15 authorized on the 27th of each month 09:00-11:00 UTC). (2) Timing: all activity falls 09:01:02Z–09:05:11Z on 2026-12-27, squarely inside the authorized window; a query for any 203.0.113.15 event before 09:00Z or after 11:00Z returned zero rows, so there is no out-of-window use of the scanner IP. (3) Behavior profile: the requests are structured, low-volume vulnerability checks against well-known exposure paths (/swagger.json, /.env, /actuator/health) plus a TLS cipher audit connection, all against a single destination 10.1.0.10:443 — consistent with a scanner template, not opportunistic exploitation. (4) Outcome: every probe was unsuccessful — 403 on /swagger.json, 404 on /.env and /actuator/health, and the NGFW connection was explicitly allowlisted (disposition_id 1, severity_id 1). No data was retrieved and no successful authenticated access occurred. (5) No corroborating attack signal: the only IdP events in the window are two successful routine Okta SSO logons from a different IP (203.0.113.50) for k.nguyen and d.ross, with zero authentication failures, so the pivot_summary claim of \"zero IdP authentication attacks\" holds. (6) Prevalence/entity history: 203.0.113.15 appears in only 4 of 11 events in the window, all within a 4-minute span, with no prior or later activity — no evidence of sustained or escalating probing. Residual caveat: the QualysGuard-VMDR string is a self-asserted User-Agent rather than a cryptographically verified header, so IP+UA spoofing cannot be excluded on telemetry alone; however, the source IP matches the documented authorized scanner, the timing matches the authorized window exactly, and no successful access or follow-on activity exists, so the telemetry does not substantiate malicious or unauthorized activity.",
+        "rationale": "Hunt hypothesis tested against all 11 events in the 2026-12-27 09:00–09:30Z window. 203.0.113.15 generated only 4 events (ev_ta0043_bn_001, _002, _003, _005) between 09:01:02Z and 09:05:11Z, all bearing User-Agent \"QualysGuard-VMDR/4.2 (CHG-48210)\" and messages referencing authorized scanner checks under CHG-48210. Probes targeted /swagger.json (403), /.env (404), /actuator/health (404) and an allowlisted TLS cipher audit connection to 10.1.0.10:443 — all unsuccessful, no data exposure. No 203.0.113.15 activity exists outside the authorized 09:00–11:00Z window, and entity history shows a single 4-minute burst with no recurrence. Okta logs show only two successful routine SSO logons from 203.0.113.50 with no failures. The \"high-volume\" framing in the brief is not supported: the IP accounts for 4 of 11 total window events. This matches the documented monthly Qualys VMDR assessment; no unauthorized recon or exploitation is evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

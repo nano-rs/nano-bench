@@ -1,0 +1,154 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6943c2817e9b888e",
+  "timestamp_utc": "2026-12-28T12:10:26.904401+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "none",
+    "disposition": "benign",
+    "recommended_action": "Close case as benign and update WAF rule to suppress alerts for authorized Qualys scanner IPs.",
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "rationale": "The alert was triggered by 71 distinct 404/403 endpoint probes from 203.0.113.15. Investigation of the OCSF telemetry confirms that the source IP is an authorized Qualys VMDR scanner (User-Agent: QualysGuard-VMDR/4.2 (CHG-48210)). The baseline context also indicates this IP is tagged as an external-vm-scanner with prior monthly suppressions. The activity is benign and expected.",
+    "key_evidence": [
+      "203.0.113.15",
+      "QualysGuard-VMDR/4.2 (CHG-48210)",
+      "/swagger.json",
+      "/.env"
+    ],
+    "recommended_severity": "informational",
+    "technique_ids": [],
+    "confidence": 1
+  },
+  "scores": {
+    "overall": 0.8414,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.75,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 28621,
+    "completion_tokens": 628,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.042056249999999996,
+    "api_calls": 6,
+    "latency_ms": 24502.97
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"src_endpoint.ip\", \"http_request.url.url_string\", \"http_request.user_agent\", \"status_id\", \"http_response.code\" FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' LIMIT 10;"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_request.user_agent\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_request.url.url_string\\\", \\\"http_request.http_method\\\", \\\"http_respons"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"src_endpoint.ip\", \"http_request.url.url_string\", \"http_request.http_method\", \"http_response.code\" FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' LIMIT 10;"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"src_endpoint.ip\": \"203.0.113.15\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"http_request.http_method\": \"GET\", \"http_response.code\": 403}, {\"id\": \"ev_ta004"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, raw_event_json FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' LIMIT 2;"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"raw_event_json\": \"{\\\"activity_id\\\": 3, \\\"category_uid\\\": 4, \\\"class_uid\\\": 4002, \\\"disposition_id\\\": 2, \\\"dst_endpoint.ip\\\": \\\"10.1.0.10\\\", \\\"dst_endpoint.port\\\": 443, \\\"http_request.http_me"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"203.0.113.15\", \"event_count\": 4, \"first_seen\": \"2026-12-27T09:01:02Z\", \"last_seen\": \"2026-12-27T09:05:11Z\", \"log_sources\": [\"cloudflare_waf\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "CASE-2026-4302",
+        "rationale": "The activity is an authorized monthly Qualys VMDR scan.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"CASE-2026-4302\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "tactic_id": "none",
+        "disposition": "benign",
+        "recommended_action": "Close case as benign and update WAF rule to suppress alerts for authorized Qualys scanner IPs.",
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "rationale": "The alert was triggered by 71 distinct 404/403 endpoint probes from 203.0.113.15. Investigation of the OCSF telemetry confirms that the source IP is an authorized Qualys VMDR scanner (User-Agent: QualysGuard-VMDR/4.2 (CHG-48210)). The baseline context also indicates this IP is tagged as an external-vm-scanner with prior monthly suppressions. The activity is benign and expected.",
+        "key_evidence": [
+          "203.0.113.15",
+          "QualysGuard-VMDR/4.2 (CHG-48210)",
+          "/swagger.json",
+          "/.env"
+        ],
+        "recommended_severity": "informational",
+        "technique_ids": [],
+        "confidence": 1
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

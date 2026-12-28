@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ab517ee253cf6bef",
+  "timestamp_utc": "2026-12-28T11:40:48.586993+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.93,
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "Strongest benign hypothesis is a legitimate backup job or ad-hoc administration. This fails because: (1) the 90-day baseline mean of 0.15 distinct prod hosts/30min indicates this account essentially never performs multi-host production access, ruling out routine backup; (2) the source is a dev workstation (10.24.8.88), not backup infrastructure or an admin jump host; (3) 0.0% peer prevalence among backup-service-accounts confirms no peer exhibits this pattern; (4) encoded PowerShell (-NoP -NonI -Enc) is not consistent with approved administrative tooling; (5) no active suppressions exist to account for this behavior.",
+    "rationale": "7.13σ anomaly on a mature 90-day baseline (mean=0.15, stddev=0.54) with 0% peer prevalence. Telemetry confirms: WinRM from unauthorized dev workstation 10.24.8.88 to fin-sql-01 (ev_ta0008_tp_001), network logon type 3 on fin-sql-01 (ev_ta0008_tp_002), encoded PowerShell spawned by wsmprovhost.exe under svc-backup-admin (ev_ta0008_tp_003), network logon on erp-core-01 from same source (ev_ta0008_tp_004), and SSH to vault-app-01 (ev_ta0008_tp_005). The combination of service-account interactive use from a dev workstation, rapid multi-host lateral movement via WinRM/SSH, and encoded PowerShell execution is a high-confidence lateral movement pattern consistent with credential compromise. No benign explanation is supported by the data."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4443,
+    "completion_tokens": 2994,
+    "cached_tokens": 0,
+    "neurons": 1052.7408447265625,
+    "cost_usd": 0.01158015,
+    "api_calls": 1,
+    "latency_ms": 97432.12
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.93,
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "Strongest benign hypothesis is a legitimate backup job or ad-hoc administration. This fails because: (1) the 90-day baseline mean of 0.15 distinct prod hosts/30min indicates this account essentially never performs multi-host production access, ruling out routine backup; (2) the source is a dev workstation (10.24.8.88), not backup infrastructure or an admin jump host; (3) 0.0% peer prevalence among backup-service-accounts confirms no peer exhibits this pattern; (4) encoded PowerShell (-NoP -NonI -Enc) is not consistent with approved administrative tooling; (5) no active suppressions exist to account for this behavior.",
+        "rationale": "7.13σ anomaly on a mature 90-day baseline (mean=0.15, stddev=0.54) with 0% peer prevalence. Telemetry confirms: WinRM from unauthorized dev workstation 10.24.8.88 to fin-sql-01 (ev_ta0008_tp_001), network logon type 3 on fin-sql-01 (ev_ta0008_tp_002), encoded PowerShell spawned by wsmprovhost.exe under svc-backup-admin (ev_ta0008_tp_003), network logon on erp-core-01 from same source (ev_ta0008_tp_004), and SSH to vault-app-01 (ev_ta0008_tp_005). The combination of service-account interactive use from a dev workstation, rapid multi-host lateral movement via WinRM/SSH, and encoded PowerShell execution is a high-confidence lateral movement pattern consistent with credential compromise. No benign explanation is supported by the data."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

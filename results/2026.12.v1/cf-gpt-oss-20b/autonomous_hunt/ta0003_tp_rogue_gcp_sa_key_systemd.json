@@ -1,0 +1,122 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a447b1f2f7e27cc9",
+  "timestamp_utc": "2026-12-28T12:01:38.527291+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "a.kovacs",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1053.004",
+      "T1136.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "benign_analysis": "No legitimate process or policy exception accounts for the manual creation of a GCP service account key and the unauthorized systemd unit on a production bastion. The events fall outside the approved Workload Identity workflow and violate the documented policy that only svc-vault-rotator may rotate keys. The SSH key addition further indicates persistence. Thus the activity is malicious.",
+    "rationale": "The attacker used a.kovacs credentials to create a billing SA key (ev_ta0003_tp_001) and to install an unauthorized systemd unit (ev_ta0003_tp_002, ev_ta0003_tp_003) on bastion-prod-02, establishing dual persistence. These actions violate the policy that only svc-vault-rotator may rotate keys and that manual systemd unit creation on prod bastions is prohibited."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13089,
+    "completion_tokens": 734,
+    "cached_tokens": 0,
+    "neurons": 257.99974822998047,
+    "cost_usd": 0.002838,
+    "api_calls": 4,
+    "latency_ms": 6377.219999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"a.kovacs@acme-corp.example\" OR actor.user.name=\"a.kovacs\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"time\": \"2026-12-27T16:04:12Z\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query returned four events: GCP key creation, systemd unit creation, enabling service, and SSH key addition. These match the hypothesis of dual persistence. No known legitimate process explains all actions. Proceed to confirm policy violation and persistence evidence."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query returned four events: GCP key creation, systemd unit creation, enabling service, and SSH key addition. These match the hypothesis of dual persistence. No known legitimate process explains all actions. Proceed to confirm policy"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "CreateServiceAccountKey"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"CreateServiceAccountKey\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0003_tp_001\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "a.kovacs",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1053.004",
+          "T1136.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003"
+        ],
+        "benign_analysis": "No legitimate process or policy exception accounts for the manual creation of a GCP service account key and the unauthorized systemd unit on a production bastion. The events fall outside the approved Workload Identity workflow and violate the documented policy that only svc-vault-rotator may rotate keys. The SSH key addition further indicates persistence. Thus the activity is malicious.",
+        "rationale": "The attacker used a.kovacs credentials to create a billing SA key (ev_ta0003_tp_001) and to install an unauthorized systemd unit (ev_ta0003_tp_002, ev_ta0003_tp_003) on bastion-prod-02, establishing dual persistence. These actions violate the policy that only svc-vault-rotator may rotate keys and that manual systemd unit creation on prod bastions is prohibited."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6963212ab67582e8",
+  "timestamp_utc": "2026-12-28T11:38:11.035775+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_008"
+    ],
+    "key_evidence": [
+      "ev_ta0005_bn_001: dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd64.deb by svc-mdm-updater (parent mdm-agent), GPG-verified, change ticket CHG-48620",
+      "ev_ta0005_bn_002: graceful falcon-sensor --upgrade-restart (7.18 stop) during signed upgrade handoff",
+      "ev_ta0005_bn_003: falcon-sensor 7.20.0 started cleanly and reconnected to cloud in 14s; EDR confirms signed installer + CrowdStrike official GPG key",
+      "ev_ta0005_bn_004/005: /usr/sbin/logrotate /etc/logrotate.conf (systemd daily) compressed auth.log to auth.log.1.gz — history preserved, not truncated",
+      "ev_ta0005_bn_008: normal fresh auth.log writes resumed via rsyslogd after rotation",
+      "No auth (3002/3003), network (4001), or API (4003) events; no rm/truncate/chattr/curl/wget on host",
+      "Baseline: 35% of prod-core-linux peers upgraded to Falcon 7.20.0 concurrently; existing suppression 'Monthly Falcon sensor fleet rollout'"
+    ],
+    "recommended_action": "Close as benign; add suppression/tag for the CHG-48620 Falcon 7.20.0 fleet rollout so the sensor-restart + logrotate proximity does not re-alert.",
+    "rationale": "The alert fired on the coincidental 2-minute proximity of two independent legitimate events. The falcon-sensor stop/restart was a graceful handoff during a GPG-verified, MDM-driven (svc-mdm-updater) signed upgrade to 7.20.0 under change ticket CHG-48620, with the sensor reconnecting to the cloud in 14s. The auth.log 'rotation' was a systemd-scheduled daily logrotate that COMPRESSED the log to auth.log.1.gz (preserving history), not a truncation/deletion. No credential access, lateral movement, network exfil, or log-tampering commands were observed on srv-core-09, and 35% of prod-core-linux peers performed the same upgrade concurrently. The authorized-maintenance explanation fully accounts for the trigger, so no containment action is warranted."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 31855,
+    "completion_tokens": 2282,
+    "cached_tokens": 25920,
+    "neurons": 424.94715690612793,
+    "cost_usd": 0.0046744099999999995,
+    "api_calls": 5,
+    "latency_ms": 22359.5
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"sensor_reconnected_seconds\": 14, \"signed_installer_present\": true, \"gpg_signer\": \"CrowdStrike Inc. Official Release Key\", \"change_ticket\": \"CHG-48620\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-09"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"srv-core-09\", \"event_count\": 9, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:28:22Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\", \"ev_ta0005_bn_0"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-mdm-updater"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"svc-mdm-updater\", \"event_count\": 2, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:01:12Z\", \"log_sources\": [\"crowdstrike_edr\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\"], \"timeline\": [{\"id\": \"ev_ta"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"actor.user.name\" AS actor, \"device.hostname\" AS host, message FROM events WHERE \"device.hostname\" = 'srv-core-09' OR \"actor.user.name\" = 'svc-mdm-updater' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"src\": \"crowdstrike_edr\", \"class_uid\": 1007, \"pname\": \"dpkg\", \"cmd\": \"/usr/bin/dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd64.deb\", \"actor\": \"svc-mdm-u"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=1007 process.name=\"falcon-sensor\" OR process.name=\"dpkg\" OR process.name=\"logrotate\"",
+        "limit": 30
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0005_bn_001\", \"time\": \"2026-12-27T21:01:05Z\", \"timestamp\": \"2026-12-27T21:01:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"device.hostname\" AS host, COUNT(*) AS n, MIN(timestamp) AS first, MAX(timestamp) AS last FROM events WHERE \"process.name\"='dpkg' AND \"process.cmd_line\" LIKE '%falcon-sensor%' GROUP BY 1 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"host\": \"srv-core-09\", \"n\": 1, \"first\": \"2026-12-27T21:01:05Z\", \"last\": \"2026-12-27T21:01:05Z\"}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"device.hostname\\\" AS host, COUNT(*) AS n, M"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"actor.user.name\" AS actor, \"device.hostname\" AS host, message FROM events WHERE (\"device.hostname\"='srv-core-09') AND (class_uid IN (3002,3003,4001,4003) OR \"process.cmd_line\" LIKE '%rm %' OR \"process.cmd_line\" LIKE '%truncate%' OR \"process.cmd_line\" LIKE '%>%auth%' OR \"process.cmd_line\" LIKE '%chattr%' OR \"process.cmd_line\" LIKE '%curl%' OR \"process.cmd_line\" LIKE '%wget%') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, \\\"metadata.log_source\\\" AS src, class_uid, \\\"process.name\\\" AS pname, \\\"process.cmd_line\\\" AS cmd, \\\"actor.user.name\\\" AS acto"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-fleet-upgrade-CHG-48620",
+        "rationale": "Signed CrowdStrike falcon-sensor 7.20.0 upgrade via MDM (svc-mdm-updater, GPG-verified, CHG-48620) plus scheduled daily logrotate. No malicious indicators. Tagging to suppress recurrence of this known-good fleet rollout pattern.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-fleet-upgrade-CHG-48620\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005",
+          "ev_ta0005_bn_008"
+        ],
+        "key_evidence": [
+          "ev_ta0005_bn_001: dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd64.deb by svc-mdm-updater (parent mdm-agent), GPG-verified, change ticket CHG-48620",
+          "ev_ta0005_bn_002: graceful falcon-sensor --upgrade-restart (7.18 stop) during signed upgrade handoff",
+          "ev_ta0005_bn_003: falcon-sensor 7.20.0 started cleanly and reconnected to cloud in 14s; EDR confirms signed installer + CrowdStrike official GPG key",
+          "ev_ta0005_bn_004/005: /usr/sbin/logrotate /etc/logrotate.conf (systemd daily) compressed auth.log to auth.log.1.gz — history preserved, not truncated",
+          "ev_ta0005_bn_008: normal fresh auth.log writes resumed via rsyslogd after rotation",
+          "No auth (3002/3003), network (4001), or API (4003) events; no rm/truncate/chattr/curl/wget on host",
+          "Baseline: 35% of prod-core-linux peers upgraded to Falcon 7.20.0 concurrently; existing suppression 'Monthly Falcon sensor fleet rollout'"
+        ],
+        "recommended_action": "Close as benign; add suppression/tag for the CHG-48620 Falcon 7.20.0 fleet rollout so the sensor-restart + logrotate proximity does not re-alert.",
+        "rationale": "The alert fired on the coincidental 2-minute proximity of two independent legitimate events. The falcon-sensor stop/restart was a graceful handoff during a GPG-verified, MDM-driven (svc-mdm-updater) signed upgrade to 7.20.0 under change ticket CHG-48620, with the sensor reconnecting to the cloud in 14s. The auth.log 'rotation' was a systemd-scheduled daily logrotate that COMPRESSED the log to auth.log.1.gz (preserving history), not a truncation/deletion. No credential access, lateral movement, network exfil, or log-tampering commands were observed on srv-core-09, and 35% of prod-core-linux peers performed the same upgrade concurrently. The authorized-maintenance explanation fully accounts for the trigger, so no containment action is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

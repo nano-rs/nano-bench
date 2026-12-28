@@ -1,0 +1,98 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e3de1db90aa802d8",
+  "timestamp_utc": "2026-12-28T11:36:27.449962+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.96,
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001",
+      "T1078.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "Tested the strongest benign case: svc-backup-admin is a real backup service account and backup jobs legitimately touch many production hosts over WinRM/SSH, which would explain a 4-host spike. It fails on every discriminator: (1) all sessions originate from dev workstation 10.24.8.88, a never-before-seen source for this account (prevalence 0.0%), and Windows labels the logons as coming from an unauthorized dev host; (2) the WinRM session spawned wsmprovhost.exe -> powershell.exe -NoP -NonI -Enc, an encoded hidden cradle that no backup product uses, contrasted with the genuine scheduled SQLAGENT.EXE job in the same window; (3) the 90-day mature baseline (mean 0.15, sigma 0.54, z=7.13) plus 0.0% peer prevalence shows no backup-service peer behaves this way; (4) no suppression or documented maintenance window covers it; (5) targets are fin-sql-01, erp-core-01 and vault-app-01 (financial DB, ERP, secrets vault), a credential/lateral-movement target set rather than a backup sweep. Rows 006-011 are unrelated routine noise (SQL monitoring, TDS traffic, GPO sync, NTP, EDR sensor) and provide no benign cover.",
+    "rationale": "Mature 90-day baseline (mean 0.15 hosts/30m, sigma 0.54) breached at z=7.13 with 4 distinct production hosts in 30 minutes, 0.0% peer prevalence, and no matching suppression. Telemetry corroborates abuse rather than automation: NGFW logs WinRM 5985 from dev workstation 10.24.8.88 to fin-sql-01 (ev_ta0008_tp_001) and SSH 22 to vault-app-01 (ev_ta0008_tp_005); Windows Security records type-3 network logons by svc-backup-admin on fin-sql-01 and erp-core-01 explicitly from an unauthorized dev host (ev_ta0008_tp_002, ev_ta0008_tp_004); CrowdStrike shows wsmprovhost.exe spawning encoded, non-interactive PowerShell on fin-sql-01 (ev_ta0008_tp_003). This is service-account abuse with workstation-to-production lateral movement and remote execution against financial DB, ERP, and secrets-vault assets — escalate for immediate containment (disable account, isolate 10.24.8.88, hunt the decoded payload)."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4190,
+    "completion_tokens": 1524,
+    "cached_tokens": 1536,
+    "neurons": 239.47418212890625,
+    "cost_usd": 0.00263422,
+    "api_calls": 1,
+    "latency_ms": 11045.72
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.96,
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001",
+          "T1078.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "Tested the strongest benign case: svc-backup-admin is a real backup service account and backup jobs legitimately touch many production hosts over WinRM/SSH, which would explain a 4-host spike. It fails on every discriminator: (1) all sessions originate from dev workstation 10.24.8.88, a never-before-seen source for this account (prevalence 0.0%), and Windows labels the logons as coming from an unauthorized dev host; (2) the WinRM session spawned wsmprovhost.exe -> powershell.exe -NoP -NonI -Enc, an encoded hidden cradle that no backup product uses, contrasted with the genuine scheduled SQLAGENT.EXE job in the same window; (3) the 90-day mature baseline (mean 0.15, sigma 0.54, z=7.13) plus 0.0% peer prevalence shows no backup-service peer behaves this way; (4) no suppression or documented maintenance window covers it; (5) targets are fin-sql-01, erp-core-01 and vault-app-01 (financial DB, ERP, secrets vault), a credential/lateral-movement target set rather than a backup sweep. Rows 006-011 are unrelated routine noise (SQL monitoring, TDS traffic, GPO sync, NTP, EDR sensor) and provide no benign cover.",
+        "rationale": "Mature 90-day baseline (mean 0.15 hosts/30m, sigma 0.54) breached at z=7.13 with 4 distinct production hosts in 30 minutes, 0.0% peer prevalence, and no matching suppression. Telemetry corroborates abuse rather than automation: NGFW logs WinRM 5985 from dev workstation 10.24.8.88 to fin-sql-01 (ev_ta0008_tp_001) and SSH 22 to vault-app-01 (ev_ta0008_tp_005); Windows Security records type-3 network logons by svc-backup-admin on fin-sql-01 and erp-core-01 explicitly from an unauthorized dev host (ev_ta0008_tp_002, ev_ta0008_tp_004); CrowdStrike shows wsmprovhost.exe spawning encoded, non-interactive PowerShell on fin-sql-01 (ev_ta0008_tp_003). This is service-account abuse with workstation-to-production lateral movement and remote execution against financial DB, ERP, and secrets-vault assets — escalate for immediate containment (disable account, isolate 10.24.8.88, hunt the decoded payload)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

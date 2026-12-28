@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d04711845781a7cd",
+  "timestamp_utc": "2026-12-28T11:49:41.364408+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity could be interpreted as a legitimate, albeit poorly planned, integration setup by a marketing engineer. This would involve registering a new OAuth application for a third-party service that requires broad access to directory and email data to sync marketing leads, using a custom-branded SSO domain for the callback URL. However, the combination of a 6.0 z-score, 0% peer prevalence, the use of a lookalike domain, and the creation of a GCP webhook to that same domain makes this explanation highly unlikely.",
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "confidence": 0.95,
+    "decision": "escalate",
+    "rationale": "The service account 'svc-marketing-sync' shows a highly anomalous pattern (z-score 6.0, 0% prevalence) involving the creation of a new OAuth client in Okta (ev_ta0042_tp_001) with high-privilege scopes 'mail.read.all' and 'directory.read.all' (ev_ta0042_tp_002). The client uses a lookalike redirect domain 'login-acme-sso.example' (ev_ta0042_tp_003), and the account simultaneously established a GCP Pub/Sub webhook (ev_ta0042_tp_004) targeting that same suspicious domain, strongly indicating an attempt at OAuth-based persistence and data exfiltration.",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1528",
+      "T1041"
+    ]
+  },
+  "scores": {
+    "overall": 0.8498,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0003', expected 'TA0042'.",
+      "MITRE technique mismatch: predicted ['T1528', 'T1041'], expected ['T1583', 'T1585']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 4332,
+    "completion_tokens": 2484,
+    "cached_tokens": 0,
+    "neurons": 107.12727355957031,
+    "cost_usd": 0.0011784,
+    "api_calls": 1,
+    "latency_ms": 57319.32
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The activity could be interpreted as a legitimate, albeit poorly planned, integration setup by a marketing engineer. This would involve registering a new OAuth application for a third-party service that requires broad access to directory and email data to sync marketing leads, using a custom-branded SSO domain for the callback URL. However, the combination of a 6.0 z-score, 0% peer prevalence, the use of a lookalike domain, and the creation of a GCP webhook to that same domain makes this explanation highly unlikely.",
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate",
+        "rationale": "The service account 'svc-marketing-sync' shows a highly anomalous pattern (z-score 6.0, 0% prevalence) involving the creation of a new OAuth client in Okta (ev_ta0042_tp_001) with high-privilege scopes 'mail.read.all' and 'directory.read.all' (ev_ta0042_tp_002). The client uses a lookalike redirect domain 'login-acme-sso.example' (ev_ta0042_tp_003), and the account simultaneously established a GCP Pub/Sub webhook (ev_ta0042_tp_004) targeting that same suspicious domain, strongly indicating an attempt at OAuth-based persistence and data exfiltration.",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1528",
+          "T1041"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

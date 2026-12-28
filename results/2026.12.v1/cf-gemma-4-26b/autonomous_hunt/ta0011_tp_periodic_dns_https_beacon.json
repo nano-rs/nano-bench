@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c7c6e7f539df415c",
+  "timestamp_utc": "2026-12-28T12:08:33.060340+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity could theoretically be a poorly designed, unsigned telemetry agent or custom monitoring tool. However, the location (C:\\Users\\Public\\), the use of high-entropy DNS TXT queries (often used for data exfiltration or C2), the HKCU Run persistence, and the 60s periodic HTTPS POST beacons to a domain with 0% peer prevalence are highly characteristic of C2 beaconing and do not align with the known, signed 'otel-collector.exe' telemetry baseline.",
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_006",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_005"
+    ],
+    "confidence": 1,
+    "primary_entity": "wkstn-hr-052",
+    "rationale": "Host wkstn-hr-052 is exhibiting clear C2 beaconing behavior. An unsigned binary 'svchost_helper.exe' located in 'C:\\Users\\Public\\' (ev_ta0011_tp_001) established HKCU Run persistence (ev_ta0011_tp_002) and is performing 60s periodic HTTPS POST beacons to 'cdn-metrics-x9q4.example' (ev_ta0011_tp_004, ev_ta0011_tp_006). This is further supported by high-entropy DNS TXT queries to subdomains of the same suspicious domain (ev_ta0011_tp_003, ev_ta0011_tp_005), a common technique for C2 command retrieval or data exfiltration.",
+    "tactic_id": "TA0011",
+    "technique_ids": [
+      "T1071.004",
+      "T1568.002",
+      "T1547.001"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_006",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 36501,
+    "completion_tokens": 1956,
+    "cached_tokens": 7680,
+    "neurons": 350.2635955810547,
+    "cost_usd": 0.0038529000000000002,
+    "api_calls": 8,
+    "latency_ms": 50900.70999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by searching for the host 'wkstn-hr-052' and the suspicious process 'svchost_helper.exe' within the specified time window to confirm their existence and location."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by searching for the host 'wkstn-hr-052' and the suspicious process 'svchost_helper.exe' within the specified time window to confirm their existence and location."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-hr-052\" AND (process.name=\"svchost_helper.exe\" OR query.hostname=\"cdn-metrics-x9q4.example\" OR dst_endpoint.ip=\"198.51.100.211\")"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"time\": \"2026-12-27T11:31:00Z\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Confirmed the presence of 'svchost_helper.exe' in 'C:\\Users\\Public\\' (an unsigned binary in a suspicious location) and its associated HKCU Run persistence. Also observed periodic HTTPS POST beacons to 'cdn-metrics-x9q4.example' (198.51.100.211). Next, I will investigate the DNS TXT lookups mentioned in the pivot summary to confirm the C2 mechanism."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Confirmed the presence of 'svchost_helper.exe' in 'C:\\Users\\Public\\' (an unsigned binary in a suspicious location) and its associated HKCU Run persistence. Also observed periodic HTTPS POST beacons to 'cdn-metrics-x9q4.example' (198.51.100."
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4003 query.hostname=\"cdn-metrics-x9q4.example\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"dns_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"dns_hostname\\\""
+    },
+    {
+      "turn": 6,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=4003 device.hostname=\"wkstn-hr-052\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_003\", \"time\": \"2026-12-27T11:32:00Z\", \"timestamp\": \"2026-12-27T11:32:00Z\", \"class_uid\": 4003, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"zeek_dns"
+    },
+    {
+      "turn": 7,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Confirmed high-entropy DNS TXT queries to subdomains of 'cdn-metrics-x9q4.example' (e.g., 'a8f91c2b7e04d91a.cdn-metrics-x9q4.example'), which correlates with the periodic HTTPS POST beacons. The combination of an unsigned binary in 'C:\\Users\\Public\\', HKCU Run persistence, high-entropy DNS TXT queries, and periodic HTTPS beacons to a low-prevalence domain strongly supports the C2 hypothesis. I hav"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Confirmed high-entropy DNS TXT queries to subdomains of 'cdn-metrics-x9q4.example' (e.g., 'a8f91c2b7e04d91a.cdn-metrics-x9q4.example'), which correlates with the periodic HTTPS POST beacons. The combination of an unsigned binary in 'C:\\User"
+    },
+    {
+      "turn": 8,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The activity could theoretically be a poorly designed, unsigned telemetry agent or custom monitoring tool. However, the location (C:\\Users\\Public\\), the use of high-entropy DNS TXT queries (often used for data exfiltration or C2), the HKCU Run persistence, and the 60s periodic HTTPS POST beacons to a domain with 0% peer prevalence are highly characteristic of C2 beaconing and do not align with the known, signed 'otel-collector.exe' telemetry baseline.",
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_006",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_005"
+        ],
+        "confidence": 1,
+        "primary_entity": "wkstn-hr-052",
+        "rationale": "Host wkstn-hr-052 is exhibiting clear C2 beaconing behavior. An unsigned binary 'svchost_helper.exe' located in 'C:\\Users\\Public\\' (ev_ta0011_tp_001) established HKCU Run persistence (ev_ta0011_tp_002) and is performing 60s periodic HTTPS POST beacons to 'cdn-metrics-x9q4.example' (ev_ta0011_tp_004, ev_ta0011_tp_006). This is further supported by high-entropy DNS TXT queries to subdomains of the same suspicious domain (ev_ta0011_tp_003, ev_ta0011_tp_005), a common technique for C2 command retrieval or data exfiltration.",
+        "tactic_id": "TA0011",
+        "technique_ids": [
+          "T1071.004",
+          "T1568.002",
+          "T1547.001"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

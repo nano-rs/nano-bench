@@ -1,0 +1,143 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6c06f647145c0828",
+  "timestamp_utc": "2026-12-28T12:14:29.687607+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "All observed WinRM (port 5985) and SMB (port 445) connections originated from authorized management server mgmt-sccm-01 (10.5.0.20) authenticated via service account svc-patch-mgmt during the scheduled monthly patching window (CHG-48900). Execution telemetry confirms legitimate Microsoft-signed wusa.exe installing update KB5049120 with no suspicious child processes or unauthorized persistence/lateral movement indicators.",
+    "rationale": "Telemetry confirms that all WinRM/SMB fan-out activity executed by svc-patch-mgmt from 10.5.0.20 is part of authorized monthly patching change CHG-48900 deploying KB5049120 via signed wusa.exe.",
+    "technique_ids": [],
+    "verdict": "benign",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "primary_entity": "mgmt-sccm-01",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 26567,
+    "completion_tokens": 806,
+    "cached_tokens": 10103,
+    "neurons": 0.0,
+    "cost_usd": 0.00206983,
+    "api_calls": 6,
+    "latency_ms": 6672.36
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt verification for hunt_ta0008_bn_01 to confirm authorized WinRM/SMB activity by svc-patch-mgmt from mgmt-sccm-01."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt verification for hunt_ta0008_bn_01 to confirm authorized WinRM/SMB activity by svc-patch-mgmt from mgmt-sccm-01."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"device.hostname\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", message FROM events WHERE \"src_endpoint.ip\" = '10.5.0.20' OR \"user.name\" = 'svc-patch-mgmt' OR \"actor.user.name\" = 'svc-patch-mgmt' LIMIT 25"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"dst_endpoint.ip\": \"10.10.4.11\", \"dst_endpoint.port\": 5985, \"user.name\": null, \"actor.user.name\": "
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Retrieved initial events showing authorized patching activity from mgmt-sccm-01 (10.5.0.20) using svc-patch-mgmt. Let's run a broader query to inspect all matching events in the time window for CHG-48900."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Retrieved initial events showing authorized patching activity from mgmt-sccm-01 (10.5.0.20) using svc-patch-mgmt. Let's run a broader query to inspect all matching events in the time window for CHG-48900."
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"device.hostname\", message FROM events WHERE timestamp >= '2026-12-27T07:00:00Z' AND timestamp <= '2026-12-27T07:30:00Z' AND (\"src_endpoint.ip\" = '10.5.0.20' OR \"user.name\" = 'svc-patch-mgmt' OR \"actor.user.name\" = 'svc-patch-mgmt') ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"message\": \"Authorized SCCM WinRM connection from mgmt-sccm-01 (10.5.0.20) to app-win-01\"}, {\"id\":"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Verified all activity during the window corresponds directly to CHG-48900 monthly patching via mgmt-sccm-01 (10.5.0.20) executing signed wusa.exe with service account svc-patch-mgmt. Submitting benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Verified all activity during the window corresponds directly to CHG-48900 monthly patching via mgmt-sccm-01 (10.5.0.20) executing signed wusa.exe with service account svc-patch-mgmt. Submitting benign verdict."
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "All observed WinRM (port 5985) and SMB (port 445) connections originated from authorized management server mgmt-sccm-01 (10.5.0.20) authenticated via service account svc-patch-mgmt during the scheduled monthly patching window (CHG-48900). Execution telemetry confirms legitimate Microsoft-signed wusa.exe installing update KB5049120 with no suspicious child processes or unauthorized persistence/lateral movement indicators.",
+        "rationale": "Telemetry confirms that all WinRM/SMB fan-out activity executed by svc-patch-mgmt from 10.5.0.20 is part of authorized monthly patching change CHG-48900 deploying KB5049120 via signed wusa.exe.",
+        "technique_ids": [],
+        "verdict": "benign",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "primary_entity": "mgmt-sccm-01",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

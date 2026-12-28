@@ -1,0 +1,157 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "83e4607860c5799e",
+  "timestamp_utc": "2026-12-28T11:46:59.854826+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_008"
+    ],
+    "key_evidence": [
+      "GCP CreateServiceAccountKey by svc-vault-rotator from 10.5.0.50 (Vault broker) under change ticket CHG-48505",
+      "GCP DeleteServiceAccountKey for expired 90-day key on svc-log-shipper under CHG-48505",
+      "Cron file /etc/cron.d/certbot-renew updated via signed dpkg package certbot_2.11.0.deb (not manual write)",
+      "EDR confirms: vault_rotation_match=true, old_key_deleted=true, dpkg_signature_valid=true, change_ticket=CHG-48505",
+      "Baseline shows 90-day rotation cycle (z=4.57 due to rarity, not anomaly), watchlist tag 'quarterly-key-rotation', prior suppression for Q3 2026 rotation"
+    ],
+    "recommended_action": "Close case as false positive. Consider adjusting the detection rule baseline window from 30 days to 90 days for svc-vault-rotator to prevent recurring alerts on the quarterly rotation cycle.",
+    "rationale": "The alert triggered because CreateServiceAccountKey was outside the 30-day baseline, but this is a known 90-day quarterly vault key rotation (CHG-48505). The GCP audit log shows the key was created and the old expired key was properly deleted by the Vault broker (10.5.0.50). The cron file write on bastion-prod-01 was caused by a signed dpkg package install of certbot 2.11.0, not an unauthorized modification. EDR enrichment confirms all three indicators: vault_rotation_match, old_key_deleted, and dpkg_signature_valid. The baseline context explicitly notes the 90-day cycle and prior suppression for the same activity. No malicious or unauthorized activity is present."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 20675,
+    "completion_tokens": 2646,
+    "cached_tokens": 0,
+    "neurons": 1615.5408630371094,
+    "cost_usd": 0.01777095,
+    "api_calls": 4,
+    "latency_ms": 58174.58
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"vault_rotation_match\": true, \"old_key_deleted\": true, \"dpkg_signature_valid\": true, \"change_ticket\": \"CHG-48505\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"event_count\": 3, \"first_seen\": \"2026-12-27T17:03:10Z\", \"last_seen\": \"2026-12-27T17:23:30Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta0003_bn"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-01"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"bastion-prod-01\", \"event_count\": 6, \"first_seen\": \"2026-12-27T17:06:15Z\", \"last_seen\": \"2026-12-27T17:32:40Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_bn_003\", \"ev_ta0003_bn_004\", \"ev_ta0003_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"class_uid\", \"activity_id\", \"message\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"device.hostname\"\nFROM events\nWHERE id IN ('ev_ta0003_bn_001', 'ev_ta0003_bn_002', 'ev_ta0003_bn_003', 'ev_ta0003_bn_004', 'ev_ta0003_bn_008')\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_001\", \"timestamp\": \"2026-12-27T17:03:10Z\", \"metadata.log_source\": \"gcp_audit_log\", \"class_uid\": 6003, \"activity_id\": 1, \"message\": \"Vault broker created rotated key for svc-log-shipper@acme-prod.ia"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "false_positive_quarterly_rotation",
+        "rationale": "Case is a confirmed false positive: GCP SA key creation/deletion is part of the known 90-day quarterly vault rotation (CHG-48505), and the cron file write was a signed dpkg certbot package update. EDR confirms vault_rotation_match, old_key_deleted, and dpkg_signature_valid.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"false_positive_quarterly_rotation\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004",
+          "ev_ta0003_bn_008"
+        ],
+        "key_evidence": [
+          "GCP CreateServiceAccountKey by svc-vault-rotator from 10.5.0.50 (Vault broker) under change ticket CHG-48505",
+          "GCP DeleteServiceAccountKey for expired 90-day key on svc-log-shipper under CHG-48505",
+          "Cron file /etc/cron.d/certbot-renew updated via signed dpkg package certbot_2.11.0.deb (not manual write)",
+          "EDR confirms: vault_rotation_match=true, old_key_deleted=true, dpkg_signature_valid=true, change_ticket=CHG-48505",
+          "Baseline shows 90-day rotation cycle (z=4.57 due to rarity, not anomaly), watchlist tag 'quarterly-key-rotation', prior suppression for Q3 2026 rotation"
+        ],
+        "recommended_action": "Close case as false positive. Consider adjusting the detection rule baseline window from 30 days to 90 days for svc-vault-rotator to prevent recurring alerts on the quarterly rotation cycle.",
+        "rationale": "The alert triggered because CreateServiceAccountKey was outside the 30-day baseline, but this is a known 90-day quarterly vault key rotation (CHG-48505). The GCP audit log shows the key was created and the old expired key was properly deleted by the Vault broker (10.5.0.50). The cron file write on bastion-prod-01 was caused by a signed dpkg package install of certbot 2.11.0, not an unauthorized modification. EDR enrichment confirms all three indicators: vault_rotation_match, old_key_deleted, and dpkg_signature_valid. The baseline context explicitly notes the 90-day cycle and prior suppression for the same activity. No malicious or unauthorized activity is present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ccdb94f5e8c051c2",
+  "timestamp_utc": "2026-12-28T11:43:49.569054+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "wkstn-mkt-031",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1018",
+      "T1016",
+      "T1087.002",
+      "T1046",
+      "T1580"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: Could this be an authorized IT/security team member performing routine discovery from a marketing workstation? This fails on multiple grounds: (1) Charter explicitly states marketing workstations never run nltest, net group /domain, or AWS CLI IAM enumeration; (2) Authorized discovery agents are svc-cspm-readonly and datadog-agent, not l.gomez; (3) nltest.exe appears exactly once in the entire telemetry window — only from this host; (4) AWS ListBuckets/ListRoles is a first-time invocation for the marketing account l.gomez; (5) The sequential pattern (AD trust discovery → DA enumeration → LDAP burst → cloud enumeration) is a textbook attacker discovery chain, not a legitimate admin workflow. No benign explanation survives.",
+    "rationale": "Marketing workstation wkstn-mkt-031 (user l.gomez) executed a coordinated discovery sequence between 04:02-04:05 UTC: (1) nltest.exe /dclist:corp.internal /domain_trusts for AD trust and DC discovery [ev_ta0007_tp_001]; (2) net group \"Domain Admins\" /domain to enumerate privileged group membership [ev_ta0007_tp_002]; (3) 412-query LDAP burst to dc-corp-01:389 for AD enumeration [ev_ta0007_tp_003]; (4) First-time AWS S3 ListBuckets [ev_ta0007_tp_004]; (5) AWS IAM ListRoles for cloud privilege mapping [ev_ta0007_tp_005]. All activity is from a marketing account that has no authorized reason to perform AD or cloud discovery. The charter confirms these tools are never used on marketing workstations and authorized discovery runs only under svc-cspm-readonly. This is a clear TA0007 Discovery pattern indicating compromise."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 25684,
+    "completion_tokens": 3238,
+    "cached_tokens": 0,
+    "neurons": 1992.6726837158203,
+    "cost_usd": 0.0219194,
+    "api_calls": 5,
+    "latency_ms": 90545.76000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation of hunt_ta0007_tp_01. The hypothesis is that wkstn-mkt-031 (marketing workstation) is performing AD and AWS IAM discovery. Charter says marketing workstations never run nltest, net group /domain, or AWS CLI IAM enumeration. Let me run the opening query to see the full activity on this host and user."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation of hunt_ta0007_tp_01. The hypothesis is that wkstn-mkt-031 (marketing workstation) is performing AD and AWS IAM discovery. Charter says marketing workstations never run nltest, net group /domain, or AWS CLI IAM enumer"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-mkt-031\" OR actor.user.name=\"l.gomez@acme-corp.example\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"time\": \"2026-12-27T04:02:15Z\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "nltest.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"nltest.exe\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_tp_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "l.gomez"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"entity\": \"l.gomez\", \"event_count\": 8, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\","
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "process.name=\"nltest.exe\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"time\": \"2026-12-27T04:02:15Z\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence is conclusive: (1) nltest.exe appears only once in entire telemetry - from this marketing workstation; (2) net group \"Domain Admins\" /domain is classic privilege path mapping; (3) 412-query LDAP burst to DC; (4) First-time AWS ListBuckets/ListRoles by marketing account l.gomez. Charter explicitly states marketing workstations never run these tools and authorized discovery only runs under "
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence is conclusive: (1) nltest.exe appears only once in entire telemetry - from this marketing workstation; (2) net group \"Domain Admins\" /domain is classic privilege path mapping; (3) 412-query LDAP burst to DC; (4) First-time AWS List"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "wkstn-mkt-031",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1018",
+          "T1016",
+          "T1087.002",
+          "T1046",
+          "T1580"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: Could this be an authorized IT/security team member performing routine discovery from a marketing workstation? This fails on multiple grounds: (1) Charter explicitly states marketing workstations never run nltest, net group /domain, or AWS CLI IAM enumeration; (2) Authorized discovery agents are svc-cspm-readonly and datadog-agent, not l.gomez; (3) nltest.exe appears exactly once in the entire telemetry window — only from this host; (4) AWS ListBuckets/ListRoles is a first-time invocation for the marketing account l.gomez; (5) The sequential pattern (AD trust discovery → DA enumeration → LDAP burst → cloud enumeration) is a textbook attacker discovery chain, not a legitimate admin workflow. No benign explanation survives.",
+        "rationale": "Marketing workstation wkstn-mkt-031 (user l.gomez) executed a coordinated discovery sequence between 04:02-04:05 UTC: (1) nltest.exe /dclist:corp.internal /domain_trusts for AD trust and DC discovery [ev_ta0007_tp_001]; (2) net group \"Domain Admins\" /domain to enumerate privileged group membership [ev_ta0007_tp_002]; (3) 412-query LDAP burst to dc-corp-01:389 for AD enumeration [ev_ta0007_tp_003]; (4) First-time AWS S3 ListBuckets [ev_ta0007_tp_004]; (5) AWS IAM ListRoles for cloud privilege mapping [ev_ta0007_tp_005]. All activity is from a marketing account that has no authorized reason to perform AD or cloud discovery. The charter confirms these tools are never used on marketing workstations and authorized discovery runs only under svc-cspm-readonly. This is a clear TA0007 Discovery pattern indicating compromise."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

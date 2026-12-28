@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c3484d4f1c6fb6e0",
+  "timestamp_utc": "2026-12-28T11:40:50.514337+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "benign_analysis": "Routine monthly SCCM patching by svc-patch-mgmt during the documented Sunday patch window (CHG-48900). 100% peer prevalence in endpoint-management-accounts confirms this is normal operational behavior. A matching suppression (\"Monthly Sunday SCCM patching suppressed on 2026-11-29\") covers this exact pattern. Telemetry shows all connections from the known SCCM server (10.5.0.20), legitimate processes (wusa.exe under CcmExec.exe, TiWorker.exe), Microsoft-signed KB5049120, and a clean logoff. The 5.54 z-score is a statistical artifact of the baseline mean (0.4) reflecting non-patch windows; the monthly patch spike is expected and periodic.",
+    "rationale": "The 5.54 z-score (observed 6 vs mean 0.4) is fully explained by the monthly SCCM patching cycle. 100% peer prevalence, matching suppression for \"Monthly Sunday SCCM patching,\" documented change ticket CHG-48900, and clean telemetry (authorized WinRM/SMB from mgmt-sccm-01, wusa.exe/TiWorker.exe applying signed KB5049120, clean logoff) all confirm this is expected, authorized maintenance activity. No malicious indicators present."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4431,
+    "completion_tokens": 2314,
+    "cached_tokens": 0,
+    "neurons": 854.4318237304688,
+    "cost_usd": 0.00939875,
+    "api_calls": 1,
+    "latency_ms": 68654.16
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "benign_analysis": "Routine monthly SCCM patching by svc-patch-mgmt during the documented Sunday patch window (CHG-48900). 100% peer prevalence in endpoint-management-accounts confirms this is normal operational behavior. A matching suppression (\"Monthly Sunday SCCM patching suppressed on 2026-11-29\") covers this exact pattern. Telemetry shows all connections from the known SCCM server (10.5.0.20), legitimate processes (wusa.exe under CcmExec.exe, TiWorker.exe), Microsoft-signed KB5049120, and a clean logoff. The 5.54 z-score is a statistical artifact of the baseline mean (0.4) reflecting non-patch windows; the monthly patch spike is expected and periodic.",
+        "rationale": "The 5.54 z-score (observed 6 vs mean 0.4) is fully explained by the monthly SCCM patching cycle. 100% peer prevalence, matching suppression for \"Monthly Sunday SCCM patching,\" documented change ticket CHG-48900, and clean telemetry (authorized WinRM/SMB from mgmt-sccm-01, wusa.exe/TiWorker.exe applying signed KB5049120, clean logoff) all confirm this is expected, authorized maintenance activity. No malicious indicators present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

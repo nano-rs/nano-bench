@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "873e487d3ba9c12f",
+  "timestamp_utc": "2026-12-28T12:03:58.320538+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "technique_ids": [],
+    "rationale": "The statistical baseline anomaly (z-score 5.54, 6 hosts vs baseline mean 0.4) represents expected behavior during scheduled monthly patch windows. Telemetry explicitly confirms legitimate SCCM patch deployment of Microsoft KB5049120 via CcmExec.exe and wusa.exe under change CHG-48900 (ev_ta0008_bn_003), clean WinRM/SMB connections (ev_ta0008_bn_001, ev_ta0008_bn_006), network type 3 logons (ev_ta0008_bn_002, ev_ta0008_bn_004), and normal logoffs (ev_ta0008_bn_010). The activity matches known suppression policies for monthly Sunday patching.",
+    "decision": "suppress",
+    "benign_analysis": "The observed spike in WinRM/SMB host connections (6 hosts, z-score 5.54) by service account `svc-patch-mgmt` from `mgmt-sccm-01` (10.5.0.20) is entirely explained by authorized, scheduled monthly patch management under CHG-48900. OCSF telemetry corroborates legitimate SCCM execution where CcmExec.exe spawned Microsoft-signed wusa.exe to silently install KB5049120.msu from local ccmcache, supported by TrustedInstaller (TiWorker.exe) activity and authorized SMB/WinRM package distribution across target endpoints. This activity matches the peer group norm (100% prevalence for endpoint-management-accounts) and documented monthly patch window suppressions.",
+    "tactic_id": "none",
+    "confidence": 0.98
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4489,
+    "completion_tokens": 531,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0026742,
+    "api_calls": 1,
+    "latency_ms": 11777.37
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "technique_ids": [],
+        "rationale": "The statistical baseline anomaly (z-score 5.54, 6 hosts vs baseline mean 0.4) represents expected behavior during scheduled monthly patch windows. Telemetry explicitly confirms legitimate SCCM patch deployment of Microsoft KB5049120 via CcmExec.exe and wusa.exe under change CHG-48900 (ev_ta0008_bn_003), clean WinRM/SMB connections (ev_ta0008_bn_001, ev_ta0008_bn_006), network type 3 logons (ev_ta0008_bn_002, ev_ta0008_bn_004), and normal logoffs (ev_ta0008_bn_010). The activity matches known suppression policies for monthly Sunday patching.",
+        "decision": "suppress",
+        "benign_analysis": "The observed spike in WinRM/SMB host connections (6 hosts, z-score 5.54) by service account `svc-patch-mgmt` from `mgmt-sccm-01` (10.5.0.20) is entirely explained by authorized, scheduled monthly patch management under CHG-48900. OCSF telemetry corroborates legitimate SCCM execution where CcmExec.exe spawned Microsoft-signed wusa.exe to silently install KB5049120.msu from local ccmcache, supported by TrustedInstaller (TiWorker.exe) activity and authorized SMB/WinRM package distribution across target endpoints. This activity matches the peer group norm (100% prevalence for endpoint-management-accounts) and documented monthly patch window suppressions.",
+        "tactic_id": "none",
+        "confidence": 0.98
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

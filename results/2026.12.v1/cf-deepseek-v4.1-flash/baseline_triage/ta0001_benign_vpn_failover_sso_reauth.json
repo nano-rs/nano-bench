@@ -1,0 +1,97 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "0c051003ba024f53",
+  "timestamp_utc": "2026-12-28T11:36:14.695431+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "benign_analysis": "The strongest benign explanation is a corporate SASE PoP failover (documented incident INC-9104) that shifted many US-East users to the EU-West gateway 203.0.113.80. This is corroborated end-to-end: d.patel's managed laptop mbp-dpatel-09 logged on normally from US-East SASE 203.0.113.50 (ev_ta0001_bn_001), then the Zscaler Client Connector explicitly reconnected its tunnel to the EU-West failover gateway citing INC-9104 (ev_ta0001_bn_006). The single FIDO2 WebAuthn timeout (ev_ta0001_bn_002) was immediately followed by a successful hardware YubiKey logon on the same managed device (ev_ta0001_bn_003) — consistent with a transient network blip during tunnel re-establishment, not credential attack. The \"geo-velocity jump\" is an artifact of egress IP change, not physical travel: peers r.cho, m.wu, l.bennett, v.singh all re-authenticated from the same 203.0.113.80 within minutes (ev_ta0001_bn_004, _005, _007, _010), matching the 24.5% peer prevalence and the active suppression \"SASE PoP failover INC-9104\". Subsequent activity on the host is routine developer work (git pull, Slack helper). The 5.12 sigma z-score is inflated by a low-volume baseline (mean 0.3, stddev 1.7) and is fully explained by the infrastructure event.",
+    "rationale": "High z-score (5.12) on a thin low-volume baseline is a phantom anomaly here: every contextual signal points to authorized infrastructure failover. Novel IP 203.0.113.80 is a corporate SASE EU-West PoP used simultaneously by multiple peer engineers (ev_ta0001_bn_004, _005, _007, _010), matching the active suppression INC-9104. The MFA retries were a single FIDO2 timeout (ev_ta0001_bn_002) resolved by a successful hardware YubiKey logon on the managed device (ev_ta0001_bn_003), and the Zscaler tunnel explicitly logged the EU-West failover (ev_ta0001_bn_006). No malicious TTPs, no unmanaged device, no credential-stuffing pattern. Suppress as benign SASE failover."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3960,
+    "completion_tokens": 809,
+    "cached_tokens": 1600,
+    "neurons": 153.4909210205078,
+    "cost_usd": 0.0016884,
+    "api_calls": 1,
+    "latency_ms": 4982.36
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_007",
+          "ev_ta0001_bn_010"
+        ],
+        "benign_analysis": "The strongest benign explanation is a corporate SASE PoP failover (documented incident INC-9104) that shifted many US-East users to the EU-West gateway 203.0.113.80. This is corroborated end-to-end: d.patel's managed laptop mbp-dpatel-09 logged on normally from US-East SASE 203.0.113.50 (ev_ta0001_bn_001), then the Zscaler Client Connector explicitly reconnected its tunnel to the EU-West failover gateway citing INC-9104 (ev_ta0001_bn_006). The single FIDO2 WebAuthn timeout (ev_ta0001_bn_002) was immediately followed by a successful hardware YubiKey logon on the same managed device (ev_ta0001_bn_003) — consistent with a transient network blip during tunnel re-establishment, not credential attack. The \"geo-velocity jump\" is an artifact of egress IP change, not physical travel: peers r.cho, m.wu, l.bennett, v.singh all re-authenticated from the same 203.0.113.80 within minutes (ev_ta0001_bn_004, _005, _007, _010), matching the 24.5% peer prevalence and the active suppression \"SASE PoP failover INC-9104\". Subsequent activity on the host is routine developer work (git pull, Slack helper). The 5.12 sigma z-score is inflated by a low-volume baseline (mean 0.3, stddev 1.7) and is fully explained by the infrastructure event.",
+        "rationale": "High z-score (5.12) on a thin low-volume baseline is a phantom anomaly here: every contextual signal points to authorized infrastructure failover. Novel IP 203.0.113.80 is a corporate SASE EU-West PoP used simultaneously by multiple peer engineers (ev_ta0001_bn_004, _005, _007, _010), matching the active suppression INC-9104. The MFA retries were a single FIDO2 timeout (ev_ta0001_bn_002) resolved by a successful hardware YubiKey logon on the managed device (ev_ta0001_bn_003), and the Zscaler tunnel explicitly logged the EU-West failover (ev_ta0001_bn_006). No malicious TTPs, no unmanaged device, no credential-stuffing pattern. Suppress as benign SASE failover."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

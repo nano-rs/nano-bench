@@ -1,0 +1,180 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "69563445d1019f45",
+  "timestamp_utc": "2026-12-28T12:11:05.264385+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "key_evidence": [
+      "10.24.8.88",
+      "svc-backup-admin",
+      "fin-sql-01",
+      "erp-core-01",
+      "vault-app-01",
+      "powershell.exe -NoP -NonI -Enc <redacted_base64_payload>",
+      "wsmprovhost.exe"
+    ],
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001"
+    ],
+    "recommended_action": "Approve the containment of wkstn-dev-088 and suspension of svc-backup-admin. Investigate the initial compromise of wkstn-dev-088 and review the actions taken by the encoded PowerShell payload on fin-sql-01.",
+    "rationale": "The service account svc-backup-admin was observed authenticating from an unauthorized dev workstation (10.24.8.88) to multiple production servers (fin-sql-01, erp-core-01, vault-app-01) via WinRM and SSH. On fin-sql-01, the WinRM provider host (wsmprovhost.exe) spawned an encoded PowerShell command (powershell.exe -NoP -NonI -Enc <redacted_base64_payload>). EDR context confirms the source host is unauthorized and no maintenance window is active. This confirms unauthorized lateral movement and execution.",
+    "recommended_severity": "critical",
+    "disposition": "true_positive",
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22557,
+    "completion_tokens": 746,
+    "cached_tokens": 5219,
+    "neurons": 0.0,
+    "cost_usd": 0.029784869999999998,
+    "api_calls": 5,
+    "latency_ms": 23766.02
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": false, \"maintenance_window_active\": false, \"remote_shell_spawned\": true, \"change_ticket\": null}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-backup-admin\", \"event_count\": 5, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta00"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-dev-088"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"entity\": \"wkstn-dev-088\", \"event_count\": 0, \"first_seen\": null, \"last_seen\": null, \"log_sources\": [], \"event_ids\": [], \"timeline\": []}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"process.cmd_line\", \"process.name\", \"process.parent_process.name\", \"actor.user.name\", \"device.hostname\" FROM events WHERE id = 'ev_ta0008_tp_003'"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_003\", \"process.cmd_line\": \"powershell.exe -NoP -NonI -Enc <redacted_base64_payload>\", \"process.name\": \"powershell.exe\", \"process.parent_process.name\": \"wsmprovhost.exe\", \"actor.user.name\": \"svc-bac"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-dev-088",
+        "rationale": "Host wkstn-dev-088 is being used to laterally move to production servers using a compromised service account.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-dev-088\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-backup-admin",
+        "rationale": "Service account svc-backup-admin is compromised and being used for unauthorized lateral movement to production servers.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-backup-admin\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 1,
+        "key_evidence": [
+          "10.24.8.88",
+          "svc-backup-admin",
+          "fin-sql-01",
+          "erp-core-01",
+          "vault-app-01",
+          "powershell.exe -NoP -NonI -Enc <redacted_base64_payload>",
+          "wsmprovhost.exe"
+        ],
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001"
+        ],
+        "recommended_action": "Approve the containment of wkstn-dev-088 and suspension of svc-backup-admin. Investigate the initial compromise of wkstn-dev-088 and review the actions taken by the encoded PowerShell payload on fin-sql-01.",
+        "rationale": "The service account svc-backup-admin was observed authenticating from an unauthorized dev workstation (10.24.8.88) to multiple production servers (fin-sql-01, erp-core-01, vault-app-01) via WinRM and SSH. On fin-sql-01, the WinRM provider host (wsmprovhost.exe) spawned an encoded PowerShell command (powershell.exe -NoP -NonI -Enc <redacted_base64_payload>). EDR context confirms the source host is unauthorized and no maintenance window is active. This confirms unauthorized lateral movement and execution.",
+        "recommended_severity": "critical",
+        "disposition": "true_positive",
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

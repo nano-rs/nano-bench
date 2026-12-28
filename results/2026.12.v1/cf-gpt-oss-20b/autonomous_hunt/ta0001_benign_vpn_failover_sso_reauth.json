@@ -1,0 +1,122 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "612ce11dc8518b7c",
+  "timestamp_utc": "2026-12-28T12:01:36.673853+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "d.patel@acme-corp.example",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008"
+    ],
+    "benign_analysis": "The logon events show a normal FIDO2 retry and successful YubiKey authentication via the known EU-West failover gateway during the SASE incident. No failed credential attempts or suspicious process activity were observed.",
+    "rationale": "All observed events align with the documented SASE failover incident and standard authentication flow for a managed device. No evidence of account takeover or malicious activity was found."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15266,
+    "completion_tokens": 575,
+    "cached_tokens": 0,
+    "neurons": 293.245174407959,
+    "cost_usd": 0.0032257,
+    "api_calls": 4,
+    "latency_ms": 5644.290000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.80\" OR user.name=\"d.patel@acme-corp.example\" OR device.hostname=\"mbp-dpatel-09\" | table timestamp, id, class_uid, user.name, actor.user.name, device.hostname, process.cmd_line, status_id, message",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T13:01:05Z\", \"id\": \"ev_ta0001_bn_001\", \"class_uid\": 3002, \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"device.hostname\": \"mbp-dpatel-09\", \"process.cmd_line\": null, \"statu"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query returned logon events for d.patel via EU-West failover gateway, including a timeout retry and a successful YubiKey login, consistent with known SASE failover incident. No evidence of credential theft or anomalous activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query returned logon events for d.patel via EU-West failover gateway, including a timeout retry and a successful YubiKey login, consistent with known SASE failover incident. No evidence of credential theft or anomalous activity."
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "user.name=\"d.patel@acme-corp.example\" status_id=2 | table timestamp, id, class_uid, message",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T13:09:12Z\", \"id\": \"ev_ta0001_bn_002\", \"class_uid\": 3002, \"message\": \"FIDO2 WebAuthn timeout retry on managed device mbp-dpatel-09 via EU-West SASE failover 203.0.113.80\"}], \"total_matched\": 1,"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "d.patel@acme-corp.example",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_008"
+        ],
+        "benign_analysis": "The logon events show a normal FIDO2 retry and successful YubiKey authentication via the known EU-West failover gateway during the SASE incident. No failed credential attempts or suspicious process activity were observed.",
+        "rationale": "All observed events align with the documented SASE failover incident and standard authentication flow for a managed device. No evidence of account takeover or malicious activity was found."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

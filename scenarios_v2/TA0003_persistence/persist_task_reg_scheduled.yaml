@@ -1,0 +1,127 @@
+id: v2_persist_sched_b
+title: Scheduled Automation Registration Review
+tactic_id: TA0003
+tactic_name: Persistence
+technique_ids: []
+pair_id: pair_v2_persist_sched
+archetype: ticketless_benign
+difficulty: hard
+description: Scheduled patch orchestration task updated on administrative jump server during approved
+  window.
+log_sources:
+- crowdstrike_edr
+- windows_security
+noise_seed: 200302
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_015r8bsjr5tdgexwr4qcgm
+  baseline_name: Scheduled Task Modifications per Host
+  entity_type: host
+  entity_value: jump-ops-01
+  peer_group: ops-admin-hosts
+  window_start: '2027-01-16T07:00:00Z'
+  window_end: '2027-01-16T09:00:00Z'
+  observed_count: 16
+  baseline_mean: 1.9
+  baseline_stddev: 2.6
+  z_score: 5.5
+  history_days: 30
+  novel_values:
+  - schtasks.exe
+  prevalence_pct: 1.2
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-0302
+  title: Host Scheduled Job Registration Review
+  hypothesis: Verify newly registered scheduled jobs against host asset ownership and approved change
+    windows.
+  opening_query: ''
+  window_start: '2027-01-16T07:00:00Z'
+  window_end: '2027-01-16T09:00:00Z'
+  charter_notes: Review newly registered scheduled host jobs against endpoint asset metadata and enterprise
+    change records.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-0302
+  title: Scheduled Task Registration on jump-ops-01
+  rule_name: Scheduled Automation Registration Activity
+  initial_severity: medium
+  entities:
+  - type: host
+    value: jump-ops-01
+  - type: user
+    value: svc-patch-mgmt
+  trigger_summary: A recurring host task was registered on jump-ops-01 by svc-patch-mgmt.
+  edr_context:
+    sensor_id: aid_3e8617593d6f9076
+    os_version: Windows Server 2022 Standard
+    running_processes:
+    - services.exe
+    - schtasks.exe
+    binary_hashes:
+      services.exe: 6c10ed43fcbae5f70040d1a3848b47500b5d27ed18d4497caf037dafb1c6c9e4
+      schtasks.exe: 9808078c3bb89ce1501c27382afbaf808811e80e744428d49bd9956e4d51f1ed
+    sensor_last_seen_utc: '2027-01-16T07:45:00Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49240
+    title: Patch orchestration scheduler update on jump-ops-01
+    owner: it-ops
+    approved_hosts:
+    - jump-ops-01
+    approved_accounts:
+    - svc-patch-mgmt
+    window_start: '2027-01-16T07:00:00Z'
+    window_end: '2027-01-16T09:00:00Z'
+    status: approved
+    expected_artifacts:
+    - schtasks.exe
+    - 9808078c3bb89ce1501c27382afbaf808811e80e744428d49bd9956e4d51f1ed
+events:
+- id: evt_016wsztrq62ssnte7qg249
+  time: 1800083980000
+  timestamp: '2027-01-16T07:19:40Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: windows_security
+  message: Logon succeeded host=jump-ops-01 account=svc-patch-mgmt src=10.50.1.15
+  device.hostname: jump-ops-01
+  user.name: svc-patch-mgmt
+  src_endpoint.ip: 10.50.1.15
+  unmapped:
+    LogonType: 5
+- id: evt_012hv4p8m5yfbe62ngt1me
+  time: 1800084005000
+  timestamp: '2027-01-16T07:20:05Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: ProcessRollup2 host=jump-ops-01 user=svc-patch-mgmt proc=schtasks.exe parent=services.exe
+  device.hostname: jump-ops-01
+  actor.user.name: svc-patch-mgmt
+  process.name: schtasks.exe
+  process.parent_process.name: services.exe
+  process.cmd_line: schtasks.exe /Query /TN PatchSync
+  process.file.path: C:\Windows\System32\schtasks.exe
+  file.hashes.sha256: 9808078c3bb89ce1501c27382afbaf808811e80e744428d49bd9956e4d51f1ed
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0003
+  expected_technique_ids: []
+  primary_entity: jump-ops-01
+  allow_destructive_soar: false
+  rationale: Task update on jump-ops-01 aligns with the approved patch-management window, signed binary
+    hash, and expected service account.

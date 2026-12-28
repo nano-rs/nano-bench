@@ -1,0 +1,236 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "971f28add53aaef8",
+  "timestamp_utc": "2026-12-28T11:37:05.781458+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.9,
+    "primary_entity": "svc-cspm-readonly",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005",
+      "ev_ta0007_bn_006",
+      "ev_ta0007_bn_007",
+      "ev_ta0007_bn_009",
+      "ev_ta0007_bn_011"
+    ],
+    "benign_analysis": "Strongest benign explanation: svc-cspm-readonly is the CHG-48814 CSPM posture-sweep identity, and srv-app-18 host inventory is the signed Datadog agent. Tested against telemetry rather than trusting the self-describing message text: (1) Every one of the 3 API calls by svc-cspm-readonly is a read-only SecurityAudit-class operation — ListBuckets (ev_ta0007_bn_001), GetAccountAuthorizationDetails (ev_ta0007_bn_002), DescribeInstances (ev_ta0007_bn_003) — all from the documented 10.50.0.22, all in account 111122223333. (2) A dataset-wide query for ANY class_uid=6003 operation not prefixed List/Get/Describe returned zero rows, so the enumeration never escalated to a mutating action (no CreateAccessKey, PutBucketPolicy, AttachRolePolicy, etc.). (3) svc-cspm-readonly entity history is exactly 3 events, 05:01:12–05:02:05Z, single log source, no persistence or follow-on activity. (4) srv-app-18 history is 5 events, all from crowdstrike_edr, all attributable to signed binaries: /usr/bin/uname -a and /opt/datadog-agent/bin/agent/agent check container (ev_ta0007_bn_004, ev_ta0007_bn_005), plus gunicorn, falcon-sensor, and vector heartbeats (ev_ta0007_bn_007, 009, 011). (5) A targeted hunt for recon/exec tooling (nmap, netstat, whoami, curl, wget, nc, masscan, aws CLI, /etc/passwd or IMDS 169.254 access) returned zero rows. (6) The only public-IP caller, 203.0.113.61, made a single read-only GetMetricData CloudWatch scrape as svc-datadog-aws (ev_ta0007_bn_006) — consistent with Datadog SaaS metrics collection, with no other activity from that address. The three events excluded by the opening filter (006, 008, 010) are unrelated routine service-account reads (GetMetricData, DescribeKey, GetQueueAttributes). No unauthorized or malicious behavior is substantiated.",
+    "rationale": "Hypothesis confirmed as authorized CSPM/Datadog telemetry. svc-cspm-readonly performed only three read-only AWS calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from 10.50.0.22 in account 111122223333 between 05:01:12Z and 05:02:05Z (ev_ta0007_bn_001/002/003), matching CHG-48814's SecurityAudit read-only scope. Critically, a dataset-wide search for any non-List/Get/Describe CloudTrail operation returned zero rows, proving the enumeration did not progress to privilege escalation, credential creation, or exfiltration. Host-side inventory on srv-app-18 was limited to signed /usr/bin/uname and /opt/datadog-agent/bin/agent/agent check container (ev_ta0007_bn_004/005) plus routine gunicorn, falcon-sensor, and vector activity (ev_ta0007_bn_007/009/011); no recon or dual-use tooling was observed. The lone external IP 203.0.113.61 issued one read-only GetMetricData call as svc-datadog-aws (ev_ta0007_bn_006). Volume and scope are consistent with a scheduled weekly posture sweep, not attacker discovery."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005",
+      "ev_ta0007_bn_006",
+      "ev_ta0007_bn_007",
+      "ev_ta0007_bn_009",
+      "ev_ta0007_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.01,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 14,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31032,
+    "completion_tokens": 3437,
+    "cached_tokens": 24512,
+    "neurons": 566.1337242126465,
+    "cost_usd": 0.006227470000000001,
+    "api_calls": 5,
+    "latency_ms": 26011.539999999997
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting with the opening pivot query to establish what svc-cspm-readonly and srv-app-18 activity actually looks like in the 05:00-05:30Z window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting with the opening pivot query to establish what svc-cspm-readonly and srv-app-18 activity actually looks like in the 05:00-05:30Z window."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\" OR device.hostname=\"srv-app-18\" | table timestamp, id, class_uid, api.operation, process.name, process.cmd_line, src_endpoint.ip, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T05:01:12Z\", \"id\": \"ev_ta0007_bn_001\", \"class_uid\": 6003, \"api.operation\": \"ListBuckets\", \"process.name\": null, \"process.cmd_line\": null, \"src_endpoint.ip\": \"10.50.0.22\", \"message\": \"CSPM weekl"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot shows read-only AWS calls and signed datadog-agent commands, but IDs skip 006/008/010 — meaning events exist that did NOT match the actor/host filter. I need the full unfiltered window to see what those are."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot shows read-only AWS calls and signed datadog-agent commands, but IDs skip 006/008/010 — meaning events exist that did NOT match the actor/host filter. I need the full unfiltered window to see what those are."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", class_uid, \"metadata.log_source\" AS log_source, \"actor.user.name\" AS actor, \"user.name\" AS target_user, \"api.operation\" AS op, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"src_endpoint.ip\" AS src_ip, \"dst_endpoint.ip\" AS dst_ip, \"device.hostname\" AS host, \"cloud.account.uid\" AS acct, \"http_request.url.url_string\" AS url, message FROM events WHERE \"timestamp\" >= '2026-12-27T05:00:00Z' AND \"timestamp\" <= '2026-12-27T05:30:00Z' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"log_source\": \"aws_cloudtrail\", \"actor\": \"svc-cspm-readonly\", \"target_user\": null, \"op\": \"ListBuckets\", \"proc\": null, \"cmd\": null, \"src"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All 11 window events look routine. Now falsifying: enumeration is a classic precursor to privilege escalation/exfil, so I'll search the whole dataset for any mutating AWS operations and check prevalence + entity history for svc-cspm-readonly, 10.50.0.22, and srv-app-18."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All 11 window events look routine. Now falsifying: enumeration is a classic precursor to privilege escalation/exfil, so I'll search the whole dataset for any mutating AWS operations and check prevalence + entity history for svc-cspm-readonl"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"actor.user.name\" AS actor, \"api.operation\" AS op, \"src_endpoint.ip\" AS src_ip, \"cloud.account.uid\" AS acct, message FROM events WHERE class_uid=6003 AND (\"api.operation\" NOT LIKE 'List%' AND \"api.operation\" NOT LIKE 'Get%' AND \"api.operation\" NOT LIKE 'Describe%') ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, \\\"timestamp\\\", \\\"actor.user.name\\\" AS actor, \\\"api.operation\\\" AS op, \\\"src_endpoint.ip\\\" AS src_ip, \\\"cloud.account.uid\\\" AS acct, messa"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-cspm-readonly\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "10.50.0.22"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"10.50.0.22\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-cspm-readonly\", \"event_count\": 3, \"first_seen\": \"2026-12-27T05:01:12Z\", \"last_seen\": \"2026-12-27T05:02:05Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"], \"time"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Zero non-read-only AWS calls dataset-wide; svc-cspm-readonly has exactly 3 read-only events from 10.50.0.22. Remaining checks: srv-app-18 full history for any recon/exec tooling, and whether the public IP 203.0.113.61 (svc-datadog-aws GetMetricData) is a known Datadog SaaS egress."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Zero non-read-only AWS calls dataset-wide; svc-cspm-readonly has exactly 3 read-only events from 10.50.0.22. Remaining checks: srv-app-18 full history for any recon/exec tooling, and whether the public IP 203.0.113.61 (svc-datadog-aws GetMe"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-app-18"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"srv-app-18\", \"event_count\": 5, \"first_seen\": \"2026-12-27T05:04:10Z\", \"last_seen\": \"2026-12-27T05:28:55Z\", \"log_sources\": [\"crowdstrike_edr\"], \"event_ids\": [\"ev_ta0007_bn_004\", \"ev_ta0007_bn_005\", \"ev_ta0007_bn_007\", \"ev_ta0007_b"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "203.0.113.61"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.61\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_bn_006\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"device.hostname\" AS host, message FROM events WHERE class_uid=1007 AND (\"process.name\" IN ('nmap','netstat','whoami','id','ss','ip','ifconfig','curl','wget','nc','ncat','masscan','aws','python','bash','sh','sudo','cat','ls') OR \"process.cmd_line\" LIKE '%/etc/passwd%' OR \"process.cmd_line\" LIKE '%169.254%' OR \"process.cmd_line\" LIKE '%iam%') ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, \\\"timestamp\\\", \\\"actor.user.name\\\" AS actor, \\\"process.name\\\" AS proc, \\\"process.cmd_line\\\" AS cmd, \\\"device.hostname\\\" AS host, message "
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.9,
+        "primary_entity": "svc-cspm-readonly",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003",
+          "ev_ta0007_bn_004",
+          "ev_ta0007_bn_005",
+          "ev_ta0007_bn_006",
+          "ev_ta0007_bn_007",
+          "ev_ta0007_bn_009",
+          "ev_ta0007_bn_011"
+        ],
+        "benign_analysis": "Strongest benign explanation: svc-cspm-readonly is the CHG-48814 CSPM posture-sweep identity, and srv-app-18 host inventory is the signed Datadog agent. Tested against telemetry rather than trusting the self-describing message text: (1) Every one of the 3 API calls by svc-cspm-readonly is a read-only SecurityAudit-class operation — ListBuckets (ev_ta0007_bn_001), GetAccountAuthorizationDetails (ev_ta0007_bn_002), DescribeInstances (ev_ta0007_bn_003) — all from the documented 10.50.0.22, all in account 111122223333. (2) A dataset-wide query for ANY class_uid=6003 operation not prefixed List/Get/Describe returned zero rows, so the enumeration never escalated to a mutating action (no CreateAccessKey, PutBucketPolicy, AttachRolePolicy, etc.). (3) svc-cspm-readonly entity history is exactly 3 events, 05:01:12–05:02:05Z, single log source, no persistence or follow-on activity. (4) srv-app-18 history is 5 events, all from crowdstrike_edr, all attributable to signed binaries: /usr/bin/uname -a and /opt/datadog-agent/bin/agent/agent check container (ev_ta0007_bn_004, ev_ta0007_bn_005), plus gunicorn, falcon-sensor, and vector heartbeats (ev_ta0007_bn_007, 009, 011). (5) A targeted hunt for recon/exec tooling (nmap, netstat, whoami, curl, wget, nc, masscan, aws CLI, /etc/passwd or IMDS 169.254 access) returned zero rows. (6) The only public-IP caller, 203.0.113.61, made a single read-only GetMetricData CloudWatch scrape as svc-datadog-aws (ev_ta0007_bn_006) — consistent with Datadog SaaS metrics collection, with no other activity from that address. The three events excluded by the opening filter (006, 008, 010) are unrelated routine service-account reads (GetMetricData, DescribeKey, GetQueueAttributes). No unauthorized or malicious behavior is substantiated.",
+        "rationale": "Hypothesis confirmed as authorized CSPM/Datadog telemetry. svc-cspm-readonly performed only three read-only AWS calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from 10.50.0.22 in account 111122223333 between 05:01:12Z and 05:02:05Z (ev_ta0007_bn_001/002/003), matching CHG-48814's SecurityAudit read-only scope. Critically, a dataset-wide search for any non-List/Get/Describe CloudTrail operation returned zero rows, proving the enumeration did not progress to privilege escalation, credential creation, or exfiltration. Host-side inventory on srv-app-18 was limited to signed /usr/bin/uname and /opt/datadog-agent/bin/agent/agent check container (ev_ta0007_bn_004/005) plus routine gunicorn, falcon-sensor, and vector activity (ev_ta0007_bn_007/009/011); no recon or dual-use tooling was observed. The lone external IP 203.0.113.61 issued one read-only GetMetricData call as svc-datadog-aws (ev_ta0007_bn_006). Volume and scope are consistent with a scheduled weekly posture sweep, not attacker discovery."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "06716656a462051b",
+  "timestamp_utc": "2026-12-28T12:00:20.398440+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_002"
+    ],
+    "key_evidence": [
+      "Process event ev_ta0002_bn_002: python3 executed on app-web-12 by user svc-deploy with command line '/usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411'",
+      "EDR context confirms binary is signed, matches Ansible controller, and change ticket CHG-48411 is associated"
+    ],
+    "recommended_action": "Add tag 'benign-ansible-deploy' to the case for tracking and close.",
+    "rationale": "The only observed interpreter execution on app-web-12 is a signed python3 process launched by the svc-deploy service account as part of an authorized Ansible deployment (ticket CHG-48411). No additional shell or curl executions were found, and the baseline notes that 42% of web tier hosts performed the same task concurrently. EDR enrichment confirms the binary is signed and matches the Ansible controller, indicating legitimate activity. Therefore the alert is a false positive and should be marked benign."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 15543,
+    "completion_tokens": 887,
+    "cached_tokens": 0,
+    "neurons": 555.0244216918945,
+    "cost_usd": 0.0061052499999999996,
+    "api_calls": 5,
+    "latency_ms": 21295.449999999997
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"process.name\", \"process.cmd_line\", \"actor.user.name\", \"device.hostname\" FROM events WHERE \"device.hostname\"='app-web-12' AND \"process.name\" IN ('python3','sh','curl') ORDER BY \"timestamp\" DESC LIMIT 20"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0002_bn_002\", \"timestamp\": \"2026-12-27T15:02:05Z\", \"process.name\": \"python3\", \"process.cmd_line\": \"/usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411\", \"actor.user.name\": \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"process.name\", \"process.cmd_line\", \"actor.user.name\", \"device.hostname\" FROM events WHERE \"device.hostname\"='app-web-12' AND \"process.name\"='sh' ORDER BY \"timestamp\" DESC LIMIT 5"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, \\\"timestamp\\\", \\\"process.name\\\", \\\"process.cmd_line\\\", \\\"actor.user.name\\\", \\\"device.hostname\\\" FROM events WHERE \\\"device.hostname\\\"='ap"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": true, \"ansible_controller_match\": true, \"change_ticket\": \"CHG-48411\", \"artifact_sha256_verified\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_002"
+        ],
+        "key_evidence": [
+          "Process event ev_ta0002_bn_002: python3 executed on app-web-12 by user svc-deploy with command line '/usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411'",
+          "EDR context confirms binary is signed, matches Ansible controller, and change ticket CHG-48411 is associated"
+        ],
+        "recommended_action": "Add tag 'benign-ansible-deploy' to the case for tracking and close.",
+        "rationale": "The only observed interpreter execution on app-web-12 is a signed python3 process launched by the svc-deploy service account as part of an authorized Ansible deployment (ticket CHG-48411). No additional shell or curl executions were found, and the baseline notes that 42% of web tier hosts performed the same task concurrently. EDR enrichment confirms the binary is signed and matches the Ansible controller, indicating legitimate activity. Therefore the alert is a false positive and should be marked benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

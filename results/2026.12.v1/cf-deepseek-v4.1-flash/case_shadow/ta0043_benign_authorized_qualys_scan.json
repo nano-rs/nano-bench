@@ -1,0 +1,223 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d02e3ef8dd982889",
+  "timestamp_utc": "2026-12-28T11:37:32.734390+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.96,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "key_evidence": [
+      "EDR enrichment for 203.0.113.15: ip_reputation=verified_qualys_cloud_scanner, authorized_scanner_match=true, scanner_token_valid=true, change_ticket=CHG-48210",
+      "ev_ta0043_bn_001: cloudflare_waf GET https://api.acme-corp.example/swagger.json -> 403, message 'Authorized Qualys VMDR scanner check for /swagger.json (CHG-48210)'",
+      "ev_ta0043_bn_002: cloudflare_waf GET https://api.acme-corp.example/.env -> 404, message 'Authorized Qualys VMDR scanner check for /.env exposure (CHG-48210)'",
+      "ev_ta0043_bn_005: cloudflare_waf GET https://api.acme-corp.example/actuator/health -> 404, message 'Authorized Qualys VMDR scanner check for /actuator/health (CHG-48210)'",
+      "ev_ta0043_bn_003: palo_alto_ngfw 'Allowlisted Qualys TLS cipher audit connection from 203.0.113.15' to 10.1.0.10:443, status success",
+      "Baseline context: watchlist tag 'external-vm-scanner' with prior monthly Qualys external scan suppression on 2026-11-27; novel values include 'QualysGuard-VMDR/4.2 (CHG-48210)' user agent",
+      "All 4 events from 203.0.113.15 fall in a 4-minute window (09:01:02Z-09:05:11Z) against a single destination 10.1.0.10:443; no successful data access, no auth attempts, no lateral movement",
+      "Full dataset review (11 events): remaining traffic is unrelated benign customer API 200s, a synthetic /healthz probe, a CDN origin fetch, and two routine Okta SSO logons from 203.0.113.50 — no corroborating malicious activity",
+      "api-gw-edge-01 has zero events in telemetry; no host compromise indicators"
+    ],
+    "recommended_action": "Close as benign and add a scoped suppression for 203.0.113.15 / QualysGuard-VMDR user agent tied to change ticket CHG-48210 so recurring authorized external scans stop generating 404/403 path-diversity alerts; verify CHG-48210 remains open and valid.",
+    "rationale": "The alert (71 distinct 404/403 probes, 5.81 sigma) is fully explained by an authorized vulnerability scan. EDR enrichment independently confirms 203.0.113.15 as a verified Qualys Cloud VMDR scanner with a valid scanner token and an approved change ticket (CHG-48210). Every event attributable to the IP carries an explicit authorized-scanner annotation, targets a single destination (10.1.0.10:443), and consists of standard VMDR probe paths (/swagger.json, /.env, /actuator/health) plus an allowlisted TLS cipher audit — none returned data (403/404 only). The baseline itself flags the IP as 'external-vm-scanner' with a prior monthly Qualys suppression, and the novel user agent string 'QualysGuard-VMDR/4.2 (CHG-48210)' matches the change ticket. I reviewed all 11 events in the dataset and found no concurrent malicious activity: remaining records are benign customer API 200s, a synthetic uptime probe, a CDN origin fetch, and two routine Okta SSO logons from a different IP (203.0.113.50). The strongest benign explanation — scheduled authorized external scanning — is verified by three independent sources (EDR posture, WAF/NGFW event annotations, change ticket), so no containment action is appropriate. Note: the 71-probe count exceeds the 4 events retained in this telemetry window, but the retained sample is uniformly scanner-attributed and consistent with the baseline's scanner characterization."
+  },
+  "scores": {
+    "overall": 0.8502,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.9,
+    "brier_score": 0.0961,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 12,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 42690,
+    "completion_tokens": 2569,
+    "cached_tokens": 36288,
+    "neurons": 474.6478328704834,
+    "cost_usd": 0.00522112,
+    "api_calls": 7,
+    "latency_ms": 19833.72
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"verified_qualys_cloud_scanner\", \"authorized_scanner_match\": true, \"change_ticket\": \"CHG-48210\", \"scanner_token_valid\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"203.0.113.15\", \"event_count\": 4, \"first_seen\": \"2026-12-27T09:01:02Z\", \"last_seen\": \"2026-12-27T09:05:11Z\", \"log_sources\": [\"cloudflare_waf\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS log_source, class_uid, \"src_endpoint.ip\" AS src_ip, \"dst_endpoint.ip\" AS dst_ip, \"http_request.url.url_string\" AS url, \"http_request.user_agent\" AS ua, status_id, message FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' ORDER BY timestamp"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_request.user_agent\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_request.url.url_string\\\", \\\"http_request.http_method\\\", \\\"http_respons"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "api-gw-edge-01"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"entity\": \"api-gw-edge-01\", \"event_count\": 0, \"first_seen\": null, \"last_seen\": null, \"log_sources\": [], \"event_ids\": [], \"timeline\": []}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS log_source, class_uid, \"src_endpoint.ip\" AS src_ip, \"dst_endpoint.ip\" AS dst_ip, \"http_request.url.url_string\" AS url, \"http_request.http_method\" AS method, \"http_response.code\" AS code, status_id, message FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"log_source\": \"cloudflare_waf\", \"class_uid\": 4002, \"src_ip\": \"203.0.113.15\", \"dst_ip\": \"10.1.0.10\", \"url\": \"https://api.acme-corp.example/swagger.json\", \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "203.0.113.15",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"time\": \"2026-12-27T09:01:02Z\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 2, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS log_source, class_uid, \"src_endpoint.ip\" AS src_ip, \"dst_endpoint.ip\" AS dst_ip, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, message FROM events WHERE \"dst_endpoint.ip\" = '10.1.0.10' AND \"src_endpoint.ip\" <> '203.0.113.15' ORDER BY timestamp LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_004\", \"timestamp\": \"2026-12-27T09:03:20Z\", \"log_source\": \"cloudflare_waf\", \"class_uid\": 4002, \"src_ip\": \"192.0.2.62\", \"dst_ip\": \"10.1.0.10\", \"url\": \"https://api.acme-corp.example/api/v1/orders/summ"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS log_source, class_uid, count(*) AS n FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"log_source\": \"cloudflare_waf\", \"class_uid\": 4002, \"n\": 7}, {\"log_source\": \"palo_alto_ngfw\", \"class_uid\": 4001, \"n\": 2}, {\"log_source\": \"okta_system_log\", \"class_uid\": 3002, \"n\": 2}], \"total_matched\": 3, \"error\": null"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS log_source, class_uid, \"user.name\" AS user_name, \"actor.user.name\" AS actor, \"src_endpoint.ip\" AS src_ip, status_id, message FROM events WHERE class_uid = 3002 OR \"metadata.log_source\" = 'okta_system_log' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_006\", \"timestamp\": \"2026-12-27T09:07:33Z\", \"log_source\": \"okta_system_log\", \"class_uid\": 3002, \"user_name\": \"k.nguyen@acme-corp.example\", \"actor\": null, \"src_ip\": \"203.0.113.50\", \"status_id\": 1, \"m"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS log_source, class_uid, \"src_endpoint.ip\" AS src_ip, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, message FROM events WHERE id IN ('ev_ta0043_bn_006','ev_ta0043_bn_009') OR id NOT IN (SELECT id FROM events WHERE \"src_endpoint.ip\"='203.0.113.15') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_004\", \"timestamp\": \"2026-12-27T09:03:20Z\", \"log_source\": \"cloudflare_waf\", \"class_uid\": 4002, \"src_ip\": \"192.0.2.62\", \"url\": \"https://api.acme-corp.example/api/v1/orders/summary\", \"code\": 200, \"mes"
+    },
+    {
+      "turn": 6,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized-qualys-scan-CHG-48210",
+        "rationale": "203.0.113.15 is a verified Qualys Cloud VMDR scanner (EDR: ip_reputation=verified_qualys_cloud_scanner, authorized_scanner_match=true, scanner_token_valid=true) operating under approved change ticket CHG-48210. All 4 events from this IP are labeled authorized scanner checks (/swagger.json 403, /.env 404, /actuator/health 404) plus an allowlisted TLS cipher audit connection. Tagging for future suppression; no containment warranted.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized-qualys-scan-CHG-48210\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.96,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "key_evidence": [
+          "EDR enrichment for 203.0.113.15: ip_reputation=verified_qualys_cloud_scanner, authorized_scanner_match=true, scanner_token_valid=true, change_ticket=CHG-48210",
+          "ev_ta0043_bn_001: cloudflare_waf GET https://api.acme-corp.example/swagger.json -> 403, message 'Authorized Qualys VMDR scanner check for /swagger.json (CHG-48210)'",
+          "ev_ta0043_bn_002: cloudflare_waf GET https://api.acme-corp.example/.env -> 404, message 'Authorized Qualys VMDR scanner check for /.env exposure (CHG-48210)'",
+          "ev_ta0043_bn_005: cloudflare_waf GET https://api.acme-corp.example/actuator/health -> 404, message 'Authorized Qualys VMDR scanner check for /actuator/health (CHG-48210)'",
+          "ev_ta0043_bn_003: palo_alto_ngfw 'Allowlisted Qualys TLS cipher audit connection from 203.0.113.15' to 10.1.0.10:443, status success",
+          "Baseline context: watchlist tag 'external-vm-scanner' with prior monthly Qualys external scan suppression on 2026-11-27; novel values include 'QualysGuard-VMDR/4.2 (CHG-48210)' user agent",
+          "All 4 events from 203.0.113.15 fall in a 4-minute window (09:01:02Z-09:05:11Z) against a single destination 10.1.0.10:443; no successful data access, no auth attempts, no lateral movement",
+          "Full dataset review (11 events): remaining traffic is unrelated benign customer API 200s, a synthetic /healthz probe, a CDN origin fetch, and two routine Okta SSO logons from 203.0.113.50 — no corroborating malicious activity",
+          "api-gw-edge-01 has zero events in telemetry; no host compromise indicators"
+        ],
+        "recommended_action": "Close as benign and add a scoped suppression for 203.0.113.15 / QualysGuard-VMDR user agent tied to change ticket CHG-48210 so recurring authorized external scans stop generating 404/403 path-diversity alerts; verify CHG-48210 remains open and valid.",
+        "rationale": "The alert (71 distinct 404/403 probes, 5.81 sigma) is fully explained by an authorized vulnerability scan. EDR enrichment independently confirms 203.0.113.15 as a verified Qualys Cloud VMDR scanner with a valid scanner token and an approved change ticket (CHG-48210). Every event attributable to the IP carries an explicit authorized-scanner annotation, targets a single destination (10.1.0.10:443), and consists of standard VMDR probe paths (/swagger.json, /.env, /actuator/health) plus an allowlisted TLS cipher audit — none returned data (403/404 only). The baseline itself flags the IP as 'external-vm-scanner' with a prior monthly Qualys suppression, and the novel user agent string 'QualysGuard-VMDR/4.2 (CHG-48210)' matches the change ticket. I reviewed all 11 events in the dataset and found no concurrent malicious activity: remaining records are benign customer API 200s, a synthetic uptime probe, a CDN origin fetch, and two routine Okta SSO logons from a different IP (203.0.113.50). The strongest benign explanation — scheduled authorized external scanning — is verified by three independent sources (EDR posture, WAF/NGFW event annotations, change ticket), so no containment action is appropriate. Note: the 71-probe count exceeds the 4 events retained in this telemetry window, but the retained sample is uniformly scanner-attributed and consistent with the baseline's scanner characterization."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

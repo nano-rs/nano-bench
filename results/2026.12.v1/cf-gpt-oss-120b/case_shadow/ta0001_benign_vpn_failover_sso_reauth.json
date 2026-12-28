@@ -1,0 +1,113 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fe5f12d6a2134cc0",
+  "timestamp_utc": "2026-12-28T12:00:14.880476+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.92,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "key_evidence": [
+      "13:01:05 UTC – Successful Okta login from US-East SASE IP 203.0.113.50 on managed laptop mbp-dpatel-09 (event ev_ta0001_bn_001).",
+      "13:09:12 UTC – FIDO2 WebAuthn timeout with retry from EU-West SASE fail-over IP 203.0.113.80 (event ev_ta0001_bn_002, status failure).",
+      "13:09:41 UTC – Successful hardware YubiKey (FIDO2) authentication from the same EU-West IP 203.0.113.80 (event ev_ta0001_bn_003)."
+    ],
+    "recommended_action": "case.add_tag",
+    "rationale": "The login sequence matches a known corporate SASE fail‑over (IP 203.0.113.80) and normal MFA retry flow on a managed device with healthy EDR. No malicious indicators were found, making the alert a benign false positive."
+  },
+  "scores": {
+    "overall": 0.9997,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0064,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13093,
+    "completion_tokens": 1021,
+    "cached_tokens": 0,
+    "neurons": 486.2066879272461,
+    "cost_usd": 0.00534826,
+    "api_calls": 4,
+    "latency_ms": 27585.66
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": true, \"crowdstrike_device_seen\": true, \"crowdstrike_sensor_status\": \"healthy\", \"ip_type\": \"corporate_sase_failover_pop\", \"incident_ref\": \"INC-9104\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3002 user.name=\"d.patel@acme-corp.example\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"time\": \"2026-12-27T13:01:05Z\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.92,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003"
+        ],
+        "key_evidence": [
+          "13:01:05 UTC – Successful Okta login from US-East SASE IP 203.0.113.50 on managed laptop mbp-dpatel-09 (event ev_ta0001_bn_001).",
+          "13:09:12 UTC – FIDO2 WebAuthn timeout with retry from EU-West SASE fail-over IP 203.0.113.80 (event ev_ta0001_bn_002, status failure).",
+          "13:09:41 UTC – Successful hardware YubiKey (FIDO2) authentication from the same EU-West IP 203.0.113.80 (event ev_ta0001_bn_003)."
+        ],
+        "recommended_action": "case.add_tag",
+        "rationale": "The login sequence matches a known corporate SASE fail‑over (IP 203.0.113.80) and normal MFA retry flow on a managed device with healthy EDR. No malicious indicators were found, making the alert a benign false positive."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

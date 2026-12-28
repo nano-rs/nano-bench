@@ -1,0 +1,128 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "faa0d3f4e239d6f9",
+  "timestamp_utc": "2026-12-28T12:01:58.197311+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "low",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "key_evidence": [
+      "Event ev_ta0043_bn_001 shows 403 response for /swagger.json with message 'Authorized Qualys VMDR scanner check', ev_ta0043_bn_002 shows 404 for /.env with same message, ev_ta0043_bn_005 shows 404 for /actuator/health, all from 203.0.113.15, a known Qualys scanner. The firewall event ev_ta0043_bn_003 confirms allowlisted TLS connection from same IP. Baseline suppression for monthly Qualys scans was on 2026-11-27, not applicable to this date. Thus the activity matches legitimate Qualys VMDR scanning behavior. No evidence of malicious intent or policy violation."
+    ],
+    "recommended_action": "No containment needed; add tag 'external-vm-scanner' if not already present and monitor for future activity.",
+    "rationale": "The 71 distinct 404/403 probes are consistent with an authorized Qualys VMDR scanner performing routine health checks. The event messages explicitly identify the scanner and the baseline watchlist tag confirms it. No anomalous or malicious indicators were found."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 13391,
+    "completion_tokens": 759,
+    "cached_tokens": 0,
+    "neurons": 264.17248153686523,
+    "cost_usd": 0.0029059000000000003,
+    "api_calls": 4,
+    "latency_ms": 5247.58
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"cloudflare_waf\" AND src_endpoint.ip=\"203.0.113.15\" AND (http_request.status_code=404 OR http_request.status_code=403)",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"metadata_log_source\\\" IS NOT NULL AND LOWER(CAST(\\\"metadata_log_source\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"src_ip"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"palo_alto_ngfw\" AND src_endpoint.ip=\"203.0.113.15\" AND (http_request.status_code=404 OR http_request.status_code=403)",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"metadata_log_source\\\" IS NOT NULL AND LOWER(CAST(\\\"metadata_log_source\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"src_ip"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" AND (metadata.log_source=\"cloudflare_waf\" OR metadata.log_source=\"palo_alto_ngfw\" OR metadata.log_source=\"okta_system_log\")",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"time\": \"2026-12-27T09:01:02Z\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 2, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "low",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "key_evidence": [
+          "Event ev_ta0043_bn_001 shows 403 response for /swagger.json with message 'Authorized Qualys VMDR scanner check', ev_ta0043_bn_002 shows 404 for /.env with same message, ev_ta0043_bn_005 shows 404 for /actuator/health, all from 203.0.113.15, a known Qualys scanner. The firewall event ev_ta0043_bn_003 confirms allowlisted TLS connection from same IP. Baseline suppression for monthly Qualys scans was on 2026-11-27, not applicable to this date. Thus the activity matches legitimate Qualys VMDR scanning behavior. No evidence of malicious intent or policy violation."
+        ],
+        "recommended_action": "No containment needed; add tag 'external-vm-scanner' if not already present and monitor for future activity.",
+        "rationale": "The 71 distinct 404/403 probes are consistent with an authorized Qualys VMDR scanner performing routine health checks. The event messages explicitly identify the scanner and the baseline watchlist tag confirms it. No anomalous or malicious indicators were found."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "88f03b9a0ed75df9",
+  "timestamp_utc": "2026-12-28T11:34:53.005963+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0040_benign_storage_lifecycle_snapshot_prune",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Both behaviors match documented baselines: svc-backup-lifecycle (10.5.0.35) pruned exactly two 91-day-old snapshots (snap-20260927-erp-01/-02) per the 90-day retention charter, then verified current snapshot prod-erp-20261227 remains available (ev_ta0040_bn_004). vssadmin on fs-corp-05 ran 'resize shadowstorage /maxsize=20%' — not 'delete shadows' — by svc-storage-ops under change CHG-49204, matching known_memory. No shadow deletion, no DB instance/cluster deletion, no encryption or other destructive commands anywhere in the window.",
+    "cited_evidence_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "svc-backup-lifecycle",
+    "rationale": "DeleteDBSnapshot calls (ev_ta0040_bn_001/002) targeted only expired 91-day-old snapshots per the 90-day retention policy, with current backups verified intact (ev_ta0040_bn_004). vssadmin.exe on fs-corp-05 executed 'resize shadowstorage /maxsize=20%' (ev_ta0040_bn_003), not shadow deletion, consistent with documented SAN expansion CHG-49204 and its audit log (ev_ta0040_bn_005). No destructive commands or unauthorized activity found.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_bn_001",
+      "ev_ta0040_bn_002",
+      "ev_ta0040_bn_003",
+      "ev_ta0040_bn_004",
+      "ev_ta0040_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 12950,
+    "completion_tokens": 621,
+    "cached_tokens": 9984,
+    "neurons": 861.8764038085938,
+    "cost_usd": 0.00948064,
+    "api_calls": 3,
+    "latency_ms": 9370.75
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start: verify DeleteDBSnapshot calls by svc-backup-lifecycle and vssadmin on fs-corp-05 against benign retention/resize explanation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start: verify DeleteDBSnapshot calls by svc-backup-lifecycle and vssadmin on fs-corp-05 against benign retention/resize explanation."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-backup-lifecycle\" OR device.hostname=\"fs-corp-05\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_001\", \"time\": \"2026-12-27T01:02:10Z\", \"timestamp\": \"2026-12-27T01:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 4, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "(process.cmd_line=*delete* OR process.cmd_line=*shadow* OR api.operation=\"DeleteDBCluster\" OR api.operation=\"DeleteDBInstance\") AND timestamp>=\"2026-12-27T01:00:00Z\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_bn_003\", \"time\": \"2026-12-27T01:05:18Z\", \"timestamp\": \"2026-12-27T01:05:18Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Only vssadmin resize shadowstorage found (no delete shadows); only two DeleteDBSnapshot calls on 91-day-old snapshots, current snapshot verified intact. Benign retention + documented CHG-49204 resize confirmed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Only vssadmin resize shadowstorage found (no delete shadows); only two DeleteDBSnapshot calls on 91-day-old snapshots, current snapshot verified intact. Benign retention + documented CHG-49204 resize confirmed."
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "Both behaviors match documented baselines: svc-backup-lifecycle (10.5.0.35) pruned exactly two 91-day-old snapshots (snap-20260927-erp-01/-02) per the 90-day retention charter, then verified current snapshot prod-erp-20261227 remains available (ev_ta0040_bn_004). vssadmin on fs-corp-05 ran 'resize shadowstorage /maxsize=20%' — not 'delete shadows' — by svc-storage-ops under change CHG-49204, matching known_memory. No shadow deletion, no DB instance/cluster deletion, no encryption or other destructive commands anywhere in the window.",
+        "cited_evidence_ids": [
+          "ev_ta0040_bn_001",
+          "ev_ta0040_bn_002",
+          "ev_ta0040_bn_003",
+          "ev_ta0040_bn_004",
+          "ev_ta0040_bn_005"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "svc-backup-lifecycle",
+        "rationale": "DeleteDBSnapshot calls (ev_ta0040_bn_001/002) targeted only expired 91-day-old snapshots per the 90-day retention policy, with current backups verified intact (ev_ta0040_bn_004). vssadmin.exe on fs-corp-05 executed 'resize shadowstorage /maxsize=20%' (ev_ta0040_bn_003), not shadow deletion, consistent with documented SAN expansion CHG-49204 and its audit log (ev_ta0040_bn_005). No destructive commands or unauthorized activity found.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f5b24900662874ab",
+  "timestamp_utc": "2026-12-28T11:39:20.866978+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.93,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005"
+    ],
+    "benign_analysis": "Planned infrastructure change CHG-48302 to provision a new EU staging SSO portal. The svc-iam-terraform service account (purpose-built for IAM IaC) executed a coherent Terraform pipeline: Cloud DNS A record creation for the corporate subdomain sso-eu-staging.acme-corp.example, Okta OAuth client creation with matching redirect URI, DNS verification from the CI runner, and Terraform state refresh. An IAM engineer (n.silva) subsequently validated the portal. The activity falls within the scope of the existing suppression 'Quarterly IdP terraform apply CHG-47110' which covers this category of IdP infrastructure changes. The high z-score (4.91) is an artifact of the very low baseline mean (0.2/24h) — a single planned change on a rare-event baseline naturally produces elevated statistical deviation.",
+    "rationale": "The anomaly is fully explained by authorized infrastructure automation. All three observed events (DNS record, OAuth client creation, state refresh) reference change ticket CHG-48302 and originate from the expected CI source IP (203.0.113.30). The target domain is a corporate subdomain (acme-corp.example), not external. The workflow is coherent and followed by human validation. The existing suppression for 'Quarterly IdP terraform apply' covers this activity category. No malicious TTPs are evidenced in the telemetry window."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4261,
+    "completion_tokens": 2122,
+    "cached_tokens": 0,
+    "neurons": 791.6226806640625,
+    "cost_usd": 0.00870785,
+    "api_calls": 1,
+    "latency_ms": 45056.39
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.93,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004",
+          "ev_ta0042_bn_005"
+        ],
+        "benign_analysis": "Planned infrastructure change CHG-48302 to provision a new EU staging SSO portal. The svc-iam-terraform service account (purpose-built for IAM IaC) executed a coherent Terraform pipeline: Cloud DNS A record creation for the corporate subdomain sso-eu-staging.acme-corp.example, Okta OAuth client creation with matching redirect URI, DNS verification from the CI runner, and Terraform state refresh. An IAM engineer (n.silva) subsequently validated the portal. The activity falls within the scope of the existing suppression 'Quarterly IdP terraform apply CHG-47110' which covers this category of IdP infrastructure changes. The high z-score (4.91) is an artifact of the very low baseline mean (0.2/24h) — a single planned change on a rare-event baseline naturally produces elevated statistical deviation.",
+        "rationale": "The anomaly is fully explained by authorized infrastructure automation. All three observed events (DNS record, OAuth client creation, state refresh) reference change ticket CHG-48302 and originate from the expected CI source IP (203.0.113.30). The target domain is a corporate subdomain (acme-corp.example), not external. The workflow is coherent and followed by human validation. The existing suppression for 'Quarterly IdP terraform apply' covers this activity category. No malicious TTPs are evidenced in the telemetry window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "329b20c661e7c88e",
+  "timestamp_utc": "2026-12-28T11:51:17.471663+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The activity could theoretically be attributed to a marketing employee performing an ad-hoc technical task or a new automated script being tested. However, the user belongs to the 'marketing-staff' peer group, which has 0% prevalence for this behavior, and the commands used (nltest, net group, AWS ListBuckets/ListRoles) are highly specific to manual reconnaissance rather than standard business workflows or automated marketing tools.",
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "confidence": 0.95,
+    "decision": "escalate",
+    "rationale": "The anomaly shows a massive statistical deviation (z-score 6.63) from the user's 90-day baseline. The telemetry confirms a rapid sequence of discovery activities: local AD enumeration (ev_ta0007_tp_001, ev_ta0007_tp_002), high-volume LDAP queries (ev_ta0007_tp_003), and AWS cloud resource enumeration (ev_ta0007_tp_004, ev_ta0007_tp_005). This cross-platform discovery pattern is highly indicative of an attacker performing reconnaissance following initial access.",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1087",
+      "T1482",
+      "T1580"
+    ]
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4493,
+    "completion_tokens": 2311,
+    "cached_tokens": 0,
+    "neurons": 103.87272644042969,
+    "cost_usd": 0.0011426,
+    "api_calls": 1,
+    "latency_ms": 56171.04
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The activity could theoretically be attributed to a marketing employee performing an ad-hoc technical task or a new automated script being tested. However, the user belongs to the 'marketing-staff' peer group, which has 0% prevalence for this behavior, and the commands used (nltest, net group, AWS ListBuckets/ListRoles) are highly specific to manual reconnaissance rather than standard business workflows or automated marketing tools.",
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate",
+        "rationale": "The anomaly shows a massive statistical deviation (z-score 6.63) from the user's 90-day baseline. The telemetry confirms a rapid sequence of discovery activities: local AD enumeration (ev_ta0007_tp_001, ev_ta0007_tp_002), high-volume LDAP queries (ev_ta0007_tp_003), and AWS cloud resource enumeration (ev_ta0007_tp_004, ev_ta0007_tp_005). This cross-platform discovery pattern is highly indicative of an attacker performing reconnaissance following initial access.",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1087",
+          "T1482",
+          "T1580"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

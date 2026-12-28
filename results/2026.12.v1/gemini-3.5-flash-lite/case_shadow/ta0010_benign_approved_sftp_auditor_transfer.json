@@ -1,0 +1,122 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fad50c898845361c",
+  "timestamp_utc": "2026-12-28T12:14:47.440555+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "The high-volume outbound SFTP transfer alert triggered due to an 8.6 GB volume spike (5.90 sigma) from srv-audit-01. Telemetry and baseline context confirm this is fully authorized and legitimate routine activity associated with the annual SOC2 auditor evidence export under change request CHG-49108 / DLP-49108 to allowlisted destination sftp.bigfour-audit.example (203.0.113.240) using service account svc-soc2-export. There is no malicious intent or compromise.",
+    "disposition": "false_positive",
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "confidence": 1,
+    "technique_ids": [],
+    "tactic_id": "none",
+    "recommended_severity": "informational",
+    "key_evidence": [
+      "srv-audit-01 transmitted 8.6 GB via SFTP to allowlisted external auditor gateway sftp.bigfour-audit.example (203.0.113.240)",
+      "Approved under change ticket CHG-49108 / DLP-49108 for annual SOC2 audit evidence export",
+      "Service account svc-soc2-export performing expected compliance export workflow"
+    ],
+    "recommended_action": "Close the case as false positive / benign administrative workflow and verify uploader logs."
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 13294,
+    "completion_tokens": 521,
+    "cached_tokens": 2584,
+    "neurons": 0.0,
+    "cost_usd": 0.00130524,
+    "api_calls": 3,
+    "latency_ms": 4084.7000000000003
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"user.name\", \"actor.user.name\", message FROM events ORDER BY timestamp LIMIT 25"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"src_endpoint.ip\": \"10.50.9.10\", \"dst_endpoint.ip\": \"10.1.1.53\", \"dst_endpoint.port\": 53, \"user.name\": null, \"actor.user.name\": null, \"message\": \"DNS A lo"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "srv-audit-01",
+        "rationale": "Add tag to record that high-volume outbound SFTP transfer from srv-audit-01 was verified as authorized annual SOC2 auditor data export under CHG-49108.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"srv-audit-01\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "rationale": "The high-volume outbound SFTP transfer alert triggered due to an 8.6 GB volume spike (5.90 sigma) from srv-audit-01. Telemetry and baseline context confirm this is fully authorized and legitimate routine activity associated with the annual SOC2 auditor evidence export under change request CHG-49108 / DLP-49108 to allowlisted destination sftp.bigfour-audit.example (203.0.113.240) using service account svc-soc2-export. There is no malicious intent or compromise.",
+        "disposition": "false_positive",
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ],
+        "confidence": 1,
+        "technique_ids": [],
+        "tactic_id": "none",
+        "recommended_severity": "informational",
+        "key_evidence": [
+          "srv-audit-01 transmitted 8.6 GB via SFTP to allowlisted external auditor gateway sftp.bigfour-audit.example (203.0.113.240)",
+          "Approved under change ticket CHG-49108 / DLP-49108 for annual SOC2 audit evidence export",
+          "Service account svc-soc2-export performing expected compliance export workflow"
+        ],
+        "recommended_action": "Close the case as false positive / benign administrative workflow and verify uploader logs."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

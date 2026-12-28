@@ -1,0 +1,169 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d5f71b97a6038bfc",
+  "timestamp_utc": "2026-12-28T12:02:07.348676+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "key_evidence": [
+      "svc‑cspm‑readonly performed 3 read‑only AWS inventory API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from the authorized posture‑scanner IP 10.50.0.22.",
+      "All calls were logged by aws_cloudtrail with the SecurityAudit role and the change ticket CHG‑48814, matching the expected CSPM onboarding sweep.",
+      "Baseline context indicates this activity is a scheduled weekly full sweep and is flagged as a known, authorized operation."
+    ],
+    "recommended_action": "Add a tag to the case indicating ‘CSPM Onboarding Sweep’ and monitor for any subsequent unusual activity from svc‑cspm‑readonly.",
+    "rationale": "The telemetry shows only legitimate, read‑only AWS discovery API calls originating from the authorized service account and IP, consistent with the scheduled CSPM onboarding scan described in the baseline. No evidence of malicious or unauthorized behavior is present, and the activity aligns with the known baseline z‑score and suppression CHG‑48814. Therefore the alert is a benign, expected operation."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 39683,
+    "completion_tokens": 1215,
+    "cached_tokens": 0,
+    "neurons": 754.6447334289551,
+    "cost_usd": 0.0083011,
+    "api_calls": 9,
+    "latency_ms": 12349.79
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {
+        "": ""
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation=\"ListBuckets\" AND actor.user.name=\"svc-cspm-readonly\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation IN (\"ListRoles\",\"DescribeInstances\",\"GetAccountAuthorizationDetails\") AND actor.user.name=\"svc-cspm-readonly\"",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_002\", \"time\": \"2026-12-27T05:01:28Z\", \"timestamp\": \"2026-12-27T05:01:28Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 actor.user.name=\"svc-cspm-readonly\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 actor.user.name=\"svc-cspm-readonly\" AND api.operation IN (\"ListBuckets\",\"ListRoles\",\"DescribeInstances\",\"GetAccountAuthorizationDetails\")",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 6,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT COUNT(*) as cnt FROM events WHERE class_uid=6003 AND actor_user_name='svc-cspm-readonly' AND api_operation IN ('ListBuckets','ListRoles','DescribeInstances','GetAccountAuthorizationDetails')"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"cnt\": 3}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT COUNT(*) as cnt FROM events WHERE class_uid=6003 AND actor_user_name='svc-cspm-readonly' AND api_operation IN ('ListBuckets','ListR"
+    },
+    {
+      "turn": 7,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 actor.user.name=\"svc-cspm-readonly\" AND api.operation IN (\"ListBuckets\",\"ListRoles\",\"DescribeInstances\",\"GetAccountAuthorizationDetails\")",
+        "limit": 200
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 9,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "key_evidence": [
+          "svc‑cspm‑readonly performed 3 read‑only AWS inventory API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) from the authorized posture‑scanner IP 10.50.0.22.",
+          "All calls were logged by aws_cloudtrail with the SecurityAudit role and the change ticket CHG‑48814, matching the expected CSPM onboarding sweep.",
+          "Baseline context indicates this activity is a scheduled weekly full sweep and is flagged as a known, authorized operation."
+        ],
+        "recommended_action": "Add a tag to the case indicating ‘CSPM Onboarding Sweep’ and monitor for any subsequent unusual activity from svc‑cspm‑readonly.",
+        "rationale": "The telemetry shows only legitimate, read‑only AWS discovery API calls originating from the authorized service account and IP, consistent with the scheduled CSPM onboarding scan described in the baseline. No evidence of malicious or unauthorized behavior is present, and the activity aligns with the known baseline z‑score and suppression CHG‑48814. Therefore the alert is a benign, expected operation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

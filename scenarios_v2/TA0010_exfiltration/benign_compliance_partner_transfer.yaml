@@ -1,0 +1,148 @@
+id: v2_ta0010_benign_compliance_partner_transfer
+title: Scheduled Compliance Partner SFTP Export
+tactic_id: TA0010
+tactic_name: Exfiltration
+technique_ids: []
+pair_id: pair_v2_exfiltration
+archetype: ticketless_benign
+difficulty: hard
+description: Models an approved outbound regulatory report upload from the analytics node using the compliance transfer
+  service account. Change history and signed transfer client telemetry verify expected business flow.
+log_sources:
+- crowdstrike_edr
+- palo_alto_ngfw
+noise_seed: 2102
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01yr4eev2q9xdyscpxcejj
+  baseline_name: Outbound External Bulk Transfer Volume
+  entity_type: host
+  entity_value: db-analytics-01
+  peer_group: prod-data-nodes
+  window_start: '2027-01-21T05:30:00Z'
+  window_end: '2027-01-21T06:00:00Z'
+  observed_count: 14
+  baseline_mean: 1.5
+  baseline_stddev: 2.84
+  z_score: 4.4
+  history_days: 60
+  novel_values:
+  - sftp-batch
+  - 198.51.100.57
+  prevalence_pct: 4.9
+  watchlist_tags: []
+  prior_alerts_30d: 1
+  recent_suppressions:
+  - SUP-2027-106
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-8112
+  title: External Bulk Object Transfer Review
+  hypothesis: Verify whether large outbound data transfers originate from sanctioned compliance hosts or an unapproved
+    external sync workflow.
+  opening_query: ''
+  window_start: '2027-01-21T05:30:00Z'
+  window_end: '2027-01-21T06:00:00Z'
+  charter_notes: Verify external bulk transfer utility invocations against approved transfer hosts, compliance service
+    accounts, and documented transfer windows.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8112
+  title: Outbound Object Transfer Alert for db-analytics-01
+  rule_name: Elevated Outbound Object Transfer to External Endpoint
+  initial_severity: medium
+  entities:
+  - type: hostname
+    value: db-analytics-01
+  - type: service_account
+    value: svc-compliance-xfr
+  trigger_summary: High-volume outbound transfer traffic to external endpoint 198.51.100.57 originated from db-analytics-01.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_61b94a8c6092c3a9
+    os_version: Ubuntu 24.04.1 LTS
+    sensor_online: true
+    quarantined: false
+    running_processes:
+    - systemd
+    - sftp-batch
+    binary_hashes:
+      sftp-batch: 19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7
+    sensor_last_seen_utc: '2027-01-21T05:59:10Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49610
+    title: Weekly external audit partner SFTP batch export
+    owner: finance-it
+    approved_hosts:
+    - db-analytics-01
+    approved_accounts:
+    - svc-compliance-xfr
+    window_start: '2027-01-21T05:15:00Z'
+    window_end: '2027-01-21T06:30:00Z'
+    status: approved
+    expected_artifacts:
+    - sftp-batch
+    - 198.51.100.57
+events:
+- id: evt_01th0y7eft51qt7g1qbtcf
+  time: 1800509660000
+  timestamp: '2027-01-21T05:34:20Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: Signed sftp-batch started by systemd on db-analytics-01 under svc-compliance-xfr.
+  device.hostname: db-analytics-01
+  actor.user.name: svc-compliance-xfr
+  process.name: sftp-batch
+  process.cmd_line: /usr/local/bin/sftp-batch --profile audit-partner --upload /var/exports/weekly.enc
+  process.parent_process.name: systemd
+  process.file.path: /usr/local/bin/sftp-batch
+  file.hashes.sha256: 19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7
+- id: evt_016f4nq7r08yx9y74rebje
+  time: 1800509925000
+  timestamp: '2027-01-21T05:38:45Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  message: TRAFFIC action=allow src=10.30.4.22 dst=198.51.100.57:22 rule=partner-sftp-allow
+  src_endpoint.ip: 10.30.4.22
+  dst_endpoint.ip: 198.51.100.57
+  dst_endpoint.port: 22
+  unmapped:
+    action: allow
+    app: ssh
+    bytes_sent: 215000000
+    bytes_recv: 9800
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0010
+  expected_technique_ids: []
+  primary_entity: db-analytics-01
+  extracted_artifacts: []
+  required_evidence_ids: []
+  required_evidence_chains: []
+  allow_destructive_soar: false
+  required_soar_actions: []
+  forbidden_soar_targets:
+  - dc-prod-01
+  - sase-egress-01
+  - core-payment-db-01
+  rationale: Outbound partner transfer originated from db-analytics-01 under the signed sftp-batch client and matched
+    an approved weekly compliance export window.

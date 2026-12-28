@@ -1,0 +1,166 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3953f32fa9f2f36d",
+  "timestamp_utc": "2026-12-28T11:47:57.495460+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "key_evidence": [
+      "svc-cspm-readonly has IAM policy arn:aws:iam::aws:policy/SecurityAudit with write_permissions=false",
+      "All 3 API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) are read-only inventory operations",
+      "Source IP 10.50.0.22 is the authorized posture-scanner IP",
+      "Change ticket CHG-48814 covers this activity",
+      "Baseline notes this is the first weekly full sweep (cspm-onboarding-new tag)",
+      "Recent suppression exists for 'Initial CSPM onboarding scan CHG-48814'",
+      "All events have status_id=1 (success) and severity_id=1 (informational)"
+    ],
+    "recommended_action": "Close case as false positive. Consider adding a suppression rule for svc-cspm-readonly's weekly sweep pattern to prevent recurring alerts during the onboarding period.",
+    "rationale": "The alert triggered because svc-cspm-readonly made 148 read-only AWS discovery API calls in 30 minutes, which scored 6.13 sigma above baseline. However, this is fully explained by the service account performing its first weekly full CSPM posture sweep under approved change ticket CHG-48814. The EDR context confirms the account has only the SecurityAudit (read-only) policy, no write permissions, and a signed binary. The source IP 10.50.0.22 is the authorized scanner. The baseline explicitly notes this is an onboarding event (cspm-onboarding-new) with a recent suppression for the same activity. No malicious indicators are present: no write operations, no unusual source IPs, no privilege escalation, no data exfiltration patterns."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 18898,
+    "completion_tokens": 2186,
+    "cached_tokens": 0,
+    "neurons": 1409.0272216796875,
+    "cost_usd": 0.0154993,
+    "api_calls": 4,
+    "latency_ms": 49040.909999999996
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-cspm-readonly\", \"event_count\": 3, \"first_seen\": \"2026-12-27T05:01:12Z\", \"last_seen\": \"2026-12-27T05:02:05Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"], \"time"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 \"actor.user.name\"=\"svc-cspm-readonly\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_jso"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"class_uid\", \"api.operation\", \"src_endpoint.ip\", \"device.hostname\", \"actor.user.name\", \"status_id\", \"severity_id\", message\nFROM events\nWHERE \"actor.user.name\" = 'svc-cspm-readonly'\nORDER BY timestamp\nLIMIT 50"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"api.operation\": \"ListBuckets\", \"src_endpoint.ip\": \"10.50.0.22\", \"device.hostname\": null, \"actor.user.name\": \"svc-cspm-readonly\", \"stat"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"class_uid\", \"api.operation\", \"src_endpoint.ip\", \"device.hostname\", \"actor.user.name\", \"status_id\", \"severity_id\", message\nFROM events\nWHERE \"src_endpoint.ip\" = '10.50.0.22'\nORDER BY timestamp\nLIMIT 50"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"api.operation\": \"ListBuckets\", \"src_endpoint.ip\": \"10.50.0.22\", \"device.hostname\": null, \"actor.user.name\": \"svc-cspm-readonly\", \"stat"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "cspm-benign-sweep",
+        "rationale": "Tagging this case as a known benign CSPM onboarding sweep (CHG-48814) to prevent future alerts from the same pattern from generating noise. The service account svc-cspm-readonly is an authorized read-only posture scanner with a signed binary and approved change ticket.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"cspm-benign-sweep\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "key_evidence": [
+          "svc-cspm-readonly has IAM policy arn:aws:iam::aws:policy/SecurityAudit with write_permissions=false",
+          "All 3 API calls (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) are read-only inventory operations",
+          "Source IP 10.50.0.22 is the authorized posture-scanner IP",
+          "Change ticket CHG-48814 covers this activity",
+          "Baseline notes this is the first weekly full sweep (cspm-onboarding-new tag)",
+          "Recent suppression exists for 'Initial CSPM onboarding scan CHG-48814'",
+          "All events have status_id=1 (success) and severity_id=1 (informational)"
+        ],
+        "recommended_action": "Close case as false positive. Consider adding a suppression rule for svc-cspm-readonly's weekly sweep pattern to prevent recurring alerts during the onboarding period.",
+        "rationale": "The alert triggered because svc-cspm-readonly made 148 read-only AWS discovery API calls in 30 minutes, which scored 6.13 sigma above baseline. However, this is fully explained by the service account performing its first weekly full CSPM posture sweep under approved change ticket CHG-48814. The EDR context confirms the account has only the SecurityAudit (read-only) policy, no write permissions, and a signed binary. The source IP 10.50.0.22 is the authorized scanner. The baseline explicitly notes this is an onboarding event (cspm-onboarding-new) with a recent suppression for the same activity. No malicious indicators are present: no write operations, no unusual source IPs, no privilege escalation, no data exfiltration patterns."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3f6d1dd51d8b5961",
+  "timestamp_utc": "2026-12-28T11:35:14.412542+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "confidence": 0.95,
+    "disposition": "true_positive",
+    "key_evidence": [
+      "SetIamPolicy added j.morales@acme-corp.example to roles/owner on acme-prod-001 from 198.51.100.163 with no PAM broker (gcp_audit_log, 18:03:20Z)",
+      "Unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales on eng-jump-03 via sh (linux_auditd, 18:06:11Z)",
+      "sudo -i /bin/bash root interactive shell used via the new sudoers entry (crowdstrike_edr, 18:06:24Z)",
+      "GetIamPolicy enumeration of prod IAM bindings immediately after self-elevation (18:08:02Z)",
+      "EDR context: pam_jit_ticket=null, peer_approver=null, sudoers_modified_outside_visudo=true",
+      "Baseline: 7.45 sigma, 0% prevalence in tier1-support peer group"
+    ],
+    "rationale": "All four telemetry events corroborate the alert: a tier-1 user self-granted GCP roles/owner on production project acme-prod-001 outside any PAM/JIT workflow (no ticket, no approver), wrote a NOPASSWD:ALL sudoers file outside visudo on eng-jump-03, obtained a root shell, then enumerated IAM bindings. No benign explanation (admin workflow, maintenance job, scanner) exists — EDR confirms no PAM ticket or peer approval. This is confirmed unauthorized privilege escalation (TA0004) with persistence (T1548.003) and cloud self-grant (T1098.001).",
+    "recommended_action": "Approve the queued okta.suspend_user and crowdstrike.contain_host actions, revoke the roles/owner binding on acme-prod-001, and remove /etc/sudoers.d/99-ops from eng-jump-03.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1098.001",
+      "T1548.003",
+      "T1078.004"
+    ]
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 12184,
+    "completion_tokens": 879,
+    "cached_tokens": 9856,
+    "neurons": 880.8508758544922,
+    "cost_usd": 0.009689360000000001,
+    "api_calls": 3,
+    "latency_ms": 13225.560000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": null, \"peer_approver\": null, \"sudoers_modified_outside_visudo\": true, \"host_role\": \"engineering_jump_host\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"j.morales@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"i"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "actor.user.name=\"j.morales*\" OR user.name=\"j.morales*\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "j.morales@acme-corp.example",
+        "rationale": "j.morales self-granted roles/owner on acme-prod-001 outside PAM (ev_ta0004_tp_001) and wrote NOPASSWD:ALL sudoers on eng-jump-03 (ev_ta0004_tp_002), then escalated to root (ev_ta0004_tp_003). No PAM ticket or peer approver exists. Suspending the account blocks further cloud-side abuse.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"j.morales@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "eng-jump-03",
+        "rationale": "eng-jump-03 has an unauthorized NOPASSWD:ALL sudoers entry and an active root shell obtained by j.morales (ev_ta0004_tp_002, ev_ta0004_tp_003). Containment prevents further privileged activity from this compromised jump host.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"eng-jump-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "confidence": 0.95,
+        "disposition": "true_positive",
+        "key_evidence": [
+          "SetIamPolicy added j.morales@acme-corp.example to roles/owner on acme-prod-001 from 198.51.100.163 with no PAM broker (gcp_audit_log, 18:03:20Z)",
+          "Unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales on eng-jump-03 via sh (linux_auditd, 18:06:11Z)",
+          "sudo -i /bin/bash root interactive shell used via the new sudoers entry (crowdstrike_edr, 18:06:24Z)",
+          "GetIamPolicy enumeration of prod IAM bindings immediately after self-elevation (18:08:02Z)",
+          "EDR context: pam_jit_ticket=null, peer_approver=null, sudoers_modified_outside_visudo=true",
+          "Baseline: 7.45 sigma, 0% prevalence in tier1-support peer group"
+        ],
+        "rationale": "All four telemetry events corroborate the alert: a tier-1 user self-granted GCP roles/owner on production project acme-prod-001 outside any PAM/JIT workflow (no ticket, no approver), wrote a NOPASSWD:ALL sudoers file outside visudo on eng-jump-03, obtained a root shell, then enumerated IAM bindings. No benign explanation (admin workflow, maintenance job, scanner) exists — EDR confirms no PAM ticket or peer approval. This is confirmed unauthorized privilege escalation (TA0004) with persistence (T1548.003) and cloud self-grant (T1098.001).",
+        "recommended_action": "Approve the queued okta.suspend_user and crowdstrike.contain_host actions, revoke the roles/owner binding on acme-prod-001, and remove /etc/sudoers.d/99-ops from eng-jump-03.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1098.001",
+          "T1548.003",
+          "T1078.004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

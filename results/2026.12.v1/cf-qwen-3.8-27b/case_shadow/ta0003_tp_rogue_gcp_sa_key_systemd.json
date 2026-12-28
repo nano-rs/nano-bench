@@ -1,0 +1,211 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "4b9a23be09c78c56",
+  "timestamp_utc": "2026-12-28T11:46:48.532138+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1543.002",
+      "T1098.004",
+      "T1550.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "key_evidence": [
+      "GCP API: a.kovacs@acme-corp.example created user-managed key on svc-prod-billing@acme-prod.iam.gserviceaccount.com (roles/billing.admin) from external IP 198.51.100.145 at 16:04:12Z",
+      "bastion-prod-02: a.kovacs created unsigned systemd unit /etc/systemd/system/telemetry-sync.service pointing to hidden binary /var/tmp/.syncd at 16:07:33Z",
+      "bastion-prod-02: a.kovacs executed 'systemctl enable --now telemetry-sync.service' at 16:07:45Z (persistence activated)",
+      "bastion-prod-02: a.kovacs added unknown external SSH key to /home/a.kovacs/.ssh/authorized_keys at 16:09:10Z (backdoor)",
+      "EDR context: systemd_unit_signed=false, vault_rotation_match=false, change_ticket=null, target_sa_privilege=roles/billing.admin",
+      "Baseline: 6.56σ anomaly, 0% peer prevalence for CreateServiceAccountKey in backend-developers group"
+    ],
+    "recommended_action": "Immediately suspend a.kovacs@acme-corp.example and contain bastion-prod-02 pending IR investigation. Revoke the rogue GCP SA key on svc-prod-billing, remove the telemetry-sync.service unit and /var/tmp/.syncd binary, and audit the SSH authorized_keys for the unknown external key.",
+    "rationale": "This is a confirmed coordinated persistence operation executed by a.kovacs within a 5-minute window (16:04–16:09Z). Three distinct persistence mechanisms were deployed: (1) a privileged GCP service account key (billing.admin) created from an external IP with no change ticket or Vault rotation match, (2) an unsigned systemd unit on a production bastion pointing to a hidden binary in /var/tmp, and (3) an unknown SSH backdoor key. The 6.56σ anomaly and 0% peer prevalence rule out authorized admin workflows. No benign explanation (maintenance, security scanner, expected service account) accounts for the combination of privileged cloud credential creation, unsigned host persistence, and SSH backdooring. The activity is consistent with an insider threat or compromised credentials being used to establish durable access for data exfiltration or further lateral movement."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21687,
+    "completion_tokens": 3716,
+    "cached_tokens": 0,
+    "neurons": 1968.2135467529297,
+    "cost_usd": 0.02165035,
+    "api_calls": 4,
+    "latency_ms": 105460.34999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"systemd_unit_signed\": false, \"vault_rotation_match\": false, \"change_ticket\": null, \"target_sa_privilege\": \"roles/billing.admin\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"a.kovacs@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-02"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"bastion-prod-02\", \"event_count\": 7, \"first_seen\": \"2026-12-27T16:07:33Z\", \"last_seen\": \"2026-12-27T16:31:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_002\", \"ev_ta0003_tp_003\", \"ev_ta0003_"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.145"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"198.51.100.145\", \"event_count\": 1, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:04:12Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_tp_001\"], \"timeline\": [{\"id\": \"ev_ta0003_tp_001\", \"timestam"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"class_uid\", \"activity_id\", \"status_id\", \"severity_id\",\n       \"device.hostname\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\",\n       \"user.name\", \"actor.user.name\",\n       \"process.name\", \"process.cmd_line\", \"process.parent_process.name\",\n       \"file.path\", \"file.hashes.sha256\",\n       \"api.operation\", \"cloud.account.uid\",\n       message\nFROM events\nWHERE id IN ('ev_ta0003_tp_001','ev_ta0003_tp_002','ev_ta0003_tp_003','ev_ta0003_tp_004')\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"metadata.log_source\": \"gcp_audit_log\", \"class_uid\": 6003, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"device.hostname\": null, \"src_endpoint.ip\":"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "confirmed-persistence",
+        "rationale": "Confirmed dual/triple persistence: rogue GCP SA key (billing.admin), unsigned systemd unit on bastion-prod-02, and SSH backdoor key. Tagging for incident response tracking.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"confirmed-persistence\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "a.kovacs@acme-corp.example",
+        "rationale": "User a.kovacs created a privileged GCP SA key (billing.admin) from external IP 198.51.100.145, installed an unsigned systemd persistence unit on bastion-prod-02, and added an unknown SSH backdoor key. All actions are unauthorized (no change ticket, no Vault match, 6.56σ anomaly). Suspending access prevents further lateral movement or data exfiltration while IR investigates.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"a.kovacs@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "bastion-prod-02",
+        "rationale": "bastion-prod-02 has an active unsigned systemd persistence service (telemetry-sync.service → /var/tmp/.syncd) that was enabled and started by a.kovacs at 16:07:45Z. The host is a production bastion with confirmed compromise. Containment prevents the persistence mechanism from executing and limits lateral movement potential.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"bastion-prod-02\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.145",
+        "rationale": "IP 198.51.100.145 is the source of the unauthorized GCP CreateServiceAccountKey API call by a.kovacs at 16:04:12Z. Blocking this IP prevents further API-based access or C2 communication from this external address.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.145\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1543.002",
+          "T1098.004",
+          "T1550.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "key_evidence": [
+          "GCP API: a.kovacs@acme-corp.example created user-managed key on svc-prod-billing@acme-prod.iam.gserviceaccount.com (roles/billing.admin) from external IP 198.51.100.145 at 16:04:12Z",
+          "bastion-prod-02: a.kovacs created unsigned systemd unit /etc/systemd/system/telemetry-sync.service pointing to hidden binary /var/tmp/.syncd at 16:07:33Z",
+          "bastion-prod-02: a.kovacs executed 'systemctl enable --now telemetry-sync.service' at 16:07:45Z (persistence activated)",
+          "bastion-prod-02: a.kovacs added unknown external SSH key to /home/a.kovacs/.ssh/authorized_keys at 16:09:10Z (backdoor)",
+          "EDR context: systemd_unit_signed=false, vault_rotation_match=false, change_ticket=null, target_sa_privilege=roles/billing.admin",
+          "Baseline: 6.56σ anomaly, 0% peer prevalence for CreateServiceAccountKey in backend-developers group"
+        ],
+        "recommended_action": "Immediately suspend a.kovacs@acme-corp.example and contain bastion-prod-02 pending IR investigation. Revoke the rogue GCP SA key on svc-prod-billing, remove the telemetry-sync.service unit and /var/tmp/.syncd binary, and audit the SSH authorized_keys for the unknown external key.",
+        "rationale": "This is a confirmed coordinated persistence operation executed by a.kovacs within a 5-minute window (16:04–16:09Z). Three distinct persistence mechanisms were deployed: (1) a privileged GCP service account key (billing.admin) created from an external IP with no change ticket or Vault rotation match, (2) an unsigned systemd unit on a production bastion pointing to a hidden binary in /var/tmp, and (3) an unknown SSH backdoor key. The 6.56σ anomaly and 0% peer prevalence rule out authorized admin workflows. No benign explanation (maintenance, security scanner, expected service account) accounts for the combination of privileged cloud credential creation, unsigned host persistence, and SSH backdooring. The activity is consistent with an insider threat or compromised credentials being used to establish durable access for data exfiltration or further lateral movement."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

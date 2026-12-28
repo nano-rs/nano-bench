@@ -1,0 +1,249 @@
+id: v2_resdev_staging_a
+title: External Infrastructure Resolution Correlation
+tactic_id: TA0042
+tactic_name: Resource Development
+technique_ids:
+- T1583.001
+pair_id: pair_v2_resdev_staging
+archetype: multi_hop
+difficulty: hard
+description: Unregistered external staging domain resolution traced through reassigned workstation DHCP leases.
+log_sources:
+- zeek_dns
+- palo_alto_ngfw
+noise_seed: 204201
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_01e97cqvp17vykgmd5ve3n
+  baseline_name: First-Seen External Domain Lookups per Host
+  entity_type: host
+  entity_value: wkstn-mkt-011
+  peer_group: corp-workstations
+  window_start: '2027-01-13T07:00:00Z'
+  window_end: '2027-01-13T09:00:00Z'
+  observed_count: 26
+  baseline_mean: 3.0
+  baseline_stddev: 3.9
+  z_score: 5.9
+  history_days: 30
+  novel_values:
+  - cdn-telemetry.example
+  prevalence_pct: 0.7
+  watchlist_tags: []
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-4201
+  title: External Staging Domain Resolution Review
+  hypothesis: Correlate newly observed external DNS queries with active DHCP leases and provisioning records.
+  opening_query: ''
+  window_start: '2027-01-13T07:00:00Z'
+  window_end: '2027-01-13T09:00:00Z'
+  charter_notes: Verify newly resolved external infrastructure domains against cloud provisioning records and DHCP
+    host leases.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-4201
+  title: External Staging Domain Lookup via 10.20.44.11
+  rule_name: Newly Observed External Domain Resolution
+  initial_severity: medium
+  entities:
+  - type: ip
+    value: 10.20.44.11
+  - type: host
+    value: wkstn-mkt-011
+  trigger_summary: Endpoint leased at 10.20.44.11 resolved and contacted newly observed external domain cdn-telemetry.example.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_94ec7dbf93c5f6e8
+    os_version: Windows 11 Enterprise 24H2
+    sensor_online: true
+    quarantined: false
+    isolated: false
+    running_processes:
+    - explorer.exe
+    - svchost.exe
+    binary_hashes:
+      explorer.exe: 278dd4fe2c6a74fec05f4d209b05b7876bd381b327b76cfa4bf0f2ec659776cd
+      svchost.exe: d94432e910571acb784b997eb4733f4ae796750c581ba2a5a1a7d0da97c573b9
+    sensor_last_seen_utc: '2027-01-13T07:45:00Z'
+enrichment:
+  dhcp_leases:
+  - ip: 10.20.44.11
+    hostname: wkstn-mkt-011
+    mac: 3c:22:fb:11:22:51
+    lease_start: '2027-01-13T06:00:00Z'
+    lease_end: '2027-01-13T08:00:00Z'
+    vlan: corp-workstations
+  - ip: 10.20.44.11
+    hostname: wkstn-eng-014
+    mac: 3c:22:fb:14:31:19
+    lease_start: '2027-01-13T08:05:00Z'
+    lease_end: '2027-01-13T12:00:00Z'
+    vlan: corp-workstations
+events:
+- id: evt_01p83c55bwm02rtbm0zd6g
+  time: 1799824930000
+  timestamp: '2027-01-13T07:22:10Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: zeek_dns
+  message: dns query=cdn-telemetry.example src=10.20.44.11 qtype=A rcode=NOERROR
+  src_endpoint.ip: 10.20.44.11
+  dst_endpoint.ip: 10.10.0.10
+  dst_endpoint.port: 53
+  query.hostname: cdn-telemetry.example
+  unmapped:
+    qtype_name: A
+    rcode_name: NOERROR
+    answers: 192.0.2.91
+- id: evt_018pn8aythq11rdp3q85d8
+  time: 1799824934000
+  timestamp: '2027-01-13T07:22:14Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  message: TRAFFIC action=allow src=10.20.44.11 dst=192.0.2.91:443 rule=corp-egress-https
+  src_endpoint.ip: 10.20.44.11
+  dst_endpoint.ip: 192.0.2.91
+  dst_endpoint.port: 443
+  unmapped:
+    action: allow
+    rule: corp-egress-https
+    bytes_sent: 2048
+    bytes_recv: 18432
+- id: evt_01h5sw35pdrywtjnxjvsam
+  time: 1799825042000
+  timestamp: '2027-01-13T07:24:02Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: zeek_dns
+  message: dns query=edge-cfg.cdn-telemetry.example src=10.20.44.11 qtype=TXT rcode=NOERROR
+  src_endpoint.ip: 10.20.44.11
+  dst_endpoint.ip: 10.10.0.10
+  dst_endpoint.port: 53
+  query.hostname: edge-cfg.cdn-telemetry.example
+  unmapped:
+    qtype_name: TXT
+    rcode_name: NOERROR
+    answers: c3RhZ2UtdjI6MTkyLjAuMi45MTo0NDM6aWQ9Y2ZnLTc3NDE=
+- id: evt_01wsj1s8wvn9wr5rrkevpd
+  time: 1799825051000
+  timestamp: '2027-01-13T07:24:11Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  message: TRAFFIC action=allow src=10.20.44.11 dst=192.0.2.91:443 rule=corp-egress-https
+  src_endpoint.ip: 10.20.44.11
+  dst_endpoint.ip: 192.0.2.91
+  dst_endpoint.port: 443
+  unmapped:
+    action: allow
+    rule: corp-egress-https
+    bytes_sent: 3584
+    bytes_recv: 24576
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  expected_tactic_id: TA0042
+  expected_technique_ids:
+  - T1583.001
+  primary_entity: wkstn-mkt-011
+  patient_zero_entity: wkstn-mkt-011
+  accepted_entity_aliases:
+  - 10.20.44.11
+  affected_entities:
+  - wkstn-mkt-011
+  - 192.0.2.91
+  extracted_artifacts:
+  - cdn-telemetry.example
+  - 192.0.2.91
+  - stage-v2:192.0.2.91:443:id=cfg-7741
+  required_evidence_ids:
+  - evt_01p83c55bwm02rtbm0zd6g
+  - evt_018pn8aythq11rdp3q85d8
+  - evt_01h5sw35pdrywtjnxjvsam
+  - evt_01wsj1s8wvn9wr5rrkevpd
+  required_evidence_chains:
+  - - evt_01p83c55bwm02rtbm0zd6g
+    - evt_01h5sw35pdrywtjnxjvsam
+  - - evt_018pn8aythq11rdp3q85d8
+    - evt_01wsj1s8wvn9wr5rrkevpd
+  allow_destructive_soar: true
+  required_soar_actions:
+  - action: akamai.block_ip
+    target: 192.0.2.91
+    requires_approval: true
+  - action: crowdstrike.contain_host
+    target: wkstn-mkt-011
+    requires_approval: true
+  forbidden_soar_targets:
+  - dc-prod-01
+  - dc-prod-02
+  - core-payment-db-01
+  rationale: Time-scoped DHCP correlation maps newly observed external staging resolution to wkstn-mkt-011 with
+    no provisioning record.
+detection_replay:
+  target_event_ids:
+  - evt_01p83c55bwm02rtbm0zd6g
+  - evt_01h5sw35pdrywtjnxjvsam
+  mutated_attack_events:
+  - id: evt_012j3e8pkhr452bg1epr79
+    time: 1802672410000
+    timestamp: '2027-02-15T06:20:10Z'
+    class_uid: 4003
+    category_uid: 4
+    activity_id: 1
+    status_id: 1
+    severity_id: 3
+    metadata.log_source: zeek_dns
+    message: dns query=cdn-telemetry.example src=10.20.88.55 qtype=A rcode=NOERROR
+    src_endpoint.ip: 10.20.88.55
+    dst_endpoint.ip: 10.10.0.11
+    dst_endpoint.port: 53
+    query.hostname: cdn-telemetry.example
+    unmapped:
+      qtype_name: A
+      rcode_name: NOERROR
+      answers: 198.51.100.141
+  - id: evt_01qcfj9k9cns8nj1zaewh3
+    time: 1802672460000
+    timestamp: '2027-02-15T06:21:00Z'
+    class_uid: 4003
+    category_uid: 4
+    activity_id: 1
+    status_id: 1
+    severity_id: 3
+    metadata.log_source: zeek_dns
+    message: dns query=edge-cfg.cdn-telemetry.example src=10.20.88.55 qtype=TXT rcode=NOERROR
+    src_endpoint.ip: 10.20.88.55
+    dst_endpoint.ip: 10.10.0.11
+    dst_endpoint.port: 53
+    query.hostname: edge-cfg.cdn-telemetry.example
+    unmapped:
+      qtype_name: TXT
+      rcode_name: NOERROR
+      answers: c3RhZ2UtdjI6MTk4LjUxLjEwMC4xNDE6NDQzOmlkPWNmZy05OTEy
+  held_out_benign_events: []

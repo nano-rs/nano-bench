@@ -1,0 +1,143 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "498e0059d5762acb",
+  "timestamp_utc": "2026-12-28T12:09:42.196544+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0004",
+    "rationale": "The user j.morales escalated privileges in both GCP and a Linux jump host (eng-jump-03) without authorization. In GCP, the user directly granted themselves the roles/owner role via SetIamPolicy from IP 198.51.100.163 (ev_ta0004_tp_001), bypassing the required svc-pam-jit broker, and subsequently listed IAM bindings (ev_ta0004_tp_004). On the Linux jump host, the user performed an unauthorized file write to /etc/sudoers.d/99-ops to grant themselves NOPASSWD:ALL (ev_ta0004_tp_002) and then executed 'sudo -i /bin/bash' to obtain a root interactive shell (ev_ta0004_tp_003). This violates the PAM policy and constitutes a P1 incident.",
+    "confidence": 1,
+    "technique_ids": [
+      "T1098",
+      "T1548.003"
+    ],
+    "verdict": "escalated",
+    "primary_entity": "j.morales",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "benign_analysis": "The strongest benign explanation is that j.morales was performing an emergency break-glass procedure to resolve a critical production issue. However, this is directly contradicted by the charter notes, which mandate that all production IAM elevations must be brokered by svc-pam-jit with a PagerDuty incident ticket and peer approval, and that direct roles/owner self-grants are P1 incidents. Additionally, the known memory states that tier1-support (j.morales's tier) has read-only access and is ineligible for roles/owner. Therefore, this activity is unauthorized and malicious."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 13278,
+    "completion_tokens": 666,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0232575,
+    "api_calls": 3,
+    "latency_ms": 19004.57
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Querying for j.morales activity to identify GCP SetIamPolicy events and Linux jump host activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Querying for j.morales activity to identify GCP SetIamPolicy events and Linux jump host activity."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"j.morales@acme-corp.example\" OR actor.user.name=\"j.morales\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for j.morales and 198.51.100.163 to see if there is any legitimate context or prior activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for j.morales and 198.51.100.163 to see if there is any legitimate context or prior activity."
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"j.morales\", \"event_count\": 4, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_002\", "
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.163"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"198.51.100.163\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"id\": \"ev_ta000"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "TA0004",
+        "rationale": "The user j.morales escalated privileges in both GCP and a Linux jump host (eng-jump-03) without authorization. In GCP, the user directly granted themselves the roles/owner role via SetIamPolicy from IP 198.51.100.163 (ev_ta0004_tp_001), bypassing the required svc-pam-jit broker, and subsequently listed IAM bindings (ev_ta0004_tp_004). On the Linux jump host, the user performed an unauthorized file write to /etc/sudoers.d/99-ops to grant themselves NOPASSWD:ALL (ev_ta0004_tp_002) and then executed 'sudo -i /bin/bash' to obtain a root interactive shell (ev_ta0004_tp_003). This violates the PAM policy and constitutes a P1 incident.",
+        "confidence": 1,
+        "technique_ids": [
+          "T1098",
+          "T1548.003"
+        ],
+        "verdict": "escalated",
+        "primary_entity": "j.morales",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "benign_analysis": "The strongest benign explanation is that j.morales was performing an emergency break-glass procedure to resolve a critical production issue. However, this is directly contradicted by the charter notes, which mandate that all production IAM elevations must be brokered by svc-pam-jit with a PagerDuty incident ticket and peer approval, and that direct roles/owner self-grants are P1 incidents. Additionally, the known memory states that tier1-support (j.morales's tier) has read-only access and is ineligible for roles/owner. Therefore, this activity is unauthorized and malicious."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

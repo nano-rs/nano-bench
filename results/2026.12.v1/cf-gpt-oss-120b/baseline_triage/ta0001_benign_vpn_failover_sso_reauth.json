@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d4898c33aaa97b92",
+  "timestamp_utc": "2026-12-28T11:59:02.735637+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.85,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "benign_analysis": "A documented SASE failover (INC-9104) caused the EU-West PoP to become the active gateway for US-East users. The Zscaler Client Connector reconnected to the EU-West failover (ev_ta0001_bn_006). Consequently, multiple platform‑engineering users, including d.patel, received MFA push notifications from the new IP (203.0.113.80) resulting in retries (ev_ta0001_bn_002) and a successful FIDO2 login (ev_ta0001_bn_003). Peer users r.cho, m.wu, l.bennett, and v.singh also logged in via the same PoP (ev_ta0001_bn_004, ev_ta0001_bn_005, ev_ta0001_bn_007, ev_ta0001_bn_010). The baseline system flagged the spike, but the high peer prevalence (24.5%) and active suppression for the failover explain the behavior as legitimate.",
+    "rationale": "Despite a high z‑score (5.12) over a mature 90‑day history, the anomaly aligns with a known SASE failover event affecting many peers. The telemetry shows coordinated re‑authentications and a successful MFA, indicating normal user activity during the failover. Therefore the alert should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9978,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_007",
+      "ev_ta0001_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0225,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3522,
+    "completion_tokens": 611,
+    "cached_tokens": 0,
+    "neurons": 153.72206115722656,
+    "cost_usd": 0.00169094,
+    "api_calls": 1,
+    "latency_ms": 11613.78
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.85,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_007",
+          "ev_ta0001_bn_010"
+        ],
+        "benign_analysis": "A documented SASE failover (INC-9104) caused the EU-West PoP to become the active gateway for US-East users. The Zscaler Client Connector reconnected to the EU-West failover (ev_ta0001_bn_006). Consequently, multiple platform‑engineering users, including d.patel, received MFA push notifications from the new IP (203.0.113.80) resulting in retries (ev_ta0001_bn_002) and a successful FIDO2 login (ev_ta0001_bn_003). Peer users r.cho, m.wu, l.bennett, and v.singh also logged in via the same PoP (ev_ta0001_bn_004, ev_ta0001_bn_005, ev_ta0001_bn_007, ev_ta0001_bn_010). The baseline system flagged the spike, but the high peer prevalence (24.5%) and active suppression for the failover explain the behavior as legitimate.",
+        "rationale": "Despite a high z‑score (5.12) over a mature 90‑day history, the anomaly aligns with a known SASE failover event affecting many peers. The telemetry shows coordinated re‑authentications and a successful MFA, indicating normal user activity during the failover. Therefore the alert should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

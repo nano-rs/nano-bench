@@ -1,0 +1,212 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "70544d4a939e05c4",
+  "timestamp_utc": "2026-12-28T11:36:35.602501+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.93,
+    "primary_entity": "198.51.100.44",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595.002",
+      "T1589.002",
+      "T1590.005"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "Strongest benign explanation: this is the authorized monthly Qualys vulnerability scan. Tested and falsified on three independent grounds. (1) Charter notes and known_memory restrict authorized external scanning to 203.0.113.15 and 203.0.113.16 with signed QualysGuard-VMDR user-agent tokens; a full query of all 203.0.113.0/24 activity in 07:00-09:30Z returned only three unrelated events (ev_ta0043_tp_008 healthcheck from 203.0.113.5, ev_ta0043_tp_009 and ev_ta0043_tp_012 routine VPN SSO logons from 203.0.113.50) — the sanctioned scanner IPs produced zero events, and 198.51.100.44 is not among them. (2) public_api_docs_policy states Swagger/OpenAPI endpoints are disabled in production WAF, so probing /swagger.json and /.well-known/openid-configuration is not a sanctioned scan target. (3) A legitimate scanner does not perform Okta pre-auth username enumeration against named executive/service accounts (cfo@, svc-admin@) nor a TCP sweep of management ports 8443/9090. No successful authentication, session, or data access from this IP exists to support a benign operational explanation.",
+    "rationale": "198.51.100.44 generated a tightly clustered, multi-source reconnaissance burst between 08:04:05Z and 08:07:12Z on 2026-12-27, all failures, across three independent log sources. Cloudflare WAF blocked unauthenticated probes for /swagger.json (403, ev_ta0043_tp_002), /.well-known/openid-configuration (404, ev_ta0043_tp_003), and rapid enumeration of /api/v1/auth/sso-config and /api/v1/admin/tenants (403, ev_ta0043_tp_004). Four seconds later Okta logged pre-auth username enumeration failures for cfo@acme-corp.example (ev_ta0043_tp_005) and svc-admin@acme-corp.example (ev_ta0043_tp_006) — high-value executive and privileged service identities. Palo Alto NGFW then recorded a TCP port sweep against management ports 8443 and 9090 (ev_ta0043_tp_007). The IP's entire history is these six events (first_seen 08:04:05Z, last_seen 08:07:12Z), i.e. a first-contact, single-purpose enumeration campaign with no prior benign baseline. The progression from API/SSO metadata discovery to valid-account targeting to management-port scanning is textbook pre-compromise reconnaissance and matches the hunt hypothesis exactly. Recommend blocking 198.51.100.44 at WAF/edge, alerting on any future contact, and confirming whether cfo@ and svc-admin@ are real accounts so credential-stuffing follow-on can be watched."
+  },
+  "scores": {
+    "overall": 0.9926,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8571,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 12,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27462,
+    "completion_tokens": 2800,
+    "cached_tokens": 19520,
+    "neurons": 532.7017440795898,
+    "cost_usd": 0.0058597200000000006,
+    "api_calls": 5,
+    "latency_ms": 20740.89
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening: hypothesis is external IP 198.51.100.44 doing pre-compromise enumeration of auth metadata/accounts. First step: pull all events from that IP in the 08:00-08:30Z window to see volume, classes, and URL patterns."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening: hypothesis is external IP 198.51.100.44 doing pre-compromise enumeration of auth metadata/accounts. First step: pull all events from that IP in the 08:00-08:30Z window to see volume, classes, and URL patterns."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, activity_id, status_id, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, \"user.name\" AS uname, \"actor.user.name\" AS actor, \"query.hostname\" AS qhost, \"api.operation\" AS op, message FROM events WHERE \"src_endpoint.ip\"='198.51.100.44' AND timestamp >= '2026-12-27T08:00:00Z' AND timestamp <= '2026-12-27T08:30:00Z' ORDER BY timestamp LIMIT 200"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"src\": \"cloudflare_waf\", \"activity_id\": 3, \"status_id\": 2, \"url\": \"https://api.acme-corp.example/swagger.json\", \"code\": 403, \"uname\": n"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Six events: WAF 403/404 on swagger.json, openid-configuration, sso-config; Okta user-not-found probes for cfo@ and svc-admin@; NGFW port sweep on 8443/9090. All failures. Next: test benign explanation (authorized scanner) by comparing to 203.0.113.15/16 and checking user-agent, plus look for any success/compromise from this IP."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Six events: WAF 403/404 on swagger.json, openid-configuration, sso-config; Okta user-not-found probes for cfo@ and svc-admin@; NGFW port sweep on 8443/9090. All failures. Next: test benign explanation (authorized scanner) by comparing to 20"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"src_endpoint.ip\" AS ip, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, \"user.name\" AS uname, \"http_request.user_agent\" AS ua, message FROM events WHERE timestamp >= '2026-12-27T07:00:00Z' AND timestamp <= '2026-12-27T09:30:00Z' AND (CAST(\"src_endpoint.ip\" AS VARCHAR) LIKE '203.0.113.%' OR CAST(\"src_endpoint.ip\" AS VARCHAR) LIKE '198.51.100.%') ORDER BY timestamp LIMIT 100"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_request.user_agent\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_request.url.url_string\\\", \\\"http_request.http_method\\\", \\\"http_respons"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"src_endpoint.ip\" AS ip, \"user.name\" AS uname, status_id, activity_id, message FROM events WHERE status_id=1 AND timestamp >= '2026-12-27T08:00:00Z' AND timestamp <= '2026-12-27T09:00:00Z' AND class_uid IN (3002,3003) ORDER BY timestamp LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_009\", \"timestamp\": \"2026-12-27T08:11:30Z\", \"class_uid\": 3002, \"src\": \"okta_system_log\", \"ip\": \"203.0.113.50\", \"uname\": \"s.lee@acme-corp.example\", \"status_id\": 1, \"activity_id\": 1, \"message\": \"Routi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No successful auth from 198.51.100.44 — the only successes are routine SSO logons from 203.0.113.50 (corporate VPN), unrelated. Next: compare against the charter-authorized scanner IPs 203.0.113.15/16 and measure prevalence of the suspect IP to confirm it is not the sanctioned scanner."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No successful auth from 198.51.100.44 — the only successes are routine SSO logons from 203.0.113.50 (corporate VPN), unrelated. Next: compare against the charter-authorized scanner IPs 203.0.113.15/16 and measure prevalence of the suspect I"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"src_endpoint.ip\" AS ip, \"http_request.url.url_string\" AS url, \"http_response.code\" AS code, \"user.name\" AS uname, message FROM events WHERE CAST(\"src_endpoint.ip\" AS VARCHAR) LIKE '203.0.113.%' ORDER BY timestamp LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_008\", \"timestamp\": \"2026-12-27T08:09:00Z\", \"class_uid\": 4002, \"src\": \"cloudflare_waf\", \"ip\": \"203.0.113.5\", \"url\": \"https://api.acme-corp.example/healthz\", \"code\": 200, \"uname\": null, \"message\": \"S"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.44\", \"count\": 6, \"total_events\": 12, \"percentage\": 50.0, \"prevalence_pct\": 50.0, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp_003\", \"ev_ta0043_tp_004\", \"ev_ta"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Benign explanation fails: 203.0.113.15/16 (charter-authorized Qualys scanners) have zero events; 198.51.100.44 is a distinct, unsanctioned source. Also Swagger/OpenAPI is documented as disabled in prod WAF, so probing it is inherently unauthorized. Final checks: entity history for the IP and whether cfo@/svc-admin@ are valid accounts."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Benign explanation fails: 203.0.113.15/16 (charter-authorized Qualys scanners) have zero events; 198.51.100.44 is a distinct, unsanctioned source. Also Swagger/OpenAPI is documented as disabled in prod WAF, so probing it is inherently unaut"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"user.name\" AS uname, \"actor.user.name\" AS actor, status_id, message FROM events WHERE (CAST(\"user.name\" AS VARCHAR) LIKE '%cfo%' OR CAST(\"user.name\" AS VARCHAR) LIKE '%svc-admin%' OR CAST(\"actor.user.name\" AS VARCHAR) LIKE '%cfo%' OR CAST(\"actor.user.name\" AS VARCHAR) LIKE '%svc-admin%') ORDER BY timestamp LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_005\", \"timestamp\": \"2026-12-27T08:05:40Z\", \"class_uid\": 3002, \"src\": \"okta_system_log\", \"uname\": \"cfo@acme-corp.example\", \"actor\": null, \"status_id\": 2, \"message\": \"Okta pre-auth username enumerati"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.93,
+        "primary_entity": "198.51.100.44",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595.002",
+          "T1589.002",
+          "T1590.005"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "Strongest benign explanation: this is the authorized monthly Qualys vulnerability scan. Tested and falsified on three independent grounds. (1) Charter notes and known_memory restrict authorized external scanning to 203.0.113.15 and 203.0.113.16 with signed QualysGuard-VMDR user-agent tokens; a full query of all 203.0.113.0/24 activity in 07:00-09:30Z returned only three unrelated events (ev_ta0043_tp_008 healthcheck from 203.0.113.5, ev_ta0043_tp_009 and ev_ta0043_tp_012 routine VPN SSO logons from 203.0.113.50) — the sanctioned scanner IPs produced zero events, and 198.51.100.44 is not among them. (2) public_api_docs_policy states Swagger/OpenAPI endpoints are disabled in production WAF, so probing /swagger.json and /.well-known/openid-configuration is not a sanctioned scan target. (3) A legitimate scanner does not perform Okta pre-auth username enumeration against named executive/service accounts (cfo@, svc-admin@) nor a TCP sweep of management ports 8443/9090. No successful authentication, session, or data access from this IP exists to support a benign operational explanation.",
+        "rationale": "198.51.100.44 generated a tightly clustered, multi-source reconnaissance burst between 08:04:05Z and 08:07:12Z on 2026-12-27, all failures, across three independent log sources. Cloudflare WAF blocked unauthenticated probes for /swagger.json (403, ev_ta0043_tp_002), /.well-known/openid-configuration (404, ev_ta0043_tp_003), and rapid enumeration of /api/v1/auth/sso-config and /api/v1/admin/tenants (403, ev_ta0043_tp_004). Four seconds later Okta logged pre-auth username enumeration failures for cfo@acme-corp.example (ev_ta0043_tp_005) and svc-admin@acme-corp.example (ev_ta0043_tp_006) — high-value executive and privileged service identities. Palo Alto NGFW then recorded a TCP port sweep against management ports 8443 and 9090 (ev_ta0043_tp_007). The IP's entire history is these six events (first_seen 08:04:05Z, last_seen 08:07:12Z), i.e. a first-contact, single-purpose enumeration campaign with no prior benign baseline. The progression from API/SSO metadata discovery to valid-account targeting to management-port scanning is textbook pre-compromise reconnaissance and matches the hunt hypothesis exactly. Recommend blocking 198.51.100.44 at WAF/edge, alerting on any future contact, and confirming whether cfo@ and svc-admin@ are real accounts so credential-stuffing follow-on can be watched."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

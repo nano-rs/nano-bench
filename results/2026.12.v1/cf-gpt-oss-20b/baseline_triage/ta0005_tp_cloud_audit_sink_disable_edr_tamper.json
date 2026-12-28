@@ -1,0 +1,89 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "beaf78b88219e87e",
+  "timestamp_utc": "2026-12-28T12:01:24.093964+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.9,
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1070.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "benign_analysis": "No known benign process or scheduled task matches the observed actions. The user is a cloud-admin, but disabling CloudTrail, attempting to stop the Falcon sensor (blocked by tamper protection), and truncating /var/log/auth.log are all defensive actions that are not part of normal administrative maintenance. The peer group shows 0% prevalence for these actions, and there are no active suppressions. The high z‑score (7.82) over a 90‑day mature baseline further indicates anomalous behavior.",
+    "rationale": "The anomaly involves a cloud‑admin user performing three distinct tampering actions: stopping CloudTrail logging, attempting to stop the Falcon sensor (blocked by tamper protection), and truncating the authentication log. The baseline shows a 90‑day history with a mean of 0.01 and a standard deviation of 0.51, yielding a z‑score of 7.82, far above normal. Peer prevalence is 0%, and no suppressions exist. The evidence events ev_ta0005_tp_001, ev_ta0005_tp_002, ev_ta0005_tp_003, and ev_ta0005_tp_004 confirm these actions. These behaviors align with ATT&CK technique T1070.001 (Delete or modify system logs) under the Defense Evasion tactic. Therefore, escalation is warranted."
+  },
+  "scores": {
+    "overall": 0.999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.01,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3453,
+    "completion_tokens": 837,
+    "cached_tokens": 0,
+    "neurons": 85.6090087890625,
+    "cost_usd": 0.0009417,
+    "api_calls": 1,
+    "latency_ms": 4767.07
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.9,
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1070.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "benign_analysis": "No known benign process or scheduled task matches the observed actions. The user is a cloud-admin, but disabling CloudTrail, attempting to stop the Falcon sensor (blocked by tamper protection), and truncating /var/log/auth.log are all defensive actions that are not part of normal administrative maintenance. The peer group shows 0% prevalence for these actions, and there are no active suppressions. The high z‑score (7.82) over a 90‑day mature baseline further indicates anomalous behavior.",
+        "rationale": "The anomaly involves a cloud‑admin user performing three distinct tampering actions: stopping CloudTrail logging, attempting to stop the Falcon sensor (blocked by tamper protection), and truncating the authentication log. The baseline shows a 90‑day history with a mean of 0.01 and a standard deviation of 0.51, yielding a z‑score of 7.82, far above normal. Peer prevalence is 0%, and no suppressions exist. The evidence events ev_ta0005_tp_001, ev_ta0005_tp_002, ev_ta0005_tp_003, and ev_ta0005_tp_004 confirm these actions. These behaviors align with ATT&CK technique T1070.001 (Delete or modify system logs) under the Defense Evasion tactic. Therefore, escalation is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

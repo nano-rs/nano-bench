@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a3d353bca4fabf25",
+  "timestamp_utc": "2026-12-28T11:50:37.548272+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_tp_cloud_audit_sink_disable_edr_tamper",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "One might argue this is an administrator performing emergency troubleshooting or system maintenance. However, legitimate maintenance does not involve disabling organization-wide AWS CloudTrail logging, attempting to stop EDR sensors (which was blocked), or manually truncating security-critical files like /var/log/auth.log. These actions are highly characteristic of anti-forensic techniques used to hide unauthorized activity.",
+    "cited_evidence_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "confidence": 1,
+    "decision": "escalate",
+    "rationale": "The user k.petrov@acme-corp.example exhibited a massive statistical anomaly (z-score 7.82) by performing a sequence of defense evasion activities. Specifically, they disabled AWS CloudTrail logging (ev_ta0005_tp_001), attempted to stop the CrowdStrike Falcon sensor (ev_ta0005_tp_002), and manually truncated the /var/log/auth.log file (ev_ta0005_tp_003, ev_ta0005_tp_004) to erase evidence of their presence.",
+    "tactic_id": "TA0005",
+    "technique_ids": [
+      "T1562.001",
+      "T1070.001"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_tp_001",
+      "ev_ta0005_tp_002",
+      "ev_ta0005_tp_003",
+      "ev_ta0005_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4223,
+    "completion_tokens": 2100,
+    "cached_tokens": 0,
+    "neurons": 95.66363525390625,
+    "cost_usd": 0.0010523,
+    "api_calls": 1,
+    "latency_ms": 53519.49
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "One might argue this is an administrator performing emergency troubleshooting or system maintenance. However, legitimate maintenance does not involve disabling organization-wide AWS CloudTrail logging, attempting to stop EDR sensors (which was blocked), or manually truncating security-critical files like /var/log/auth.log. These actions are highly characteristic of anti-forensic techniques used to hide unauthorized activity.",
+        "cited_evidence_ids": [
+          "ev_ta0005_tp_001",
+          "ev_ta0005_tp_002",
+          "ev_ta0005_tp_003",
+          "ev_ta0005_tp_004"
+        ],
+        "confidence": 1,
+        "decision": "escalate",
+        "rationale": "The user k.petrov@acme-corp.example exhibited a massive statistical anomaly (z-score 7.82) by performing a sequence of defense evasion activities. Specifically, they disabled AWS CloudTrail logging (ev_ta0005_tp_001), attempted to stop the CrowdStrike Falcon sensor (ev_ta0005_tp_002), and manually truncated the /var/log/auth.log file (ev_ta0005_tp_003, ev_ta0005_tp_004) to erase evidence of their presence.",
+        "tactic_id": "TA0005",
+        "technique_ids": [
+          "T1562.001",
+          "T1070.001"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

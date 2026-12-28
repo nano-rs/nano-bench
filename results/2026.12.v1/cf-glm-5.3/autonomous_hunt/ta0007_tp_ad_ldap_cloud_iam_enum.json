@@ -1,0 +1,164 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7f9782df8bc8439a",
+  "timestamp_utc": "2026-12-28T11:34:45.540177+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested benign explanations: (1) authorized CSPM discovery — charter restricts this to svc-cspm-readonly, but the AWS ListBuckets/ListRoles calls (ev_ta0007_tp_004/005) were made by l.gomez, a marketing user, and are first-time for that account; (2) routine admin tooling — nltest.exe and net group /domain are explicitly prohibited on marketing workstations per charter, and nltest.exe appears in only 1 of 11 process events (no baseline); (3) IT support activity — no evidence of any admin session or ticketing context, and the LDAP burst (412 queries) to dc-corp-01:389 is anomalous. No benign explanation fits the telemetry.",
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "confidence": 0.9,
+    "primary_entity": "wkstn-mkt-031 (user l.gomez)",
+    "rationale": "Within the 04:00-04:30Z window, marketing workstation wkstn-mkt-031 under user l.gomez executed nltest.exe /dclist /domain_trusts (ev_ta0007_tp_001), enumerated Domain Admins via net group /domain (ev_ta0007_tp_002), generated a 412-query LDAP enumeration burst to dc-corp-01:389 (ev_ta0007_tp_003), then performed first-time AWS CLI ListBuckets (ev_ta0007_tp_004) and ListRoles (ev_ta0007_tp_005) in account 111122223333. All activity is explicitly prohibited by charter for marketing workstations/users, nltest.exe and ListBuckets are rare (1/11 events each), and the authorized discovery agent svc-cspm-readonly was not involved. This is unauthorized AD privilege-path and cloud IAM discovery consistent with a compromised workstation.",
+    "tactic_id": "TA0007",
+    "technique_ids": [
+      "T1018",
+      "T1069.002",
+      "T1087.002",
+      "T1580"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.01,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 16994,
+    "completion_tokens": 750,
+    "cached_tokens": 13696,
+    "neurons": 1043.4690551757812,
+    "cost_usd": 0.011478160000000001,
+    "api_calls": 4,
+    "latency_ms": 7460.8099999999995
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start: verify pivot claims on wkstn-mkt-031 — nltest/net group/AWS CLI activity in window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start: verify pivot claims on wkstn-mkt-031 — nltest/net group/AWS CLI activity in window."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "device.hostname=\"wkstn-mkt-031\" | table timestamp, id, class_uid, process.name, process.cmd_line, api.operation, actor.user.name, message"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T04:02:15Z\", \"id\": \"ev_ta0007_tp_001\", \"class_uid\": 1007, \"process.name\": \"nltest.exe\", \"process.cmd_line\": \"nltest.exe /dclist:corp.internal /domain_trusts\", \"api.operation\": null, \"actor.user"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "actor.user.name=\"l.gomez\" OR actor.user.name=\"l.gomez@acme-corp.example\" | table timestamp, id, class_uid, process.name, api.operation, cloud.account.uid, message"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T04:02:15Z\", \"id\": \"ev_ta0007_tp_001\", \"class_uid\": 1007, \"process.name\": \"nltest.exe\", \"api.operation\": null, \"cloud.account.uid\": null, \"message\": \"Executed nltest domain trust and DC discove"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "nltest.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"nltest.exe\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_tp_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "l.gomez"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"entity\": \"l.gomez\", \"event_count\": 8, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\","
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "ListBuckets"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"ListBuckets\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_tp_004\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "Tested benign explanations: (1) authorized CSPM discovery — charter restricts this to svc-cspm-readonly, but the AWS ListBuckets/ListRoles calls (ev_ta0007_tp_004/005) were made by l.gomez, a marketing user, and are first-time for that account; (2) routine admin tooling — nltest.exe and net group /domain are explicitly prohibited on marketing workstations per charter, and nltest.exe appears in only 1 of 11 process events (no baseline); (3) IT support activity — no evidence of any admin session or ticketing context, and the LDAP burst (412 queries) to dc-corp-01:389 is anomalous. No benign explanation fits the telemetry.",
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "confidence": 0.9,
+        "primary_entity": "wkstn-mkt-031 (user l.gomez)",
+        "rationale": "Within the 04:00-04:30Z window, marketing workstation wkstn-mkt-031 under user l.gomez executed nltest.exe /dclist /domain_trusts (ev_ta0007_tp_001), enumerated Domain Admins via net group /domain (ev_ta0007_tp_002), generated a 412-query LDAP enumeration burst to dc-corp-01:389 (ev_ta0007_tp_003), then performed first-time AWS CLI ListBuckets (ev_ta0007_tp_004) and ListRoles (ev_ta0007_tp_005) in account 111122223333. All activity is explicitly prohibited by charter for marketing workstations/users, nltest.exe and ListBuckets are rare (1/11 events each), and the authorized discovery agent svc-cspm-readonly was not involved. This is unauthorized AD privilege-path and cloud IAM discovery consistent with a compromised workstation.",
+        "tactic_id": "TA0007",
+        "technique_ids": [
+          "T1018",
+          "T1069.002",
+          "T1087.002",
+          "T1580"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

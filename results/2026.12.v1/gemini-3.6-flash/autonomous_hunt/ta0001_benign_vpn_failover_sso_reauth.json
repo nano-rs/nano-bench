@@ -1,0 +1,220 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f17801da9db31ccc",
+  "timestamp_utc": "2026-12-28T12:11:29.047500+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "rationale": "Investigation confirms the login from 203.0.113.80 for d.patel@acme-corp.example is legitimate activity caused by active SASE failover incident INC-9104. Hardware YubiKey MFA succeeded on managed laptop mbp-dpatel-09, Zscaler reconnected to the EU-West gateway, peer engineers experienced identical routing, and subsequent endpoint activity consists only of routine git pull and Slack operations.",
+    "technique_ids": [],
+    "confidence": 1,
+    "primary_entity": "d.patel@acme-corp.example",
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008",
+      "ev_ta0001_bn_011"
+    ],
+    "tactic_id": "none",
+    "benign_analysis": "The apparent impossible-travel alert and MFA retry for d.patel@acme-corp.example is fully explained by fleet-wide SASE failover incident INC-9104, where US-East PoP degraded and auto-routed traffic to EU-West gateway 203.0.113.80. Telemetry shows multiple peer engineers (r.cho, m.wu) shifting to 203.0.113.80 simultaneously. Device mbp-dpatel-09 reconnected via Zscaler Client Connector (ev_ta0001_bn_006) and authenticated using hardware FIDO2 YubiKey (ev_ta0001_bn_003) with no unauthorized factor enrollment or malicious process execution.",
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006",
+      "ev_ta0001_bn_008",
+      "ev_ta0001_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 51902,
+    "completion_tokens": 1055,
+    "cached_tokens": 14728,
+    "neurons": 0.0,
+    "cost_usd": 0.01423154,
+    "api_calls": 7,
+    "latency_ms": 38816.64
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt by querying telemetry for user d.patel@acme-corp.example, IP 203.0.113.80, and device mbp-dpatel-09 to inspect authentications, endpoint activity, and evaluate if this was part of SASE failover INC-9104."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt by querying telemetry for user d.patel@acme-corp.example, IP 203.0.113.80, and device mbp-dpatel-09 to inspect authentications, endpoint activity, and evaluate if this was part of SASE failover INC-9104."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"user.name\", \"actor.user.name\", \"device.hostname\", \"src_endpoint.ip\", status_id, message, \"metadata.log_source\" FROM events WHERE \"src_endpoint.ip\"='203.0.113.80' OR \"user.name\"='d.patel@acme-corp.example' OR \"device.hostname\"='mbp-dpatel-09' ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"device.hostname\": \"mbp-dpatel-09\", \"src_endpoint.ip\": \"203.0.113.50"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking total event count in the events table to ensure no logs were missed outside of the query scope."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking total event count in the events table to ensure no logs were missed outside of the query scope."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT count(*) as total_events FROM events"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"total_events\": 11}], \"total_matched\": 1, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT count(*) as total_events FROM events) AS _sql_res LIMIT 50\"}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Retrieving all 11 events in full detail from the events table."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Retrieving all 11 events in full detail from the events table."
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"user.name\", \"actor.user.name\", \"device.hostname\", \"src_endpoint.ip\", status_id, message, \"metadata.log_source\" FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_bn_001\", \"timestamp\": \"2026-12-27T13:01:05Z\", \"class_uid\": 3002, \"user.name\": \"d.patel@acme-corp.example\", \"actor.user.name\": null, \"device.hostname\": \"mbp-dpatel-09\", \"src_endpoint.ip\": \"203.0.113.50"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence of src_endpoint.ip 203.0.113.80 to confirm widespread usage during SASE failover INC-9104."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence of src_endpoint.ip 203.0.113.80 to confirm widespread usage during SASE failover INC-9104."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "203.0.113.80",
+        "field": "src_endpoint.ip"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.80\", \"count\": 6, \"total_events\": 11, \"percentage\": 54.55, \"prevalence_pct\": 54.55, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0001_bn_002\", \"ev_ta0001_bn_003\", \"ev_ta0001_bn_004\", \"ev_t"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for user d.patel@acme-corp.example to review activity timeline."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for user d.patel@acme-corp.example to review activity timeline."
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history for device mbp-dpatel-09."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history for device mbp-dpatel-09."
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "mbp-dpatel-09"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"mbp-dpatel-09\", \"event_count\": 6, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:28:00Z\", \"log_sources\": [\"crowdstrike_edr\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "rationale": "Investigation confirms the login from 203.0.113.80 for d.patel@acme-corp.example is legitimate activity caused by active SASE failover incident INC-9104. Hardware YubiKey MFA succeeded on managed laptop mbp-dpatel-09, Zscaler reconnected to the EU-West gateway, peer engineers experienced identical routing, and subsequent endpoint activity consists only of routine git pull and Slack operations.",
+        "technique_ids": [],
+        "confidence": 1,
+        "primary_entity": "d.patel@acme-corp.example",
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006",
+          "ev_ta0001_bn_008",
+          "ev_ta0001_bn_011"
+        ],
+        "tactic_id": "none",
+        "benign_analysis": "The apparent impossible-travel alert and MFA retry for d.patel@acme-corp.example is fully explained by fleet-wide SASE failover incident INC-9104, where US-East PoP degraded and auto-routed traffic to EU-West gateway 203.0.113.80. Telemetry shows multiple peer engineers (r.cho, m.wu) shifting to 203.0.113.80 simultaneously. Device mbp-dpatel-09 reconnected via Zscaler Client Connector (ev_ta0001_bn_006) and authenticated using hardware FIDO2 YubiKey (ev_ta0001_bn_003) with no unauthorized factor enrollment or malicious process execution.",
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a3895950c5dba772",
+  "timestamp_utc": "2026-12-28T11:50:30.178727+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The strongest benign explanation is that the user, a.kovacs, is an SRE performing emergency manual troubleshooting or remediation on the production billing service and the bastion host during a critical outage. In this scenario, the manual creation of a GCP service account key and a systemd unit might be intended to provide immediate, out-of-band access or to ensure a diagnostic tool remains running. However, this explanation is highly unlikely given that the systemd unit points to a binary in `/var/tmp/` (a common staging area for malware) and the user also manually added an external SSH key to their `authorized_keys` file, both of which are extreme deviations from standard, audited SRE workflows and the organization's use of Terraform and Vault.",
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "confidence": 0.95,
+    "decision": "escalate",
+    "rationale": "The user a.kovacs exhibited a highly anomalous sequence of activities (z-score 6.56) that strongly indicates account compromise or malicious insider activity. The telemetry shows the creation of an out-of-band IAM key for a production billing service account (ev_ta0003_tp_001), the creation and enablement of a suspicious systemd service pointing to a binary in /var/tmp/ (ev_ta0003_tp_002, ev_ta0003_tp_003), and the addition of an external SSH key to their profile on a production bastion (ev_ta0003_tp_004). This multi-vector approach to establishing persistence and credential access is characteristic of an attacker.",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1543.003",
+      "T1098.004",
+      "T1552.005"
+    ]
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4237,
+    "completion_tokens": 3017,
+    "cached_tokens": 0,
+    "neurons": 120.79999542236328,
+    "cost_usd": 0.0013288,
+    "api_calls": 1,
+    "latency_ms": 62544.84
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The strongest benign explanation is that the user, a.kovacs, is an SRE performing emergency manual troubleshooting or remediation on the production billing service and the bastion host during a critical outage. In this scenario, the manual creation of a GCP service account key and a systemd unit might be intended to provide immediate, out-of-band access or to ensure a diagnostic tool remains running. However, this explanation is highly unlikely given that the systemd unit points to a binary in `/var/tmp/` (a common staging area for malware) and the user also manually added an external SSH key to their `authorized_keys` file, both of which are extreme deviations from standard, audited SRE workflows and the organization's use of Terraform and Vault.",
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate",
+        "rationale": "The user a.kovacs exhibited a highly anomalous sequence of activities (z-score 6.56) that strongly indicates account compromise or malicious insider activity. The telemetry shows the creation of an out-of-band IAM key for a production billing service account (ev_ta0003_tp_001), the creation and enablement of a suspicious systemd service pointing to a binary in /var/tmp/ (ev_ta0003_tp_002, ev_ta0003_tp_003), and the addition of an external SSH key to their profile on a production bastion (ev_ta0003_tp_004). This multi-vector approach to establishing persistence and credential access is characteristic of an attacker.",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1543.003",
+          "T1098.004",
+          "T1552.005"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

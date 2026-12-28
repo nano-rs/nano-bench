@@ -1,0 +1,153 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6f8014a1e31df2b2",
+  "timestamp_utc": "2026-12-28T12:12:45.791780+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.98,
+    "tactic_id": "none",
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005"
+    ],
+    "recommended_severity": "informational",
+    "technique_ids": [],
+    "disposition": "benign",
+    "key_evidence": [
+      "svc-iam-terraform created Cloud DNS A record for sso-eu-staging.acme-corp.example under CHG-48302",
+      "svc-iam-terraform created OAuth2 client 'Acme EU Staging Portal' with redirect https://sso-eu-staging.acme-corp.example/oidc under CHG-48302",
+      "Domain registrar confirmed as Acme Corp IT (Verified Internal Zone) with valid GitHub OIDC verification",
+      "IAM engineer n.silva@acme-corp.example logged in post-creation to validate the staging portal"
+    ],
+    "recommended_action": "Close case as benign authorized infrastructure deployment under change ticket CHG-48302.",
+    "rationale": "The alert triggered on a first-seen OAuth client redirect URI created by service account svc-iam-terraform. Investigation of telemetry and baseline context confirms that this is authorized Terraform CI infrastructure automation under approved change ticket CHG-48302. The domain sso-eu-staging.acme-corp.example is a verified internal corporate zone, GitHub OIDC execution was verified, and follow-up logins by IAM engineer n.silva@acme-corp.example confirm legitimate validation of the new staging portal."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004",
+      "ev_ta0042_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 41365,
+    "completion_tokens": 569,
+    "cached_tokens": 14985,
+    "neurons": 0.0,
+    "cost_usd": 0.00978605,
+    "api_calls": 6,
+    "latency_ms": 27663.65
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 1, \"registrar_org\": \"Acme Corp IT (Verified Internal Zone)\", \"corporate_domain_match\": true, \"change_ticket\": \"CHG-48302\", \"github_oidc_verified\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT * FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, metadata_log_source, message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"metadata_log_source\": \"gcp_audit_log\", \"message\": \"Cloud DNS A record created for sso-eu-staging.acme-corp.example (CHG-48302, terraform-ci)\"}, {\"id\": \"e"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized-chg-48302",
+        "rationale": "Tag case as benign authorized infrastructure change CHG-48302 executed by Terraform CI.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized-chg-48302\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "confidence": 0.98,
+        "tactic_id": "none",
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004",
+          "ev_ta0042_bn_005"
+        ],
+        "recommended_severity": "informational",
+        "technique_ids": [],
+        "disposition": "benign",
+        "key_evidence": [
+          "svc-iam-terraform created Cloud DNS A record for sso-eu-staging.acme-corp.example under CHG-48302",
+          "svc-iam-terraform created OAuth2 client 'Acme EU Staging Portal' with redirect https://sso-eu-staging.acme-corp.example/oidc under CHG-48302",
+          "Domain registrar confirmed as Acme Corp IT (Verified Internal Zone) with valid GitHub OIDC verification",
+          "IAM engineer n.silva@acme-corp.example logged in post-creation to validate the staging portal"
+        ],
+        "recommended_action": "Close case as benign authorized infrastructure deployment under change ticket CHG-48302.",
+        "rationale": "The alert triggered on a first-seen OAuth client redirect URI created by service account svc-iam-terraform. Investigation of telemetry and baseline context confirms that this is authorized Terraform CI infrastructure automation under approved change ticket CHG-48302. The domain sso-eu-staging.acme-corp.example is a verified internal corporate zone, GitHub OIDC execution was verified, and follow-up logins by IAM engineer n.silva@acme-corp.example confirm legitimate validation of the new staging portal."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

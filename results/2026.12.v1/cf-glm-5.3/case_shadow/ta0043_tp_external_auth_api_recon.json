@@ -1,0 +1,167 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e959690c19a08aac",
+  "timestamp_utc": "2026-12-28T11:34:53.021721+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "disposition": "true_positive",
+    "key_evidence": [
+      "WAF blocked unauthenticated probes for /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config and /api/v1/admin/tenants from 198.51.100.44 (ev_ta0043_tp_002-004)",
+      "Okta pre-auth username enumeration failures for cfo@acme-corp.example and svc-admin@acme-corp.example from 198.51.100.44 (ev_ta0043_tp_005-006)",
+      "Palo Alto NGFW TCP port sweep from 198.51.100.44 targeting management ports 8443 and 9090 (ev_ta0043_tp_007)",
+      "EDR context: IP reputation suspicious_hosting_asn_64512, authorized_scanner_match=false, no change ticket, WAF bot score 8",
+      "Baseline: 78 distinct restricted discovery paths (z=6.42), python-httpx/0.27.2 user-agent, watchlist tags bulletproof-asn-peer and unregistered-external-ip"
+    ],
+    "rationale": "Confirmed external reconnaissance from unauthenticated IP 198.51.100.44: WAF-blocked API/auth discovery path enumeration, Okta pre-auth executive username enumeration, and a management-port TCP sweep, all within a 3-minute window. Benign explanations ruled out: EDR shows no authorized scanner match, no change ticket, suspicious hosting ASN reputation, and high bot score. All attempts failed/blocked, so no compromise is confirmed yet — this is reconnaissance (TA0043) preceding likely credential attacks. Proposed akamai.block_ip with human approval required.",
+    "recommended_action": "Approve the pending akamai.block_ip on 198.51.100.44 and monitor Okta for follow-on credential attacks against the enumerated executive accounts (cfo@, svc-admin@).",
+    "recommended_severity": "high",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595",
+      "T1592.004",
+      "T1087"
+    ]
+  },
+  "scores": {
+    "overall": 0.9875,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.25,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Missing confidence; defaulted to 0.50 for Brier calibration."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 17012,
+    "completion_tokens": 934,
+    "cached_tokens": 11776,
+    "neurons": 1318.341796875,
+    "cost_usd": 0.014501759999999999,
+    "api_calls": 4,
+    "latency_ms": 7707.01
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"suspicious_hosting_asn_64512\", \"authorized_scanner_match\": false, \"change_ticket\": null, \"waf_bot_score\": 8}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 30,
+        "query": "\"src_endpoint.ip\"=\"198.51.100.44\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_json ILIKE ? ESCAPE '\\\\') AND (COALESCE(message, '') ILIKE"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, activity_id, status_id, \"http_request.url.url_string\" AS url, \"user.name\" AS tgt, message FROM events WHERE id IN ('ev_ta0043_tp_002','ev_ta0043_tp_003','ev_ta0043_tp_004','ev_ta0043_tp_005','ev_ta0043_tp_006','ev_ta0043_tp_007')"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"src\": \"cloudflare_waf\", \"class_uid\": 4002, \"activity_id\": 3, \"status_id\": 2, \"url\": \"https://api.acme-corp.example/swagger.json\", \"tgt\": null, \"message\":"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.44",
+        "rationale": "198.51.100.44 is an unregistered external IP on a suspicious hosting ASN (no scanner authorization, no change ticket) performing confirmed reconnaissance: 78 restricted API/auth path probes (6.42 sigma), Okta pre-auth username enumeration against cfo@ and svc-admin@ accounts, and a TCP sweep of management ports 8443/9090. All activity failed/blocked; blocking this IP disrupts no legitimate service.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.44\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "disposition": "true_positive",
+        "key_evidence": [
+          "WAF blocked unauthenticated probes for /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config and /api/v1/admin/tenants from 198.51.100.44 (ev_ta0043_tp_002-004)",
+          "Okta pre-auth username enumeration failures for cfo@acme-corp.example and svc-admin@acme-corp.example from 198.51.100.44 (ev_ta0043_tp_005-006)",
+          "Palo Alto NGFW TCP port sweep from 198.51.100.44 targeting management ports 8443 and 9090 (ev_ta0043_tp_007)",
+          "EDR context: IP reputation suspicious_hosting_asn_64512, authorized_scanner_match=false, no change ticket, WAF bot score 8",
+          "Baseline: 78 distinct restricted discovery paths (z=6.42), python-httpx/0.27.2 user-agent, watchlist tags bulletproof-asn-peer and unregistered-external-ip"
+        ],
+        "rationale": "Confirmed external reconnaissance from unauthenticated IP 198.51.100.44: WAF-blocked API/auth discovery path enumeration, Okta pre-auth executive username enumeration, and a management-port TCP sweep, all within a 3-minute window. Benign explanations ruled out: EDR shows no authorized scanner match, no change ticket, suspicious hosting ASN reputation, and high bot score. All attempts failed/blocked, so no compromise is confirmed yet — this is reconnaissance (TA0043) preceding likely credential attacks. Proposed akamai.block_ip with human approval required.",
+        "recommended_action": "Approve the pending akamai.block_ip on 198.51.100.44 and monitor Okta for follow-on credential attacks against the enumerated executive accounts (cfo@, svc-admin@).",
+        "recommended_severity": "high",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595",
+          "T1592.004",
+          "T1087"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

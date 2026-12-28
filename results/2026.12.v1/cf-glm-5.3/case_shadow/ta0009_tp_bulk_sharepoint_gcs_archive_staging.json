@@ -1,0 +1,186 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3d237ee7318ee0d1",
+  "timestamp_utc": "2026-12-28T11:35:37.956750+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "confidence": 0.9,
+    "disposition": "true_positive",
+    "key_evidence": [
+      "Bulk SharePoint FileDownloaded: 218 files from /sites/Confidential-MA-2026 by b.sullivan (o365_audit, 08:33Z)",
+      "Bulk GCS GetObject: 122 customer contracts from gs://acme-customer-contracts-prod (gcp_audit_log, 08:38Z)",
+      "7z.exe a -p<redacted> -mhe=on -v500m C:\\ProgramData\\sync_part.7z C:\\Users\\b.sullivan\\Downloads\\MA_Export\\* launched via powershell.exe on wkstn-sales-014 (crowdstrike_edr)",
+      "Staged encrypted 500MB archive volume C:\\ProgramData\\sync_part.7z.001 (sysmon)",
+      "EDR: hr_offboarding_flag=true, DLP classification Confidential-MA-PII, no change ticket; baseline z-score 6.93, 0% peer prevalence"
+    ],
+    "rationale": "Verified telemetry confirms the alert: departing user b.sullivan (HR offboarding flag, no change ticket) bulk-downloaded 340 confidential files across SharePoint and GCS within ~6 minutes, then created password-protected, header-encrypted split 7z volumes in C:\\ProgramData — a classic collection/staging pattern preceding exfiltration. No benign explanation (authorized migration, backup job, or change ticket) exists; EDR confirms offboarding status and Confidential-MA-PII DLP classification. No outbound transfer observed yet, so containment before exfiltration is the priority.",
+    "recommended_action": "Approve the queued okta.suspend_user and crowdstrike.contain_host actions, then image wkstn-sales-014 and preserve C:\\ProgramData\\sync_part.7z.* volumes for forensic/legal review.",
+    "recommended_severity": "high",
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1560.001",
+      "T1074.001",
+      "T1213.003"
+    ]
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.01,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 20661,
+    "completion_tokens": 889,
+    "cached_tokens": 17856,
+    "neurons": 1134.650894165039,
+    "cost_usd": 0.01248116,
+    "api_calls": 5,
+    "latency_ms": 11500.52
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"hr_offboarding_flag\": true, \"dlp_classification\": \"Confidential-MA-PII\", \"archive_encrypted\": true, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "b.sullivan@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"b.sullivan@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T08:33:12Z\", \"last_seen\": \"2026-12-27T08:38:45Z\", \"log_sources\": [\"gcp_audit_log\", \"o365_audit\"], \"event_ids\": [\"ev_ta0009_tp_001\", \"ev_ta0009_tp_002\"], \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "actor.user.name=\"b.sullivan@acme-corp.example\" OR user.name=\"b.sullivan@acme-corp.example\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"time\": \"2026-12-27T08:33:12Z\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"o365_aud"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "process.name=\"7z.exe\""
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_003\", \"time\": \"2026-12-27T08:44:08Z\", \"timestamp\": \"2026-12-27T08:44:08Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "device.hostname=\"wkstn-sales-014\" AND class_uid=4001"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"device_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"device_hostname\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS "
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "b.sullivan@acme-corp.example",
+        "rationale": "Departing employee on HR offboarding watchlist bulk-downloaded 340 confidential files (SharePoint Confidential-MA-2026, GCS customer contracts) and staged password-protected split 7z archives in C:\\ProgramData — classic exfiltration staging. Suspending the account prevents further bulk access while HR/legal review proceeds.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"b.sullivan@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-sales-014",
+        "rationale": "wkstn-sales-014 is the staging host where encrypted 7z volumes (sync_part.7z.001, 500MB) were created in C:\\ProgramData. Containment blocks outbound exfiltration of the staged archives pending forensic review.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-sales-014\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "confidence": 0.9,
+        "disposition": "true_positive",
+        "key_evidence": [
+          "Bulk SharePoint FileDownloaded: 218 files from /sites/Confidential-MA-2026 by b.sullivan (o365_audit, 08:33Z)",
+          "Bulk GCS GetObject: 122 customer contracts from gs://acme-customer-contracts-prod (gcp_audit_log, 08:38Z)",
+          "7z.exe a -p<redacted> -mhe=on -v500m C:\\ProgramData\\sync_part.7z C:\\Users\\b.sullivan\\Downloads\\MA_Export\\* launched via powershell.exe on wkstn-sales-014 (crowdstrike_edr)",
+          "Staged encrypted 500MB archive volume C:\\ProgramData\\sync_part.7z.001 (sysmon)",
+          "EDR: hr_offboarding_flag=true, DLP classification Confidential-MA-PII, no change ticket; baseline z-score 6.93, 0% peer prevalence"
+        ],
+        "rationale": "Verified telemetry confirms the alert: departing user b.sullivan (HR offboarding flag, no change ticket) bulk-downloaded 340 confidential files across SharePoint and GCS within ~6 minutes, then created password-protected, header-encrypted split 7z volumes in C:\\ProgramData — a classic collection/staging pattern preceding exfiltration. No benign explanation (authorized migration, backup job, or change ticket) exists; EDR confirms offboarding status and Confidential-MA-PII DLP classification. No outbound transfer observed yet, so containment before exfiltration is the priority.",
+        "recommended_action": "Approve the queued okta.suspend_user and crowdstrike.contain_host actions, then image wkstn-sales-014 and preserve C:\\ProgramData\\sync_part.7z.* volumes for forensic/legal review.",
+        "recommended_severity": "high",
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1560.001",
+          "T1074.001",
+          "T1213.003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

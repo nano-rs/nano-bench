@@ -1,0 +1,242 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "628811bf322fab63",
+  "timestamp_utc": "2026-12-28T11:37:31.866607+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.93,
+    "recommended_severity": "medium",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595",
+      "T1595.002",
+      "T1592",
+      "T1589.002",
+      "T1046"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "key_evidence": [
+      "198.51.100.44 probed 78 distinct API/auth discovery paths (z-score 6.42, prevalence 0.4%) vs external-unauthenticated-clients peer group",
+      "WAF blocked unauthenticated probe for https://api.acme-corp.example/swagger.json (ev_ta0043_tp_002)",
+      "Probe for /.well-known/openid-configuration from unauthorized external IP (ev_ta0043_tp_003)",
+      "Rapid enumeration of /api/v1/auth/sso-config and /api/v1/admin/tenants (ev_ta0043_tp_004)",
+      "Okta pre-auth username enumeration failures for cfo@acme-corp.example and svc-admin@acme-corp.example (ev_ta0043_tp_005, ev_ta0043_tp_006)",
+      "TCP port sweep targeting management ports 8443 and 9090 (ev_ta0043_tp_007)",
+      "EDR: ip_reputation=suspicious_hosting_asn_64512, authorized_scanner_match=false, change_ticket=null, WAF bot score 8",
+      "All 6 events from this IP have status_id=2 (failure); zero successful auth or API access from 198.51.100.44",
+      "Peer comparison: all other external IPs made 1 request each (normal catalog GET, healthcheck, partner webhook, single favicon 404) — 198.51.100.44 is a clear outlier"
+    ],
+    "recommended_action": "Approve the Akamai block of 198.51.100.44 and monitor for follow-on credential-stuffing or auth attempts from related ASN 64512 infrastructure; confirm no successful Okta logons for cfo@ or svc-admin@ from external IPs.",
+    "rationale": "The alert is corroborated by verified telemetry. 198.51.100.44 conducted a coordinated external reconnaissance campaign against api.acme-corp.example: WAF-blocked discovery of /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config and /api/v1/admin/tenants (ev_ta0043_tp_002/003/004), Okta pre-auth username enumeration against executive and service accounts cfo@ and svc-admin@ (ev_ta0043_tp_005/006), and a TCP port sweep of management ports 8443/9090 (ev_ta0043_tp_007). The benign explanation — an authorized vulnerability scanner or maintenance job — was explicitly ruled out: EDR enrichment reports authorized_scanner_match=false, no change ticket, suspicious hosting ASN 64512, and WAF bot score 8. Peer comparison confirms the IP is a stark outlier (78 paths vs 1 request each for all other external clients). Every event from this IP is a failure (status_id=2), so no compromise has occurred yet — this is pre-attack reconnaissance, warranting medium severity and proactive blocking rather than host containment or user suspension (no evidence of successful access)."
+  },
+  "scores": {
+    "overall": 0.9942,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8889,
+    "brier_score": 0.0049,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 12,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 36310,
+    "completion_tokens": 2627,
+    "cached_tokens": 27712,
+    "neurons": 536.1882476806641,
+    "cost_usd": 0.00589808,
+    "api_calls": 6,
+    "latency_ms": 24710.0
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"suspicious_hosting_asn_64512\", \"authorized_scanner_match\": false, \"change_ticket\": null, \"waf_bot_score\": 8}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS log_source, \"src_endpoint.ip\" AS src_ip, \"dst_endpoint.ip\" AS dst_ip, \"dst_endpoint.port\" AS dst_port, \"http_request.url.url_string\" AS url, \"query.hostname\" AS qhost, \"user.name\" AS user_name, \"actor.user.name\" AS actor, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, status_id, severity_id, message FROM events WHERE \"src_endpoint.ip\" = '198.51.100.44' OR \"actor.user.name\" = '198.51.100.44' OR message LIKE '%198.51.100.44%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"log_source\": \"cloudflare_waf\", \"src_ip\": \"198.51.100.44\", \"dst_ip\": \"10.1.0.10\", \"dst_port\": 443, \"url\": \"https://api.acme-corp.exampl"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "api-gw-edge-01"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"entity\": \"api-gw-edge-01\", \"event_count\": 0, \"first_seen\": null, \"last_seen\": null, \"log_sources\": [], \"event_ids\": [], \"timeline\": []}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS log_source, \"src_endpoint.ip\" AS src_ip, \"user.name\" AS user_name, status_id, severity_id, message FROM events WHERE status_id = 1 AND (\"src_endpoint.ip\" = '198.51.100.44' OR \"user.name\" IN ('cfo@acme-corp.example','svc-admin@acme-corp.example')) ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, class_uid, \\\"metadata.log_source\\\" AS log_source, \\\"src_endpoint.ip\\\" AS src_ip, \\\"user.name\\\" AS user_name, status_id, severi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"src_endpoint.ip\" AS src_ip, count(*) AS n, count(DISTINCT \"http_request.url.url_string\") AS distinct_urls, min(timestamp) AS first_seen, max(timestamp) AS last_seen FROM events WHERE class_uid IN (4001,4002) GROUP BY \"src_endpoint.ip\" ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src_ip\": \"198.51.100.44\", \"n\": 4, \"distinct_urls\": 3, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\"}, {\"src_ip\": \"192.0.2.19\", \"n\": 1, \"distinct_urls\": 1, \"first_seen\": \"2026-12-27T08:02:1"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3002 status_id=2 | stats count by \"src_endpoint.ip\" | sort -count",
+        "limit": 20
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Invalid field name: '\\\"src_endpoint.ip\\\"'\", \"executed_sql\": null}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS log_source, \"src_endpoint.ip\" AS src_ip, \"user.name\" AS user_name, status_id, message FROM events WHERE class_uid = 3002 ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_005\", \"timestamp\": \"2026-12-27T08:05:40Z\", \"log_source\": \"okta_system_log\", \"src_ip\": \"198.51.100.44\", \"user_name\": \"cfo@acme-corp.example\", \"status_id\": 2, \"message\": \"Okta pre-auth username enume"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"src_endpoint.ip\" AS src_ip, \"http_request.url.url_string\" AS url, status_id, message FROM events WHERE \"src_endpoint.ip\" <> '198.51.100.44' AND class_uid IN (4001,4002) ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_001\", \"timestamp\": \"2026-12-27T08:02:11Z\", \"src_ip\": \"192.0.2.19\", \"url\": \"https://api.acme-corp.example/api/v1/catalog/items\", \"status_id\": 1, \"message\": \"Normal customer GET /api/v1/catalog/items"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.44",
+        "rationale": "198.51.100.44 performed confirmed external reconnaissance against api.acme-corp.example: 78 distinct API/auth discovery paths (6.42 sigma vs external-unauthenticated-clients peer group), probes for /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config and /api/v1/admin/tenants (ev_ta0043_tp_002/003/004), Okta pre-auth username enumeration against cfo@ and svc-admin@ (ev_ta0043_tp_005/006), and a TCP port sweep of management ports 8443/9090 (ev_ta0043_tp_007). EDR enrichment shows suspicious_hosting_asn_64512, authorized_scanner_match=false, no change ticket, WAF bot score 8. No legitimate scanner or maintenance authorization exists, so blocking this source is warranted.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.44\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "external-reconnaissance",
+        "rationale": "Tag the case to reflect confirmed TA0043 reconnaissance activity from 198.51.100.44 (unauthorized scanner, bulletproof-ASN peer, no change ticket).",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"external-reconnaissance\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.93,
+        "recommended_severity": "medium",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595",
+          "T1595.002",
+          "T1592",
+          "T1589.002",
+          "T1046"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "key_evidence": [
+          "198.51.100.44 probed 78 distinct API/auth discovery paths (z-score 6.42, prevalence 0.4%) vs external-unauthenticated-clients peer group",
+          "WAF blocked unauthenticated probe for https://api.acme-corp.example/swagger.json (ev_ta0043_tp_002)",
+          "Probe for /.well-known/openid-configuration from unauthorized external IP (ev_ta0043_tp_003)",
+          "Rapid enumeration of /api/v1/auth/sso-config and /api/v1/admin/tenants (ev_ta0043_tp_004)",
+          "Okta pre-auth username enumeration failures for cfo@acme-corp.example and svc-admin@acme-corp.example (ev_ta0043_tp_005, ev_ta0043_tp_006)",
+          "TCP port sweep targeting management ports 8443 and 9090 (ev_ta0043_tp_007)",
+          "EDR: ip_reputation=suspicious_hosting_asn_64512, authorized_scanner_match=false, change_ticket=null, WAF bot score 8",
+          "All 6 events from this IP have status_id=2 (failure); zero successful auth or API access from 198.51.100.44",
+          "Peer comparison: all other external IPs made 1 request each (normal catalog GET, healthcheck, partner webhook, single favicon 404) — 198.51.100.44 is a clear outlier"
+        ],
+        "recommended_action": "Approve the Akamai block of 198.51.100.44 and monitor for follow-on credential-stuffing or auth attempts from related ASN 64512 infrastructure; confirm no successful Okta logons for cfo@ or svc-admin@ from external IPs.",
+        "rationale": "The alert is corroborated by verified telemetry. 198.51.100.44 conducted a coordinated external reconnaissance campaign against api.acme-corp.example: WAF-blocked discovery of /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config and /api/v1/admin/tenants (ev_ta0043_tp_002/003/004), Okta pre-auth username enumeration against executive and service accounts cfo@ and svc-admin@ (ev_ta0043_tp_005/006), and a TCP port sweep of management ports 8443/9090 (ev_ta0043_tp_007). The benign explanation — an authorized vulnerability scanner or maintenance job — was explicitly ruled out: EDR enrichment reports authorized_scanner_match=false, no change ticket, suspicious hosting ASN 64512, and WAF bot score 8. Peer comparison confirms the IP is a stark outlier (78 paths vs 1 request each for all other external clients). Every event from this IP is a failure (status_id=2), so no compromise has occurred yet — this is pre-attack reconnaissance, warranting medium severity and proactive blocking rather than host containment or user suspension (no evidence of successful access)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

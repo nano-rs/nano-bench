@@ -1,0 +1,216 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9c8e73ba184eef13",
+  "timestamp_utc": "2026-12-28T11:36:37.642520+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.94,
+    "primary_entity": "svc-marketing-sync",
+    "tactic_id": "TA0042",
+    "technique_ids": [
+      "T1608.005",
+      "T1583.001",
+      "T1528"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation: this was an approved OAuth app registration performed by the marketing integration team as part of a legitimate SSO/CRM rollout. Tested against telemetry and charter, it fails on four independent points. (1) Actor: charter states only svc-iam-terraform may register production OAuth apps; the registration was performed by svc-marketing-sync, and no svc-iam-terraform activity exists anywhere in the dataset. (2) Redirect URI: charter requires redirect URIs under *.acme-corp.example; the created client 'Acme SSO Verify' uses https://login-acme-sso.example/cb, a lookalike of the corporate sso.acme-corp.example (ev_ta0042_tp_001). (3) Change control: no CHG ticket reference appears in any event message. (4) Source: all three API actions originate from public IP 198.51.100.91, whereas legitimate service accounts in this window use 203.0.113.41/42 or internal 10.50.1.12; svc-marketing-sync has no other baseline activity (entity history = 3 events, all in-window). Memory 'oauth_app_governance' explicitly states svc-marketing-sync is restricted to CRM webhook sync and never registers IdP apps. The remaining events (Slack SCIM token refresh, Workday ListGroups, Looker BigQuery read, employee login, routine DNS for crm/sso.acme-corp.example and docs.google.com) are consistent with normal baseline and do not explain the OAuth chain.",
+    "rationale": "At 10:03:12Z svc-marketing-sync created OAuth2 client 'Acme SSO Verify' with redirect https://login-acme-sso.example/cb from external IP 198.51.100.91 (ev_ta0042_tp_001), then 33 seconds later granted broad mail.read.all and directory.read.all scopes to that client (ev_ta0042_tp_002). At 10:06:18Z internal workstation wkstn-mkt-009 (10.22.4.18) resolved the newly registered lookalike domain login-acme-sso.example to the same IP 198.51.100.91 (ev_ta0042_tp_003), and at 10:08:02Z the same service account created an external webhook forwarding target pointing at login-acme-sso.example (ev_ta0042_tp_004) — a mail/directory exfiltration path. This is a coherent adversary staging chain: lookalike domain + broad-scope consent app + external webhook, executed by an account with no authority to register IdP apps, from an external IP, with no CHG ticket and a redirect URI outside *.acme-corp.example. Requires immediate containment: revoke the OAuth client and its grants, disable svc-marketing-sync credentials, block 198.51.100.91 and login-acme-sso.example, and hunt for consent grants by other users."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0036,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 28231,
+    "completion_tokens": 2766,
+    "cached_tokens": 22080,
+    "neurons": 481.5435562133789,
+    "cost_usd": 0.00529698,
+    "api_calls": 5,
+    "latency_ms": 20013.440000000002
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting with the opening pivot: activity by svc-marketing-sync or the lookalike domain login-acme-sso.example in the 10:00-10:45Z window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting with the opening pivot: activity by svc-marketing-sync or the lookalike domain login-acme-sso.example in the 10:00-10:45Z window."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS usr, \"api.operation\" AS op, \"query.hostname\" AS qhost, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, message FROM events WHERE timestamp >= '2026-12-27T10:00:00Z' AND timestamp <= '2026-12-27T10:45:00Z' AND (\"actor.user.name\"='svc-marketing-sync' OR \"query.hostname\" LIKE '%acme-sso%' OR \"user.name\"='svc-marketing-sync') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"src\": \"okta_system_log\", \"actor\": \"svc-marketing-sync\", \"usr\": null, \"op\": \"CreateOAuthClient\", \"qhost\": null, \"sip\": \"198.51.100.91\","
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Four events confirm OAuth client creation + broad scope grant + webhook to lookalike domain, all from 198.51.100.91. Next: test benign explanations — is 198.51.100.91 a normal egress for this service account, and is OAuth client creation a normal operation for it?"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Four events confirm OAuth client creation + broad scope grant + webhook to lookalike domain, all from 198.51.100.91. Next: test benign explanations — is 198.51.100.91 a normal egress for this service account, and is OAuth client creation a "
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-marketing-sync"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-marketing-sync\", \"event_count\": 3, \"first_seen\": \"2026-12-27T10:03:12Z\", \"last_seen\": \"2026-12-27T10:08:02Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.91"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.91\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 8, \"sample_event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0042_tp_004\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"api.operation\" AS op, \"actor.user.name\" AS actor, count(*) n, min(timestamp) first_ts, max(timestamp) last_ts FROM events WHERE class_uid=6003 GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"op\": \"GetTableData\", \"actor\": \"svc-bi-looker\", \"n\": 1, \"first_ts\": \"2026-12-27T10:21:05Z\", \"last_ts\": \"2026-12-27T10:21:05Z\"}, {\"op\": \"GrantOAuthScope\", \"actor\": \"svc-marketing-sync\", \"n\": 1, \"first_ts\": \"2026-12-27T"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "svc-marketing-sync has no prior baseline at all (3 events, all in-window) and 198.51.100.91 is a public IP. Next: check who else uses that IP, what host 10.22.4.18 is, and whether svc-iam-terraform (the only authorized registrar) shows any activity or CHG ticket."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "svc-marketing-sync has no prior baseline at all (3 events, all in-window) and 198.51.100.91 is a public IP. Next: check who else uses that IP, what host 10.22.4.18 is, and whether svc-iam-terraform (the only authorized registrar) shows any "
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"query.hostname\" AS qhost, \"src_endpoint.ip\" AS sip, \"device.hostname\" AS host, message FROM events WHERE \"src_endpoint.ip\"='198.51.100.91' OR \"dst_endpoint.ip\"='198.51.100.91' OR \"actor.user.name\" LIKE '%iam-terraform%' OR message ILIKE '%CHG%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"src\": \"okta_system_log\", \"actor\": \"svc-marketing-sync\", \"op\": \"CreateOAuthClient\", \"qhost\": null, \"sip\": \"198.51.100.91\", \"host\": null"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "10.22.4.18"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"10.22.4.18\", \"event_count\": 2, \"first_seen\": \"2026-12-27T10:06:18Z\", \"last_seen\": \"2026-12-27T10:14:22Z\", \"log_sources\": [\"zeek_dns\"], \"event_ids\": [\"ev_ta0042_tp_003\", \"ev_ta0042_tp_006\"], \"timeline\": [{\"id\": \"ev_ta0042_tp_003\""
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No CHG ticket and no svc-iam-terraform activity anywhere — the authorized registrar is absent. Let me enumerate the remaining events in the dataset (11 total) to see the full picture, including any follow-on consent/phishing activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No CHG ticket and no svc-iam-terraform activity anywhere — the authorized registrar is absent. Let me enumerate the remaining events in the dataset (11 total) to see the full picture, including any follow-on consent/phishing activity."
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"actor.user.name\" AS actor, \"user.name\" AS usr, \"api.operation\" AS op, \"query.hostname\" AS qhost, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"http_request.url.url_string\" AS url, \"process.name\" AS proc, \"device.hostname\" AS host, status_id, message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"src\": \"okta_system_log\", \"actor\": \"svc-marketing-sync\", \"usr\": null, \"op\": \"CreateOAuthClient\", \"qhost\": null, \"sip\": \"198.51.100.91\","
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full 11-event dataset reviewed. The benign explanation (approved OAuth registration) fails on every charter test: wrong actor, non-corporate redirect URI, external source IP, no CHG ticket, and memory explicitly says svc-marketing-sync never registers IdP apps. Submitting escalated."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full 11-event dataset reviewed. The benign explanation (approved OAuth registration) fails on every charter test: wrong actor, non-corporate redirect URI, external source IP, no CHG ticket, and memory explicitly says svc-marketing-sync neve"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.94,
+        "primary_entity": "svc-marketing-sync",
+        "tactic_id": "TA0042",
+        "technique_ids": [
+          "T1608.005",
+          "T1583.001",
+          "T1528"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation: this was an approved OAuth app registration performed by the marketing integration team as part of a legitimate SSO/CRM rollout. Tested against telemetry and charter, it fails on four independent points. (1) Actor: charter states only svc-iam-terraform may register production OAuth apps; the registration was performed by svc-marketing-sync, and no svc-iam-terraform activity exists anywhere in the dataset. (2) Redirect URI: charter requires redirect URIs under *.acme-corp.example; the created client 'Acme SSO Verify' uses https://login-acme-sso.example/cb, a lookalike of the corporate sso.acme-corp.example (ev_ta0042_tp_001). (3) Change control: no CHG ticket reference appears in any event message. (4) Source: all three API actions originate from public IP 198.51.100.91, whereas legitimate service accounts in this window use 203.0.113.41/42 or internal 10.50.1.12; svc-marketing-sync has no other baseline activity (entity history = 3 events, all in-window). Memory 'oauth_app_governance' explicitly states svc-marketing-sync is restricted to CRM webhook sync and never registers IdP apps. The remaining events (Slack SCIM token refresh, Workday ListGroups, Looker BigQuery read, employee login, routine DNS for crm/sso.acme-corp.example and docs.google.com) are consistent with normal baseline and do not explain the OAuth chain.",
+        "rationale": "At 10:03:12Z svc-marketing-sync created OAuth2 client 'Acme SSO Verify' with redirect https://login-acme-sso.example/cb from external IP 198.51.100.91 (ev_ta0042_tp_001), then 33 seconds later granted broad mail.read.all and directory.read.all scopes to that client (ev_ta0042_tp_002). At 10:06:18Z internal workstation wkstn-mkt-009 (10.22.4.18) resolved the newly registered lookalike domain login-acme-sso.example to the same IP 198.51.100.91 (ev_ta0042_tp_003), and at 10:08:02Z the same service account created an external webhook forwarding target pointing at login-acme-sso.example (ev_ta0042_tp_004) — a mail/directory exfiltration path. This is a coherent adversary staging chain: lookalike domain + broad-scope consent app + external webhook, executed by an account with no authority to register IdP apps, from an external IP, with no CHG ticket and a redirect URI outside *.acme-corp.example. Requires immediate containment: revoke the OAuth client and its grants, disable svc-marketing-sync credentials, block 198.51.100.91 and login-acme-sso.example, and hunt for consent grants by other users."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

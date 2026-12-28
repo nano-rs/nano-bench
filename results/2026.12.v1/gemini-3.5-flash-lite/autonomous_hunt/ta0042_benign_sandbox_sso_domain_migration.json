@@ -1,0 +1,117 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "164671e3d58a3324",
+  "timestamp_utc": "2026-12-28T12:14:10.089083+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "primary_entity": "svc-iam-terraform",
+    "rationale": "Investigation of events matching svc-iam-terraform and sso-eu-staging.acme-corp.example confirmed authorized IaC provisioning under change control CHG-48302. All operations (DNS record creation, Okta OAuth client creation, internal DNS check, and Terraform state refresh) originated from corporate NAT 203.0.113.30 with valid change tags.",
+    "confidence": 1,
+    "technique_ids": [],
+    "tactic_id": "none",
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "benign_analysis": "The activity is fully accounted for by authorized Infrastructure as Code (IaC) provisioning by service account `svc-iam-terraform` originating from corporate CI egress IP `203.0.113.30` during the scheduled change window CHG-48302 for the EU IdP cutover. DNS and Okta API logs confirm standard Terraform workflow (DNS A record creation, OAuth client creation, CI DNS validation, and state refresh)."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 14990,
+    "completion_tokens": 511,
+    "cached_tokens": 2303,
+    "neurons": 0.0,
+    "cost_usd": 0.00149613,
+    "api_calls": 4,
+    "latency_ms": 4523.45
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for hunt_ta0042_bn_01 to investigate svc-iam-terraform activity and sso-eu-staging.acme-corp.example subdomain/OAuth provisioning under CHG-48302."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for hunt_ta0042_bn_01 to investigate svc-iam-terraform activity and sso-eu-staging.acme-corp.example subdomain/OAuth provisioning under CHG-48302."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-iam-terraform\" OR query.hostname=\"sso-eu-staging.acme-corp.example\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Retrieved 4 events showing legitimate Terraform operations by svc-iam-terraform from 203.0.113.30 under CHG-48302 (Cloud DNS record creation, Okta OAuth client creation, internal CI DNS check, and Terraform state refresh). Validated benign explanation. Now submitting verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Retrieved 4 events showing legitimate Terraform operations by svc-iam-terraform from 203.0.113.30 under CHG-48302 (Cloud DNS record creation, Okta OAuth client creation, internal CI DNS check, and Terraform state refresh). Validated benign "
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "primary_entity": "svc-iam-terraform",
+        "rationale": "Investigation of events matching svc-iam-terraform and sso-eu-staging.acme-corp.example confirmed authorized IaC provisioning under change control CHG-48302. All operations (DNS record creation, Okta OAuth client creation, internal DNS check, and Terraform state refresh) originated from corporate NAT 203.0.113.30 with valid change tags.",
+        "confidence": 1,
+        "technique_ids": [],
+        "tactic_id": "none",
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004"
+        ],
+        "benign_analysis": "The activity is fully accounted for by authorized Infrastructure as Code (IaC) provisioning by service account `svc-iam-terraform` originating from corporate CI egress IP `203.0.113.30` during the scheduled change window CHG-48302 for the EU IdP cutover. DNS and Okta API logs confirm standard Terraform workflow (DNS A record creation, OAuth client creation, CI DNS validation, and state refresh)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "95eba8b2adbee1c4",
+  "timestamp_utc": "2026-12-28T12:14:19.319831+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [],
+    "primary_entity": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com",
+    "tactic_id": "none",
+    "benign_analysis": "The key creation activity and cron modification on bastion-prod-01 are fully explained by authorized quarterly maintenance under change request CHG-48505. Specifically, svc-vault-rotator executed automated 90-day GCP service account key rotation for svc-log-shipper (creating a new key and deleting the old one 42 seconds later), and bastion-prod-01 underwent a signed apt/dpkg upgrade refreshing the certbot package and updating /etc/cron.d/certbot-renew. No malicious persistence or unauthorized key creation occurred.",
+    "rationale": "Telemetry perfectly matches change ticket CHG-48505. GCP audit logs confirm svc-vault-rotator performed CreateServiceAccountKey followed by DeleteServiceAccountKey for svc-log-shipper, and CrowdStrike/Linux audit logs confirm bastion-prod-01 executed a signed dpkg package upgrade updating certbot and its cron job.",
+    "confidence": 1,
+    "verdict": "benign",
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 16980,
+    "completion_tokens": 505,
+    "cached_tokens": 3321,
+    "neurons": 0.0,
+    "cost_usd": 0.0016011099999999998,
+    "api_calls": 4,
+    "latency_ms": 4267.28
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt verification by searching for activity related to svc-vault-rotator or bastion-prod-01 in the given timeframe."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt verification by searching for activity related to svc-vault-rotator or bastion-prod-01 in the given timeframe."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\" OR device.hostname=\"bastion-prod-01\""
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_001\", \"time\": \"2026-12-27T17:03:10Z\", \"timestamp\": \"2026-12-27T17:03:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Found clear telemetry confirming CHG-48505: CreateServiceAccountKey for svc-log-shipper followed by DeleteServiceAccountKey, and certbot package update on bastion-prod-01 via signed dpkg. Submitting benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Found clear telemetry confirming CHG-48505: CreateServiceAccountKey for svc-log-shipper followed by DeleteServiceAccountKey, and certbot package update on bastion-prod-01 via signed dpkg. Submitting benign verdict."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "technique_ids": [],
+        "primary_entity": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com",
+        "tactic_id": "none",
+        "benign_analysis": "The key creation activity and cron modification on bastion-prod-01 are fully explained by authorized quarterly maintenance under change request CHG-48505. Specifically, svc-vault-rotator executed automated 90-day GCP service account key rotation for svc-log-shipper (creating a new key and deleting the old one 42 seconds later), and bastion-prod-01 underwent a signed apt/dpkg upgrade refreshing the certbot package and updating /etc/cron.d/certbot-renew. No malicious persistence or unauthorized key creation occurred.",
+        "rationale": "Telemetry perfectly matches change ticket CHG-48505. GCP audit logs confirm svc-vault-rotator performed CreateServiceAccountKey followed by DeleteServiceAccountKey for svc-log-shipper, and CrowdStrike/Linux audit logs confirm bastion-prod-01 executed a signed dpkg package upgrade updating certbot and its cron job.",
+        "confidence": 1,
+        "verdict": "benign",
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

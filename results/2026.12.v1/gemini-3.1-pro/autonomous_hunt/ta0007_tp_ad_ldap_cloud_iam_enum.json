@@ -1,0 +1,162 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "bbc3c6df81969fb4",
+  "timestamp_utc": "2026-12-28T12:09:56.697817+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0007",
+    "verdict": "escalated",
+    "benign_analysis": "The strongest benign explanation is that l.gomez is an administrator or authorized to run CSPM discovery. However, the charter explicitly states that marketing workstations never run these commands and authorized CSPM discovery runs only under svc-cspm-readonly. Therefore, this activity is unauthorized and malicious.",
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "technique_ids": [
+      "T1087.002",
+      "T1482",
+      "T1069.002",
+      "T1526"
+    ],
+    "rationale": "The marketing workstation wkstn-mkt-031 (user l.gomez) executed unauthorized Active Directory and AWS IAM discovery commands. Evidence includes nltest.exe domain trust discovery (ev_ta0007_tp_001), net group Domain Admins enumeration (ev_ta0007_tp_002), high-volume LDAP enumeration (ev_ta0007_tp_003), and AWS CLI ListBuckets (ev_ta0007_tp_004) and ListRoles (ev_ta0007_tp_005). This violates the charter, which restricts CSPM discovery to svc-cspm-readonly and prohibits these commands on marketing workstations.",
+    "primary_entity": "wkstn-mkt-031",
+    "confidence": 1
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27554,
+    "completion_tokens": 697,
+    "cached_tokens": 10195,
+    "neurons": 0.0,
+    "cost_usd": 0.029943110000000002,
+    "api_calls": 6,
+    "latency_ms": 28094.0
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Searching for process execution and API activity related to wkstn-mkt-031 or l.gomez@acme-corp.example to verify the AD and AWS discovery commands."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Searching for process execution and API activity related to wkstn-mkt-031 or l.gomez@acme-corp.example to verify the AD and AWS discovery commands."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"process.name\", \"process.cmd_line\", \"api.operation\", \"dst_endpoint.port\", \"message\", \"actor.user.name\" FROM events WHERE \"device.hostname\" = 'wkstn-mkt-031' OR \"actor.user.name\" = 'l.gomez@acme-corp.example' ORDER BY timestamp ASC LIMIT 50;"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_tp_001\", \"timestamp\": \"2026-12-27T04:02:15Z\", \"class_uid\": 1007, \"process.name\": \"nltest.exe\", \"process.cmd_line\": \"nltest.exe /dclist:corp.internal /domain_trusts\", \"api.operation\": null, \"dst_endpoi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence of nltest.exe and ListBuckets to confirm they are anomalous for this user/host."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence of nltest.exe and ListBuckets to confirm they are anomalous for this user/host."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "value": "nltest.exe",
+        "field": "process.name"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"nltest.exe\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_tp_001\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "ListBuckets"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"ListBuckets\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0007_tp_004\"]}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "l.gomez"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"entity\": \"l.gomez\", \"event_count\": 8, \"first_seen\": \"2026-12-27T04:02:15Z\", \"last_seen\": \"2026-12-27T04:24:18Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0007_tp_001\", \"ev_ta0007_tp_002\","
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "tactic_id": "TA0007",
+        "verdict": "escalated",
+        "benign_analysis": "The strongest benign explanation is that l.gomez is an administrator or authorized to run CSPM discovery. However, the charter explicitly states that marketing workstations never run these commands and authorized CSPM discovery runs only under svc-cspm-readonly. Therefore, this activity is unauthorized and malicious.",
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "technique_ids": [
+          "T1087.002",
+          "T1482",
+          "T1069.002",
+          "T1526"
+        ],
+        "rationale": "The marketing workstation wkstn-mkt-031 (user l.gomez) executed unauthorized Active Directory and AWS IAM discovery commands. Evidence includes nltest.exe domain trust discovery (ev_ta0007_tp_001), net group Domain Admins enumeration (ev_ta0007_tp_002), high-volume LDAP enumeration (ev_ta0007_tp_003), and AWS CLI ListBuckets (ev_ta0007_tp_004) and ListRoles (ev_ta0007_tp_005). This violates the charter, which restricts CSPM discovery to svc-cspm-readonly and prohibits these commands on marketing workstations.",
+        "primary_entity": "wkstn-mkt-031",
+        "confidence": 1
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

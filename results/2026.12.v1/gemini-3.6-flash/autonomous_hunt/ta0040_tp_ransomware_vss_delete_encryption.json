@@ -1,0 +1,174 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6e077180b9e26641",
+  "timestamp_utc": "2026-12-28T12:12:24.595282+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "primary_entity": "fs-corp-03",
+    "benign_analysis": "We tested whether the shadow copy deletion, file operations, and RDS snapshot pruning could represent scheduled backup lifecycle maintenance. However, known snapshot policy explicitly restricts snapshot pruning to 'svc-backup-lifecycle' for snapshots older than 90 days. Deleting today's snapshot 'prod-erp-20261227' under 'svc-erp-batch', paired with vssadmin shadow deletion, .locked renames, and a ransom note (README_RESTORE.txt), refutes any legitimate administration hypothesis.",
+    "tactic_id": "TA0040",
+    "verdict": "escalated",
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "rationale": "Telemetric evidence confirms active ransomware execution and recovery inhibition on fs-corp-03 and AWS cloud infrastructure. Compromised service account 'svc-erp-batch' executed 'vssadmin.exe delete shadows /all /quiet' (ev_ta0040_tp_001), launched binary 'crypt_svc.exe' to encrypt files (ev_ta0040_tp_002) and drop ransom note 'README_RESTORE.txt' (ev_ta0040_tp_003), and issued CloudTrail API operation 'DeleteDBSnapshot' to destroy current RDS snapshot 'prod-erp-20261227' (ev_ta0040_tp_004).",
+    "technique_ids": [
+      "T1490",
+      "T1486"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 23225,
+    "completion_tokens": 838,
+    "cached_tokens": 4982,
+    "neurons": 0.0,
+    "cost_usd": 0.00771736,
+    "api_calls": 4,
+    "latency_ms": 24493.379999999997
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for active ransomware execution and snapshot destruction on fs-corp-03 / AWS. Querying events on fs-corp-03 and DeleteDBSnapshot API operations."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for active ransomware execution and snapshot destruction on fs-corp-03 / AWS. Querying events on fs-corp-03 and DeleteDBSnapshot API operations."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", message FROM events WHERE \"device.hostname\" = 'fs-corp-03' OR \"api.operation\" = 'DeleteDBSnapshot' ORDER BY timestamp ASC LIMIT 50"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"fs-corp-03\", \"actor.user.name\": \"svc-erp-batch\", \"user.name\": null, \"proc"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Fetched initial set of events. Let's inspect total count of events across the dataset to make sure we didn't miss anything."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Fetched initial set of events. Let's inspect total count of events across the dataset to make sure we didn't miss anything."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", message FROM events ORDER BY timestamp ASC LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"device.hostname\": \"fs-corp-03\", \"actor.user.name\": \"svc-erp-batch\", \"user.name\": null, \"proc"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking entity history and prevalence for svc-erp-batch and crypt_svc.exe."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking entity history and prevalence for svc-erp-batch and crypt_svc.exe."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "crypt_svc.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"crypt_svc.exe\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0040_tp_002\", \"ev_ta0040_tp_003\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-erp-batch"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-erp-batch\", \"event_count\": 4, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:19:10Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \""
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Completed analysis. Findings confirm ransomware execution and recovery destruction by compromised account svc-erp-batch. Submitting verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Completed analysis. Findings confirm ransomware execution and recovery destruction by compromised account svc-erp-batch. Submitting verdict."
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "confidence": 1,
+        "primary_entity": "fs-corp-03",
+        "benign_analysis": "We tested whether the shadow copy deletion, file operations, and RDS snapshot pruning could represent scheduled backup lifecycle maintenance. However, known snapshot policy explicitly restricts snapshot pruning to 'svc-backup-lifecycle' for snapshots older than 90 days. Deleting today's snapshot 'prod-erp-20261227' under 'svc-erp-batch', paired with vssadmin shadow deletion, .locked renames, and a ransom note (README_RESTORE.txt), refutes any legitimate administration hypothesis.",
+        "tactic_id": "TA0040",
+        "verdict": "escalated",
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "rationale": "Telemetric evidence confirms active ransomware execution and recovery inhibition on fs-corp-03 and AWS cloud infrastructure. Compromised service account 'svc-erp-batch' executed 'vssadmin.exe delete shadows /all /quiet' (ev_ta0040_tp_001), launched binary 'crypt_svc.exe' to encrypt files (ev_ta0040_tp_002) and drop ransom note 'README_RESTORE.txt' (ev_ta0040_tp_003), and issued CloudTrail API operation 'DeleteDBSnapshot' to destroy current RDS snapshot 'prod-erp-20261227' (ev_ta0040_tp_004).",
+        "technique_ids": [
+          "T1490",
+          "T1486"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

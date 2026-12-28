@@ -1,0 +1,145 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "19297eb96eb95ebe",
+  "timestamp_utc": "2026-12-28T12:00:02.074378+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.94,
+    "recommended_severity": "high",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1590"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "key_evidence": [
+      "Blocked GET /swagger.json (403) from 198.51.100.44 via Cloudflare WAF",
+      "Blocked GET /.well-known/openid-configuration (404) from 198.51.100.44 via Cloudflare WAF",
+      "Blocked GET /api/v1/auth/sso-config (403) from 198.51.100.44 via Cloudflare WAF",
+      "Okta pre‑auth username enumeration failures for cfo@acme-corp.example and svc-admin@acme-corp.example from 198.51.100.44",
+      "Palo Alto NGFW logged TCP port sweep targeting management ports 8443 and 9090 from 198.51.100.44"
+    ],
+    "recommended_action": "Continue monitoring the blocked IP after the pending block action; review firewall and WAF rule tuning to ensure coverage of similar reconnaissance patterns.",
+    "rationale": "Telemetry from Cloudflare WAF, Okta system logs, and Palo Alto NGFW shows a coordinated external scan of API discovery endpoints and enumeration of privileged usernames, followed by a port sweep of management interfaces. The activity originates from an external IP with a suspicious hosting ASN and no authorized scanner match, matching the alert's description. No legitimate business process explains such unauthenticated probing, indicating malicious reconnaissance (TA0043). Therefore the case is a true positive and warrants a high severity rating."
+  },
+  "scores": {
+    "overall": 0.9248,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0036,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1590'], expected ['T1595', 'T1592']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 18107,
+    "completion_tokens": 1153,
+    "cached_tokens": 0,
+    "neurons": 654.7421188354492,
+    "cost_usd": 0.00720215,
+    "api_calls": 5,
+    "latency_ms": 24510.97
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"suspicious_hosting_asn_64512\", \"authorized_scanner_match\": false, \"change_ticket\": null, \"waf_bot_score\": 8}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=198.51.100.44 OR dst_endpoint.ip=198.51.100.44",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"time\": \"2026-12-27T08:04:05Z\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 3, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.44",
+        "rationale": "Multiple blocked reconnaissance attempts against API endpoints and Okta username enumeration from external IP, indicating hostile scanning activity.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.44\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.94,
+        "recommended_severity": "high",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1590"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "key_evidence": [
+          "Blocked GET /swagger.json (403) from 198.51.100.44 via Cloudflare WAF",
+          "Blocked GET /.well-known/openid-configuration (404) from 198.51.100.44 via Cloudflare WAF",
+          "Blocked GET /api/v1/auth/sso-config (403) from 198.51.100.44 via Cloudflare WAF",
+          "Okta pre‑auth username enumeration failures for cfo@acme-corp.example and svc-admin@acme-corp.example from 198.51.100.44",
+          "Palo Alto NGFW logged TCP port sweep targeting management ports 8443 and 9090 from 198.51.100.44"
+        ],
+        "recommended_action": "Continue monitoring the blocked IP after the pending block action; review firewall and WAF rule tuning to ensure coverage of similar reconnaissance patterns.",
+        "rationale": "Telemetry from Cloudflare WAF, Okta system logs, and Palo Alto NGFW shows a coordinated external scan of API discovery endpoints and enumeration of privileged usernames, followed by a port sweep of management interfaces. The activity originates from an external IP with a suspicious hosting ASN and no authorized scanner match, matching the alert's description. No legitimate business process explains such unauthenticated probing, indicating malicious reconnaissance (TA0043). Therefore the case is a true positive and warrants a high severity rating."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

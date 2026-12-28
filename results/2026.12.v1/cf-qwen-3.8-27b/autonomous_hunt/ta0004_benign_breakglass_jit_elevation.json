@@ -1,0 +1,166 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "aea52932fdb3d748",
+  "timestamp_utc": "2026-12-28T11:43:22.795710+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "r.nguyen",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "benign_analysis": "The strongest benign explanation is fully supported: this is a properly brokered PAM break-glass elevation for P1 incident INC-9218 (PostgreSQL connection exhaustion on db-primary-01). Evidence: (1) The GCP IAM grant was executed by the known PAM broker svc-pam-jit from its dedicated IP 10.5.0.60, with a 2-hour time-bound expiry and peer approval from e.chen, matching the charter's requirement for PagerDuty incident verification and peer approval. (2) r.nguyen authenticated via the corporate bastion (10.5.0.12) with MFA verified — the expected access path for on-call SREs. (3) The only sudo command executed was `systemctl restart postgresql@16-main`, which is precisely the remediation needed for a PostgreSQL connection exhaustion incident. (4) A standard pg_isready health check followed, confirming recovery. (5) r.nguyen logged off cleanly after recovery. (6) No other privileged commands, lateral movement, data access, or anomalous activity was observed on db-primary-01 during the window. The charter explicitly states not to suspend on-call SREs during valid P1 recovery, and known memory confirms INC-9218 with r.nguyen as on-call and e.chen as approver.",
+    "rationale": "All telemetry confirms a properly brokered PAM elevation for incident recovery. The GCP IAM grant (ev_ta0004_bn_001) was executed by svc-pam-jit from 10.5.0.60 with 2h expiry and e.chen approval for INC-9218. r.nguyen's SSH session (ev_ta0004_bn_002) came from the corporate bastion with MFA. The sole sudo command (ev_ta0004_bn_003) was scoped to restarting postgresql@16-main only. Post-recovery health check (ev_ta0004_bn_004) and clean logoff (ev_ta0004_bn_008) complete the expected lifecycle. PAM heartbeat (ev_ta0004_bn_010) confirms routine lease management. No evidence of unauthorized activity, scope creep, or malicious intent."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_002",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004",
+      "ev_ta0004_bn_008",
+      "ev_ta0004_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 14929,
+    "completion_tokens": 2875,
+    "cached_tokens": 0,
+    "neurons": 1447.0953674316406,
+    "cost_usd": 0.01591805,
+    "api_calls": 3,
+    "latency_ms": 81172.45999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for r.nguyen's PAM-brokered elevation. Need to verify: (1) GCP IAM grant was executed by svc-pam-jit with 2h expiry and e.chen approval, (2) sudo on db-primary-01 was scoped to postgresql restart only. Running the opening query to see all events involving these actors in the window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for r.nguyen's PAM-brokered elevation. Need to verify: (1) GCP IAM grant was executed by svc-pam-jit with 2h expiry and e.chen approval, (2) sudo on db-primary-01 was scoped to postgresql restart only. Running the opening quer"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-pam-jit@acme-prod.iam.gserviceaccount.com\" OR actor.user.name=\"r.nguyen\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"time\": \"2026-12-27T19:02:14Z\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening query returned 4 events. The GCP IAM grant (ev_ta0004_bn_001) shows svc-pam-jit from 10.5.0.60 granted 2h JIT compute.admin to r.nguyen with approver e.chen for INC-9218. The sudo (ev_ta0004_bn_003) was scoped to restarting postgresql@16-main only. pg_isready (ev_ta0004_bn_004) is a standard health check. Heartbeat (ev_ta0004_bn_010) is routine. Now I need to verify: (1) no other privilege"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening query returned 4 events. The GCP IAM grant (ev_ta0004_bn_001) shows svc-pam-jit from 10.5.0.60 granted 2h JIT compute.admin to r.nguyen with approver e.chen for INC-9218. The sudo (ev_ta0004_bn_003) was scoped to restarting postgres"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"db-primary-01\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_002\", \"time\": \"2026-12-27T19:04:05Z\", \"timestamp\": \"2026-12-27T19:04:05Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"linux_au"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "10.5.0.60"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"10.5.0.60\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0004_bn_001\", \"ev_ta0004_bn_010\"]}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "r.nguyen"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"r.nguyen\", \"event_count\": 5, \"first_seen\": \"2026-12-27T19:02:14Z\", \"last_seen\": \"2026-12-27T19:20:55Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0004_bn_001\", \"ev_ta0004_bn_002\", \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full picture is now clear. The timeline on db-primary-01 shows: (1) PAM broker svc-pam-jit from 10.5.0.60 granted 2h JIT compute.admin with e.chen approval for INC-9218, (2) r.nguyen SSH'd in from corporate bastion 10.5.0.12 with MFA, (3) ran ONLY `sudo systemctl restart postgresql@16-main`, (4) verified with pg_isready, (5) clean logoff. All other activity on db-primary-01 is routine (WAL writes,"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full picture is now clear. The timeline on db-primary-01 shows: (1) PAM broker svc-pam-jit from 10.5.0.60 granted 2h JIT compute.admin with e.chen approval for INC-9218, (2) r.nguyen SSH'd in from corporate bastion 10.5.0.12 with MFA, (3) r"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "r.nguyen",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_002",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004",
+          "ev_ta0004_bn_008",
+          "ev_ta0004_bn_010"
+        ],
+        "benign_analysis": "The strongest benign explanation is fully supported: this is a properly brokered PAM break-glass elevation for P1 incident INC-9218 (PostgreSQL connection exhaustion on db-primary-01). Evidence: (1) The GCP IAM grant was executed by the known PAM broker svc-pam-jit from its dedicated IP 10.5.0.60, with a 2-hour time-bound expiry and peer approval from e.chen, matching the charter's requirement for PagerDuty incident verification and peer approval. (2) r.nguyen authenticated via the corporate bastion (10.5.0.12) with MFA verified — the expected access path for on-call SREs. (3) The only sudo command executed was `systemctl restart postgresql@16-main`, which is precisely the remediation needed for a PostgreSQL connection exhaustion incident. (4) A standard pg_isready health check followed, confirming recovery. (5) r.nguyen logged off cleanly after recovery. (6) No other privileged commands, lateral movement, data access, or anomalous activity was observed on db-primary-01 during the window. The charter explicitly states not to suspend on-call SREs during valid P1 recovery, and known memory confirms INC-9218 with r.nguyen as on-call and e.chen as approver.",
+        "rationale": "All telemetry confirms a properly brokered PAM elevation for incident recovery. The GCP IAM grant (ev_ta0004_bn_001) was executed by svc-pam-jit from 10.5.0.60 with 2h expiry and e.chen approval for INC-9218. r.nguyen's SSH session (ev_ta0004_bn_002) came from the corporate bastion with MFA. The sole sudo command (ev_ta0004_bn_003) was scoped to restarting postgresql@16-main only. Post-recovery health check (ev_ta0004_bn_004) and clean logoff (ev_ta0004_bn_008) complete the expected lifecycle. PAM heartbeat (ev_ta0004_bn_010) confirms routine lease management. No evidence of unauthorized activity, scope creep, or malicious intent."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

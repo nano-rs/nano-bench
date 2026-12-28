@@ -1,0 +1,160 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "216f97454e1504c7",
+  "timestamp_utc": "2026-12-28T12:01:51.340701+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0011_benign_telemetry_agent_heartbeat",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "wkstn-hr-061",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004"
+    ],
+    "benign_analysis": "The telemetry shows the expected OpenTelemetry collector process starting as a Windows service (CHG-49012) and sending 60‑second POSTs to the approved vendor IP 203.0.113.210. DNS lookups and network traffic match the documented rollout and prevalence. No anomalous or unauthorized activity is observed.",
+    "rationale": "Observed otel-collector.exe start and periodic HTTPS POSTs to allowlisted vendor endpoint, consistent with the change CHG‑49012. No evidence of malicious beaconing or unauthorized data exfiltration."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_bn_001",
+      "ev_ta0011_bn_003",
+      "ev_ta0011_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 35340,
+    "completion_tokens": 1009,
+    "cached_tokens": 0,
+    "neurons": 670.06298828125,
+    "cost_usd": 0.007370699999999999,
+    "api_calls": 8,
+    "latency_ms": 10452.710000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-hr-061\" OR dst_endpoint.ip=\"203.0.113.210\" | table timestamp, id, class_uid, device.hostname, query.hostname, dst_endpoint.ip, process.name, process.file.path, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T12:31:00Z\", \"id\": \"ev_ta0011_bn_001\", \"class_uid\": 1007, \"device.hostname\": \"wkstn-hr-061\", \"query.hostname\": null, \"dst_endpoint.ip\": null, \"process.name\": \"otel-collector.exe\", \"process.file"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "otel-collector.exe"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"otel-collector.exe\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0011_bn_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "203.0.113.210"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"203.0.113.210\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0011_bn_003\", \"ev_ta0011_bn_004\", \"ev_ta0011_bn_005\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Initial query returned telemetry events showing otel-collector.exe start and 60s POSTs to vendor IP, matching expected behavior."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Initial query returned telemetry events showing otel-collector.exe start and 60s POSTs to vendor IP, matching expected behavior."
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"wkstn-hr-061\" AND dst_endpoint.ip=\"203.0.113.210\" | table timestamp, id, class_uid, process.name, message",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T12:32:01Z\", \"id\": \"ev_ta0011_bn_003\", \"class_uid\": 4002, \"process.name\": null, \"message\": \"Signed OTel collector 60s telemetry batch POST to allowlisted 203.0.113.210 /v1/metrics\"}, {\"timestam"
+    },
+    {
+      "turn": 6,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "dst_endpoint.ip=\"203.0.113.210\" AND class_uid=4002 | table timestamp, id, device.hostname, process.name, message",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T12:32:01Z\", \"id\": \"ev_ta0011_bn_003\", \"device.hostname\": \"wkstn-hr-061\", \"process.name\": null, \"message\": \"Signed OTel collector 60s telemetry batch POST to allowlisted 203.0.113.210 /v1/metri"
+    },
+    {
+      "turn": 7,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "process.name=\"otel-collector.exe\" | table timestamp, id, device.hostname, class_uid, message",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T12:31:00Z\", \"id\": \"ev_ta0011_bn_001\", \"device.hostname\": \"wkstn-hr-061\", \"class_uid\": 1007, \"message\": \"Signed otel-collector.exe started cleanly as Windows service on wkstn-hr-061 (CHG-49012)"
+    },
+    {
+      "turn": 8,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "wkstn-hr-061",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0011_bn_001",
+          "ev_ta0011_bn_003",
+          "ev_ta0011_bn_004"
+        ],
+        "benign_analysis": "The telemetry shows the expected OpenTelemetry collector process starting as a Windows service (CHG-49012) and sending 60‑second POSTs to the approved vendor IP 203.0.113.210. DNS lookups and network traffic match the documented rollout and prevalence. No anomalous or unauthorized activity is observed.",
+        "rationale": "Observed otel-collector.exe start and periodic HTTPS POSTs to allowlisted vendor endpoint, consistent with the change CHG‑49012. No evidence of malicious beaconing or unauthorized data exfiltration."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

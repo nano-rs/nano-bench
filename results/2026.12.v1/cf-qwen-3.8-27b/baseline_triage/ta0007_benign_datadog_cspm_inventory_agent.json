@@ -1,0 +1,82 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6ae2ccd15fc25e59",
+  "timestamp_utc": "2026-12-28T11:40:36.312103+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "benign_analysis": "The 148 read-only API calls are the first full weekly sweep of a newly onboarded CSPM scanner (tag: cspm-onboarding-new), explicitly authorized under change request CHG-48814. The 100% peer prevalence in the security-posture-scanners group confirms this is routine behavior for the peer group. The high z-score (6.13) is a statistical artifact of the thin 14-day baseline (mean=12.0, stddev=22.2) that has not yet captured a full weekly sweep cycle. All operations are read-only (List/Describe/Get), all originate from the authorized scanner IP 10.50.0.22, and the active suppression 'Initial CSPM onboarding scan CHG-48814' directly matches this activity. No credential access, exfiltration, or privilege escalation is observed.",
+    "rationale": "Baseline anomaly bl_discovery_cli_cloud_enum_user for svc-cspm-readonly is a phantom anomaly caused by a thin 14-day baseline on a newly onboarded CSPM scanner. The z-score of 6.13 (observed=148 vs mean=12.0, stddev=22.2) reflects the first full weekly sweep exceeding the partial-sweep baseline. Three corroborating factors confirm benign: (1) 100% peer prevalence in security-posture-scanners, (2) active suppression 'Initial CSPM onboarding scan CHG-48814' matching the telemetry, and (3) all cited events (ev_ta0007_bn_001, ev_ta0007_bn_002, ev_ta0007_bn_003) show read-only API calls from authorized IP 10.50.0.22 with CHG-48814 references. No malicious TTPs evidenced."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4259,
+    "completion_tokens": 1941,
+    "cached_tokens": 0,
+    "neurons": 738.8863525390625,
+    "cost_usd": 0.00812775,
+    "api_calls": 1,
+    "latency_ms": 43093.36
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "benign_analysis": "The 148 read-only API calls are the first full weekly sweep of a newly onboarded CSPM scanner (tag: cspm-onboarding-new), explicitly authorized under change request CHG-48814. The 100% peer prevalence in the security-posture-scanners group confirms this is routine behavior for the peer group. The high z-score (6.13) is a statistical artifact of the thin 14-day baseline (mean=12.0, stddev=22.2) that has not yet captured a full weekly sweep cycle. All operations are read-only (List/Describe/Get), all originate from the authorized scanner IP 10.50.0.22, and the active suppression 'Initial CSPM onboarding scan CHG-48814' directly matches this activity. No credential access, exfiltration, or privilege escalation is observed.",
+        "rationale": "Baseline anomaly bl_discovery_cli_cloud_enum_user for svc-cspm-readonly is a phantom anomaly caused by a thin 14-day baseline on a newly onboarded CSPM scanner. The z-score of 6.13 (observed=148 vs mean=12.0, stddev=22.2) reflects the first full weekly sweep exceeding the partial-sweep baseline. Three corroborating factors confirm benign: (1) 100% peer prevalence in security-posture-scanners, (2) active suppression 'Initial CSPM onboarding scan CHG-48814' matching the telemetry, and (3) all cited events (ev_ta0007_bn_001, ev_ta0007_bn_002, ev_ta0007_bn_003) show read-only API calls from authorized IP 10.50.0.22 with CHG-48814 references. No malicious TTPs evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

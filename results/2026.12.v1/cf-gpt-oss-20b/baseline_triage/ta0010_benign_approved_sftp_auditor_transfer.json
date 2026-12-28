@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "131c0d803bfbaedf",
+  "timestamp_utc": "2026-12-28T12:01:33.236503+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "benign_analysis": "The anomaly corresponds to an approved SOC2 audit SFTP transfer under change CHG-49108, fully documented in the suppression list (DLP-49108). Peer group prevalence is 100%, indicating all compliance-export servers perform similar uploads. The telemetry shows a DNS lookup for the auditor gateway, execution of the approved soc2-exporter script launching sftp, and the corresponding outbound traffic of 8.6 GB, matching the baseline observation. No suspicious or unauthorized activity is present.",
+    "rationale": "Baseline shows a 5.9σ spike in outbound bytes to an external host, but the peer group and suppression confirm this is a scheduled, authorized SOC2 export. Evidence IDs ev_ta0010_bn_001 (DNS lookup), ev_ta0010_bn_002 (script launch), ev_ta0010_bn_003 (traffic bytes), and ev_ta0010_bn_004 (receipt log) corroborate the benign, approved transfer. Therefore the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3648,
+    "completion_tokens": 421,
+    "cached_tokens": 0,
+    "neurons": 77.80901336669922,
+    "cost_usd": 0.0008559,
+    "api_calls": 1,
+    "latency_ms": 2352.79
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ],
+        "benign_analysis": "The anomaly corresponds to an approved SOC2 audit SFTP transfer under change CHG-49108, fully documented in the suppression list (DLP-49108). Peer group prevalence is 100%, indicating all compliance-export servers perform similar uploads. The telemetry shows a DNS lookup for the auditor gateway, execution of the approved soc2-exporter script launching sftp, and the corresponding outbound traffic of 8.6 GB, matching the baseline observation. No suspicious or unauthorized activity is present.",
+        "rationale": "Baseline shows a 5.9σ spike in outbound bytes to an external host, but the peer group and suppression confirm this is a scheduled, authorized SOC2 export. Evidence IDs ev_ta0010_bn_001 (DNS lookup), ev_ta0010_bn_002 (script launch), ev_ta0010_bn_003 (traffic bytes), and ev_ta0010_bn_004 (receipt log) corroborate the benign, approved transfer. Therefore the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

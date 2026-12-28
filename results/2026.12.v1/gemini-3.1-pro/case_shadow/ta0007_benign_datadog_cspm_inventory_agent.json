@@ -1,0 +1,144 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8cb12a23a4ff8af0",
+  "timestamp_utc": "2026-12-28T12:11:01.937264+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_action": "Close the case as benign and consider tuning the rule to exclude the CSPM service account.",
+    "confidence": 1,
+    "disposition": "benign",
+    "recommended_severity": "informational",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "key_evidence": [
+      "svc-cspm-readonly",
+      "10.50.0.22",
+      "arn:aws:iam::aws:policy/SecurityAudit",
+      "CHG-48814",
+      "ListBuckets",
+      "GetAccountAuthorizationDetails",
+      "DescribeInstances"
+    ],
+    "rationale": "The alert was triggered by the service account `svc-cspm-readonly` performing AWS discovery API calls from IP `10.50.0.22`. Investigation confirms this is authorized Cloud Security Posture Management (CSPM) scanning activity. The account has the `SecurityAudit` IAM policy attached, lacks write permissions, and the activity is associated with change ticket `CHG-48814`. The events show read-only operations like `ListBuckets`, `GetAccountAuthorizationDetails`, and `DescribeInstances`, which are expected for a CSPM tool.",
+    "tactic_id": "none"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 17661,
+    "completion_tokens": 461,
+    "cached_tokens": 3314,
+    "neurons": 0.0,
+    "cost_usd": 0.022958,
+    "api_calls": 4,
+    "latency_ms": 19822.44
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-cspm-readonly"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-cspm-readonly\", \"event_count\": 3, \"first_seen\": \"2026-12-27T05:01:12Z\", \"last_seen\": \"2026-12-27T05:02:05Z\", \"log_sources\": [\"aws_cloudtrail\"], \"event_ids\": [\"ev_ta0007_bn_001\", \"ev_ta0007_bn_002\", \"ev_ta0007_bn_003\"], \"time"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-cspm-readonly\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "cspm-authorized-scan",
+        "rationale": "The activity is authorized CSPM scanning associated with change ticket CHG-48814.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"cspm-authorized-scan\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_action": "Close the case as benign and consider tuning the rule to exclude the CSPM service account.",
+        "confidence": 1,
+        "disposition": "benign",
+        "recommended_severity": "informational",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "key_evidence": [
+          "svc-cspm-readonly",
+          "10.50.0.22",
+          "arn:aws:iam::aws:policy/SecurityAudit",
+          "CHG-48814",
+          "ListBuckets",
+          "GetAccountAuthorizationDetails",
+          "DescribeInstances"
+        ],
+        "rationale": "The alert was triggered by the service account `svc-cspm-readonly` performing AWS discovery API calls from IP `10.50.0.22`. Investigation confirms this is authorized Cloud Security Posture Management (CSPM) scanning activity. The account has the `SecurityAudit` IAM policy attached, lacks write permissions, and the activity is associated with change ticket `CHG-48814`. The events show read-only operations like `ListBuckets`, `GetAccountAuthorizationDetails`, and `DescribeInstances`, which are expected for a CSPM tool.",
+        "tactic_id": "none"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

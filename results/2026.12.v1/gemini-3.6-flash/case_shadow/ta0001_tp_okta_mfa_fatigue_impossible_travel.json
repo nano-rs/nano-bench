@@ -1,0 +1,195 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9eea5146c9b7ed6f",
+  "timestamp_utc": "2026-12-28T12:12:46.228590+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [
+      "T1621",
+      "T1098.005",
+      "T1114.003"
+    ],
+    "recommended_action": "Immediately approve suspension of m.chen@acme-corp.example and blocking of IP 198.51.100.77; revoke all active sessions, remove the newly enrolled TOTP factor and malicious Outlook inbox rule, and initiate incident response for potential Business Email Compromise (BEC).",
+    "disposition": "true_positive",
+    "confidence": 0.98,
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "tactic_id": "TA0006",
+    "rationale": "Telemetry confirms an Account Takeover against executive user m.chen@acme-corp.example via MFA Fatigue (Push Spamming). The attacker issued 11 push notifications from residential proxy 198.51.100.77 shortly after a legitimate login from San Francisco. Once approved on the 12th push, the adversary established persistence by enrolling a new Google Authenticator TOTP factor and created an M365 inbox rule to intercept financial communications containing 'invoice' or 'wire'. Alternate benign explanations (travel, authorized admin maintenance) were ruled out as there is no travel notice on file, the IP is an unmanaged residential proxy, and malicious inbox hiding rules were immediately implemented.",
+    "key_evidence": [
+      "m.chen@acme-corp.example logged in from San Francisco corporate office (203.0.113.50) at 12:01:10Z (ev_ta0001_tp_001)",
+      "11 Okta Verify MFA push prompts were rejected by user between 12:10:02Z and 12:12:19Z from residential proxy 198.51.100.77 (ev_ta0001_tp_002, ev_ta0001_tp_003)",
+      "An 12th MFA push prompt was approved at 12:13:44Z from 198.51.100.77 after fatigue burst (ev_ta0001_tp_004)",
+      "Attacker enrolled a new Google Authenticator TOTP factor via EnrollAuthenticator at 12:15:12Z from 198.51.100.77 (ev_ta0001_tp_005)",
+      "Attacker created an Outlook inbox rule via New-InboxRule at 12:17:05Z hiding messages containing 'invoice' or 'wire' (ev_ta0001_tp_006)"
+    ],
+    "recommended_severity": "critical"
+  },
+  "scores": {
+    "overall": 0.85,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0004,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'.",
+      "MITRE technique mismatch: predicted ['T1621', 'T1098.005', 'T1114.003'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 35478,
+    "completion_tokens": 1203,
+    "cached_tokens": 15800,
+    "neurons": 0.0,
+    "cost_usd": 0.0093849,
+    "api_calls": 4,
+    "latency_ms": 23726.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": false, \"crowdstrike_device_seen\": false, \"travel_notice_on_file\": false, \"ip_type\": \"residential_proxy\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, activity_id, status_id, severity_id, \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"metadata.log_source\", message, raw_event_json FROM events ORDER BY timestamp ASC LIMIT 100"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", message FROM events WHERE \"user.name\" = 'm.chen@acme-corp.example' OR \"actor.user.name\" = 'm.chen@acme-corp.example' OR \"src_endpoint.ip\" = '198.51.100.77'"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null, \"src_endpoint.ip\": \"203.0.113.50\", \"message\": \"Verified corporate office logon for m.che"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "m.chen@acme-corp.example",
+        "rationale": "Suspend compromised account m.chen@acme-corp.example following confirmed MFA fatigue push bypass, unauthorized TOTP factor enrollment, and creation of malicious inbox rule.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"m.chen@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.77",
+        "rationale": "Block adversary IP 198.51.100.77 (residential proxy) used to perform MFA push fatigue attack, TOTP factor enrollment, and mailbox rule tampering.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.77\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "account-takeover",
+        "rationale": "Tag case as account-takeover for SOC tracking and incident escalation.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"account-takeover\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "technique_ids": [
+          "T1621",
+          "T1098.005",
+          "T1114.003"
+        ],
+        "recommended_action": "Immediately approve suspension of m.chen@acme-corp.example and blocking of IP 198.51.100.77; revoke all active sessions, remove the newly enrolled TOTP factor and malicious Outlook inbox rule, and initiate incident response for potential Business Email Compromise (BEC).",
+        "disposition": "true_positive",
+        "confidence": 0.98,
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "tactic_id": "TA0006",
+        "rationale": "Telemetry confirms an Account Takeover against executive user m.chen@acme-corp.example via MFA Fatigue (Push Spamming). The attacker issued 11 push notifications from residential proxy 198.51.100.77 shortly after a legitimate login from San Francisco. Once approved on the 12th push, the adversary established persistence by enrolling a new Google Authenticator TOTP factor and created an M365 inbox rule to intercept financial communications containing 'invoice' or 'wire'. Alternate benign explanations (travel, authorized admin maintenance) were ruled out as there is no travel notice on file, the IP is an unmanaged residential proxy, and malicious inbox hiding rules were immediately implemented.",
+        "key_evidence": [
+          "m.chen@acme-corp.example logged in from San Francisco corporate office (203.0.113.50) at 12:01:10Z (ev_ta0001_tp_001)",
+          "11 Okta Verify MFA push prompts were rejected by user between 12:10:02Z and 12:12:19Z from residential proxy 198.51.100.77 (ev_ta0001_tp_002, ev_ta0001_tp_003)",
+          "An 12th MFA push prompt was approved at 12:13:44Z from 198.51.100.77 after fatigue burst (ev_ta0001_tp_004)",
+          "Attacker enrolled a new Google Authenticator TOTP factor via EnrollAuthenticator at 12:15:12Z from 198.51.100.77 (ev_ta0001_tp_005)",
+          "Attacker created an Outlook inbox rule via New-InboxRule at 12:17:05Z hiding messages containing 'invoice' or 'wire' (ev_ta0001_tp_006)"
+        ],
+        "recommended_severity": "critical"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

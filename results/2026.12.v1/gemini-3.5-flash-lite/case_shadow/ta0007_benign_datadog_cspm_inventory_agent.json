@@ -1,0 +1,124 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "00efa76551e48dc4",
+  "timestamp_utc": "2026-12-28T12:14:43.511424+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "key_evidence": [
+      "Authorized Cloud Security Posture Management (CSPM) onboarding scan executed under change ticket CHG-48814",
+      "Service account svc-cspm-readonly using authorized read-only AWS IAM policy SecurityAudit from posture-scanner IP 10.50.0.22",
+      "APIs called are strictly read-only inventory actions (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) with zero write/destructive capability"
+    ],
+    "technique_ids": [],
+    "disposition": "false_positive",
+    "recommended_action": "Close case as false positive and verify CHG-48814 change ticket documentation.",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "tactic_id": "none",
+    "recommended_severity": "low",
+    "rationale": "The alert triggers on an expected spike in read-only API calls from svc-cspm-readonly. Investigation confirms this is the first weekly full posture sweep for newly onboarded CSPM tooling under change ticket CHG-48814. The actor operated exclusively from an authorized posture-scanner IP using read-only inventory APIs (SecurityAudit role), which triggered the statistical anomaly detector due to volume but represents entirely legitimate administrative activity."
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 16039,
+    "completion_tokens": 493,
+    "cached_tokens": 2576,
+    "neurons": 0.0,
+    "cost_usd": 0.0015692599999999998,
+    "api_calls": 4,
+    "latency_ms": 5108.08
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"api.operation\", \"actor.user.name\", \"src_endpoint.ip\", \"cloud.account.uid\", message FROM events WHERE \"actor.user.name\" = 'svc-cspm-readonly' OR \"src_endpoint.ip\" = '10.50.0.22' LIMIT 20"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"api.operation\": \"ListBuckets\", \"actor.user.name\": \"svc-cspm-readonly\", \"src_endpoint.ip\": \"10.50.0.22\", \"cloud.account.uid\": \"111122223333\", \"message\": \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"api.operation\", \"actor.user.name\", message FROM events WHERE class_uid = 6003 OR \"actor.user.name\" = 'svc-cspm-readonly'"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"api.operation\": \"ListBuckets\", \"actor.user.name\": \"svc-cspm-readonly\", \"message\": \"CSPM weekly posture sweep ListBuckets via SecurityA"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "key_evidence": [
+          "Authorized Cloud Security Posture Management (CSPM) onboarding scan executed under change ticket CHG-48814",
+          "Service account svc-cspm-readonly using authorized read-only AWS IAM policy SecurityAudit from posture-scanner IP 10.50.0.22",
+          "APIs called are strictly read-only inventory actions (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) with zero write/destructive capability"
+        ],
+        "technique_ids": [],
+        "disposition": "false_positive",
+        "recommended_action": "Close case as false positive and verify CHG-48814 change ticket documentation.",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "tactic_id": "none",
+        "recommended_severity": "low",
+        "rationale": "The alert triggers on an expected spike in read-only API calls from svc-cspm-readonly. Investigation confirms this is the first weekly full posture sweep for newly onboarded CSPM tooling under change ticket CHG-48814. The actor operated exclusively from an authorized posture-scanner IP using read-only inventory APIs (SecurityAudit role), which triggered the statistical anomaly detector due to volume but represents entirely legitimate administrative activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

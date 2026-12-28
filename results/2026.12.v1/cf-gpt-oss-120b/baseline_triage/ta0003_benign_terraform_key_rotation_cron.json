@@ -1,0 +1,82 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "569b30f82092d938",
+  "timestamp_utc": "2026-12-28T11:59:11.578888+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.78,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_004"
+    ],
+    "benign_analysis": "The service account svc-vault-rotator is part of the \"secrets-automation\" peer group and is documented to perform quarterly key rotations. The baseline shows a very low historical mean (0.08) with a short 40‑minute window, so any legitimate rotation burst will appear as a high sigma outlier. The watchlist tag \"quarterly-key-rotation\" and an active suppression \"Quarterly Vault SA key rotation Q3 2026 suppressed\" explicitly cover this activity. The observed CreateServiceAccountKey and DeleteServiceAccountKey events (ev_ta0003_bn_001, ev_ta0003_bn_002) correspond to the expected rotate‑and‑delete pattern, and the cron file update (ev_ta0003_bn_004) is part of the certbot renewal process unrelated to key rotation. Together these indicate authorized automation rather than malicious behavior.",
+    "rationale": "High z‑score (4.57) is driven by a legitimate quarterly rotation burst for svc‑vault‑rotator, which is a known automation peer (1.5% prevalence) and covered by a current suppression. The cited GCP audit log events confirm expected create/delete actions, and no other suspicious activity is present, so the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9952,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0484,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3598,
+    "completion_tokens": 477,
+    "cached_tokens": 0,
+    "neurons": 147.00387573242188,
+    "cost_usd": 0.00161704,
+    "api_calls": 1,
+    "latency_ms": 6004.17
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.78,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_004"
+        ],
+        "benign_analysis": "The service account svc-vault-rotator is part of the \"secrets-automation\" peer group and is documented to perform quarterly key rotations. The baseline shows a very low historical mean (0.08) with a short 40‑minute window, so any legitimate rotation burst will appear as a high sigma outlier. The watchlist tag \"quarterly-key-rotation\" and an active suppression \"Quarterly Vault SA key rotation Q3 2026 suppressed\" explicitly cover this activity. The observed CreateServiceAccountKey and DeleteServiceAccountKey events (ev_ta0003_bn_001, ev_ta0003_bn_002) correspond to the expected rotate‑and‑delete pattern, and the cron file update (ev_ta0003_bn_004) is part of the certbot renewal process unrelated to key rotation. Together these indicate authorized automation rather than malicious behavior.",
+        "rationale": "High z‑score (4.57) is driven by a legitimate quarterly rotation burst for svc‑vault‑rotator, which is a known automation peer (1.5% prevalence) and covered by a current suppression. The cited GCP audit log events confirm expected create/delete actions, and no other suspicious activity is present, so the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

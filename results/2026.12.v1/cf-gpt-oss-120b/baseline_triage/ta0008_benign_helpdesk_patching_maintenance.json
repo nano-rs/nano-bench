@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7b7999679a97d30a",
+  "timestamp_utc": "2026-12-28T11:59:21.667955+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.93,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "benign_analysis": "The svc-patch-mgmt account is a designated endpoint‑management service account used for the organization’s monthly SCCM patch deployment (watchlist tag \"monthly-patch-window\"). A suppression for the Sunday patching window was recorded on 2026‑11‑29, and the peer group (endpoint‑management‑accounts) shows 100% prevalence for this behavior. The OCSF events show authorized WinRM connections (port 5985) from the SCCM server to multiple hosts, scheduled type‑3 logons, and the execution of signed wusa.exe applying Microsoft KB5049120, all consistent with a legitimate patch rollout (CHG‑48900). No anomalous commands, lateral movement, or credential abuse are observed.",
+    "rationale": "Baseline shows a 5.54 sigma spike because the historical mean (0.4) is low for distinct hosts accessed per 30 min, but the activity aligns with a documented, peer‑common patching operation. High peer prevalence (100%) and an active suppression for the monthly patch window confirm this is expected behavior. Therefore the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9995,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3688,
+    "completion_tokens": 415,
+    "cached_tokens": 0,
+    "neurons": 145.64022827148438,
+    "cost_usd": 0.00160204,
+    "api_calls": 1,
+    "latency_ms": 6114.49
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.93,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "benign_analysis": "The svc-patch-mgmt account is a designated endpoint‑management service account used for the organization’s monthly SCCM patch deployment (watchlist tag \"monthly-patch-window\"). A suppression for the Sunday patching window was recorded on 2026‑11‑29, and the peer group (endpoint‑management‑accounts) shows 100% prevalence for this behavior. The OCSF events show authorized WinRM connections (port 5985) from the SCCM server to multiple hosts, scheduled type‑3 logons, and the execution of signed wusa.exe applying Microsoft KB5049120, all consistent with a legitimate patch rollout (CHG‑48900). No anomalous commands, lateral movement, or credential abuse are observed.",
+        "rationale": "Baseline shows a 5.54 sigma spike because the historical mean (0.4) is low for distinct hosts accessed per 30 min, but the activity aligns with a documented, peer‑common patching operation. High peer prevalence (100%) and an active suppression for the monthly patch window confirm this is expected behavior. Therefore the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

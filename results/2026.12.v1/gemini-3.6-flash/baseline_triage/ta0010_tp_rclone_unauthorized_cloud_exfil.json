@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "8c2abb9207bb4df8",
+  "timestamp_utc": "2026-12-28T12:04:02.039659+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.98,
+    "benign_analysis": "A plausible benign explanation is that a data engineer (e.wright) was executing a scheduled data backup or external ETL pipeline transfer of customer analytics data to cloud storage. However, this benign hypothesis is contradicted by the telemetry: the transfer used a renamed rclone binary disguised in /tmp (/tmp/svcupd) with flags bypassing certificate verification (--no-check-certificate), directed to an unsanctioned external host (s3-drop-991.external-cloud.example) with 0.0% prevalence across 90 days of baseline history, exfiltrating 14.2 GB of sensitive PII data.",
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "technique_ids": [
+      "T1567.002",
+      "T1048"
+    ],
+    "tactic_id": "TA0010",
+    "rationale": "The anomaly represents a high-consequence exfiltration event with a 7.50 sigma deviation (14.2 GB vs 0.35 GB mean) over a mature 90-day baseline and 0.0% peer prevalence. Audit logs (ev_ta0010_tp_001) show bulk reads of customer PII parquet files, followed by execution of a masquerading rclone binary in /tmp (/tmp/svcupd, ev_ta0010_tp_002), DNS lookup (ev_ta0010_tp_003), and 14.2 GB outbound TLS transfer (ev_ta0010_tp_004) to an uncategorized external S3 bucket (s3-drop-991.external-cloud.example). Immediate escalation for incident response and host isolation is required.",
+    "decision": "escalate"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0004,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4434,
+    "completion_tokens": 471,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0025077,
+    "api_calls": 1,
+    "latency_ms": 8971.01
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 0.98,
+        "benign_analysis": "A plausible benign explanation is that a data engineer (e.wright) was executing a scheduled data backup or external ETL pipeline transfer of customer analytics data to cloud storage. However, this benign hypothesis is contradicted by the telemetry: the transfer used a renamed rclone binary disguised in /tmp (/tmp/svcupd) with flags bypassing certificate verification (--no-check-certificate), directed to an unsanctioned external host (s3-drop-991.external-cloud.example) with 0.0% prevalence across 90 days of baseline history, exfiltrating 14.2 GB of sensitive PII data.",
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "technique_ids": [
+          "T1567.002",
+          "T1048"
+        ],
+        "tactic_id": "TA0010",
+        "rationale": "The anomaly represents a high-consequence exfiltration event with a 7.50 sigma deviation (14.2 GB vs 0.35 GB mean) over a mature 90-day baseline and 0.0% peer prevalence. Audit logs (ev_ta0010_tp_001) show bulk reads of customer PII parquet files, followed by execution of a masquerading rclone binary in /tmp (/tmp/svcupd, ev_ta0010_tp_002), DNS lookup (ev_ta0010_tp_003), and 14.2 GB outbound TLS transfer (ev_ta0010_tp_004) to an uncategorized external S3 bucket (s3-drop-991.external-cloud.example). Immediate escalation for incident response and host isolation is required.",
+        "decision": "escalate"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

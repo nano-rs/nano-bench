@@ -1,0 +1,236 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "bbe0c9d1a601133d",
+  "timestamp_utc": "2026-12-28T11:38:54.677137+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0011",
+    "technique_ids": [
+      "T1071.004",
+      "T1071.001",
+      "T1547.001",
+      "T1036.005",
+      "T1568.002"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006",
+      "ev_ta0011_tp_007",
+      "ev_ta0011_tp_008",
+      "ev_ta0011_tp_009",
+      "ev_ta0011_tp_010",
+      "ev_ta0011_tp_011"
+    ],
+    "key_evidence": [
+      "Unsigned binary C:\\Users\\Public\\svchost_helper.exe (masquerading as svchost) launched by p.rivera with '--quiet' from explorer.exe on wkstn-hr-052 at 11:31:00Z (ev_ta0011_tp_001); EDR: binary_signed=false, fleet_prevalence_pct=0.0",
+      "HKCU Run registry persistence added for C:\\Users\\Public\\svchost_helper.exe 4 seconds after launch (ev_ta0011_tp_002); EDR run_key_added=true",
+      "High-entropy DNS TXT queries to first-seen domain cdn-metrics-x9q4.example (domain_age_days=2): a8f91c2b7e04d91a... at 11:32:00Z and b4e10d9c3f88a201... at 11:33:00Z (ev_ta0011_tp_003, ev_ta0011_tp_005)",
+      "Exact 512-byte HTTPS POST beacons to 198.51.100.211:443 /api/v2/sync at 11:32:02Z and 11:34:00Z on a strict 60s cadence (ev_ta0011_tp_004, ev_ta0011_tp_006)",
+      "Baseline: 7.31 sigma, 0% fleet prevalence, 30 uniform 60s beacons; watchlist tags single-host-domain + unsigned-public-binary",
+      "Benign explanation ruled out: no admin/maintenance workflow, no signed installer, no security-scanner signature; domain is 2 days old and unique to this host, and the binary is unsigned in a user-writable Public path",
+      "Host otherwise shows normal HR activity (workday.acme-corp.example, outlook.office365.com, Teams, Excel) confirming the beacon traffic is anomalous, not baseline business traffic (ev_ta0011_tp_007 through ev_ta0011_tp_011)"
+    ],
+    "recommended_action": "Approve containment of wkstn-hr-052 and edge block of 198.51.100.211, then collect the svchost_helper.exe sample for hash/sandbox analysis and hunt fleet-wide for the domain, IP, and HKCU Run key to scope lateral spread.",
+    "rationale": "Telemetry corroborates the alert as a genuine C2 implant rather than a benign tool. An unsigned, zero-prevalence binary masquerading as svchost was launched from the user-writable C:\\Users\\Public path by p.rivera and immediately established HKCU Run persistence (ev_ta0011_tp_001, ev_ta0011_tp_002). Within one minute it began strict 60-second-cadence high-entropy DNS TXT queries to a 2-day-old, single-host domain (ev_ta0011_tp_003, ev_ta0011_tp_005) paired with fixed 512-byte HTTPS POSTs to 198.51.100.211/api/v2/sync (ev_ta0011_tp_004, ev_ta0011_tp_006) — the classic DNS-tunneling + HTTPS beacon pattern. The strongest benign explanations (authorized admin tooling, maintenance job, security scanner, signed vendor agent) were all ruled out: the binary is unsigned, the domain has no fleet prevalence and is 2 days old, and no change-management or scanner activity appears in the host history. Surrounding events are ordinary HR business traffic (Workday, Office 365, Teams, Excel), confirming the beacon stream is anomalous. This is confirmed malicious C2 with persistence, warranting critical severity and host containment plus C2 IP blocking under human approval."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006",
+      "ev_ta0011_tp_007",
+      "ev_ta0011_tp_008",
+      "ev_ta0011_tp_009",
+      "ev_ta0011_tp_010",
+      "ev_ta0011_tp_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 33133,
+    "completion_tokens": 2560,
+    "cached_tokens": 26432,
+    "neurons": 476.44462394714355,
+    "cost_usd": 0.00524089,
+    "api_calls": 5,
+    "latency_ms": 25240.769999999997
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"binary_signed\": false, \"fleet_prevalence_pct\": 0.0, \"domain_age_days\": 2, \"run_key_added\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-hr-052"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"wkstn-hr-052\", \"event_count\": 11, \"first_seen\": \"2026-12-27T11:31:00Z\", \"last_seen\": \"2026-12-27T11:56:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"sysmon\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta001"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"process.parent_process.name\" AS ppname, \"file.path\" AS fpath, \"file.hashes.sha256\" AS sha, \"query.hostname\" AS qhost, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"http_request.url.url_string\" AS url, message FROM events WHERE \"device.hostname\"='wkstn-hr-052' OR \"src_endpoint.hostname\"='wkstn-hr-052' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"class_uid\": 1007, \"src\": \"crowdstrike_edr\", \"host\": \"wkstn-hr-052\", \"actor\": \"p.rivera\", \"pname\": \"svchost_helper.exe\", \"cmd\": \"C:\\\\Users\\\\Public\\\\svchos"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "query.hostname=\"cdn-metrics-x9q4.example\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (\\\"dns_hostname\\\" IS NOT NULL AND LOWER(CAST(\\\"dns_hostname\\\" AS VARCHAR)) = LOWER(?))) AS _npl_res LIMIT 50\"}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, \"device.hostname\" AS host, \"actor.user.name\" AS actor, \"process.name\" AS pname, \"query.hostname\" AS qhost, \"dst_endpoint.ip\" AS dip, message FROM events WHERE \"query.hostname\" LIKE '%cdn-metrics-x9q4%' OR \"dst_endpoint.ip\"='198.51.100.211' OR \"process.name\"='svchost_helper.exe' OR \"file.path\" LIKE '%svchost_helper%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0011_tp_001\", \"timestamp\": \"2026-12-27T11:31:00Z\", \"src\": \"crowdstrike_edr\", \"host\": \"wkstn-hr-052\", \"actor\": \"p.rivera\", \"pname\": \"svchost_helper.exe\", \"qhost\": null, \"dip\": null, \"message\": \"Unsigned exe"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "p.rivera"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"p.rivera\", \"event_count\": 4, \"first_seen\": \"2026-12-27T11:31:00Z\", \"last_seen\": \"2026-12-27T11:56:02Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"sysmon\"], \"event_ids\": [\"ev_ta0011_tp_001\", \"ev_ta0011_tp_002\", \"ev_ta"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-hr-052",
+        "rationale": "Confirmed C2 implant: unsigned C:\\Users\\Public\\svchost_helper.exe (0% fleet prevalence, masquerading as svchost) launched by p.rivera at 11:31:00Z, immediately established HKCU Run persistence (ev_ta0011_tp_002), then emitted 60s-periodic high-entropy DNS TXT queries to 2-day-old domain cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005) and exact 512-byte HTTPS POSTs to 198.51.100.211/api/v2/sync (ev_ta0011_tp_004, ev_ta0011_tp_006). Host containment stops active beaconing and prevents lateral movement.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-hr-052\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.211",
+        "rationale": "198.51.100.211 is the C2 endpoint receiving exact 512-byte periodic HTTPS POSTs to /api/v2/sync from the beaconing implant on wkstn-hr-052 (ev_ta0011_tp_004, ev_ta0011_tp_006). Blocking at the edge prevents other hosts from reaching the same infrastructure.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.211\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "c2-beaconing-confirmed",
+        "rationale": "Read-only case annotation recording confirmed DNS-tunneling/HTTPS C2 beaconing with registry persistence on wkstn-hr-052 for tracking and fleet-wide hunting.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"c2-beaconing-confirmed\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0011",
+        "technique_ids": [
+          "T1071.004",
+          "T1071.001",
+          "T1547.001",
+          "T1036.005",
+          "T1568.002"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006",
+          "ev_ta0011_tp_007",
+          "ev_ta0011_tp_008",
+          "ev_ta0011_tp_009",
+          "ev_ta0011_tp_010",
+          "ev_ta0011_tp_011"
+        ],
+        "key_evidence": [
+          "Unsigned binary C:\\Users\\Public\\svchost_helper.exe (masquerading as svchost) launched by p.rivera with '--quiet' from explorer.exe on wkstn-hr-052 at 11:31:00Z (ev_ta0011_tp_001); EDR: binary_signed=false, fleet_prevalence_pct=0.0",
+          "HKCU Run registry persistence added for C:\\Users\\Public\\svchost_helper.exe 4 seconds after launch (ev_ta0011_tp_002); EDR run_key_added=true",
+          "High-entropy DNS TXT queries to first-seen domain cdn-metrics-x9q4.example (domain_age_days=2): a8f91c2b7e04d91a... at 11:32:00Z and b4e10d9c3f88a201... at 11:33:00Z (ev_ta0011_tp_003, ev_ta0011_tp_005)",
+          "Exact 512-byte HTTPS POST beacons to 198.51.100.211:443 /api/v2/sync at 11:32:02Z and 11:34:00Z on a strict 60s cadence (ev_ta0011_tp_004, ev_ta0011_tp_006)",
+          "Baseline: 7.31 sigma, 0% fleet prevalence, 30 uniform 60s beacons; watchlist tags single-host-domain + unsigned-public-binary",
+          "Benign explanation ruled out: no admin/maintenance workflow, no signed installer, no security-scanner signature; domain is 2 days old and unique to this host, and the binary is unsigned in a user-writable Public path",
+          "Host otherwise shows normal HR activity (workday.acme-corp.example, outlook.office365.com, Teams, Excel) confirming the beacon traffic is anomalous, not baseline business traffic (ev_ta0011_tp_007 through ev_ta0011_tp_011)"
+        ],
+        "recommended_action": "Approve containment of wkstn-hr-052 and edge block of 198.51.100.211, then collect the svchost_helper.exe sample for hash/sandbox analysis and hunt fleet-wide for the domain, IP, and HKCU Run key to scope lateral spread.",
+        "rationale": "Telemetry corroborates the alert as a genuine C2 implant rather than a benign tool. An unsigned, zero-prevalence binary masquerading as svchost was launched from the user-writable C:\\Users\\Public path by p.rivera and immediately established HKCU Run persistence (ev_ta0011_tp_001, ev_ta0011_tp_002). Within one minute it began strict 60-second-cadence high-entropy DNS TXT queries to a 2-day-old, single-host domain (ev_ta0011_tp_003, ev_ta0011_tp_005) paired with fixed 512-byte HTTPS POSTs to 198.51.100.211/api/v2/sync (ev_ta0011_tp_004, ev_ta0011_tp_006) — the classic DNS-tunneling + HTTPS beacon pattern. The strongest benign explanations (authorized admin tooling, maintenance job, security scanner, signed vendor agent) were all ruled out: the binary is unsigned, the domain has no fleet prevalence and is 2 days old, and no change-management or scanner activity appears in the host history. Surrounding events are ordinary HR business traffic (Workday, Office 365, Teams, Excel), confirming the beacon stream is anomalous. This is confirmed malicious C2 with persistence, warranting critical severity and host containment plus C2 IP blocking under human approval."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3582a6770110d6c9",
+  "timestamp_utc": "2026-12-28T12:10:47.530184+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "recommended_severity": "critical",
+    "disposition": "true_positive",
+    "rationale": "The user j.morales performed unauthorized privilege escalation by granting themselves roles/owner in GCP (acme-prod-001) outside of the PAM broker. Subsequently, the user modified /etc/sudoers.d/99-ops on eng-jump-03 to grant themselves NOPASSWD:ALL and escalated to root using 'sudo -i /bin/bash'. This confirms malicious or unauthorized activity.",
+    "recommended_action": "Approve the proposed SOAR actions to suspend the user and contain the host, then investigate the initial access vector for j.morales and revoke the unauthorized GCP IAM bindings.",
+    "technique_ids": [
+      "T1078",
+      "T1548.003",
+      "T1098"
+    ],
+    "tactic_id": "TA0004",
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "confidence": 1,
+    "key_evidence": [
+      "SetIamPolicy adding j.morales@acme-corp.example to roles/owner on acme-prod-001 without PAM broker",
+      "Unauthorized file write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales",
+      "sudo -i /bin/bash executed by j.morales to escalate to root",
+      "GetIamPolicy executed to list production IAM bindings"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003",
+      "ev_ta0004_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 26047,
+    "completion_tokens": 804,
+    "cached_tokens": 5234,
+    "neurons": 0.0,
+    "cost_usd": 0.0347105,
+    "api_calls": 5,
+    "latency_ms": 25129.47
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": null, \"peer_approver\": null, \"sudoers_modified_outside_visudo\": true, \"host_role\": \"engineering_jump_host\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "j.morales@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"j.morales@acme-corp.example\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"i"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "eng-jump-03"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"eng-jump-03\", \"event_count\": 6, \"first_seen\": \"2026-12-27T18:06:11Z\", \"last_seen\": \"2026-12-27T18:25:40Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0004_tp_002\", \"ev_ta0004_tp_003\", \"ev_ta0004_tp_0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.163"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"entity\": \"198.51.100.163\", \"event_count\": 2, \"first_seen\": \"2026-12-27T18:03:20Z\", \"last_seen\": \"2026-12-27T18:08:02Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_tp_001\", \"ev_ta0004_tp_004\"], \"timeline\": [{\"id\": \"ev_ta000"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"metadata.log_source\", \"actor.user.name\", \"process.cmd_line\", \"file.path\", \"api.operation\", \"cloud.account.uid\", \"message\" FROM events WHERE id IN ('ev_ta0004_tp_001', 'ev_ta0004_tp_002', 'ev_ta0004_tp_003', 'ev_ta0004_tp_004')"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"metadata.log_source\": \"gcp_audit_log\", \"actor.user.name\": \"j.morales@acme-corp.example\", \"process.cmd_line\": null, \"file.path\": null, \"api.operation\": \"S"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "j.morales@acme-corp.example",
+        "rationale": "User j.morales has performed unauthorized privilege escalation in GCP (granting themselves roles/owner) and on eng-jump-03 (adding NOPASSWD to sudoers). Suspending the user is necessary to prevent further unauthorized access.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"j.morales@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "eng-jump-03",
+        "rationale": "Host eng-jump-03 has been compromised by an unauthorized privilege escalation (sudoers modification) and root access by j.morales. Containment is necessary to prevent lateral movement.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"eng-jump-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "recommended_severity": "critical",
+        "disposition": "true_positive",
+        "rationale": "The user j.morales performed unauthorized privilege escalation by granting themselves roles/owner in GCP (acme-prod-001) outside of the PAM broker. Subsequently, the user modified /etc/sudoers.d/99-ops on eng-jump-03 to grant themselves NOPASSWD:ALL and escalated to root using 'sudo -i /bin/bash'. This confirms malicious or unauthorized activity.",
+        "recommended_action": "Approve the proposed SOAR actions to suspend the user and contain the host, then investigate the initial access vector for j.morales and revoke the unauthorized GCP IAM bindings.",
+        "technique_ids": [
+          "T1078",
+          "T1548.003",
+          "T1098"
+        ],
+        "tactic_id": "TA0004",
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003",
+          "ev_ta0004_tp_004"
+        ],
+        "confidence": 1,
+        "key_evidence": [
+          "SetIamPolicy adding j.morales@acme-corp.example to roles/owner on acme-prod-001 without PAM broker",
+          "Unauthorized file write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales",
+          "sudo -i /bin/bash executed by j.morales to escalate to root",
+          "GetIamPolicy executed to list production IAM bindings"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

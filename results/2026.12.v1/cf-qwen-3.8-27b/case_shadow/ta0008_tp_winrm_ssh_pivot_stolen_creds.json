@@ -1,0 +1,202 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e7f7a39c04ca55c7",
+  "timestamp_utc": "2026-12-28T11:47:58.063701+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021",
+      "T1059.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "key_evidence": [
+      "WinRM TCP/5985 connection from unauthorized dev workstation 10.24.8.88 to fin-sql-01 (10.10.8.11) - Palo Alto NGFW",
+      "Network logon type 3 by svc-backup-admin on fin-sql-01 from 10.24.8.88 - Windows Security",
+      "powershell.exe -NoP -NonI -Enc <redacted_base64_payload> spawned by wsmprovhost.exe on fin-sql-01 under svc-backup-admin - CrowdStrike EDR",
+      "Network logon type 3 by svc-backup-admin on erp-core-01 from 10.24.8.88 - Windows Security",
+      "SSH TCP/22 connection from 10.24.8.88 to vault-app-01 (10.10.8.40) - Palo Alto NGFW",
+      "EDR: source_host_authorized=false, maintenance_window_active=false, remote_shell_spawned=true, change_ticket=null",
+      "Baseline z-score 7.13, prevalence 0.0% - all 4 destination hosts are novel for this service account"
+    ],
+    "recommended_action": "Immediately contain wkstn-dev-088 and suspend svc-backup-admin (both queued for approval). Then investigate credential compromise scope: determine how svc-backup-admin credentials were obtained, check for additional lateral movement beyond the 3 observed targets, and assess impact on fin-sql-01, erp-core-01, and vault-app-01.",
+    "rationale": "Confirmed lateral movement with no benign explanation. The service account svc-backup-admin (a backup account) was used from an unauthorized dev workstation (10.24.8.88, never seen as a source in 30-day baseline) to authenticate to 3 production servers (fin-sql-01, erp-core-01, vault-app-01) over WinRM and SSH within 3.5 minutes. On fin-sql-01, the WinRM session spawned encoded PowerShell (powershell.exe -NoP -NonI -Enc), a classic defense evasion technique. EDR confirms the source host is unauthorized, no maintenance window is active, no change ticket exists, and a remote shell was spawned. The 7.13 sigma z-score and 0% prevalence confirm this is entirely novel behavior. No authorized admin workflow, maintenance job, or security scanner explains this activity. This is a high-confidence true positive indicating active adversary lateral movement into production financial and vault infrastructure."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 22146,
+    "completion_tokens": 3759,
+    "cached_tokens": 0,
+    "neurons": 1999.4999694824219,
+    "cost_usd": 0.0219945,
+    "api_calls": 4,
+    "latency_ms": 109040.58
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": false, \"maintenance_window_active\": false, \"remote_shell_spawned\": true, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-backup-admin"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-backup-admin\", \"event_count\": 5, \"first_seen\": \"2026-12-27T06:02:10Z\", \"last_seen\": \"2026-12-27T06:05:30Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_tp_001\", \"ev_ta00"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "wkstn-dev-088"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"entity\": \"wkstn-dev-088\", \"event_count\": 0, \"first_seen\": null, \"last_seen\": null, \"log_sources\": [], \"event_ids\": [], \"timeline\": []}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"class_uid\", \"metadata.log_source\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"device.hostname\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"message\", \"status_id\", \"severity_id\"\nFROM events\nWHERE id IN ('ev_ta0008_tp_001', 'ev_ta0008_tp_002', 'ev_ta0008_tp_003', 'ev_ta0008_tp_004', 'ev_ta0008_tp_005')\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"metadata.log_source\": \"palo_alto_ngfw\", \"src_endpoint.ip\": \"10.24.8.88\", \"dst_endpoint.ip\": \"10.10.8.11\", \"dst_endpoint.port\": 5985, \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"svc-backup-admin\" AND \"10.24.8.88\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_tp_001\", \"time\": \"2026-12-27T06:02:10Z\", \"timestamp\": \"2026-12-27T06:02:10Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "wkstn-dev-088",
+        "rationale": "Confirmed lateral movement source: dev workstation 10.24.8.88 used svc-backup-admin to pivot to 3+ production servers (fin-sql-01, erp-core-01, vault-app-01) over WinRM/SSH, spawning encoded PowerShell. EDR confirms source_host_authorized=false, no maintenance window, no change ticket. Containing the source host stops further lateral movement.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"wkstn-dev-088\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-backup-admin",
+        "rationale": "Service account svc-backup-admin was abused for interactive lateral movement from an unauthorized dev workstation to production servers. Suspending the account prevents further unauthorized use while the investigation determines credential compromise scope.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-backup-admin\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "lateral-movement-confirmed",
+        "rationale": "Tagging case as confirmed lateral movement to prioritize response and enable correlation with any downstream impact on fin-sql-01, erp-core-01, and vault-app-01.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"lateral-movement-confirmed\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021",
+          "T1059.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "key_evidence": [
+          "WinRM TCP/5985 connection from unauthorized dev workstation 10.24.8.88 to fin-sql-01 (10.10.8.11) - Palo Alto NGFW",
+          "Network logon type 3 by svc-backup-admin on fin-sql-01 from 10.24.8.88 - Windows Security",
+          "powershell.exe -NoP -NonI -Enc <redacted_base64_payload> spawned by wsmprovhost.exe on fin-sql-01 under svc-backup-admin - CrowdStrike EDR",
+          "Network logon type 3 by svc-backup-admin on erp-core-01 from 10.24.8.88 - Windows Security",
+          "SSH TCP/22 connection from 10.24.8.88 to vault-app-01 (10.10.8.40) - Palo Alto NGFW",
+          "EDR: source_host_authorized=false, maintenance_window_active=false, remote_shell_spawned=true, change_ticket=null",
+          "Baseline z-score 7.13, prevalence 0.0% - all 4 destination hosts are novel for this service account"
+        ],
+        "recommended_action": "Immediately contain wkstn-dev-088 and suspend svc-backup-admin (both queued for approval). Then investigate credential compromise scope: determine how svc-backup-admin credentials were obtained, check for additional lateral movement beyond the 3 observed targets, and assess impact on fin-sql-01, erp-core-01, and vault-app-01.",
+        "rationale": "Confirmed lateral movement with no benign explanation. The service account svc-backup-admin (a backup account) was used from an unauthorized dev workstation (10.24.8.88, never seen as a source in 30-day baseline) to authenticate to 3 production servers (fin-sql-01, erp-core-01, vault-app-01) over WinRM and SSH within 3.5 minutes. On fin-sql-01, the WinRM session spawned encoded PowerShell (powershell.exe -NoP -NonI -Enc), a classic defense evasion technique. EDR confirms the source host is unauthorized, no maintenance window is active, no change ticket exists, and a remote shell was spawned. The 7.13 sigma z-score and 0% prevalence confirm this is entirely novel behavior. No authorized admin workflow, maintenance job, or security scanner explains this activity. This is a high-confidence true positive indicating active adversary lateral movement into production financial and vault infrastructure."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

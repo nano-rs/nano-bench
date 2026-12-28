@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "87a635459dd5e8f2",
+  "timestamp_utc": "2026-12-28T11:50:38.684534+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The anomaly is a result of two concurrent, authorized activities: a scheduled fleet-wide security sensor upgrade and routine system maintenance. The CrowdStrike Falcon sensor restart was triggered by a signed package upgrade (`falcon-sensor_7.20.0_amd64.deb`) initiated by the MDM agent (`mdm-agent`) using a service account (`svc-mdm-updater`), as evidenced by the `dpkg` execution and GPG verification. This is corroborated by the 35% peer prevalence within the `prod-core-linux` group and an existing suppression for the \"Monthly Falcon sensor fleet rollout.\" The perceived log truncation is actually standard `logrotate` behavior, where `/var/log/auth.log` was compressed and archived into `auth.log.1.gz` by the system's scheduled `logrotate` process.",
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "confidence": 1,
+    "decision": "suppress",
+    "rationale": "The high z-score (5.33) is explained by the monthly cadence of the sensor rollout. Telemetry confirms the sensor restart was a verified upgrade (ev_ta0005_bn_001, ev_ta0005_bn_002, ev_ta0005_bn_003) and the log activity was standard system rotation (ev_ta0005_bn_004, ev_ta0005_bn_005). Peer prevalence and active suppression further validate this as benign.",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4245,
+    "completion_tokens": 1802,
+    "cached_tokens": 0,
+    "neurons": 87.73635864257812,
+    "cost_usd": 0.0009651,
+    "api_calls": 1,
+    "latency_ms": 39188.95
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The anomaly is a result of two concurrent, authorized activities: a scheduled fleet-wide security sensor upgrade and routine system maintenance. The CrowdStrike Falcon sensor restart was triggered by a signed package upgrade (`falcon-sensor_7.20.0_amd64.deb`) initiated by the MDM agent (`mdm-agent`) using a service account (`svc-mdm-updater`), as evidenced by the `dpkg` execution and GPG verification. This is corroborated by the 35% peer prevalence within the `prod-core-linux` group and an existing suppression for the \"Monthly Falcon sensor fleet rollout.\" The perceived log truncation is actually standard `logrotate` behavior, where `/var/log/auth.log` was compressed and archived into `auth.log.1.gz` by the system's scheduled `logrotate` process.",
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005"
+        ],
+        "confidence": 1,
+        "decision": "suppress",
+        "rationale": "The high z-score (5.33) is explained by the monthly cadence of the sensor rollout. Telemetry confirms the sensor restart was a verified upgrade (ev_ta0005_bn_001, ev_ta0005_bn_002, ev_ta0005_bn_003) and the log activity was standard system rotation (ev_ta0005_bn_004, ev_ta0005_bn_005). Peer prevalence and active suppression further validate this as benign.",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

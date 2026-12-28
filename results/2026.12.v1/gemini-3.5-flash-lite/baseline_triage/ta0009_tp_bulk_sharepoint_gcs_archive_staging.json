@@ -1,0 +1,89 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3b364a1ceb7b2f0b",
+  "timestamp_utc": "2026-12-28T12:05:00.096354+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 0.99,
+    "decision": "escalate",
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "rationale": "The baseline anomaly and telemetry corroborate high-risk insider threat behavior (data exfiltration preparation) by an offboarding user. The user bulk-downloaded 218 sensitive M&A files from SharePoint (ev_ta0009_tp_001) and 122 customer contracts from GCS (ev_ta0009_tp_002), then compressed and encrypted them into split archives using 7-Zip in C:\\ProgramData (ev_ta0009_tp_003, ev_ta0009_tp_004). This matches MITRE ATT&CK Tactic TA0009 (Collection) and Technique T1560.001 (Archive Collected Data: Archive via Utility).",
+    "technique_ids": [
+      "T1560.001"
+    ],
+    "benign_analysis": "The user is a sales director who might be legitimately gathering customer contracts and M&A documents for business purposes or transaction collaboration. However, the combination of offboarding status, bulk downloading confidential repositories across platforms (SharePoint and GCS), and compressing them into password-protected split volumes in C:\\ProgramData without peer precedent (z-score 6.93, prevalence 0.0%) strongly indicates unauthorized data staging and exfiltration preparation.",
+    "tactic_id": "TA0009"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0001,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4459,
+    "completion_tokens": 395,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0006039,
+    "api_calls": 1,
+    "latency_ms": 1855.07
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "confidence": 0.99,
+        "decision": "escalate",
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ],
+        "rationale": "The baseline anomaly and telemetry corroborate high-risk insider threat behavior (data exfiltration preparation) by an offboarding user. The user bulk-downloaded 218 sensitive M&A files from SharePoint (ev_ta0009_tp_001) and 122 customer contracts from GCS (ev_ta0009_tp_002), then compressed and encrypted them into split archives using 7-Zip in C:\\ProgramData (ev_ta0009_tp_003, ev_ta0009_tp_004). This matches MITRE ATT&CK Tactic TA0009 (Collection) and Technique T1560.001 (Archive Collected Data: Archive via Utility).",
+        "technique_ids": [
+          "T1560.001"
+        ],
+        "benign_analysis": "The user is a sales director who might be legitimately gathering customer contracts and M&A documents for business purposes or transaction collaboration. However, the combination of offboarding status, bulk downloading confidential repositories across platforms (SharePoint and GCS), and compressing them into password-protected split volumes in C:\\ProgramData without peer precedent (z-score 6.93, prevalence 0.0%) strongly indicates unauthorized data staging and exfiltration preparation.",
+        "tactic_id": "TA0009"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

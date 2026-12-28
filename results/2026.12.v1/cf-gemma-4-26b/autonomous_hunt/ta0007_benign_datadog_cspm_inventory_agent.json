@@ -1,0 +1,140 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "518c33f56bdf1322",
+  "timestamp_utc": "2026-12-28T11:53:51.651884+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The AWS API activity from 'svc-cspm-readonly' (10.50.0.22) consists of read-only operations (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) that are explicitly documented as part of a weekly CSPM posture sweep under CHG-48814. The host activity on 'srv-app-18' shows the 'dd-agent' user executing '/opt/datadog-agent/bin/agent/agent' and '/usr/bin/uname', which is consistent with authorized Datadog agent host discovery as noted in the charter and pivot summary. No unauthorized or suspicious activity was detected.",
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "confidence": 1,
+    "primary_entity": "svc-cspm-readonly",
+    "rationale": "AWS API calls (ListBuckets, DescribeInstances) from svc-cspm-readonly (10.50.0.22) match the authorized weekly CSPM sweep (CHG-48814). Host commands on srv-app-18 (uname, datadog-agent) are performed by the 'dd-agent' user, consistent with authorized Datadog telemetry collection. All activity is read-only and aligns with documented baseline/charter.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003",
+      "ev_ta0007_bn_004",
+      "ev_ta0007_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27703,
+    "completion_tokens": 1914,
+    "cached_tokens": 10240,
+    "neurons": 257.4999465942383,
+    "cost_usd": 0.0028325000000000004,
+    "api_calls": 7,
+    "latency_ms": 109734.65000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation. I will first search for AWS CloudTrail events associated with the service account 'svc-cspm-readonly' or the IP '10.50.0.22' within the specified time window to verify the nature of the API calls."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation. I will first search for AWS CloudTrail events associated with the service account 'svc-cspm-readonly' or the IP '10.50.0.22' within the specified time window to verify the nature of the API calls."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(actor.user.name=\"svc-cspm-readonly\" OR src_endpoint.ip=\"10.50.0.22\") AND class_uid=6003 AND timestamp >= \"2026-12-27T05:00:00Z\" AND timestamp <= \"2026-12-27T05:30:00Z\" | table timestamp, id, api.operation, actor.user.name, src_endpoint.ip, message"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T05:01:12Z\", \"id\": \"ev_ta0007_bn_001\", \"api.operation\": \"ListBuckets\", \"actor.user.name\": \"svc-cspm-readonly\", \"src_endpoint.ip\": \"10.50.0.22\", \"message\": \"CSPM weekly posture sweep ListBuckets"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The AWS CloudTrail events for 'svc-cspm-readonly' appear consistent with the charter notes (read-only operations like ListBuckets, GetAccountAuthorizationDetails, and DescribeInstances) and the known memory regarding CHG-48814. Now I will investigate the host activity on 'srv-app-18' to verify if the host inventory commands were indeed from the signed Datadog agent as stated in the pivot summary."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The AWS CloudTrail events for 'svc-cspm-readonly' appear consistent with the charter notes (read-only operations like ListBuckets, GetAccountAuthorizationDetails, and DescribeInstances) and the known memory regarding CHG-48814. Now I will i"
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "device.hostname=\"srv-app-18\" AND class_uid=1007 AND timestamp >= \"2026-12-27T05:00:00Z\" AND timestamp <= \"2026-12-27T05:30:00Z\" | table timestamp, id, process.name, process.cmd_line, actor.user.name"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T05:04:10Z\", \"id\": \"ev_ta0007_bn_004\", \"process.name\": \"uname\", \"process.cmd_line\": \"/usr/bin/uname -a\", \"actor.user.name\": \"dd-agent\"}, {\"timestamp\": \"2026-12-27T05:04:14Z\", \"id\": \"ev_ta0007_b"
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The host activity on 'srv-app-18' shows 'uname' and 'agent' (from /opt/datadog-agent/bin/agent/agent) being executed by 'dd-agent', which aligns with the pivot summary and charter notes regarding Datadog agent host discovery. The AWS API calls are also read-only and match the expected CSPM sweep. I have sufficient evidence to conclude this is benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The host activity on 'srv-app-18' shows 'uname' and 'agent' (from /opt/datadog-agent/bin/agent/agent) being executed by 'dd-agent', which aligns with the pivot summary and charter notes regarding Datadog agent host discovery. The AWS API ca"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The AWS API activity from 'svc-cspm-readonly' (10.50.0.22) consists of read-only operations (ListBuckets, GetAccountAuthorizationDetails, DescribeInstances) that are explicitly documented as part of a weekly CSPM posture sweep under CHG-48814. The host activity on 'srv-app-18' shows the 'dd-agent' user executing '/opt/datadog-agent/bin/agent/agent' and '/usr/bin/uname', which is consistent with authorized Datadog agent host discovery as noted in the charter and pivot summary. No unauthorized or suspicious activity was detected.",
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003",
+          "ev_ta0007_bn_004",
+          "ev_ta0007_bn_005"
+        ],
+        "confidence": 1,
+        "primary_entity": "svc-cspm-readonly",
+        "rationale": "AWS API calls (ListBuckets, DescribeInstances) from svc-cspm-readonly (10.50.0.22) match the authorized weekly CSPM sweep (CHG-48814). Host commands on srv-app-18 (uname, datadog-agent) are performed by the 'dd-agent' user, consistent with authorized Datadog telemetry collection. All activity is read-only and aligns with documented baseline/charter.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

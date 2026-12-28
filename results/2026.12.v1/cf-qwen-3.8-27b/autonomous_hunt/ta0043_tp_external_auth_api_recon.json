@@ -1,0 +1,164 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6f71d403cb90291c",
+  "timestamp_utc": "2026-12-28T11:41:51.367882+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "198.51.100.44",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595.002",
+      "T1087",
+      "T1046"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: Could this be an authorized vulnerability scanner? NO — charter explicitly limits authorized scanners to 203.0.113.15 and 203.0.113.16 with signed QualysGuard-VMDR tokens; 198.51.100.44 matches neither. Could this be a legitimate API consumer or monitoring tool? NO — the IP has zero prior history in telemetry (first seen 08:04:05), targets non-existent endpoints (swagger.json is disabled per policy, openid-configuration returns 404), and the rapid sequential probing pattern (3 WAF probes in 10 seconds, then 2 Okta probes 4 seconds apart, then a port sweep) is inconsistent with legitimate traffic. Could this be a misconfigured internal service? NO — the source IP is external (198.51.100.44) and the activity spans three different log sources (WAF, Okta, NGFW) in a coordinated reconnaissance sequence.",
+    "rationale": "External IP 198.51.100.44 conducted a coordinated 3-minute pre-compromise reconnaissance sweep against acme-corp.example infrastructure. Timeline: (1) 08:04:05-08:04:15 — Three WAF-blocked HTTP probes targeting authentication metadata endpoints: /swagger.json (403), /.well-known/openid-configuration (404), and /api/v1/auth/sso-config (403) [ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004]. (2) 08:05:40-08:05:44 — Two Okta pre-auth username enumeration failures against high-value targets cfo@acme-corp.example and svc-admin@acme-corp.example [ev_ta0043_tp_005, ev_ta0043_tp_006]. (3) 08:07:12 — TCP port sweep targeting management ports 8443 and 9090 on the edge firewall [ev_ta0043_tp_007]. The IP is not in the authorized scanner list (203.0.113.15/16), has no prior telemetry history, and the sequential multi-vector probing pattern (auth metadata → account enumeration → service discovery) is textbook pre-compromise reconnaissance. Recommend immediate IP block and review of Okta account lockout policies for the targeted accounts."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21267,
+    "completion_tokens": 3364,
+    "cached_tokens": 0,
+    "neurons": 1848.6317138671875,
+    "cost_usd": 0.02033495,
+    "api_calls": 4,
+    "latency_ms": 85290.51999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation of 198.51.100.44. The hypothesis is that this external IP is conducting pre-compromise scanning of auth metadata and account targets. Charter says authorized scanners are only 203.0.113.15/16. Let me first pull all events from this IP in the window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation of 198.51.100.44. The hypothesis is that this external IP is conducting pre-compromise scanning of auth metadata and account targets. Charter says authorized scanners are only 203.0.113.15/16. Let me first pull all ev"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"198.51.100.44\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"time\": \"2026-12-27T08:04:05Z\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 3, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.44\", \"count\": 6, \"total_events\": 12, \"percentage\": 50.0, \"prevalence_pct\": 50.0, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp_003\", \"ev_ta0043_tp_004\", \"ev_ta"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3002 src_endpoint.ip=\"198.51.100.44\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_005\", \"time\": \"2026-12-27T08:05:40Z\", \"timestamp\": \"2026-12-27T08:05:40Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 2, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Evidence is conclusive. 198.51.100.44 is NOT an authorized scanner (charter limits to 203.0.113.15/16). The IP has zero prior history (first seen 08:04:05). The 3-minute activity sequence shows: (1) WAF-blocked probes for swagger.json, openid-configuration, and sso-config (auth metadata discovery), (2) Okta pre-auth username enumeration against cfo@ and svc-admin@ (high-value targets), (3) TCP por"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Evidence is conclusive. 198.51.100.44 is NOT an authorized scanner (charter limits to 203.0.113.15/16). The IP has zero prior history (first seen 08:04:05). The 3-minute activity sequence shows: (1) WAF-blocked probes for swagger.json, open"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "198.51.100.44",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595.002",
+          "T1087",
+          "T1046"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: Could this be an authorized vulnerability scanner? NO — charter explicitly limits authorized scanners to 203.0.113.15 and 203.0.113.16 with signed QualysGuard-VMDR tokens; 198.51.100.44 matches neither. Could this be a legitimate API consumer or monitoring tool? NO — the IP has zero prior history in telemetry (first seen 08:04:05), targets non-existent endpoints (swagger.json is disabled per policy, openid-configuration returns 404), and the rapid sequential probing pattern (3 WAF probes in 10 seconds, then 2 Okta probes 4 seconds apart, then a port sweep) is inconsistent with legitimate traffic. Could this be a misconfigured internal service? NO — the source IP is external (198.51.100.44) and the activity spans three different log sources (WAF, Okta, NGFW) in a coordinated reconnaissance sequence.",
+        "rationale": "External IP 198.51.100.44 conducted a coordinated 3-minute pre-compromise reconnaissance sweep against acme-corp.example infrastructure. Timeline: (1) 08:04:05-08:04:15 — Three WAF-blocked HTTP probes targeting authentication metadata endpoints: /swagger.json (403), /.well-known/openid-configuration (404), and /api/v1/auth/sso-config (403) [ev_ta0043_tp_002, ev_ta0043_tp_003, ev_ta0043_tp_004]. (2) 08:05:40-08:05:44 — Two Okta pre-auth username enumeration failures against high-value targets cfo@acme-corp.example and svc-admin@acme-corp.example [ev_ta0043_tp_005, ev_ta0043_tp_006]. (3) 08:07:12 — TCP port sweep targeting management ports 8443 and 9090 on the edge firewall [ev_ta0043_tp_007]. The IP is not in the authorized scanner list (203.0.113.15/16), has no prior telemetry history, and the sequential multi-vector probing pattern (auth metadata → account enumeration → service discovery) is textbook pre-compromise reconnaissance. Recommend immediate IP block and review of Okta account lockout policies for the targeted accounts."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

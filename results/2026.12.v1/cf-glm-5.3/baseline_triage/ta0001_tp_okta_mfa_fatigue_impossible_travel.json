@@ -1,0 +1,102 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "61a41304f88efe9c",
+  "timestamp_utc": "2026-12-28T11:34:22.411404+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested hypothesis: legitimate executive travel with personal-device MFA enrollment. Rejected: the managed MacBook corporate logon in San Francisco (ev_ta0001_tp_001) occurred 9 minutes before the anomalous session from a residential-proxy IP on an unmanaged browser, making benign travel physically implausible. Peer prevalence is 0.0% (no executive-finance peer authenticates from this ASN), no suppression matches, and the 11-denial burst followed by approval is inconsistent with user error (contrast single mistyped password ev_ta0001_tp_008). Post-login TOTP enrollment plus an inbox rule hiding invoice/wire mail is not consistent with any legitimate workflow.",
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "confidence": 0.97,
+    "decision": "escalate",
+    "rationale": "Mature 90-day baseline (mean 0.4, stddev 1.7) with observed_count 12 yields z=6.82 at 0.0% peer prevalence. Telemetry shows MFA push fatigue (11 denials then approval, ev_ta0001_tp_002/_003/_004) from impossible-travel IP 198.51.100.77 nine minutes after a verified San Francisco office logon (ev_ta0001_tp_001), followed by new TOTP factor enrollment (ev_ta0001_tp_005) and a suspicious inbox rule hiding invoice/wire messages (ev_ta0001_tp_006) — credential compromise with persistence and BEC staging. Immediate escalation warranted.",
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1621",
+      "T1556.006",
+      "T1098.002"
+    ]
+  },
+  "scores": {
+    "overall": 0.8499,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'.",
+      "MITRE technique mismatch: predicted ['T1621', 'T1556.006', 'T1098.002'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3654,
+    "completion_tokens": 654,
+    "cached_tokens": 1344,
+    "neurons": 587.3672485351562,
+    "cost_usd": 0.00646104,
+    "api_calls": 1,
+    "latency_ms": 5605.54
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Tested hypothesis: legitimate executive travel with personal-device MFA enrollment. Rejected: the managed MacBook corporate logon in San Francisco (ev_ta0001_tp_001) occurred 9 minutes before the anomalous session from a residential-proxy IP on an unmanaged browser, making benign travel physically implausible. Peer prevalence is 0.0% (no executive-finance peer authenticates from this ASN), no suppression matches, and the 11-denial burst followed by approval is inconsistent with user error (contrast single mistyped password ev_ta0001_tp_008). Post-login TOTP enrollment plus an inbox rule hiding invoice/wire mail is not consistent with any legitimate workflow.",
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "confidence": 0.97,
+        "decision": "escalate",
+        "rationale": "Mature 90-day baseline (mean 0.4, stddev 1.7) with observed_count 12 yields z=6.82 at 0.0% peer prevalence. Telemetry shows MFA push fatigue (11 denials then approval, ev_ta0001_tp_002/_003/_004) from impossible-travel IP 198.51.100.77 nine minutes after a verified San Francisco office logon (ev_ta0001_tp_001), followed by new TOTP factor enrollment (ev_ta0001_tp_005) and a suspicious inbox rule hiding invoice/wire messages (ev_ta0001_tp_006) — credential compromise with persistence and BEC staging. Immediate escalation warranted.",
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1621",
+          "T1556.006",
+          "T1098.002"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

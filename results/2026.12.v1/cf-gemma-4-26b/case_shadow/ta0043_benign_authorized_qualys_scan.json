@@ -1,0 +1,156 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fc79d7ae44395797",
+  "timestamp_utc": "2026-12-28T11:55:34.438062+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "confidence": 1,
+    "disposition": "benign",
+    "key_evidence": [
+      "User-Agent: QualysGuard-VMDR/4.2 (CHG-48210)",
+      "Log Message: Authorized Qualys VMDR scanner check (CHG-48210)",
+      "Baseline Tag: external-vm-scanner"
+    ],
+    "rationale": "The activity from 203.0.113.15 is identified as an authorized Qualys VMDR vulnerability scan, as evidenced by the User-Agent and explicit 'Authorized' messages in the Cloudflare WAF logs. This matches the baseline context which identifies the IP as an 'external-vm-scanner' and notes a recent suppression for this specific scan activity (CHG-48210).",
+    "recommended_action": "Close the case as benign; no further action required.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.8289,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.5,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 31881,
+    "completion_tokens": 3398,
+    "cached_tokens": 2624,
+    "neurons": 370.5727081298828,
+    "cost_usd": 0.0040763,
+    "api_calls": 7,
+    "latency_ms": 83941.83
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"http_request.url.url_string\", \"http_request.user_agent\", \"http_response.status_code\", \"src_endpoint.ip\", \"device.hostname\" \nFROM events \nWHERE \"src_endpoint.ip\" = '203.0.113.15' \nAND (\"http_response.status_code\" = 404 OR \"http_response.status_code\" = 403)\nLIMIT 50"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_response.status_code\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_response.code\\\", \\\"http_status\\\", \\\"http_request.http_method\\\", \\\"pa"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"http_request.url.url_string\", \"http_request.user_agent\", \"http_response.code\", \"src_endpoint.ip\", \"device.hostname\", \"metadata.log_source\"\nFROM events \nWHERE \"src_endpoint.ip\" = '203.0.113.15' \nAND (\"http_response.code\" = 404 OR \"http_response.code\" = 403)\nLIMIT 50"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_request.user_agent\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_request.url.url_string\\\", \\\"http_request.http_method\\\", \\\"http_respons"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"metadata.log_source\", \"src_endpoint.ip\", \"http_request.url.url_string\", \"http_response.code\", \"http_request.http_method\"\nFROM events \nWHERE \"src_endpoint.ip\" = '203.0.113.15'\nLIMIT 10"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"time\": \"2026-12-27T09:01:02Z\", \"metadata.log_source\": \"cloudflare_waf\", \"src_endpoint.ip\": \"203.0.113.15\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"http_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, raw_event_json FROM events WHERE id = 'ev_ta0043_bn_001'"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"raw_event_json\": \"{\\\"activity_id\\\": 3, \\\"category_uid\\\": 4, \\\"class_uid\\\": 4002, \\\"disposition_id\\\": 2, \\\"dst_endpoint.ip\\\": \\\"10.1.0.10\\\", \\\"dst_endpoint.port\\\": 443, \\\"http_request.http_me"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"time\", \"metadata.log_source\", \"src_endpoint.ip\", \"http_request.url.url_string\", \"http_response.code\", \"http_request.user_agent\", \"message\"\nFROM events \nWHERE \"src_endpoint.ip\" = '203.0.113.15'\nORDER BY \"time\" ASC"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_request.user_agent\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_request.url.url_string\\\", \\\"http_request.http_method\\\", \\\"http_respons"
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"203.0.113.15\", \"event_count\": 4, \"first_seen\": \"2026-12-27T09:01:02Z\", \"last_seen\": \"2026-12-27T09:05:11Z\", \"log_sources\": [\"cloudflare_waf\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_005"
+        ],
+        "confidence": 1,
+        "disposition": "benign",
+        "key_evidence": [
+          "User-Agent: QualysGuard-VMDR/4.2 (CHG-48210)",
+          "Log Message: Authorized Qualys VMDR scanner check (CHG-48210)",
+          "Baseline Tag: external-vm-scanner"
+        ],
+        "rationale": "The activity from 203.0.113.15 is identified as an authorized Qualys VMDR vulnerability scan, as evidenced by the User-Agent and explicit 'Authorized' messages in the Cloudflare WAF logs. This matches the baseline context which identifies the IP as an 'external-vm-scanner' and notes a recent suppression for this specific scan activity (CHG-48210).",
+        "recommended_action": "Close the case as benign; no further action required.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

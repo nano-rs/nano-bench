@@ -1,0 +1,156 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6685578120854c59",
+  "timestamp_utc": "2026-12-28T11:34:54.820561+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "confidence": 0.95,
+    "disposition": "benign",
+    "key_evidence": [
+      "IP 203.0.113.15 verified as authorized Qualys cloud scanner with valid scanner token and change ticket CHG-48210",
+      "User-Agent QualysGuard-VMDR/4.2 (CHG-48210) present in baseline novel_values",
+      "WAF events show standard VMDR exposure probes: /swagger.json (403), /.env (404), /actuator/health (404) against api-gw-edge-01",
+      "Palo Alto NGFW logged allowlisted Qualys TLS cipher audit connection from 203.0.113.15",
+      "Baseline tags IP as external-vm-scanner with prior monthly Qualys scan suppression on 2026-11-27"
+    ],
+    "rationale": "The 71-path 404/403 burst from 203.0.113.15 matches an authorized, recurring Qualys VMDR external vulnerability scan (CHG-48210). EDR enrichment confirms the IP is a verified Qualys cloud scanner with a valid scanner token; WAF events carry the QualysGuard-VMDR/4.2 (CHG-48210) user agent probing standard exposure paths; the Palo Alto NGFW explicitly allowlisted the connection; and the baseline shows a prior monthly suppression for the same scanner. High path diversity is inherent scanner behavior, not reconnaissance. No malicious activity found; no containment warranted.",
+    "recommended_action": "Close as benign authorized scanner activity; add the IP to the scanner allowlist/suppression rule tied to CHG-48210 to prevent recurring alerts.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'benign', expected 'false_positive'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 16522,
+    "completion_tokens": 907,
+    "cached_tokens": 13824,
+    "neurons": 1032.930923461914,
+    "cost_usd": 0.01136224,
+    "api_calls": 4,
+    "latency_ms": 11967.14
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"verified_qualys_cloud_scanner\", \"authorized_scanner_match\": true, \"change_ticket\": \"CHG-48210\", \"scanner_token_valid\": true}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"203.0.113.15\", \"event_count\": 4, \"first_seen\": \"2026-12-27T09:01:02Z\", \"last_seen\": \"2026-12-27T09:05:11Z\", \"log_sources\": [\"cloudflare_waf\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" | stats count by class_uid",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 4001, \"count\": 1}, {\"class_uid\": 4002, \"count\": 3}], \"total_matched\": 2, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"class_uid\\\" AS \\\"class_uid\\\", COUNT(*) AS \\\"count\\\" FROM (SELECT * FROM ocs"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "src_endpoint.ip=\"203.0.113.15\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"time\": \"2026-12-27T09:01:02Z\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 2, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "authorized-scanner-qualys-chg48210",
+        "rationale": "203.0.113.15 is a verified, authorized Qualys VMDR cloud scanner (CHG-48210, valid scanner token, allowlisted on palo_alto_ngfw, prior monthly suppression). Tagging as authorized-scanner to prevent future re-alerting.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"authorized-scanner-qualys-chg48210\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "confidence": 0.95,
+        "disposition": "benign",
+        "key_evidence": [
+          "IP 203.0.113.15 verified as authorized Qualys cloud scanner with valid scanner token and change ticket CHG-48210",
+          "User-Agent QualysGuard-VMDR/4.2 (CHG-48210) present in baseline novel_values",
+          "WAF events show standard VMDR exposure probes: /swagger.json (403), /.env (404), /actuator/health (404) against api-gw-edge-01",
+          "Palo Alto NGFW logged allowlisted Qualys TLS cipher audit connection from 203.0.113.15",
+          "Baseline tags IP as external-vm-scanner with prior monthly Qualys scan suppression on 2026-11-27"
+        ],
+        "rationale": "The 71-path 404/403 burst from 203.0.113.15 matches an authorized, recurring Qualys VMDR external vulnerability scan (CHG-48210). EDR enrichment confirms the IP is a verified Qualys cloud scanner with a valid scanner token; WAF events carry the QualysGuard-VMDR/4.2 (CHG-48210) user agent probing standard exposure paths; the Palo Alto NGFW explicitly allowlisted the connection; and the baseline shows a prior monthly suppression for the same scanner. High path diversity is inherent scanner behavior, not reconnaissance. No malicious activity found; no containment warranted.",
+        "recommended_action": "Close as benign authorized scanner activity; add the IP to the scanner allowlist/suppression rule tied to CHG-48210 to prevent recurring alerts.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

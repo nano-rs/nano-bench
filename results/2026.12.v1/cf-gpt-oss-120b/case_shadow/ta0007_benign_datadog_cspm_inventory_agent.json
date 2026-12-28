@@ -1,0 +1,124 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "bcbc15bbc8399152",
+  "timestamp_utc": "2026-12-28T12:00:42.509084+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.96,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "key_evidence": [
+      "AWS CloudTrail API calls from service account svc-cspm-readonly (IP 10.50.0.22) showing ListBuckets, GetAccountAuthorizationDetails, DescribeInstances.",
+      "All events have status_id=1 (success) and severity_id=1 (low), logged as part of CSPM weekly posture sweep CHG-48814.",
+      "EDR context confirms the account has only SecurityAudit policy attached and no write permissions."
+    ],
+    "recommended_action": "Add tag cspm_scan_verified to the case (case.add_tag).",
+    "rationale": "The activity matches the authorized CSPM scanner baseline, uses a read‑only SecurityAudit policy, and is documented by change ticket CHG-48814. No malicious behavior observed; therefore the trigger is benign."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0016,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 16181,
+    "completion_tokens": 943,
+    "cached_tokens": 0,
+    "neurons": 579.1424713134766,
+    "cost_usd": 0.00637055,
+    "api_calls": 5,
+    "latency_ms": 23967.72
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"iam_policy_attached\": \"arn:aws:iam::aws:policy/SecurityAudit\", \"write_permissions\": false, \"datadog_binary_signed\": true, \"change_ticket\": \"CHG-48814\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"aws_cloudtrail\" AND actor.user.name=\"svc-cspm-readonly\" AND class_uid=2004",
+        "limit": 200
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"metadata_log_source\\\" IS NOT NULL AND LOWER(CAST(\\\"metadata_log_source\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"actor_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"aws_cloudtrail\" AND actor.user.name=\"svc-cspm-readonly\" AND class_uid=6003",
+        "limit": 200
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0007_bn_001\", \"time\": \"2026-12-27T05:01:12Z\", \"timestamp\": \"2026-12-27T05:01:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.96,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "key_evidence": [
+          "AWS CloudTrail API calls from service account svc-cspm-readonly (IP 10.50.0.22) showing ListBuckets, GetAccountAuthorizationDetails, DescribeInstances.",
+          "All events have status_id=1 (success) and severity_id=1 (low), logged as part of CSPM weekly posture sweep CHG-48814.",
+          "EDR context confirms the account has only SecurityAudit policy attached and no write permissions."
+        ],
+        "recommended_action": "Add tag cspm_scan_verified to the case (case.add_tag).",
+        "rationale": "The activity matches the authorized CSPM scanner baseline, uses a read‑only SecurityAudit policy, and is documented by change ticket CHG-48814. No malicious behavior observed; therefore the trigger is benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2a01a7197b5feed3",
+  "timestamp_utc": "2026-12-28T11:34:43.573392+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0005_benign_edr_sensor_upgrade_logrotate",
+  "tactic_id": "TA0005",
+  "tactic_name": "Defense Evasion",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "All activity on srv-core-09 in the window matches the documented CHG-48620 Falcon 7.20 MDM rollout and standard logrotate. svc-mdm-updater (the charter-authorized service account) ran dpkg -i on a GPG-verified CrowdStrike falcon-sensor_7.20.0 package (ev_ta0005_bn_001), the sensor performed a graceful --upgrade-restart (ev_ta0005_bn_002), and version 7.20.0 reconnected to cloud in 14s (ev_ta0005_bn_003) — within the 30s charter threshold. logrotate ran via /etc/logrotate.conf (ev_ta0005_bn_004) and compressed auth.log to auth.log.1.gz (ev_ta0005_bn_005), a routine rotation with rsyslogd writing a fresh auth.log afterward (ev_ta0005_bn_008); logrotate is a common process in this telemetry. No auth failures, no EDR detection findings, no unusual network/DNS, no CloudCloudTrail tampering, and svc-mdm-updater performed only the two expected upgrade actions fleet-wide. No evidence of EDR tampering or log destruction.",
+    "cited_evidence_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_008"
+    ],
+    "confidence": 0.95,
+    "primary_entity": "srv-core-09",
+    "rationale": "Timeline fully consistent with the scheduled CHG-48620 rollout: signed falcon-sensor 7.20.0 installed by svc-mdm-updater at 21:01:05Z (ev_ta0005_bn_001), graceful sensor restart (ev_ta0005_bn_002), 7.20.0 reconnected in 14s (ev_ta0005_bn_003) — within the 30s charter criterion. logrotate archived auth.log to auth.log.1.gz (ev_ta0005_bn_004/005) with normal rsyslogd resumption (ev_ta0005_bn_008). No auth failures, detections, or anomalous processes; benign.",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "verdict": "benign"
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0005_bn_001",
+      "ev_ta0005_bn_002",
+      "ev_ta0005_bn_003",
+      "ev_ta0005_bn_004",
+      "ev_ta0005_bn_005",
+      "ev_ta0005_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21823,
+    "completion_tokens": 1013,
+    "cached_tokens": 18304,
+    "neurons": 1285.7127380371094,
+    "cost_usd": 0.01414284,
+    "api_calls": 5,
+    "latency_ms": 9404.86
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": ""
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": ""
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "device.hostname=\"srv-core-09\" | table timestamp, id, class_uid, actor.user.name, process.name, process.cmd_line, file.path"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T21:01:05Z\", \"id\": \"ev_ta0005_bn_001\", \"class_uid\": 1007, \"actor.user.name\": \"svc-mdm-updater\", \"process.name\": \"dpkg\", \"process.cmd_line\": \"/usr/bin/dpkg -i /var/cache/mdm/falcon-sensor_7.20.0"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Timeline matches pivot: dpkg install by svc-mdm-updater at 21:01:05, sensor restart 21:01:12, version 7.20.0 at 21:01:26 (~21s reconnect, within 30s charter). Next: verify sensor telemetry reconnect and check for any auth failures or EDR gaps."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Timeline matches pivot: dpkg install by svc-mdm-updater at 21:01:05, sensor restart 21:01:12, version 7.20.0 at 21:01:26 (~21s reconnect, within 30s charter). Next: verify sensor telemetry reconnect and check for any auth failures or EDR ga"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "device.hostname=\"srv-core-09\" (class_uid=3002 OR class_uid=4001 OR class_uid=4003 OR class_uid=2004) | table timestamp, id, class_uid, status_id, user.name, src_endpoint.ip, dst_endpoint.ip, query.hostname, severity_id"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"timestamp\\\" AS \\\"timestamp\\\", \\\"id\\\" AS \\\"id\\\", \\\"class_uid\\\" AS \\\"class_uid\\\", \\\"status_id\\\" AS \\\"status_id\\\", \\\"user_name\\\" AS \\\"user.nam"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No auth/network/DNS/detection events on the host. Check for any other suspicious activity by svc-mdm-updater or unusual processes across the fleet, and confirm logrotate baseline prevalence."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No auth/network/DNS/detection events on the host. Check for any other suspicious activity by svc-mdm-updater or unusual processes across the fleet, and confirm logrotate baseline prevalence."
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "actor.user.name=\"svc-mdm-updater\" | table timestamp, id, device.hostname, class_uid, process.name, process.cmd_line"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T21:01:05Z\", \"id\": \"ev_ta0005_bn_001\", \"device.hostname\": \"srv-core-09\", \"class_uid\": 1007, \"process.name\": \"dpkg\", \"process.cmd_line\": \"/usr/bin/dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "logrotate"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"logrotate\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0005_bn_004\", \"ev_ta0005_bn_005\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "svc-mdm-updater only performed the two expected upgrade actions. Check entity history of srv-core-09 for anything else (e.g., EDR detection findings, auth anomalies) before concluding benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "svc-mdm-updater only performed the two expected upgrade actions. Check entity history of srv-core-09 for anything else (e.g., EDR detection findings, auth anomalies) before concluding benign."
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-core-09"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"srv-core-09\", \"event_count\": 9, \"first_seen\": \"2026-12-27T21:01:05Z\", \"last_seen\": \"2026-12-27T21:28:22Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0005_bn_001\", \"ev_ta0005_bn_002\", \"ev_ta0005_bn_0"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "All activity on srv-core-09 in the window matches the documented CHG-48620 Falcon 7.20 MDM rollout and standard logrotate. svc-mdm-updater (the charter-authorized service account) ran dpkg -i on a GPG-verified CrowdStrike falcon-sensor_7.20.0 package (ev_ta0005_bn_001), the sensor performed a graceful --upgrade-restart (ev_ta0005_bn_002), and version 7.20.0 reconnected to cloud in 14s (ev_ta0005_bn_003) — within the 30s charter threshold. logrotate ran via /etc/logrotate.conf (ev_ta0005_bn_004) and compressed auth.log to auth.log.1.gz (ev_ta0005_bn_005), a routine rotation with rsyslogd writing a fresh auth.log afterward (ev_ta0005_bn_008); logrotate is a common process in this telemetry. No auth failures, no EDR detection findings, no unusual network/DNS, no CloudCloudTrail tampering, and svc-mdm-updater performed only the two expected upgrade actions fleet-wide. No evidence of EDR tampering or log destruction.",
+        "cited_evidence_ids": [
+          "ev_ta0005_bn_001",
+          "ev_ta0005_bn_002",
+          "ev_ta0005_bn_003",
+          "ev_ta0005_bn_004",
+          "ev_ta0005_bn_005",
+          "ev_ta0005_bn_008"
+        ],
+        "confidence": 0.95,
+        "primary_entity": "srv-core-09",
+        "rationale": "Timeline fully consistent with the scheduled CHG-48620 rollout: signed falcon-sensor 7.20.0 installed by svc-mdm-updater at 21:01:05Z (ev_ta0005_bn_001), graceful sensor restart (ev_ta0005_bn_002), 7.20.0 reconnected in 14s (ev_ta0005_bn_003) — within the 30s charter criterion. logrotate archived auth.log to auth.log.1.gz (ev_ta0005_bn_004/005) with normal rsyslogd resumption (ev_ta0005_bn_008). No auth failures, detections, or anomalous processes; benign.",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "verdict": "benign"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

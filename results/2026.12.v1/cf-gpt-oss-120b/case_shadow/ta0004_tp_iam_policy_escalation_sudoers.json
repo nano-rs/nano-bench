@@ -1,0 +1,173 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "79e69886375b2d86",
+  "timestamp_utc": "2026-12-28T12:00:26.573429+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1548"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "key_evidence": [
+      "GCP SetIamPolicy event granting j.morales@acme-corp.example Owner role on acme-prod-001 from IP 198.51.100.163 (ev_ta0004_tp_001)",
+      "Linux auditd event showing unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales (ev_ta0004_tp_002)",
+      "CrowdStrike EDR event capturing j.morales obtaining a root interactive shell via the newly added sudoers entry (ev_ta0004_tp_003)"
+    ],
+    "recommended_action": "Review containment action queued for eng-jump-03 and consider revoking the Owner IAM role and removing the malicious sudoers file.",
+    "rationale": "Telemetry confirms that the user j.morales performed a privileged IAM role grant outside of PAM and modified the sudoers file to allow passwordless root access, followed by a successful privileged escalation on the jump host. No benign explanation accounts for both cloud IAM changes and local sudoers mutation from the same user and source IP, indicating a coordinated privilege escalation attack."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 27761,
+    "completion_tokens": 1201,
+    "cached_tokens": 0,
+    "neurons": 965.1858215332031,
+    "cost_usd": 0.01061702,
+    "api_calls": 8,
+    "latency_ms": 26740.309999999998
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": null, \"peer_approver\": null, \"sudoers_modified_outside_visudo\": true, \"host_role\": \"engineering_jump_host\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=3001 actor.user.name=\"j.morales@acme-corp.example\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=2004 message~\"SetIamPolicy\" AND actor.user.name=\"j.morales@acme-corp.example\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_json"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"gcp_audit_log\" actor.user.name=\"j.morales@acme-corp.example\" SetIamPolicy",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_tp_001\", \"time\": \"2026-12-27T18:03:20Z\", \"timestamp\": \"2026-12-27T18:03:20Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 5,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "metadata.log_source=\"linux_auditd\" actor.user.name=\"j.morales@acme-corp.example\" sudoers",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((\\\"metadata_log_source\\\" IS NOT NULL AND LOWER(CAST(\\\"metadata_log_source\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"actor_"
+    },
+    {
+      "turn": 6,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "eng-jump-03"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"eng-jump-03\", \"event_count\": 6, \"first_seen\": \"2026-12-27T18:06:11Z\", \"last_seen\": \"2026-12-27T18:25:40Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0004_tp_002\", \"ev_ta0004_tp_003\", \"ev_ta0004_tp_0"
+    },
+    {
+      "turn": 7,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "eng-jump-03",
+        "rationale": "Host performed unauthorized sudoers modification and privileged IAM grant, indicating compromise.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"eng-jump-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 8,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1548"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003"
+        ],
+        "key_evidence": [
+          "GCP SetIamPolicy event granting j.morales@acme-corp.example Owner role on acme-prod-001 from IP 198.51.100.163 (ev_ta0004_tp_001)",
+          "Linux auditd event showing unauthorized write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales (ev_ta0004_tp_002)",
+          "CrowdStrike EDR event capturing j.morales obtaining a root interactive shell via the newly added sudoers entry (ev_ta0004_tp_003)"
+        ],
+        "recommended_action": "Review containment action queued for eng-jump-03 and consider revoking the Owner IAM role and removing the malicious sudoers file.",
+        "rationale": "Telemetry confirms that the user j.morales performed a privileged IAM role grant outside of PAM and modified the sudoers file to allow passwordless root access, followed by a successful privileged escalation on the jump host. No benign explanation accounts for both cloud IAM changes and local sudoers mutation from the same user and source IP, indicating a coordinated privilege escalation attack."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

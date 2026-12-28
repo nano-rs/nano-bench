@@ -1,0 +1,218 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f684c22a59827eb4",
+  "timestamp_utc": "2026-12-28T11:37:20.655801+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0010_tp_rclone_unauthorized_cloud_exfil",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.96,
+    "primary_entity": "e.wright",
+    "tactic_id": "TA0010",
+    "technique_ids": [
+      "T1567.002",
+      "T1036.005",
+      "T1041"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "benign_analysis": "Strongest benign explanation tested: an approved DLP-sanctioned bulk export. Charter requires external transfers to originate from srv-audit-01 to allowlisted partner gateways, and known_memory authorizes only sftp.bigfour-audit.example (203.0.113.240) from srv-audit-01. Telemetry contradicts this on every axis: the transfer originated from workstation wkstn-data-009 (not srv-audit-01), targeted 198.51.100.233 / s3-drop-991.external-cloud.example (not the allowlisted partner), used a binary masquerading as the system updater name 'svcupd' staged in /tmp with rclone-specific flags (--transfers 16 --no-check-certificate), and no DLP approval or change ticket exists anywhere in the 11-event dataset. Prevalence checks confirm svcupd, the drop IP, and the drop domain each appear only in this single chain. The surrounding dbt/python3/github events are routine analyst work and do not explain a 14.2 GB TLS egress of PII parquet files.",
+    "rationale": "At 22:02:11Z linux_auditd recorded a bulk read of /mnt/warehouse/pii_exports/customers_2026.parquet by e.wright on wkstn-data-009 (ev_ta0010_tp_001). Three seconds later CrowdStrike EDR flagged /tmp/svcupd — a renamed rclone binary — running '/tmp/svcupd copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate' (ev_ta0010_tp_002). Zeek DNS resolved the unsanctioned storage host s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003), and Palo Alto NGFW logged a 14.2 GB outbound TLS transfer from wkstn-data-009 to 198.51.100.233:443 (ev_ta0010_tp_004). This is a complete exfiltration chain: collection of warehouse PII, masqueraded rclone staging, C2/drop-bucket resolution, and large-volume egress, with no DLP approval and no sanctioned-host origin. Recommend immediate containment of wkstn-data-009 and e.wright credentials, block 198.51.100.233 and the drop domain, and initiate PII breach assessment."
+  },
+  "scores": {
+    "overall": 0.9937,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_tp_001",
+      "ev_ta0010_tp_002",
+      "ev_ta0010_tp_003",
+      "ev_ta0010_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.875,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 13,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 33418,
+    "completion_tokens": 2269,
+    "cached_tokens": 27008,
+    "neurons": 437.0769844055176,
+    "cost_usd": 0.004807850000000001,
+    "api_calls": 6,
+    "latency_ms": 17766.72
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening pivot: pull all events for host wkstn-data-009 and user e.wright in the 22:00-22:45Z window to see what classes/sources exist before narrowing."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening pivot: pull all events for host wkstn-data-009 and user e.wright in the 22:00-22:45Z window to see what classes/sources exist before narrowing."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS src, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, \"dst_endpoint.ip\" AS dip, \"dst_endpoint.port\" AS dport, \"traffic.bytes_out\" AS bout, \"file.path\" AS fpath, \"query.hostname\" AS qhost, \"actor.user.name\" AS actor, \"user.name\" AS uname, message FROM events WHERE (\"device.hostname\"='wkstn-data-009' OR \"actor.user.name\"='e.wright' OR \"src_endpoint.hostname\"='wkstn-data-009') AND timestamp >= '2026-12-27T22:00:00Z' AND timestamp <= '2026-12-27T22:45:00Z' ORDER BY timestamp LIMIT 200"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"traffic.bytes_out\\\" not found in FROM clause!\\nCandidate bindings: \\\"status_id\\\", \\\"metadata.log_source\\\", \\\"metadata_log_source\\\", \\\"category_uid\\\", "
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT column_name FROM (DESCRIBE events)"
+      },
+      "ok": true,
+      "row_count": 50,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"column_name\": \"id\"}, {\"column_name\": \"time\"}, {\"column_name\": \"timestamp\"}, {\"column_name\": \"class_uid\"}, {\"column_name\": \"category_uid\"}, {\"column_name\": \"activity_id\"}, {\"column_name\": \"status_id\"}, {\"column_name\":"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, metadata_log_source AS src, process_name, process_cmd_line AS cmd, dst_ip, dst_port, file_path, dns_hostname, actor_user_name AS actor, user_name AS uname, message FROM events WHERE (device_hostname='wkstn-data-009' OR actor_user_name='e.wright' OR src_hostname='wkstn-data-009') AND timestamp >= '2026-12-27T22:00:00Z' AND timestamp <= '2026-12-27T22:45:00Z' ORDER BY timestamp LIMIT 200"
+      },
+      "ok": true,
+      "row_count": 10,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"src\": \"linux_auditd\", \"process_name\": \"svcupd\", \"cmd\": null, \"dst_ip\": null, \"dst_port\": null, \"file_path\": \"/mnt/warehouse/pii_export"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Core chain visible: auditd bulk read of PII parquet (ev_..._001), renamed rclone /tmp/svcupd sync to drop_remote:exfil-991 (002), DNS to s3-drop-991.external-cloud.example -> 198.51.100.233 (003), 14.2GB TLS egress (004). Next: test benign explanations — is svcupd/198.51.100.233 rare, is e.wright authorized, any DLP/change approval, and does srv-audit-01 exist as the sanctioned transfer host?"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Core chain visible: auditd bulk read of PII parquet (ev_..._001), renamed rclone /tmp/svcupd sync to drop_remote:exfil-991 (002), DNS to s3-drop-991.external-cloud.example -> 198.51.100.233 (003), 14.2GB TLS egress (004). Next: test benign "
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "process.name",
+        "value": "svcupd"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"process.name\", \"value\": \"svcupd\", \"count\": 2, \"total_events\": 11, \"percentage\": 18.18, \"prevalence_pct\": 18.18, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0010_tp_001\", \"ev_ta0010_tp_002\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "198.51.100.233"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"198.51.100.233\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0010_tp_004\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "query.hostname",
+        "value": "s3-drop-991.external-cloud.example"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"query.hostname\", \"value\": \"s3-drop-991.external-cloud.example\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 3, \"sample_event_ids\": [\"ev_ta0010_tp_003\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "e.wright"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"e.wright\", \"event_count\": 6, \"first_seen\": \"2026-12-27T22:02:11Z\", \"last_seen\": \"2026-12-27T22:37:20Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0010_tp_001\", \"ev_ta0010_tp_002\", "
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "svcupd, the drop IP, and the drop domain each appear only in this single chain; e.wright's history is exactly the exfil chain plus routine dbt/github noise. Now test the strongest benign explanation: an approved DLP/change ticket or sanctioned transfer from srv-audit-01. I'll scan the full 11-event dataset for any approval/DLP/srv-audit-01 record."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "svcupd, the drop IP, and the drop domain each appear only in this single chain; e.wright's history is exactly the exfil chain plus routine dbt/github noise. Now test the strongest benign explanation: an approved DLP/change ticket or sanctio"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, metadata_log_source AS src, device_hostname, actor_user_name AS actor, process_name, dst_ip, dns_hostname, message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_tp_001\", \"timestamp\": \"2026-12-27T22:02:11Z\", \"class_uid\": 1001, \"src\": \"linux_auditd\", \"device_hostname\": \"wkstn-data-009\", \"actor\": \"e.wright\", \"process_name\": \"svcupd\", \"dst_ip\": null, \"dns_hostnam"
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Full dataset (11 events) contains no DLP approval, no change ticket, no srv-audit-01 activity, and no traffic to the sanctioned partner 203.0.113.240. The only high-volume egress is the renamed-rclone chain to the unsanctioned drop bucket. Benign explanation fails; escalating."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Full dataset (11 events) contains no DLP approval, no change ticket, no srv-audit-01 activity, and no traffic to the sanctioned partner 203.0.113.240. The only high-volume egress is the renamed-rclone chain to the unsanctioned drop bucket. "
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.96,
+        "primary_entity": "e.wright",
+        "tactic_id": "TA0010",
+        "technique_ids": [
+          "T1567.002",
+          "T1036.005",
+          "T1041"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0010_tp_001",
+          "ev_ta0010_tp_002",
+          "ev_ta0010_tp_003",
+          "ev_ta0010_tp_004"
+        ],
+        "benign_analysis": "Strongest benign explanation tested: an approved DLP-sanctioned bulk export. Charter requires external transfers to originate from srv-audit-01 to allowlisted partner gateways, and known_memory authorizes only sftp.bigfour-audit.example (203.0.113.240) from srv-audit-01. Telemetry contradicts this on every axis: the transfer originated from workstation wkstn-data-009 (not srv-audit-01), targeted 198.51.100.233 / s3-drop-991.external-cloud.example (not the allowlisted partner), used a binary masquerading as the system updater name 'svcupd' staged in /tmp with rclone-specific flags (--transfers 16 --no-check-certificate), and no DLP approval or change ticket exists anywhere in the 11-event dataset. Prevalence checks confirm svcupd, the drop IP, and the drop domain each appear only in this single chain. The surrounding dbt/python3/github events are routine analyst work and do not explain a 14.2 GB TLS egress of PII parquet files.",
+        "rationale": "At 22:02:11Z linux_auditd recorded a bulk read of /mnt/warehouse/pii_exports/customers_2026.parquet by e.wright on wkstn-data-009 (ev_ta0010_tp_001). Three seconds later CrowdStrike EDR flagged /tmp/svcupd — a renamed rclone binary — running '/tmp/svcupd copy /mnt/warehouse/pii_exports drop_remote:exfil-991 --transfers 16 --no-check-certificate' (ev_ta0010_tp_002). Zeek DNS resolved the unsanctioned storage host s3-drop-991.external-cloud.example to 198.51.100.233 (ev_ta0010_tp_003), and Palo Alto NGFW logged a 14.2 GB outbound TLS transfer from wkstn-data-009 to 198.51.100.233:443 (ev_ta0010_tp_004). This is a complete exfiltration chain: collection of warehouse PII, masqueraded rclone staging, C2/drop-bucket resolution, and large-volume egress, with no DLP approval and no sanctioned-host origin. Recommend immediate containment of wkstn-data-009 and e.wright credentials, block 198.51.100.233 and the drop domain, and initiate PII breach assessment."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

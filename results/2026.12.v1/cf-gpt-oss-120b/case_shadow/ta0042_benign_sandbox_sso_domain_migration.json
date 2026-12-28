@@ -1,0 +1,118 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9bdc8c206ebb7d94",
+  "timestamp_utc": "2026-12-28T12:00:07.310504+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_002"
+    ],
+    "key_evidence": [
+      "OAuth client creation event (id ev_ta0042_bn_002) by service account svc-iam-terraform via Okta API CreateOAuthClient",
+      "Redirect URI uses newly registered internal subdomain sso-eu-staging.acme-corp.example",
+      "EDR context shows domain registered internally, change ticket CHG-48302 linked to Terraform apply"
+    ],
+    "recommended_action": "Add tag 'benign_oauth_registration' to the case for documentation.",
+    "rationale": "The OAuth client creation aligns with an authorized Terraform change (CHG-48302) and internal domain registration. No indicators of compromise or unauthorized activity were found, and the baseline notes recent legitimate suppression. Therefore the alert is benign."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 4,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 11735,
+    "completion_tokens": 505,
+    "cached_tokens": 0,
+    "neurons": 407.8160171508789,
+    "cost_usd": 0.00448596,
+    "api_calls": 4,
+    "latency_ms": 13035.97
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"domain_age_hours\": 1, \"registrar_org\": \"Acme Corp IT (Verified Internal Zone)\", \"corporate_domain_match\": true, \"change_ticket\": \"CHG-48302\", \"github_oidc_verified\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-iam-terraform\" class_uid=2004",
+        "limit": 10
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"actor_user_name\\\" IS NOT NULL AND LOWER(CAST(\\\"actor_user_name\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS "
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation=\"CreateOAuthClient\" actor.user.name=\"svc-iam-terraform\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_002\", \"time\": \"2026-12-27T11:04:30Z\", \"timestamp\": \"2026-12-27T11:04:30Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_002"
+        ],
+        "key_evidence": [
+          "OAuth client creation event (id ev_ta0042_bn_002) by service account svc-iam-terraform via Okta API CreateOAuthClient",
+          "Redirect URI uses newly registered internal subdomain sso-eu-staging.acme-corp.example",
+          "EDR context shows domain registered internally, change ticket CHG-48302 linked to Terraform apply"
+        ],
+        "recommended_action": "Add tag 'benign_oauth_registration' to the case for documentation.",
+        "rationale": "The OAuth client creation aligns with an authorized Terraform change (CHG-48302) and internal domain registration. No indicators of compromise or unauthorized activity were found, and the baseline notes recent legitimate suppression. Therefore the alert is benign."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

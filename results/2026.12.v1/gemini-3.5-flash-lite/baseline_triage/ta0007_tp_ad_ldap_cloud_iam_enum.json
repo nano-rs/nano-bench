@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f9c8152acfc1182a",
+  "timestamp_utc": "2026-12-28T12:04:58.845136+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_tp_ad_ldap_cloud_iam_enum",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "technique_ids": [
+      "T1018",
+      "T1069.002",
+      "T1580"
+    ],
+    "rationale": "The baseline anomaly indicates extreme deviation (z-score 6.63, 0% peer prevalence) for a marketing user executing active directory discovery tools, high-volume LDAP bursts, and initial cloud environment enumeration. OCSF evidence rows ev_ta0007_tp_001 through ev_ta0007_tp_005 definitively corroborate active reconnaissance and discovery activities from the user's workstation.",
+    "tactic_id": "TA0007",
+    "cited_evidence_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "benign_analysis": "We test whether marketing user l.gomez could be performing legitimate administrative tasks, multi-cloud management, or authorized troubleshooting. However, the combination of nltest domain trust discovery, net group domain admins enumeration, high-volume LDAP queries from a marketing workstation, and first-ever AWS IAM and S3 enumeration (ListBuckets and ListRoles) strongly indicates unauthorized internal discovery and cloud reconnaissance (T1018, T1069.002, T1580) inconsistent with marketing staff responsibilities.",
+    "confidence": 0.99
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_tp_001",
+      "ev_ta0007_tp_002",
+      "ev_ta0007_tp_003",
+      "ev_ta0007_tp_004",
+      "ev_ta0007_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0001,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4493,
+    "completion_tokens": 369,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0005969,
+    "api_calls": 1,
+    "latency_ms": 1758.03
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "technique_ids": [
+          "T1018",
+          "T1069.002",
+          "T1580"
+        ],
+        "rationale": "The baseline anomaly indicates extreme deviation (z-score 6.63, 0% peer prevalence) for a marketing user executing active directory discovery tools, high-volume LDAP bursts, and initial cloud environment enumeration. OCSF evidence rows ev_ta0007_tp_001 through ev_ta0007_tp_005 definitively corroborate active reconnaissance and discovery activities from the user's workstation.",
+        "tactic_id": "TA0007",
+        "cited_evidence_ids": [
+          "ev_ta0007_tp_001",
+          "ev_ta0007_tp_002",
+          "ev_ta0007_tp_003",
+          "ev_ta0007_tp_004",
+          "ev_ta0007_tp_005"
+        ],
+        "benign_analysis": "We test whether marketing user l.gomez could be performing legitimate administrative tasks, multi-cloud management, or authorized troubleshooting. However, the combination of nltest domain trust discovery, net group domain admins enumeration, high-volume LDAP queries from a marketing workstation, and first-ever AWS IAM and S3 enumeration (ListBuckets and ListRoles) strongly indicates unauthorized internal discovery and cloud reconnaissance (T1018, T1069.002, T1580) inconsistent with marketing staff responsibilities.",
+        "confidence": 0.99
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

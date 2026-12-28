@@ -1,0 +1,157 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b099e354db11ec91",
+  "timestamp_utc": "2026-12-28T11:35:38.162778+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "disposition": "benign",
+    "key_evidence": [
+      "Signed Veeam agent (veeamagent parent) launched /usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast on db-analytics-02 by svc-veeam-bkp, matching monthly_full_dr_27th schedule",
+      "48 GB archive /var/backups/monthly/pg_20261227.tar.zst created by zstd — expected monthly-full volume vs daily incrementals (4.74σ explained)",
+      "Upload destination is approved corporate DR bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst, not external storage",
+      "Clean sha256sum checksum verification and routine Veeam job summary log write completed the workflow",
+      "No anomalous processes, users, or destinations on db-analytics-02 during the window; only routine postgres/autovacuum, postgres_exporter, and falcon-sensor activity"
+    ],
+    "rationale": "The 48 GB archive is a scheduled monthly full DR backup by the signed Veeam agent (svc-veeam-bkp) on db-analytics-02, matching the monthly_full_dr_27th schedule on 2026-12-27. The archive was uploaded to the approved corporate DR bucket gs://acme-dr-backups with clean checksum verification. The 4.74σ volume spike is expected for a monthly full versus daily incrementals, and prior suppression history confirms this recurring pattern. No exfiltration, unauthorized access, or anomalous activity was found; alternative malicious explanations (data staging/exfiltration) are ruled out by the signed agent, corporate destination, and clean host telemetry.",
+    "recommended_action": "Close as benign and add a suppression/tuning rule for the monthly full DR backup pattern (svc-veeam-bkp on db-analytics-02 to gs://acme-dr-backups) to reduce recurrence.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9875,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.25,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Missing confidence; defaulted to 0.50 for Brier calibration."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 22345,
+    "completion_tokens": 947,
+    "cached_tokens": 18496,
+    "neurons": 1305.8508911132812,
+    "cost_usd": 0.01436436,
+    "api_calls": 5,
+    "latency_ms": 13122.119999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-veeam-bkp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"svc-veeam-bkp\", \"event_count\": 5, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:08:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_00"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "entity svc-veeam-bkp OR process.name=\"pg_basebackup\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"time\": \"2026-12-27T09:31:05Z\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "device.hostname=\"db-analytics-02\" AND time >= \"2026-12-27T09:00:00Z\""
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_bn_001\", \"time\": \"2026-12-27T09:31:05Z\", \"timestamp\": \"2026-12-27T09:31:05Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-verified-backup",
+        "rationale": "Verified benign monthly full DR backup by signed Veeam agent to approved corporate bucket gs://acme-dr-backups; tag to aid future suppression tuning.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-verified-backup\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ],
+        "disposition": "benign",
+        "key_evidence": [
+          "Signed Veeam agent (veeamagent parent) launched /usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast on db-analytics-02 by svc-veeam-bkp, matching monthly_full_dr_27th schedule",
+          "48 GB archive /var/backups/monthly/pg_20261227.tar.zst created by zstd — expected monthly-full volume vs daily incrementals (4.74σ explained)",
+          "Upload destination is approved corporate DR bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst, not external storage",
+          "Clean sha256sum checksum verification and routine Veeam job summary log write completed the workflow",
+          "No anomalous processes, users, or destinations on db-analytics-02 during the window; only routine postgres/autovacuum, postgres_exporter, and falcon-sensor activity"
+        ],
+        "rationale": "The 48 GB archive is a scheduled monthly full DR backup by the signed Veeam agent (svc-veeam-bkp) on db-analytics-02, matching the monthly_full_dr_27th schedule on 2026-12-27. The archive was uploaded to the approved corporate DR bucket gs://acme-dr-backups with clean checksum verification. The 4.74σ volume spike is expected for a monthly full versus daily incrementals, and prior suppression history confirms this recurring pattern. No exfiltration, unauthorized access, or anomalous activity was found; alternative malicious explanations (data staging/exfiltration) are ruled out by the signed agent, corporate destination, and clean host telemetry.",
+        "recommended_action": "Close as benign and add a suppression/tuning rule for the monthly full DR backup pattern (svc-veeam-bkp on db-analytics-02 to gs://acme-dr-backups) to reduce recurrence.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

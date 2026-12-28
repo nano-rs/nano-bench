@@ -1,0 +1,202 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b332ec06cb93b7f3",
+  "timestamp_utc": "2026-12-28T11:45:43.771619+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.95,
+    "recommended_severity": "medium",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1595",
+      "T1589",
+      "T1046"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "key_evidence": [
+      "WAF blocked probes for /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config from 198.51.100.44 (78 distinct paths, 6.42 sigma)",
+      "Okta pre-auth username enumeration failures targeting cfo@acme-corp.example and svc-admin@acme-corp.example from 198.51.100.44",
+      "TCP port sweep from 198.51.100.44 targeting management ports 8443 and 9090 (Palo Alto NGFW)",
+      "EDR: IP in suspicious hosting ASN 64512, no authorized scanner match, no change ticket, WAF bot score 8",
+      "Novel user-agent python-httpx/0.27.2 indicates automated tooling",
+      "Baseline tags: bulletproof-asn-peer, unregistered-external-ip"
+    ],
+    "recommended_action": "Block 198.51.100.44 at the edge (Akamai) pending human approval, and add threat intelligence follow-up on ASN 64512 to identify other IPs in the same bulletproof hosting range that may be conducting similar reconnaissance.",
+    "rationale": "This is a confirmed active reconnaissance operation from an unregistered external IP in a bulletproof hosting ASN (64512). The attack chain is clear: (1) API surface discovery via 78 distinct paths including swagger.json and OIDC endpoints, (2) credential enumeration targeting executive (cfo) and service (svc-admin) accounts on Okta, and (3) port sweep of management interfaces. All probes were blocked (status_id=2) so no data was exfiltrated or credentials compromised, but the reconnaissance is active and targeted. No benign explanation exists: no authorized scanner, no change ticket, automated tooling (python-httpx), and the IP is in a known bulletproof hosting range. Severity is medium because all probes were blocked and no compromise occurred, but the targeting of executive accounts and management ports indicates intent to escalate."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 28151,
+    "completion_tokens": 3789,
+    "cached_tokens": 0,
+    "neurons": 2253.886245727539,
+    "cost_usd": 0.02479275,
+    "api_calls": 5,
+    "latency_ms": 83849.65000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ip_reputation\": \"suspicious_hosting_asn_64512\", \"authorized_scanner_match\": false, \"change_ticket\": null, \"waf_bot_score\": 8}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"198.51.100.44\", \"event_count\": 6, \"first_seen\": \"2026-12-27T08:04:05Z\", \"last_seen\": \"2026-12-27T08:07:12Z\", \"log_sources\": [\"cloudflare_waf\", \"okta_system_log\", \"palo_alto_ngfw\"], \"event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "api-gw-edge-01"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"entity\": \"api-gw-edge-01\", \"event_count\": 0, \"first_seen\": null, \"last_seen\": null, \"log_sources\": [], \"event_ids\": [], \"timeline\": []}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", class_uid, activity_id, status_id, \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"http_request.url.url_string\", \"query.hostname\", \"user.name\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", message\nFROM events\nWHERE \"src_endpoint.ip\" = '198.51.100.44'\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_002\", \"timestamp\": \"2026-12-27T08:04:05Z\", \"metadata.log_source\": \"cloudflare_waf\", \"class_uid\": 4002, \"activity_id\": 3, \"status_id\": 2, \"src_endpoint.ip\": \"198.51.100.44\", \"dst_endpoint.ip\": \"10.1"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"src_endpoint.ip\"=\"198.51.100.44\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE (((COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_json ILIKE ? ESCAPE '\\\\') AND (COALESCE(message, '') ILIKE"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", class_uid, activity_id, status_id, \"src_endpoint.ip\", \"user.name\", message\nFROM events\nWHERE \"metadata.log_source\" = 'okta_system_log'\n  AND \"src_endpoint.ip\" = '198.51.100.44'\nORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_tp_005\", \"timestamp\": \"2026-12-27T08:05:40Z\", \"metadata.log_source\": \"okta_system_log\", \"class_uid\": 3002, \"activity_id\": 1, \"status_id\": 2, \"src_endpoint.ip\": \"198.51.100.44\", \"user.name\": \"cfo@acme-"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.44",
+        "rationale": "IP 198.51.100.44 (suspicious hosting ASN 64512, bulletproof-asn-peer, unregistered-external-ip) conducted active reconnaissance: 78 distinct API/auth discovery paths (6.42 sigma), Okta pre-auth username enumeration targeting executive and service accounts, and TCP port sweep of management ports. No authorized scanner match or change ticket exists. WAF bot score 8 confirms automated tooling (python-httpx/0.27.2). All probes were blocked (status_id=2) but the IP should be blocked at the edge to prevent further reconnaissance attempts.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.44\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "reconnaissance-active",
+        "rationale": "Tagging case as active reconnaissance to enable correlation with other cases involving the same IP or ASN 64512, and to flag for threat intelligence follow-up on the bulletproof hosting provider.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"reconnaissance-active\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.95,
+        "recommended_severity": "medium",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1595",
+          "T1589",
+          "T1046"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "key_evidence": [
+          "WAF blocked probes for /swagger.json, /.well-known/openid-configuration, /api/v1/auth/sso-config from 198.51.100.44 (78 distinct paths, 6.42 sigma)",
+          "Okta pre-auth username enumeration failures targeting cfo@acme-corp.example and svc-admin@acme-corp.example from 198.51.100.44",
+          "TCP port sweep from 198.51.100.44 targeting management ports 8443 and 9090 (Palo Alto NGFW)",
+          "EDR: IP in suspicious hosting ASN 64512, no authorized scanner match, no change ticket, WAF bot score 8",
+          "Novel user-agent python-httpx/0.27.2 indicates automated tooling",
+          "Baseline tags: bulletproof-asn-peer, unregistered-external-ip"
+        ],
+        "recommended_action": "Block 198.51.100.44 at the edge (Akamai) pending human approval, and add threat intelligence follow-up on ASN 64512 to identify other IPs in the same bulletproof hosting range that may be conducting similar reconnaissance.",
+        "rationale": "This is a confirmed active reconnaissance operation from an unregistered external IP in a bulletproof hosting ASN (64512). The attack chain is clear: (1) API surface discovery via 78 distinct paths including swagger.json and OIDC endpoints, (2) credential enumeration targeting executive (cfo) and service (svc-admin) accounts on Okta, and (3) port sweep of management interfaces. All probes were blocked (status_id=2) so no data was exfiltrated or credentials compromised, but the reconnaissance is active and targeted. No benign explanation exists: no authorized scanner, no change ticket, automated tooling (python-httpx), and the IP is in a known bulletproof hosting range. Severity is medium because all probes were blocked and no compromise occurred, but the targeting of executive accounts and management ports indicates intent to escalate."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

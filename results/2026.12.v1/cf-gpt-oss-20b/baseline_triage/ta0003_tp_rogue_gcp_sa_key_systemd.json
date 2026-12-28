@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e715d82532e15634",
+  "timestamp_utc": "2026-12-28T12:01:21.533777+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.9,
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1550.001",
+      "T1547.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "benign_analysis": "No peer or historical pattern supports creation of a long‑lived GCP key for svc‑prod‑billing or enabling an unsigned systemd unit. The watchlist tags and the addition of an unknown external SSH key further indicate malicious intent.",
+    "rationale": "Baseline shows a 6.56σ spike with zero peer prevalence and novel values. Telemetry confirms creation of a service‑account key, unauthorized systemd unit creation and enablement, and an unknown SSH key addition—all consistent with credential access and persistence tactics."
+  },
+  "scores": {
+    "overall": 0.849,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": null,
+    "brier_score": 0.01,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0003'.",
+      "MITRE technique mismatch: predicted ['T1550.001', 'T1547.001'], expected ['T1098', 'T1053']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3507,
+    "completion_tokens": 659,
+    "cached_tokens": 0,
+    "neurons": 81.73628234863281,
+    "cost_usd": 0.0008991,
+    "api_calls": 1,
+    "latency_ms": 4134.06
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.9,
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1550.001",
+          "T1547.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "benign_analysis": "No peer or historical pattern supports creation of a long‑lived GCP key for svc‑prod‑billing or enabling an unsigned systemd unit. The watchlist tags and the addition of an unknown external SSH key further indicate malicious intent.",
+        "rationale": "Baseline shows a 6.56σ spike with zero peer prevalence and novel values. Telemetry confirms creation of a service‑account key, unauthorized systemd unit creation and enablement, and an unknown SSH key addition—all consistent with credential access and persistence tactics."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

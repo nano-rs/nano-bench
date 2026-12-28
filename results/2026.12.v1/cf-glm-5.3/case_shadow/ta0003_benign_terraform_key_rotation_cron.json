@@ -1,0 +1,157 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "86458e9c58725f4b",
+  "timestamp_utc": "2026-12-28T11:35:10.486881+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_008"
+    ],
+    "confidence": 0.95,
+    "disposition": "benign",
+    "key_evidence": [
+      "CreateServiceAccountKey on svc-log-shipper from Vault broker 10.5.0.50 tagged CHG-48505 (ev_ta0003_bn_001)",
+      "DeleteServiceAccountKey of expired 90-day key 42s later, same ticket (ev_ta0003_bn_002)",
+      "EDR: vault_rotation_match=true, old_key_deleted=true, change_ticket=CHG-48505",
+      "/etc/cron.d/certbot-renew written by signed dpkg install of certbot_2.11.0.deb via apt-get (ev_ta0003_bn_003, ev_ta0003_bn_004); dpkg_signature_valid=true",
+      "Baseline watchlist tag 'quarterly-key-rotation' and prior Q3 2026 suppression confirm expected 90-day cycle"
+    ],
+    "rationale": "The alert's two triggers are both explained by authorized maintenance under change ticket CHG-48505. The key creation was immediately paired with deletion of the expired 90-day key from the internal Vault broker 10.5.0.50, matching the baseline's quarterly-key-rotation watchlist and prior suppression. The cron.d write was performed by a GPG-signed dpkg package upgrade of certbot, not attacker persistence. No anomalous process, lateral movement, or unauthorized access was found on bastion-prod-01.",
+    "recommended_action": "Close as benign; tag case 'benign-quarterly-key-rotation' and tune the baseline rule to suppress the known 90-day CHG-tracked rotation cycle.",
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_008"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 18998,
+    "completion_tokens": 934,
+    "cached_tokens": 15360,
+    "neurons": 1199.6726989746094,
+    "cost_usd": 0.0131964,
+    "api_calls": 4,
+    "latency_ms": 13820.289999999999
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"vault_rotation_match\": true, \"old_key_deleted\": true, \"dpkg_signature_valid\": true, \"change_ticket\": \"CHG-48505\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"event_count\": 3, \"first_seen\": \"2026-12-27T17:03:10Z\", \"last_seen\": \"2026-12-27T17:23:30Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta0003_bn"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "service_account=\"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\" OR actor.user.name=\"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\""
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_001\", \"time\": \"2026-12-27T17:03:10Z\", \"timestamp\": \"2026-12-27T17:03:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "device.hostname=\"bastion-prod-01\" OR file.path=\"/etc/cron.d/certbot-renew\""
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_003\", \"time\": \"2026-12-27T17:06:15Z\", \"timestamp\": \"2026-12-27T17:06:15Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-quarterly-key-rotation",
+        "rationale": "Verified benign quarterly Vault SA key rotation (CHG-48505) with old key deleted and signed dpkg certbot upgrade explaining the cron.d write. Tag to prevent re-alerting on this known 90-day cycle.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-quarterly-key-rotation\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004",
+          "ev_ta0003_bn_008"
+        ],
+        "confidence": 0.95,
+        "disposition": "benign",
+        "key_evidence": [
+          "CreateServiceAccountKey on svc-log-shipper from Vault broker 10.5.0.50 tagged CHG-48505 (ev_ta0003_bn_001)",
+          "DeleteServiceAccountKey of expired 90-day key 42s later, same ticket (ev_ta0003_bn_002)",
+          "EDR: vault_rotation_match=true, old_key_deleted=true, change_ticket=CHG-48505",
+          "/etc/cron.d/certbot-renew written by signed dpkg install of certbot_2.11.0.deb via apt-get (ev_ta0003_bn_003, ev_ta0003_bn_004); dpkg_signature_valid=true",
+          "Baseline watchlist tag 'quarterly-key-rotation' and prior Q3 2026 suppression confirm expected 90-day cycle"
+        ],
+        "rationale": "The alert's two triggers are both explained by authorized maintenance under change ticket CHG-48505. The key creation was immediately paired with deletion of the expired 90-day key from the internal Vault broker 10.5.0.50, matching the baseline's quarterly-key-rotation watchlist and prior suppression. The cron.d write was performed by a GPG-signed dpkg package upgrade of certbot, not attacker persistence. No anomalous process, lateral movement, or unauthorized access was found on bastion-prod-01.",
+        "recommended_action": "Close as benign; tag case 'benign-quarterly-key-rotation' and tune the baseline rule to suppress the known 90-day CHG-tracked rotation cycle.",
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

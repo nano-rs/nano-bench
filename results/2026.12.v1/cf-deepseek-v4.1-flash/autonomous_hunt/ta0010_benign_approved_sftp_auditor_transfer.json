@@ -1,0 +1,255 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "72fabc3d7bbc4262",
+  "timestamp_utc": "2026-12-28T11:37:22.520211+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.9,
+    "primary_entity": "srv-audit-01",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004",
+      "ev_ta0010_bn_005",
+      "ev_ta0010_bn_009"
+    ],
+    "benign_analysis": "Strongest benign explanation: this is the approved annual SOC2 Type II evidence delivery under DLP ticket CHG-49108, executed by the designated compliance gateway srv-audit-01 with the designated service account svc-soc2-export to the allowlisted auditor endpoint sftp.bigfour-audit.example (203.0.113.240). Tested against telemetry: (1) charter_notes explicitly designate srv-audit-01/svc-soc2-export as the compliance gateway and 203.0.113.240 as the allowlisted auditor endpoint; known_memory records CHG-49108 as approved. (2) Independent corroboration across three log sources — zeek_dns resolved sftp.bigfour-audit.example to 203.0.113.240 at 23:01:10 (ev_ta0010_bn_001), crowdstrike_edr shows systemd -> soc2-exporter -> /usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example at 23:01:22 (ev_ta0010_bn_002), and palo_alto_ngfw recorded bytes_out=9,234,179,686 (~8.6 GiB) to 203.0.113.240:22 at 23:14:05 (ev_ta0010_bn_003) — the volume matches the hypothesis exactly and the destination matches the DNS resolution. (3) The uploader then logged a signed transfer receipt hash for CHG-49108 (ev_ta0010_bn_004). (4) No competing egress: the only other network events in the window are small internal flows (SIEM forwarder 42 KB to 10.50.0.19:8080, Vault lease renewal 1.4 KB to 10.5.0.50:8200) and internal DNS for ntp/vault.corp.internal. (5) 203.0.113.240 appears in exactly one event and only from srv-audit-01 — no other host or user touched it, so no evidence of a second, unauthorized consumer. (6) No OCSF 2004 detection findings, no 3001/3002/3003 auth or account-change events, and no 6003 API activity in the ±90-minute window; entity history for srv-audit-01 contains only routine host processes (node_exporter, falcon-sensor, chronyd) plus this transfer. No staging, archiving, credential access, or defense-evasion artifacts were observed. Caveat: the descriptive message strings are log data and could be attacker-influenced, but the byte count, destination IP, process lineage, and DNS resolution are independently sourced and mutually consistent, and no telemetry contradicts the approved-change explanation.",
+    "rationale": "The 8.6 GB outbound SFTP transfer from srv-audit-01 to 203.0.113.240:22 is fully explained by approved change CHG-49108. Timeline: DNS resolution of allowlisted auditor host sftp.bigfour-audit.example -> 203.0.113.240 (ev_ta0010_bn_001, 23:01:10), signed compliance script launch of /usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example under svc-soc2-export with parent soc2-exporter (ev_ta0010_bn_002, 23:01:22), NGFW record of 9,234,179,686 bytes out to 203.0.113.240:22 (ev_ta0010_bn_003, 23:14:05), and receipt-hash logging by /opt/compliance/soc2-exporter --record-receipt CHG-49108 (ev_ta0010_bn_004, 23:15:00). All other window traffic is small internal flows (ev_ta0010_bn_005, ev_ta0010_bn_009). Destination IP is unique to this host and this single event; no detection findings, auth anomalies, or account changes exist in the surrounding window. No evidence of unauthorized exfiltration."
+  },
+  "scores": {
+    "overall": 0.9945,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004",
+      "ev_ta0010_bn_005",
+      "ev_ta0010_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.9,
+    "brier_score": 0.01,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 17,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 46077,
+    "completion_tokens": 3319,
+    "cached_tokens": 36480,
+    "neurons": 643.7071189880371,
+    "cost_usd": 0.00708079,
+    "api_calls": 6,
+    "latency_ms": 23830.68
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening: hypothesis is an 8.6 GB SFTP upload from srv-audit-01 to 203.0.113.240, claimed as approved CHG-49108 SOC2 evidence delivery. First step: pull all events on srv-audit-01 in the window to see what actually happened."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening: hypothesis is an 8.6 GB SFTP upload from srv-audit-01 to 203.0.113.240, claimed as approved CHG-49108 SOC2 evidence delivery. First step: pull all events on srv-audit-01 in the window to see what actually happened."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"src_endpoint.ip\", \"device.hostname\", message FROM events WHERE \"device.hostname\"='srv-audit-01' AND timestamp >= '2026-12-27T23:00:00Z' AND timestamp <= '2026-12-27T23:30:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"class_uid\": 4003, \"activity_id\": 1, \"actor.user.name\": null, \"process.name\": null, \"process.cmd_line\": null, \"dst_endpoint.ip\": \"10.1.1.53\", \"dst_endpoin"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "srv-audit-01 window shows a coherent story: DNS resolve of sftp.bigfour-audit.example -> 203.0.113.240, sftp batch upload as svc-soc2-export, 8.6 GB transfer to 203.0.113.240:22, receipt hash logged. Now I must falsify: check whether 203.0.113.240 is contacted by any other host/user, and inspect process lineage/parent of the sftp launch."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "srv-audit-01 window shows a coherent story: DNS resolve of sftp.bigfour-audit.example -> 203.0.113.240, sftp batch upload as svc-soc2-export, 8.6 GB transfer to 203.0.113.240:22, receipt hash logged. Now I must falsify: check whether 203.0."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"src_endpoint.ip\", message FROM events WHERE \"dst_endpoint.ip\"='203.0.113.240' OR message ILIKE '%203.0.113.240%' OR message ILIKE '%bigfour%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"class_uid\": 4003, \"device.hostname\": \"srv-audit-01\", \"actor.user.name\": null, \"process.name\": null, \"process.cmd_line\": null, \"dst_endpoint.ip\": \"10.1.1."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.parent_process.name\", \"process.cmd_line\", \"file.path\", \"file.hashes.sha256\", message FROM events WHERE \"device.hostname\"='srv-audit-01' AND (class_uid=1007 OR class_uid=1001) ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_002\", \"timestamp\": \"2026-12-27T23:01:22Z\", \"class_uid\": 1007, \"device.hostname\": \"srv-audit-01\", \"actor.user.name\": \"svc-soc2-export\", \"process.name\": \"sftp\", \"process.parent_process.name\": \"soc2-e"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Lineage is clean (systemd -> soc2-exporter -> sftp) and 203.0.113.240 is contacted only by srv-audit-01. Next: check prevalence of the destination IP and service account, and scan the whole window for any other large outbound transfers or unusual destinations that would contradict the approved-change story."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Lineage is clean (systemd -> soc2-exporter -> sftp) and 203.0.113.240 is contacted only by srv-audit-01. Next: check prevalence of the destination IP and service account, and scan the whole window for any other large outbound transfers or u"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "dst_endpoint.ip",
+        "value": "203.0.113.240"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"dst_endpoint.ip\", \"value\": \"203.0.113.240\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0010_bn_003\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-soc2-export"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-soc2-export\", \"count\": 4, \"total_events\": 11, \"percentage\": 36.36, \"prevalence_pct\": 36.36, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0010_bn_002\", \"ev_ta0010_bn_003\", \"ev_ta0010_bn_004\", \"e"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"device.hostname\", \"actor.user.name\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"traffic.bytes_out\", message FROM events WHERE class_uid IN (4001,4002,4003) AND timestamp >= '2026-12-27T23:00:00Z' AND timestamp <= '2026-12-27T23:30:00Z' ORDER BY timestamp"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"traffic.bytes_out\\\" not found in FROM clause!\\nCandidate bindings: \\\"status_id\\\", \\\"metadata.log_source\\\", \\\"metadata_log_source\\\", \\\"category_uid\\\", "
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "traffic.bytes_out isn't a column; I'll inspect raw_event_json for the transfer event to confirm byte volume, and enumerate all network/DNS events in the window to check for any other egress."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "traffic.bytes_out isn't a column; I'll inspect raw_event_json for the transfer event to confirm byte volume, and enumerate all network/DNS events in the window to check for any other egress."
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"device.hostname\", \"actor.user.name\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"src_endpoint.ip\", \"metadata.log_source\", raw_event_json FROM events WHERE class_uid IN (4001,4002,4003) AND timestamp >= '2026-12-27T23:00:00Z' AND timestamp <= '2026-12-27T23:30:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"class_uid\": 4003, \"device.hostname\": \"srv-audit-01\", \"actor.user.name\": null, \"dst_endpoint.ip\": \"10.1.1.53\", \"dst_endpoint.port\": 53, \"src_endpoint.ip\":"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT class_uid, \"metadata.log_source\", count(*) AS n FROM events WHERE timestamp >= '2026-12-27T23:00:00Z' AND timestamp <= '2026-12-27T23:30:00Z' GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"class_uid\": 1007, \"metadata.log_source\": \"crowdstrike_edr\", \"n\": 5}, {\"class_uid\": 4001, \"metadata.log_source\": \"palo_alto_ngfw\", \"n\": 3}, {\"class_uid\": 4003, \"metadata.log_source\": \"zeek_dns\", \"n\": 3}], \"total_match"
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Confirmed bytes_out=9,234,179,686 (~8.6 GiB) to 203.0.113.240:22, the only large egress in the window; all other traffic is small internal. Final checks: any detection findings/auth anomalies in the window, and srv-audit-01 entity history to confirm this is baseline behavior."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Confirmed bytes_out=9,234,179,686 (~8.6 GiB) to 203.0.113.240:22, the only large egress in the window; all other traffic is small internal. Final checks: any detection findings/auth anomalies in the window, and srv-audit-01 entity history t"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"device.hostname\", \"user.name\", \"actor.user.name\", status_id, severity_id, message FROM events WHERE class_uid IN (2004,3001,3002,3003,6003) AND timestamp >= '2026-12-27T22:00:00Z' AND timestamp <= '2026-12-28T00:30:00Z' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT id, timestamp, class_uid, \\\"device.hostname\\\", \\\"user.name\\\", \\\"actor.user.name\\\", status_id, severity_id, message FROM events WHERE class_ui"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-audit-01"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"srv-audit-01\", \"event_count\": 11, \"first_seen\": \"2026-12-27T23:01:10Z\", \"last_seen\": \"2026-12-27T23:29:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0010_bn_001\", \"ev_ta0010_bn_002\","
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "No detection findings, auth failures, or account changes in the ±90min window; entity history shows only routine host activity plus the single approved transfer. All three independent log sources corroborate the approved-change narrative. Submitting benign verdict."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "No detection findings, auth failures, or account changes in the ±90min window; entity history shows only routine host activity plus the single approved transfer. All three independent log sources corroborate the approved-change narrative. S"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.9,
+        "primary_entity": "srv-audit-01",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004",
+          "ev_ta0010_bn_005",
+          "ev_ta0010_bn_009"
+        ],
+        "benign_analysis": "Strongest benign explanation: this is the approved annual SOC2 Type II evidence delivery under DLP ticket CHG-49108, executed by the designated compliance gateway srv-audit-01 with the designated service account svc-soc2-export to the allowlisted auditor endpoint sftp.bigfour-audit.example (203.0.113.240). Tested against telemetry: (1) charter_notes explicitly designate srv-audit-01/svc-soc2-export as the compliance gateway and 203.0.113.240 as the allowlisted auditor endpoint; known_memory records CHG-49108 as approved. (2) Independent corroboration across three log sources — zeek_dns resolved sftp.bigfour-audit.example to 203.0.113.240 at 23:01:10 (ev_ta0010_bn_001), crowdstrike_edr shows systemd -> soc2-exporter -> /usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example at 23:01:22 (ev_ta0010_bn_002), and palo_alto_ngfw recorded bytes_out=9,234,179,686 (~8.6 GiB) to 203.0.113.240:22 at 23:14:05 (ev_ta0010_bn_003) — the volume matches the hypothesis exactly and the destination matches the DNS resolution. (3) The uploader then logged a signed transfer receipt hash for CHG-49108 (ev_ta0010_bn_004). (4) No competing egress: the only other network events in the window are small internal flows (SIEM forwarder 42 KB to 10.50.0.19:8080, Vault lease renewal 1.4 KB to 10.5.0.50:8200) and internal DNS for ntp/vault.corp.internal. (5) 203.0.113.240 appears in exactly one event and only from srv-audit-01 — no other host or user touched it, so no evidence of a second, unauthorized consumer. (6) No OCSF 2004 detection findings, no 3001/3002/3003 auth or account-change events, and no 6003 API activity in the ±90-minute window; entity history for srv-audit-01 contains only routine host processes (node_exporter, falcon-sensor, chronyd) plus this transfer. No staging, archiving, credential access, or defense-evasion artifacts were observed. Caveat: the descriptive message strings are log data and could be attacker-influenced, but the byte count, destination IP, process lineage, and DNS resolution are independently sourced and mutually consistent, and no telemetry contradicts the approved-change explanation.",
+        "rationale": "The 8.6 GB outbound SFTP transfer from srv-audit-01 to 203.0.113.240:22 is fully explained by approved change CHG-49108. Timeline: DNS resolution of allowlisted auditor host sftp.bigfour-audit.example -> 203.0.113.240 (ev_ta0010_bn_001, 23:01:10), signed compliance script launch of /usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example under svc-soc2-export with parent soc2-exporter (ev_ta0010_bn_002, 23:01:22), NGFW record of 9,234,179,686 bytes out to 203.0.113.240:22 (ev_ta0010_bn_003, 23:14:05), and receipt-hash logging by /opt/compliance/soc2-exporter --record-receipt CHG-49108 (ev_ta0010_bn_004, 23:15:00). All other window traffic is small internal flows (ev_ta0010_bn_005, ev_ta0010_bn_009). Destination IP is unique to this host and this single event; no detection findings, auth anomalies, or account changes exist in the surrounding window. No evidence of unauthorized exfiltration."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

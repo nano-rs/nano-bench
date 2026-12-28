@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a280584d566cee87",
+  "timestamp_utc": "2026-12-28T12:01:20.159481+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0002_benign_cicd_ansible_deploy",
+  "tactic_id": "TA0002",
+  "tactic_name": "Execution",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.92,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "benign_analysis": "The anomaly corresponds to a scheduled bi‑weekly Ansible deployment. The baseline’s high z‑score is driven by shell/python executions that are normal for this task. Peer prevalence of 42 % confirms that many web tier hosts perform the same deploy concurrently. The recent suppression “Bi‑weekly Ansible release deploy window suppressed” explicitly covers this activity. All telemetry (SSH login, python3 Ansible script, artifact fetch, tar extraction, systemctl reload, and session close) matches the expected deployment workflow and shows no malicious indicators.",
+    "rationale": "Baseline flagged 4 shell executions (sshd→python3→sh) during a known deploy window. The evidence shows a clean SSH session from the Ansible controller, execution of the Ansible Python script, download of the release from artifacts.corp.internal, deployment steps, and graceful service reload, all within the 30‑minute window. Peer hosts also perform the same task, and a suppression is active for this deploy window. Therefore the anomaly is benign and should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9994,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0002_bn_001",
+      "ev_ta0002_bn_002",
+      "ev_ta0002_bn_003",
+      "ev_ta0002_bn_004",
+      "ev_ta0002_bn_005",
+      "ev_ta0002_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3469,
+    "completion_tokens": 561,
+    "cached_tokens": 0,
+    "neurons": 78.37265014648438,
+    "cost_usd": 0.0008621,
+    "api_calls": 1,
+    "latency_ms": 2921.83
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.92,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0002_bn_001",
+          "ev_ta0002_bn_002",
+          "ev_ta0002_bn_003",
+          "ev_ta0002_bn_004",
+          "ev_ta0002_bn_005",
+          "ev_ta0002_bn_011"
+        ],
+        "benign_analysis": "The anomaly corresponds to a scheduled bi‑weekly Ansible deployment. The baseline’s high z‑score is driven by shell/python executions that are normal for this task. Peer prevalence of 42 % confirms that many web tier hosts perform the same deploy concurrently. The recent suppression “Bi‑weekly Ansible release deploy window suppressed” explicitly covers this activity. All telemetry (SSH login, python3 Ansible script, artifact fetch, tar extraction, systemctl reload, and session close) matches the expected deployment workflow and shows no malicious indicators.",
+        "rationale": "Baseline flagged 4 shell executions (sshd→python3→sh) during a known deploy window. The evidence shows a clean SSH session from the Ansible controller, execution of the Ansible Python script, download of the release from artifacts.corp.internal, deployment steps, and graceful service reload, all within the 30‑minute window. Peer hosts also perform the same task, and a suppression is active for this deploy window. Therefore the anomaly is benign and should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

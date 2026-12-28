@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2f1e30c9b554b636",
+  "timestamp_utc": "2026-12-28T11:36:34.946261+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004",
+      "ev_ta0010_bn_009"
+    ],
+    "benign_analysis": "Authorized annual SOC2 evidence export. The 5.9σ z-score is an artifact of a low-volume 90-day baseline (mean 0.45 GB, stddev 1.45 GB) where a single legitimate 8.6 GB bulk transfer dominates. Peer prevalence is 100% for compliance-export-servers, and an active documented suppression (DLP-49108 / CHG-49108) explicitly covers this exact annual auditor SFTP transfer. Telemetry confirms the allowlisted auditor gateway resolution (ev_ta0010_bn_001), the approved export script launching SFTP under svc-soc2-export (ev_ta0010_bn_002), an allowlisted NGFW transfer to 203.0.113.240:22 (ev_ta0010_bn_003), a signed compliance uploader recording the receipt hash for CHG-49108 (ev_ta0010_bn_004), and routine Vault lease renewal (ev_ta0010_bn_009). Novel hostname/IP/filename are expected for an annual event.",
+    "rationale": "Suppress: the outbound-bytes anomaly is fully accounted for by an approved, suppressed annual compliance workflow. ev_ta0010_bn_003 shows the 8.6 GB transfer to the allowlisted auditor IP 203.0.113.240:22 with allow disposition; ev_ta0010_bn_002 and ev_ta0010_bn_004 tie the activity to the signed soc2-exporter/svc-soc2-export tooling and CHG-49108 receipt; ev_ta0010_bn_001 confirms DNS to the allowlisted gateway. Peer prevalence 100%, matching suppression DLP-49108, zero prior alerts, and only routine surrounding events (ev_ta0010_bn_009) leave no residual malicious signal. High z-score reflects thin low-volume baseline rather than unauthorized exfiltration."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004",
+      "ev_ta0010_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4183,
+    "completion_tokens": 1140,
+    "cached_tokens": 1536,
+    "neurons": 197.3923797607422,
+    "cost_usd": 0.00217132,
+    "api_calls": 1,
+    "latency_ms": 7976.75
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004",
+          "ev_ta0010_bn_009"
+        ],
+        "benign_analysis": "Authorized annual SOC2 evidence export. The 5.9σ z-score is an artifact of a low-volume 90-day baseline (mean 0.45 GB, stddev 1.45 GB) where a single legitimate 8.6 GB bulk transfer dominates. Peer prevalence is 100% for compliance-export-servers, and an active documented suppression (DLP-49108 / CHG-49108) explicitly covers this exact annual auditor SFTP transfer. Telemetry confirms the allowlisted auditor gateway resolution (ev_ta0010_bn_001), the approved export script launching SFTP under svc-soc2-export (ev_ta0010_bn_002), an allowlisted NGFW transfer to 203.0.113.240:22 (ev_ta0010_bn_003), a signed compliance uploader recording the receipt hash for CHG-49108 (ev_ta0010_bn_004), and routine Vault lease renewal (ev_ta0010_bn_009). Novel hostname/IP/filename are expected for an annual event.",
+        "rationale": "Suppress: the outbound-bytes anomaly is fully accounted for by an approved, suppressed annual compliance workflow. ev_ta0010_bn_003 shows the 8.6 GB transfer to the allowlisted auditor IP 203.0.113.240:22 with allow disposition; ev_ta0010_bn_002 and ev_ta0010_bn_004 tie the activity to the signed soc2-exporter/svc-soc2-export tooling and CHG-49108 receipt; ev_ta0010_bn_001 confirms DNS to the allowlisted gateway. Peer prevalence 100%, matching suppression DLP-49108, zero prior alerts, and only routine surrounding events (ev_ta0010_bn_009) leave no residual malicious signal. High z-score reflects thin low-volume baseline rather than unauthorized exfiltration."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

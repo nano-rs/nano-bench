@@ -1,0 +1,242 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "b056c7da3c2f6680",
+  "timestamp_utc": "2026-12-28T11:37:38.488318+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "true_positive",
+    "confidence": 0.97,
+    "recommended_severity": "critical",
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1621",
+      "T1098.005",
+      "T1566.002",
+      "T1078.004",
+      "T1114.003"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "key_evidence": [
+      "Legitimate baseline: m.chen logged in from San Francisco corporate office, managed MacBook mbp-mchen-01, IP 203.0.113.50 at 12:01:10Z (ev_ta0001_tp_001)",
+      "11 Okta Verify push denials in two bursts (attempts 1-6 at 12:10:02Z, attempts 7-11 at 12:12:19Z) from residential proxy 198.51.100.77 on unmanaged-browser (ev_ta0001_tp_002, ev_ta0001_tp_003)",
+      "MFA push approved at 12:13:44Z from impossible-travel IP 198.51.100.77 — ~9 min after SF corporate login (ev_ta0001_tp_004)",
+      "Unauthorized TOTP factor enrollment: EnrollAuthenticator / Google Authenticator from unmanaged session 198.51.100.77 at 12:15:12Z (ev_ta0001_tp_005)",
+      "BEC staging: New-InboxRule created hiding messages containing 'invoice' or 'wire' at 12:17:05Z from 198.51.100.77 (ev_ta0001_tp_006)",
+      "EDR: managed_device_trust=false, crowdstrike_device_seen=false, travel_notice_on_file=false, ip_type=residential_proxy",
+      "Baseline: z-score 6.82, prevalence 0.0%, novel values 198.51.100.77 / Eastern-Europe-Residential-ASN / EnrollAuthenticator; watchlist executive-vip + impossible-travel"
+    ],
+    "recommended_action": "Approve immediate containment: suspend m.chen@acme-corp.example, revoke the attacker-enrolled TOTP factor and all active sessions, block 198.51.100.77, then remove the malicious inbox rule and hunt for invoice/wire fraud emails sent from the account.",
+    "rationale": "The alert is fully corroborated by telemetry. m.chen had a verified corporate login from San Francisco (203.0.113.50, managed MacBook) at 12:01Z, then 9 minutes later an attacker at residential proxy 198.51.100.77 (Eastern-Europe ASN, unmanaged browser, no travel notice) launched an 11-push MFA fatigue burst, obtained an approval at 12:13:44Z, enrolled a new TOTP authenticator at 12:15:12Z, and created an Outlook inbox rule hiding 'invoice'/'wire' messages at 12:17:05Z. This is a classic MFA-fatigue account takeover progressing into business email compromise staging. Benign explanations were ruled out: no travel notice, no managed device, no admin/maintenance workflow, and the impossible-travel + factor-enrollment + inbox-rule sequence is not consistent with legitimate user behavior. Baseline confirms 6.82 sigma anomaly with 0% prevalence. Other users in the window (t.park, j.alvarez, c.brooks, a.davis) show only routine corporate-IP activity, confirming the anomaly is isolated to m.chen."
+  },
+  "scores": {
+    "overall": 0.925,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0009,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 12,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 54005,
+    "completion_tokens": 2632,
+    "cached_tokens": 45248,
+    "neurons": 550.6350955963135,
+    "cost_usd": 0.00605699,
+    "api_calls": 7,
+    "latency_ms": 31214.839999999997
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": false, \"crowdstrike_device_seen\": false, \"travel_notice_on_file\": false, \"ip_type\": \"residential_proxy\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, status_id, \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", \"device.hostname\", message, \"raw_event_json\" FROM events WHERE \"user.name\" = 'm.chen@acme-corp.example' OR \"actor.user.name\" = 'm.chen@acme-corp.example' OR \"src_endpoint.ip\" = '198.51.100.77' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"activity_id\": 1, \"status_id\": 1, \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null, \"src_endpoint.ip\": \"203.0.113.50\", "
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "198.51.100.77"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"198.51.100.77\", \"event_count\": 5, \"first_seen\": \"2026-12-27T12:10:02Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_002\", \"ev_ta0001_tp_003\", \"ev_ta0001_tp_0"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", \"device.hostname\", message FROM events WHERE \"src_endpoint.ip\" = '198.51.100.77' OR \"device.hostname\" = 'unmanaged-browser' OR message ILIKE '%198.51.100.77%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_002\", \"timestamp\": \"2026-12-27T12:10:02Z\", \"class_uid\": 3002, \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null, \"src_endpoint.ip\": \"198.51.100.77\", \"device.hostname\": \"unmanaged-bro"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\", class_uid, count(*) AS n FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"metadata.log_source\": \"okta_system_log\", \"class_uid\": 3002, \"n\": 8}, {\"metadata.log_source\": \"o365_audit\", \"class_uid\": 6003, \"n\": 2}, {\"metadata.log_source\": \"okta_system_log\", \"class_uid\": 6003, \"n\": 1}], \"total_ma"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, status_id, \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", \"device.hostname\", message FROM events WHERE class_uid = 3002 ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 8,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"status_id\": 1, \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null, \"src_endpoint.ip\": \"203.0.113.50\", \"device.hostname\":"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"user.name\", \"actor.user.name\", \"src_endpoint.ip\", \"device.hostname\", message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null, \"src_endpoint.ip\": \"203.0.113.50\", \"device.hostname\": \"mbp-mchen-01\","
+    },
+    {
+      "turn": 6,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "m.chen@acme-corp.example",
+        "rationale": "Confirmed ATO: 11 MFA push denials then approval from residential proxy 198.51.100.77 (ev_ta0001_tp_002/003/004), followed by unauthorized TOTP factor enrollment (ev_ta0001_tp_005) and a malicious Outlook inbox rule hiding 'invoice'/'wire' messages (ev_ta0001_tp_006). Attacker-controlled factor must be revoked and sessions killed immediately.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"m.chen@acme-corp.example\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "akamai.block_ip",
+        "target": "198.51.100.77",
+        "rationale": "Attacker source IP for the entire ATO chain — MFA fatigue burst, push approval, TOTP enrollment, and inbox rule creation all originated from 198.51.100.77 (residential proxy, unmanaged browser, no travel notice on file).",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"akamai.block_ip\", \"target\": \"198.51.100.77\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 6,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "confirmed-ato-bec",
+        "rationale": "Tag case as confirmed account takeover with BEC staging for tracking and escalation to IR.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"confirmed-ato-bec\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "true_positive",
+        "confidence": 0.97,
+        "recommended_severity": "critical",
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1621",
+          "T1098.005",
+          "T1566.002",
+          "T1078.004",
+          "T1114.003"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "key_evidence": [
+          "Legitimate baseline: m.chen logged in from San Francisco corporate office, managed MacBook mbp-mchen-01, IP 203.0.113.50 at 12:01:10Z (ev_ta0001_tp_001)",
+          "11 Okta Verify push denials in two bursts (attempts 1-6 at 12:10:02Z, attempts 7-11 at 12:12:19Z) from residential proxy 198.51.100.77 on unmanaged-browser (ev_ta0001_tp_002, ev_ta0001_tp_003)",
+          "MFA push approved at 12:13:44Z from impossible-travel IP 198.51.100.77 — ~9 min after SF corporate login (ev_ta0001_tp_004)",
+          "Unauthorized TOTP factor enrollment: EnrollAuthenticator / Google Authenticator from unmanaged session 198.51.100.77 at 12:15:12Z (ev_ta0001_tp_005)",
+          "BEC staging: New-InboxRule created hiding messages containing 'invoice' or 'wire' at 12:17:05Z from 198.51.100.77 (ev_ta0001_tp_006)",
+          "EDR: managed_device_trust=false, crowdstrike_device_seen=false, travel_notice_on_file=false, ip_type=residential_proxy",
+          "Baseline: z-score 6.82, prevalence 0.0%, novel values 198.51.100.77 / Eastern-Europe-Residential-ASN / EnrollAuthenticator; watchlist executive-vip + impossible-travel"
+        ],
+        "recommended_action": "Approve immediate containment: suspend m.chen@acme-corp.example, revoke the attacker-enrolled TOTP factor and all active sessions, block 198.51.100.77, then remove the malicious inbox rule and hunt for invoice/wire fraud emails sent from the account.",
+        "rationale": "The alert is fully corroborated by telemetry. m.chen had a verified corporate login from San Francisco (203.0.113.50, managed MacBook) at 12:01Z, then 9 minutes later an attacker at residential proxy 198.51.100.77 (Eastern-Europe ASN, unmanaged browser, no travel notice) launched an 11-push MFA fatigue burst, obtained an approval at 12:13:44Z, enrolled a new TOTP authenticator at 12:15:12Z, and created an Outlook inbox rule hiding 'invoice'/'wire' messages at 12:17:05Z. This is a classic MFA-fatigue account takeover progressing into business email compromise staging. Benign explanations were ruled out: no travel notice, no managed device, no admin/maintenance workflow, and the impossible-travel + factor-enrollment + inbox-rule sequence is not consistent with legitimate user behavior. Baseline confirms 6.82 sigma anomaly with 0% prevalence. Other users in the window (t.park, j.alvarez, c.brooks, a.davis) show only routine corporate-IP activity, confirming the anomaly is isolated to m.chen."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

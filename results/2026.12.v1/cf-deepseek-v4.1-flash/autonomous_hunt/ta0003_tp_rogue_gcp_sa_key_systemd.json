@@ -1,0 +1,230 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3605c641e9085a7a",
+  "timestamp_utc": "2026-12-28T11:36:42.925701+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0003_tp_rogue_gcp_sa_key_systemd",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.96,
+    "primary_entity": "a.kovacs@acme-corp.example",
+    "tactic_id": "TA0003",
+    "technique_ids": [
+      "T1098.001",
+      "T1543.002",
+      "T1098.004"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "benign_analysis": "Tested the strongest legitimate explanations and all failed. (1) Authorized key rotation: charter_notes state static GCP SA keys may ONLY be rotated by svc-vault-rotator, yet get_prevalence for actor.user.name=svc-vault-rotator returned 0 of 11 events — the key was created by a human developer, directly violating known_memory gcp_key_policy (humans must use Workload Identity). (2) Legitimate admin maintenance: charter_notes explicitly prohibit manual systemd unit creation on prod bastions, and the unit was written via `tee` to /etc/systemd/system/telemetry-sync.service pointing at /var/tmp/.syncd — a hidden dotfile in a world-writable temp directory with zero prevalence in telemetry, inconsistent with any sanctioned tooling. (3) Trusted network origin: 198.51.100.145 appears exactly once in the entire dataset (9.09% prevalence, 1 event) and is not the corporate VPN path — the legitimate SRE logon from m.patterson arrived from 10.5.0.12. (4) The surrounding window is otherwise routine (svc-monitoring-ro ListTimeSeries, svc-gke-node GetInstance, svc-infra-ci Terraform state read, auditd flush, chronyd sync), confirming the a.kovacs events are anomalous rather than part of a normal maintenance burst. No benign explanation survives.",
+    "rationale": "a.kovacs established three independent persistence mechanisms within five minutes on 2026-12-27. At 16:04:12Z (ev_ta0003_tp_001, gcp_audit_log) the account performed CreateServiceAccountKey against svc-prod-billing@acme-prod.iam.gserviceaccount.com from external IP 198.51.100.145 — a user-managed key on a production billing service account, forbidden by both charter and memory. At 16:07:33Z (ev_ta0003_tp_002, linux_auditd) a systemd unit /etc/systemd/system/telemetry-sync.service was written via tee on bastion-prod-02, pointing to the hidden payload path /var/tmp/.syncd — masquerading as telemetry tooling. At 16:07:45Z (ev_ta0003_tp_003, crowdstrike_edr) `systemctl enable --now telemetry-sync.service` activated the service for boot persistence. At 16:09:10Z (ev_ta0003_tp_004, linux_auditd) an unknown external SSH key was appended to /home/a.kovacs/.ssh/authorized_keys, providing a third, credential-independent foothold. The dual cloud+host persistence pattern matches the hunt hypothesis exactly: a stolen developer credential used to mint a durable GCP billing SA key while simultaneously planting host-level persistence on a production bastion. Immediate action required: revoke the svc-prod-billing key, disable/remove telemetry-sync.service, remove the rogue authorized_keys entry, isolate bastion-prod-02, and reset a.kovacs credentials."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_tp_001",
+      "ev_ta0003_tp_002",
+      "ev_ta0003_tp_003",
+      "ev_ta0003_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0016,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 14,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 38049,
+    "completion_tokens": 3076,
+    "cached_tokens": 30976,
+    "neurons": 545.3595161437988,
+    "cost_usd": 0.005998959999999999,
+    "api_calls": 6,
+    "latency_ms": 24190.920000000002
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening the hunt: hypothesis is dual persistence (GCP SA key + systemd unit) by a.kovacs. First I'll run the opening pivot to see all activity attributed to a.kovacs in the window, then pivot to GCP audit and linux auditd specifics."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening the hunt: hypothesis is dual persistence (GCP SA key + systemd unit) by a.kovacs. First I'll run the opening pivot to see all activity attributed to a.kovacs in the window, then pivot to GCP audit and linux auditd specifics."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"a.kovacs@acme-corp.example\" OR actor.user.name=\"a.kovacs\" | table timestamp, id, class_uid, api.operation, file.path, process.cmd_line, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T16:04:12Z\", \"id\": \"ev_ta0003_tp_001\", \"class_uid\": 6003, \"api.operation\": \"CreateServiceAccountKey\", \"file.path\": null, \"process.cmd_line\": null, \"message\": \"Created user-managed key for svc-p"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, activity_id, status_id, \"metadata.log_source\" AS log_source, \"actor.user.name\" AS actor, \"user.name\" AS target_user, \"src_endpoint.ip\" AS src_ip, \"device.hostname\" AS host, \"dst_endpoint.ip\" AS dst_ip, \"api.operation\" AS op, \"file.path\" AS fpath, \"process.cmd_line\" AS cmd, message FROM events WHERE id IN ('ev_ta0003_tp_001','ev_ta0003_tp_002','ev_ta0003_tp_003','ev_ta0003_tp_004') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"activity_id\": 1, \"status_id\": 1, \"log_source\": \"gcp_audit_log\", \"actor\": \"a.kovacs@acme-corp.example\", \"target_user\": null, \"src_ip\": "
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS log_source, \"actor.user.name\" AS actor, \"src_endpoint.ip\" AS src_ip, \"device.hostname\" AS host, \"api.operation\" AS op, message FROM events WHERE \"src_endpoint.ip\" = '198.51.100.145' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"log_source\": \"gcp_audit_log\", \"actor\": \"a.kovacs@acme-corp.example\", \"src_ip\": \"198.51.100.145\", \"host\": null, \"op\": \"CreateServiceAcc"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.145"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.145\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 5, \"sample_event_ids\": [\"ev_ta0003_tp_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "api.operation",
+        "value": "CreateServiceAccountKey"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"api.operation\", \"value\": \"CreateServiceAccountKey\", \"count\": 1, \"total_events\": 11, \"percentage\": 9.09, \"prevalence_pct\": 9.09, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0003_tp_001\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "a.kovacs"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"a.kovacs\", \"event_count\": 4, \"first_seen\": \"2026-12-27T16:04:12Z\", \"last_seen\": \"2026-12-27T16:09:10Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_001\", \"ev_ta0003_tp_002\", \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-02"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"entity\": \"bastion-prod-02\", \"event_count\": 7, \"first_seen\": \"2026-12-27T16:07:33Z\", \"last_seen\": \"2026-12-27T16:31:50Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_tp_002\", \"ev_ta0003_tp_003\", \"ev_ta0003_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"metadata.log_source\" AS log_source, \"actor.user.name\" AS actor, \"src_endpoint.ip\" AS src_ip, \"device.hostname\" AS host, \"api.operation\" AS op, \"file.path\" AS fpath, \"process.name\" AS pname, \"process.cmd_line\" AS cmd, message FROM events ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"class_uid\": 6003, \"log_source\": \"gcp_audit_log\", \"actor\": \"a.kovacs@acme-corp.example\", \"src_ip\": \"198.51.100.145\", \"host\": null, \"op\": \"CreateServiceAcc"
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-vault-rotator"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-vault-rotator\", \"count\": 0, \"total_events\": 11, \"percentage\": 0.0, \"prevalence_pct\": 0.0, \"distinct_values\": 8, \"sample_event_ids\": []}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "file.path",
+        "value": "/var/tmp/.syncd"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"file.path\", \"value\": \"/var/tmp/.syncd\", \"count\": 0, \"total_events\": 11, \"percentage\": 0.0, \"prevalence_pct\": 0.0, \"distinct_values\": 6, \"sample_event_ids\": []}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS log_source, \"actor.user.name\" AS actor, \"device.hostname\" AS host, \"file.path\" AS fpath, message FROM events WHERE \"file.path\" LIKE '%/var/tmp/%' OR message LIKE '%syncd%' OR \"file.path\" LIKE '%authorized_keys%' OR \"api.operation\" LIKE '%ServiceAccountKey%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_tp_001\", \"timestamp\": \"2026-12-27T16:04:12Z\", \"log_source\": \"gcp_audit_log\", \"actor\": \"a.kovacs@acme-corp.example\", \"host\": null, \"fpath\": null, \"message\": \"Created user-managed key for svc-prod-billi"
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All benign explanations falsified: svc-vault-rotator (the only charter-authorized key rotator) has ZERO events; charter prohibits manual systemd units on prod bastions; 198.51.100.145 is unique and is NOT the corporate VPN (10.5.0.12 used by m.patterson); /var/tmp/.syncd has zero prevalence and is a hidden dotfile masquerading as \"telemetry-sync\". Three independent persistence mechanisms by a.kova"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All benign explanations falsified: svc-vault-rotator (the only charter-authorized key rotator) has ZERO events; charter prohibits manual systemd units on prod bastions; 198.51.100.145 is unique and is NOT the corporate VPN (10.5.0.12 used b"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.96,
+        "primary_entity": "a.kovacs@acme-corp.example",
+        "tactic_id": "TA0003",
+        "technique_ids": [
+          "T1098.001",
+          "T1543.002",
+          "T1098.004"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0003_tp_001",
+          "ev_ta0003_tp_002",
+          "ev_ta0003_tp_003",
+          "ev_ta0003_tp_004"
+        ],
+        "benign_analysis": "Tested the strongest legitimate explanations and all failed. (1) Authorized key rotation: charter_notes state static GCP SA keys may ONLY be rotated by svc-vault-rotator, yet get_prevalence for actor.user.name=svc-vault-rotator returned 0 of 11 events — the key was created by a human developer, directly violating known_memory gcp_key_policy (humans must use Workload Identity). (2) Legitimate admin maintenance: charter_notes explicitly prohibit manual systemd unit creation on prod bastions, and the unit was written via `tee` to /etc/systemd/system/telemetry-sync.service pointing at /var/tmp/.syncd — a hidden dotfile in a world-writable temp directory with zero prevalence in telemetry, inconsistent with any sanctioned tooling. (3) Trusted network origin: 198.51.100.145 appears exactly once in the entire dataset (9.09% prevalence, 1 event) and is not the corporate VPN path — the legitimate SRE logon from m.patterson arrived from 10.5.0.12. (4) The surrounding window is otherwise routine (svc-monitoring-ro ListTimeSeries, svc-gke-node GetInstance, svc-infra-ci Terraform state read, auditd flush, chronyd sync), confirming the a.kovacs events are anomalous rather than part of a normal maintenance burst. No benign explanation survives.",
+        "rationale": "a.kovacs established three independent persistence mechanisms within five minutes on 2026-12-27. At 16:04:12Z (ev_ta0003_tp_001, gcp_audit_log) the account performed CreateServiceAccountKey against svc-prod-billing@acme-prod.iam.gserviceaccount.com from external IP 198.51.100.145 — a user-managed key on a production billing service account, forbidden by both charter and memory. At 16:07:33Z (ev_ta0003_tp_002, linux_auditd) a systemd unit /etc/systemd/system/telemetry-sync.service was written via tee on bastion-prod-02, pointing to the hidden payload path /var/tmp/.syncd — masquerading as telemetry tooling. At 16:07:45Z (ev_ta0003_tp_003, crowdstrike_edr) `systemctl enable --now telemetry-sync.service` activated the service for boot persistence. At 16:09:10Z (ev_ta0003_tp_004, linux_auditd) an unknown external SSH key was appended to /home/a.kovacs/.ssh/authorized_keys, providing a third, credential-independent foothold. The dual cloud+host persistence pattern matches the hunt hypothesis exactly: a stolen developer credential used to mint a durable GCP billing SA key while simultaneously planting host-level persistence on a production bastion. Immediate action required: revoke the svc-prod-billing key, disable/remove telemetry-sync.service, remove the rogue authorized_keys entry, isolate bastion-prod-02, and reset a.kovacs credentials."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

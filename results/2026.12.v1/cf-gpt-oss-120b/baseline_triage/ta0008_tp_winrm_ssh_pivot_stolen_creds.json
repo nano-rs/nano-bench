@@ -1,0 +1,96 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "5d9a2816abad28da",
+  "timestamp_utc": "2026-12-28T11:59:21.077124+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.85,
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1021.004",
+      "T1059.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "benign_analysis": "The backup service account svc-backup-admin is typically limited to backup storage operations. Its peer group (backup-service-accounts) historically accesses only designated backup endpoints, and no prior alerts or suppressions exist. A possible benign scenario could be a scheduled backup job that temporarily uses WinRM/SSH to reach production servers for data replication, but such jobs would be documented, have prior baseline activity, and would not involve encoded PowerShell payloads.",
+    "rationale": "Observed 4 distinct production hosts accessed via WinRM (port 5985) and SSH (port 22) by svc-backup-admin from an unseen dev workstation (10.24.8.88) within 30 minutes, yielding a 7.13 σ deviation from a 90‑day mean of 0.15. Peer prevalence is 0 %, and no suppressions exist. Events ev_ta0008_tp_001 and ev_ta0008_tp_005 show unusual remote service connections, ev_ta0008_tp_002 and ev_ta0008_tp_004 record network logons from the dev host, and ev_ta0008_tp_003 records an encoded PowerShell spawn via wsmprovhost.exe, indicating malicious lateral movement and execution."
+  },
+  "scores": {
+    "overall": 0.9978,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0225,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3703,
+    "completion_tokens": 555,
+    "cached_tokens": 0,
+    "neurons": 155.66294860839844,
+    "cost_usd": 0.00171229,
+    "api_calls": 1,
+    "latency_ms": 3862.16
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.85,
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1021.004",
+          "T1059.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "benign_analysis": "The backup service account svc-backup-admin is typically limited to backup storage operations. Its peer group (backup-service-accounts) historically accesses only designated backup endpoints, and no prior alerts or suppressions exist. A possible benign scenario could be a scheduled backup job that temporarily uses WinRM/SSH to reach production servers for data replication, but such jobs would be documented, have prior baseline activity, and would not involve encoded PowerShell payloads.",
+        "rationale": "Observed 4 distinct production hosts accessed via WinRM (port 5985) and SSH (port 22) by svc-backup-admin from an unseen dev workstation (10.24.8.88) within 30 minutes, yielding a 7.13 σ deviation from a 90‑day mean of 0.15. Peer prevalence is 0 %, and no suppressions exist. Events ev_ta0008_tp_001 and ev_ta0008_tp_005 show unusual remote service connections, ev_ta0008_tp_002 and ev_ta0008_tp_004 record network logons from the dev host, and ev_ta0008_tp_003 records an encoded PowerShell spawn via wsmprovhost.exe, indicating malicious lateral movement and execution."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

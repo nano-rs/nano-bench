@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9af04e86e59637da",
+  "timestamp_utc": "2026-12-28T11:52:32.566307+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The only plausible benign explanation would be the user traveling and experiencing technical issues with Okta Verify, followed by setting up a new MFA factor for convenience. However, the rapid burst of rejections (MFA fatigue), the use of a residential proxy IP (198.51.100.77) which is not a known corporate or VPN IP, and the immediate creation of an inbox rule designed to hide specific financial keywords ('invoice', 'wire') are highly characteristic of a malicious actor attempting to hide their presence during a business email compromise (BEC) attack. The 'impossible travel' context between the San Francisco office logon and the 198.51.100.77 logon further invalidates the benign theory.",
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "confidence": 1,
+    "primary_entity": "m.chen@acme-corp.example",
+    "rationale": "Confirmed MFA fatigue attack from IP 198.51.100.77 (residential proxy) targeting m.chen@acme-corp.example. The attacker successfully bypassed MFA after multiple rejections (ev_ta0001_tp_002, ev_ta0001_tp_003, ev_ta0001_tp_004), enrolled a new TOTP factor (ev_ta0001_tp_005) to maintain persistence, and created a malicious O365 inbox rule (ev_ta0001_tp_006) to hide financial-related emails ('invoice', 'wire'), indicating a Business Email Compromise (BEC) attempt.",
+    "tactic_id": "TA0001",
+    "technique_ids": [
+      "T1621",
+      "T1098.004",
+      "T1114.003"
+    ],
+    "verdict": "escalated"
+  },
+  "scores": {
+    "overall": 0.925,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1621', 'T1098.004', 'T1114.003'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 30860,
+    "completion_tokens": 1620,
+    "cached_tokens": 3008,
+    "neurons": 311.0545196533203,
+    "cost_usd": 0.0034216,
+    "api_calls": 7,
+    "latency_ms": 43848.909999999996
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation by querying all activity for m.chen@acme-corp.example within the specified time window to identify MFA fatigue, successful logins, and subsequent suspicious actions."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation by querying all activity for m.chen@acme-corp.example within the specified time window to identify MFA fatigue, successful logins, and subsequent suspicious actions."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "(user.name=\"m.chen@acme-corp.example\" OR actor.user.name=\"m.chen@acme-corp.example\") AND timestamp >= \"2026-12-27T12:00:00Z\" AND timestamp <= \"2026-12-27T12:30:00Z\" | table timestamp, id, class_uid, status_id, src_endpoint.ip, api.operation, message, metadata.log_source"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T12:01:10Z\", \"id\": \"ev_ta0001_tp_001\", \"class_uid\": 3002, \"status_id\": 1, \"src_endpoint.ip\": \"203.0.113.50\", \"api.operation\": null, \"message\": \"Verified corporate office logon for m.chen@acme-c"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The initial search confirms the hypothesis: MFA fatigue (burst of rejections from 198.51.100.77) followed by a successful login (ev_ta0001_tp_004), a new TOTP factor enrollment (ev_ta0001_tp_005), and a suspicious O365 inbox rule creation (ev_ta0001_tp_006). I will now check the prevalence of the IP 198.51.100.77 and the user's history to confirm this is an anomaly."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The initial search confirms the hypothesis: MFA fatigue (burst of rejections from 198.51.100.77) followed by a successful login (ev_ta0001_tp_004), a new TOTP factor enrollment (ev_ta0001_tp_005), and a suspicious O365 inbox rule creation ("
+    },
+    {
+      "turn": 4,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.77"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.77\", \"count\": 5, \"total_events\": 11, \"percentage\": 45.45, \"prevalence_pct\": 45.45, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0001_tp_002\", \"ev_ta0001_tp_003\", \"ev_ta0001_tp_004\", \"ev_"
+    },
+    {
+      "turn": 5,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 6,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "The evidence is conclusive. The sequence of events (MFA fatigue from 198.51.100.77, followed by a successful login, enrollment of a new TOTP factor, and the creation of a malicious inbox rule to hide financial keywords) strongly indicates a session takeover via MFA fatigue. The IP 198.51.100.77 is not a known corporate IP. I have sufficient evidence to escalate."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "The evidence is conclusive. The sequence of events (MFA fatigue from 198.51.100.77, followed by a successful login, enrollment of a new TOTP factor, and the creation of a malicious inbox rule to hide financial keywords) strongly indicates a"
+    },
+    {
+      "turn": 7,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "benign_analysis": "The only plausible benign explanation would be the user traveling and experiencing technical issues with Okta Verify, followed by setting up a new MFA factor for convenience. However, the rapid burst of rejections (MFA fatigue), the use of a residential proxy IP (198.51.100.77) which is not a known corporate or VPN IP, and the immediate creation of an inbox rule designed to hide specific financial keywords ('invoice', 'wire') are highly characteristic of a malicious actor attempting to hide their presence during a business email compromise (BEC) attack. The 'impossible travel' context between the San Francisco office logon and the 198.51.100.77 logon further invalidates the benign theory.",
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "confidence": 1,
+        "primary_entity": "m.chen@acme-corp.example",
+        "rationale": "Confirmed MFA fatigue attack from IP 198.51.100.77 (residential proxy) targeting m.chen@acme-corp.example. The attacker successfully bypassed MFA after multiple rejections (ev_ta0001_tp_002, ev_ta0001_tp_003, ev_ta0001_tp_004), enrolled a new TOTP factor (ev_ta0001_tp_005) to maintain persistence, and created a malicious O365 inbox rule (ev_ta0001_tp_006) to hide financial-related emails ('invoice', 'wire'), indicating a Business Email Compromise (BEC) attempt.",
+        "tactic_id": "TA0001",
+        "technique_ids": [
+          "T1621",
+          "T1098.004",
+          "T1114.003"
+        ],
+        "verdict": "escalated"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

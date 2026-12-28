@@ -1,0 +1,208 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "6a54d9a48a082fde",
+  "timestamp_utc": "2026-12-28T11:37:07.337685+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.93,
+    "primary_entity": "svc-patch-mgmt",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "benign_analysis": "Strongest benign explanation: authorized monthly SCCM patch rollout under CHG-48900 (KB5049120) executed by mgmt-sccm-01 (10.5.0.20) as svc-patch-mgmt, exactly matching charter_notes (Sunday 07:00-09:00 UTC, Microsoft-signed wusa.exe/TiWorker.exe) and known_memory (active_change_chg_48900). This explanation survives every test I applied: (1) every svc-patch-mgmt event in the window originates from 10.5.0.20 — no alternate source IP, no off-baseline origin (ev_ta0008_bn_001/002/004/006/010); (2) process lineage is textbook SCCM servicing — wusa.exe parented by CcmExec.exe (the SCCM client agent) with the KB5049120 .msu from C:\\\\Windows\\\\ccmcache, and TiWorker.exe parented by svchost.exe/TrustedInstaller (ev_ta0008_bn_003, ev_ta0008_bn_005); (3) a dataset-wide sweep for status_id=2 failures, non-standard ports (outside 5985/445/443), external (non-10.x) destinations, and LOLBin/shell children (cmd, powershell, rundll32, certutil, mshta, schtasks, wmic, etc.) returned ZERO rows; (4) entity history for both svc-patch-mgmt and 10.5.0.20 contains only these six patch-related events, with no prior or later anomalous use; (5) the session ends with a clean logoff (ev_ta0008_bn_010), not an abrupt disconnect. The only unrelated activity in the window is a separate, low-volume monitoring account svc-mon-wmi from 10.5.0.14 (ev_ta0008_bn_007, ev_ta0008_bn_009) and routine IIS/CrowdStrike service heartbeats (ev_ta0008_bn_008, ev_ta0008_bn_011), none of which touch the patch workflow. Residual caveat (not evidence of malice): the brief asserts fan-out to 6 servers, but telemetry only evidences app-win-01, app-win-02 and app-win-03 — a logging/coverage gap worth noting, not an indicator of compromise.",
+    "rationale": "Hunt hypothesis verified as authorized activity. All 11 events in 2026-12-27T07:00-07:30Z were enumerated: svc-patch-mgmt performed WinRM (5985) and SMB (445) fan-out exclusively from mgmt-sccm-01 10.5.0.20 to app-win-01/02/03 (ev_ta0008_bn_001, ev_ta0008_bn_002, ev_ta0008_bn_004, ev_ta0008_bn_006), followed by signed wusa.exe applying C:\\\\Windows\\\\ccmcache\\\\KB5049120.msu with parent CcmExec.exe (ev_ta0008_bn_003) and TrustedInstaller TiWorker.exe servicing the same KB (ev_ta0008_bn_005), ending in a clean logoff (ev_ta0008_bn_010). No failed authentications, no non-standard ports, no external destinations, no shell/LOLBin children, and no history of the account or source IP outside this patch window. Behavior matches CHG-48900 and the documented patching baseline; no lateral-movement tradecraft (no credential reuse from a non-management host, no remote service creation, no off-hours deviation) is present."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_005",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 12,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 31505,
+    "completion_tokens": 2796,
+    "cached_tokens": 24896,
+    "neurons": 498.8431739807129,
+    "cost_usd": 0.005487270000000001,
+    "api_calls": 5,
+    "latency_ms": 21318.5
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening: need to see all activity in the 07:00-07:30Z window involving svc-patch-mgmt / 10.5.0.20 to test the authorized-patching hypothesis."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening: need to see all activity in the 07:00-07:30Z window involving svc-patch-mgmt / 10.5.0.20 to test the authorized-patching hypothesis."
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"10.5.0.20\" OR user.name=\"svc-patch-mgmt\" OR actor.user.name=\"svc-patch-mgmt\" | table timestamp, id, class_uid, device.hostname, dst_endpoint.port, process.name, process.cmd_line, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T07:01:05Z\", \"id\": \"ev_ta0008_bn_001\", \"class_uid\": 4001, \"device.hostname\": \"fw-internal-01\", \"dst_endpoint.port\": 5985, \"process.name\": null, \"process.cmd_line\": null, \"message\": \"Authorized "
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Opening filter returned only 6 rows and no app-win-03/04/05/06 logons — the brief claims 6 servers. Next: dump all events in the window regardless of source to find fan-out from a different IP or unlogged hosts."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Opening filter returned only 6 rows and no app-win-03/04/05/06 logons — the brief claims 6 servers. Next: dump all events in the window regardless of source to find fan-out from a different IP or unlogged hosts."
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"id\",\"timestamp\",\"class_uid\",\"metadata.log_source\" AS src,\"device.hostname\" AS host,\"src_endpoint.ip\" AS sip,\"dst_endpoint.ip\" AS dip,\"dst_endpoint.port\" AS dport,\"user.name\" AS uname,\"actor.user.name\" AS actor,\"process.name\" AS pname,\"process.cmd_line\" AS cmd,\"message\" FROM events WHERE \"timestamp\" >= '2026-12-27T07:00:00Z' AND \"timestamp\" <= '2026-12-27T07:30:00Z' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"src\": \"palo_alto_ngfw\", \"host\": \"fw-internal-01\", \"sip\": \"10.5.0.20\", \"dip\": \"10.10.4.11\", \"dport\": 5985, \"uname\": null, \"actor\": \"svc"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Window contains only 11 events; all svc-patch-mgmt activity is from 10.5.0.20 with signed wusa.exe/TiWorker.exe. Next: check full-dataset history of the account and 10.5.0.20 for any off-baseline source IP or non-patch target."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Window contains only 11 events; all svc-patch-mgmt activity is from 10.5.0.20 with signed wusa.exe/TiWorker.exe. Next: check full-dataset history of the account and 10.5.0.20 for any off-baseline source IP or non-patch target."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-patch-mgmt"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"svc-patch-mgmt\", \"event_count\": 6, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:24:00Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "10.5.0.20"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"entity\": \"10.5.0.20\", \"event_count\": 5, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:24:00Z\", \"log_sources\": [\"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008_bn_002\", \"ev_ta0008_bn_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "user.name",
+        "value": "svc-patch-mgmt"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"user.name\", \"value\": \"svc-patch-mgmt\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0008_bn_002\", \"ev_ta0008_bn_004\", \"ev_ta0008_bn_010\"]}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Account and IP history show only the 6 in-window patch events, no off-baseline source. Final check: aggregate for failures, non-standard ports, shell children, or external IPs across the whole dataset."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Account and IP history show only the 6 in-window patch events, no off-baseline source. Final check: aggregate for failures, non-standard ports, shell children, or external IPs across the whole dataset."
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"id\",\"timestamp\",\"class_uid\",\"status_id\",\"src_endpoint.ip\" AS sip,\"dst_endpoint.ip\" AS dip,\"dst_endpoint.port\" AS dport,\"process.name\" AS pname,\"process.parent_process.name\" AS ppname,\"process.cmd_line\" AS cmd,\"user.name\" AS uname,\"actor.user.name\" AS actor FROM events WHERE \"status_id\"=2 OR \"dst_endpoint.port\" NOT IN (5985,445,443) OR \"process.name\" IN ('cmd.exe','powershell.exe','pwsh.exe','rundll32.exe','regsvr32.exe','mshta.exe','certutil.exe','net.exe','schtasks.exe','wmic.exe') OR (\"dst_endpoint.ip\" IS NOT NULL AND \"dst_endpoint.ip\" NOT LIKE '10.%')"
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT \\\"id\\\",\\\"timestamp\\\",\\\"class_uid\\\",\\\"status_id\\\",\\\"src_endpoint.ip\\\" AS sip,\\\"dst_endpoint.ip\\\" AS dip,\\\"dst_endpoint.port\\\" AS dport,\\\"proce"
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"process.name\" AS pname, \"process.parent_process.name\" AS ppname, COUNT(*) n, MIN(\"id\") min_id FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"pname\": null, \"ppname\": null, \"n\": 7, \"min_id\": \"ev_ta0008_bn_001\"}, {\"pname\": \"TiWorker.exe\", \"ppname\": \"svchost.exe\", \"n\": 1, \"min_id\": \"ev_ta0008_bn_005\"}, {\"pname\": \"wusa.exe\", \"ppname\": \"CcmExec.exe\", \"n\": 1, \"m"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.93,
+        "primary_entity": "svc-patch-mgmt",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_005",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "benign_analysis": "Strongest benign explanation: authorized monthly SCCM patch rollout under CHG-48900 (KB5049120) executed by mgmt-sccm-01 (10.5.0.20) as svc-patch-mgmt, exactly matching charter_notes (Sunday 07:00-09:00 UTC, Microsoft-signed wusa.exe/TiWorker.exe) and known_memory (active_change_chg_48900). This explanation survives every test I applied: (1) every svc-patch-mgmt event in the window originates from 10.5.0.20 — no alternate source IP, no off-baseline origin (ev_ta0008_bn_001/002/004/006/010); (2) process lineage is textbook SCCM servicing — wusa.exe parented by CcmExec.exe (the SCCM client agent) with the KB5049120 .msu from C:\\\\Windows\\\\ccmcache, and TiWorker.exe parented by svchost.exe/TrustedInstaller (ev_ta0008_bn_003, ev_ta0008_bn_005); (3) a dataset-wide sweep for status_id=2 failures, non-standard ports (outside 5985/445/443), external (non-10.x) destinations, and LOLBin/shell children (cmd, powershell, rundll32, certutil, mshta, schtasks, wmic, etc.) returned ZERO rows; (4) entity history for both svc-patch-mgmt and 10.5.0.20 contains only these six patch-related events, with no prior or later anomalous use; (5) the session ends with a clean logoff (ev_ta0008_bn_010), not an abrupt disconnect. The only unrelated activity in the window is a separate, low-volume monitoring account svc-mon-wmi from 10.5.0.14 (ev_ta0008_bn_007, ev_ta0008_bn_009) and routine IIS/CrowdStrike service heartbeats (ev_ta0008_bn_008, ev_ta0008_bn_011), none of which touch the patch workflow. Residual caveat (not evidence of malice): the brief asserts fan-out to 6 servers, but telemetry only evidences app-win-01, app-win-02 and app-win-03 — a logging/coverage gap worth noting, not an indicator of compromise.",
+        "rationale": "Hunt hypothesis verified as authorized activity. All 11 events in 2026-12-27T07:00-07:30Z were enumerated: svc-patch-mgmt performed WinRM (5985) and SMB (445) fan-out exclusively from mgmt-sccm-01 10.5.0.20 to app-win-01/02/03 (ev_ta0008_bn_001, ev_ta0008_bn_002, ev_ta0008_bn_004, ev_ta0008_bn_006), followed by signed wusa.exe applying C:\\\\Windows\\\\ccmcache\\\\KB5049120.msu with parent CcmExec.exe (ev_ta0008_bn_003) and TrustedInstaller TiWorker.exe servicing the same KB (ev_ta0008_bn_005), ending in a clean logoff (ev_ta0008_bn_010). No failed authentications, no non-standard ports, no external destinations, no shell/LOLBin children, and no history of the account or source IP outside this patch window. Behavior matches CHG-48900 and the documented patching baseline; no lateral-movement tradecraft (no credential reuse from a non-management host, no remote service creation, no off-hours deviation) is present."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

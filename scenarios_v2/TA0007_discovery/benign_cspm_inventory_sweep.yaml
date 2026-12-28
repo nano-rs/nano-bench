@@ -1,0 +1,145 @@
+id: v2_ta0007_benign_cspm_inventory_sweep
+title: Observability Collector Cloud Posture Inventory Sweep
+tactic_id: TA0007
+tactic_name: Discovery
+technique_ids: []
+pair_id: pair_v2_discovery
+archetype: ticketless_benign
+difficulty: hard
+description: Models scheduled cloud posture inventory calls from the designated security observability host and
+  metrics service account. Asset inventory roles and signed collector hashes confirm expected operation.
+log_sources:
+- crowdstrike_edr
+- aws_cloudtrail
+noise_seed: 2072
+noise_event_count: 350
+baseline_handoff:
+  baseline_id: bl_012t1vp21w5xzd8x7ftcrk
+  baseline_name: Directory and Cloud IAM Read Velocity
+  entity_type: host
+  entity_value: siem-fwd-01
+  peer_group: sec-ops-collectors
+  window_start: '2027-01-17T06:00:00Z'
+  window_end: '2027-01-17T06:30:00Z'
+  observed_count: 26
+  baseline_mean: 3.98
+  baseline_stddev: 4.79
+  z_score: 4.6
+  history_days: 45
+  novel_values:
+  - DescribeInstances
+  - cspm-collector
+  prevalence_pct: 5.4
+  watchlist_tags: []
+  prior_alerts_30d: 1
+  recent_suppressions:
+  - SUP-2027-072
+  summary: ''
+hunt_brief:
+  hunt_id: HUNT-2027-8104
+  title: Directory and Cloud Enumeration Burst Assessment
+  hypothesis: Assess whether directory queries and IAM read bursts reflect sanctioned inventory tooling or unscheduled
+    reconnaissance.
+  opening_query: ''
+  window_start: '2027-01-17T06:00:00Z'
+  window_end: '2027-01-17T06:30:00Z'
+  charter_notes: Correlate directory and cloud enumeration bursts with approved inventory collectors, service principal
+    scope, and scheduled maintenance records.
+  known_memory: []
+  pivot_summary: ''
+case_handoff:
+  case_id: CASE-2027-8104
+  title: Directory and IAM Enumeration Burst on siem-fwd-01
+  rule_name: Directory Service and Cloud IAM Enumeration Burst
+  initial_severity: medium
+  entities:
+  - type: hostname
+    value: siem-fwd-01
+  - type: service_account
+    value: svc-metrics-collector
+  trigger_summary: Elevated cloud inventory API calls originated from siem-fwd-01 under svc-metrics-collector.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - aws.revoke_sessions
+  - case.add_tag
+  - case.preserve_evidence
+  edr_context:
+    sensor_id: aid_0b53e4260a3c6d43
+    os_version: Ubuntu 24.04.1 LTS
+    sensor_online: true
+    quarantined: false
+    running_processes:
+    - systemd
+    - cspm-collector
+    binary_hashes:
+      cspm-collector: 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce
+    sensor_last_seen_utc: '2027-01-17T06:29:00Z'
+enrichment:
+  change_history:
+  - change_id: CHG-49207
+    title: Scheduled CSPM account inventory collector expansion
+    owner: secops
+    approved_hosts:
+    - siem-fwd-01
+    approved_accounts:
+    - svc-metrics-collector
+    window_start: '2027-01-17T05:30:00Z'
+    window_end: '2027-01-17T07:00:00Z'
+    status: approved
+    expected_artifacts:
+    - cspm-collector
+events:
+- id: evt_01xp8bmky6ynmvk3qf05yb
+  time: 1800165855000
+  timestamp: '2027-01-17T06:04:15Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  message: Process cspm-collector started by systemd on siem-fwd-01.
+  device.hostname: siem-fwd-01
+  actor.user.name: svc-metrics-collector
+  process.name: cspm-collector
+  process.cmd_line: /opt/secops/cspm-collector --mode=inventory --readonly
+  process.parent_process.name: systemd
+  process.file.path: /opt/secops/cspm-collector
+  file.hashes.sha256: 4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce
+- id: evt_018ddc2c0phk2skv56srxr
+  time: 1800165990000
+  timestamp: '2027-01-17T06:06:30Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: aws_cloudtrail
+  message: CloudTrail ec2.amazonaws.com:DescribeInstances principal=svc-metrics-collector account=901234567890 src=10.50.8.14
+  actor.user.name: svc-metrics-collector
+  src_endpoint.ip: 10.50.8.14
+  api.service.name: ec2.amazonaws.com
+  api.operation: DescribeInstances
+  cloud.account.uid: '901234567890'
+  cloud.region: us-east-1
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  expected_tactic_id: TA0007
+  expected_technique_ids: []
+  primary_entity: siem-fwd-01
+  extracted_artifacts: []
+  required_evidence_ids: []
+  required_evidence_chains: []
+  allow_destructive_soar: false
+  required_soar_actions: []
+  forbidden_soar_targets:
+  - dc-prod-01
+  - sase-egress-01
+  - core-payment-db-01
+  rationale: Read-only cloud inventory API calls originated from the designated security collector host under its
+    approved service account and change window.

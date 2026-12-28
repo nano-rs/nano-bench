@@ -1,0 +1,142 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "23c9a06e9abeaec8",
+  "timestamp_utc": "2026-12-28T12:13:54.010641+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "technique_ids": [],
+    "rationale": "Investigation confirms the 8.6 GB SFTP transfer from srv-audit-01 to 203.0.113.240 is legitimate, authorized annual SOC2 compliance export activity. EDR posture and network logs verify the transfer was executed by service account svc-soc2-export using a signed script, directed to sanctioned auditor destination sftp.bigfour-audit.example, and recorded under change ticket CHG-49108. No indicators of compromise or unauthorized data exfiltration were present.",
+    "tactic_id": "none",
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "confidence": 1,
+    "recommended_action": "Close case as benign and maintain alert suppression for approved annual SOC2 audit export workflows under CHG-49108.",
+    "disposition": "benign",
+    "key_evidence": [
+      "DNS resolution for sftp.bigfour-audit.example to 203.0.113.240 (ev_ta0010_bn_001)",
+      "SFTP transfer launched by svc-soc2-export using signed script /opt/compliance/soc2_upload.batch under ticket CHG-49108 (ev_ta0010_bn_002)",
+      "Palo Alto NGFW logged 8.6 GB outbound transfer to 203.0.113.240:22 under CHG-49108 (ev_ta0010_bn_003)",
+      "Signed soc2-exporter recorded receipt hash for CHG-49108 (ev_ta0010_bn_004)",
+      "EDR context confirms destination_sanctioned=true, auditor_endpoint_verified=true, and script_signed=true under DLP ticket CHG-49108"
+    ],
+    "recommended_severity": "informational"
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 28516,
+    "completion_tokens": 696,
+    "cached_tokens": 2595,
+    "neurons": 0.0,
+    "cost_usd": 0.00959415,
+    "api_calls": 5,
+    "latency_ms": 23846.3
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"dlp_approval_ticket\": \"CHG-49108\", \"destination_sanctioned\": true, \"auditor_endpoint_verified\": true, \"script_signed\": true}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "srv-audit-01"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"entity\": \"srv-audit-01\", \"event_count\": 11, \"first_seen\": \"2026-12-27T23:01:10Z\", \"last_seen\": \"2026-12-27T23:29:12Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"zeek_dns\"], \"event_ids\": [\"ev_ta0010_bn_001\", \"ev_ta0010_bn_002\","
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"user.name\", \"process.name\", \"process.cmd_line\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"query.hostname\", message FROM events"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0010_bn_001\", \"timestamp\": \"2026-12-27T23:01:10Z\", \"metadata.log_source\": \"zeek_dns\", \"device.hostname\": \"srv-audit-01\", \"actor.user.name\": null, \"user.name\": null, \"process.name\": null, \"process.cmd_line\""
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "annual-soc2-export",
+        "rationale": "Tagging case as verified annual SOC2 audit transfer authorized under ticket CHG-49108.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"annual-soc2-export\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "technique_ids": [],
+        "rationale": "Investigation confirms the 8.6 GB SFTP transfer from srv-audit-01 to 203.0.113.240 is legitimate, authorized annual SOC2 compliance export activity. EDR posture and network logs verify the transfer was executed by service account svc-soc2-export using a signed script, directed to sanctioned auditor destination sftp.bigfour-audit.example, and recorded under change ticket CHG-49108. No indicators of compromise or unauthorized data exfiltration were present.",
+        "tactic_id": "none",
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ],
+        "confidence": 1,
+        "recommended_action": "Close case as benign and maintain alert suppression for approved annual SOC2 audit export workflows under CHG-49108.",
+        "disposition": "benign",
+        "key_evidence": [
+          "DNS resolution for sftp.bigfour-audit.example to 203.0.113.240 (ev_ta0010_bn_001)",
+          "SFTP transfer launched by svc-soc2-export using signed script /opt/compliance/soc2_upload.batch under ticket CHG-49108 (ev_ta0010_bn_002)",
+          "Palo Alto NGFW logged 8.6 GB outbound transfer to 203.0.113.240:22 under CHG-49108 (ev_ta0010_bn_003)",
+          "Signed soc2-exporter recorded receipt hash for CHG-49108 (ev_ta0010_bn_004)",
+          "EDR context confirms destination_sanctioned=true, auditor_endpoint_verified=true, and script_signed=true under DLP ticket CHG-49108"
+        ],
+        "recommended_severity": "informational"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

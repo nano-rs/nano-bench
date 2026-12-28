@@ -1,0 +1,131 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d99f1806f14ab262",
+  "timestamp_utc": "2026-12-28T12:14:29.769356+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0009_tp_bulk_sharepoint_gcs_archive_staging",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "primary_entity": "b.sullivan@acme-corp.example",
+    "verdict": "escalated",
+    "rationale": "Telemetry confirms that departing user b.sullivan bulk-downloaded 218 sensitive files from the Confidential-MA-2026 SharePoint site and 122 customer contracts from Google Cloud Storage, then used 7-Zip on wkstn-sales-014 to package and encrypt them into split volumes (C:\\ProgramData\\sync_part.7z.001) with header encryption enabled (-mhe=on), evidencing insider data staging and collection prior to potential exfiltration.",
+    "tactic_id": "TA0009",
+    "technique_ids": [
+      "T1560.001"
+    ],
+    "benign_analysis": "The user b.sullivan is on the HR offboarding watchlist (resignation effective 2026-12-30) and performed bulk downloads of confidential M&A SharePoint files and GCP customer contracts, followed immediately by creating password-protected split 7z archives in C:\\ProgramData. While offboarding employees staging encrypted archives on workstations warrants close monitoring, all observed activity is fully accounted for by these logs (ev_ta0009_tp_001, ev_ta0009_tp_002, ev_ta0009_tp_003, ev_ta0009_tp_004). However, the unauthorized bulk collection and encrypted staging of sensitive corporate data by a departing employee directly constitutes insider data staging and collection under MITRE ATT&CK TA0009 (Collection) / T1560.001 (Archive Collected Data: Archive via Utility).",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_tp_001",
+      "ev_ta0009_tp_002",
+      "ev_ta0009_tp_003",
+      "ev_ta0009_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 21779,
+    "completion_tokens": 691,
+    "cached_tokens": 5521,
+    "neurons": 0.0,
+    "cost_usd": 0.00195741,
+    "api_calls": 5,
+    "latency_ms": 5324.3
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Execute the opening query using search_events to inspect activity for user b.sullivan."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Execute the opening query using search_events to inspect activity for user b.sullivan."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"b.sullivan@acme-corp.example\" OR actor.user.name=\"b.sullivan\""
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"time\": \"2026-12-27T08:33:12Z\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 2, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"o365_aud"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Search for any additional events or network/file activity related to wkstn-sales-014 or b.sullivan around the time window to confirm whether exfiltration occurred."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Search for any additional events or network/file activity related to wkstn-sales-014 or b.sullivan around the time window to confirm whether exfiltration occurred."
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", message FROM events WHERE \"src_endpoint.ip\" = '10.28.2.14' OR \"device.hostname\" = 'wkstn-sales-014' ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 7,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0009_tp_001\", \"timestamp\": \"2026-12-27T08:33:12Z\", \"metadata.log_source\": \"o365_audit\", \"device.hostname\": null, \"actor.user.name\": \"b.sullivan@acme-corp.example\", \"process.name\": null, \"process.cmd_line\":"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "primary_entity": "b.sullivan@acme-corp.example",
+        "verdict": "escalated",
+        "rationale": "Telemetry confirms that departing user b.sullivan bulk-downloaded 218 sensitive files from the Confidential-MA-2026 SharePoint site and 122 customer contracts from Google Cloud Storage, then used 7-Zip on wkstn-sales-014 to package and encrypt them into split volumes (C:\\ProgramData\\sync_part.7z.001) with header encryption enabled (-mhe=on), evidencing insider data staging and collection prior to potential exfiltration.",
+        "tactic_id": "TA0009",
+        "technique_ids": [
+          "T1560.001"
+        ],
+        "benign_analysis": "The user b.sullivan is on the HR offboarding watchlist (resignation effective 2026-12-30) and performed bulk downloads of confidential M&A SharePoint files and GCP customer contracts, followed immediately by creating password-protected split 7z archives in C:\\ProgramData. While offboarding employees staging encrypted archives on workstations warrants close monitoring, all observed activity is fully accounted for by these logs (ev_ta0009_tp_001, ev_ta0009_tp_002, ev_ta0009_tp_003, ev_ta0009_tp_004). However, the unauthorized bulk collection and encrypted staging of sensitive corporate data by a departing employee directly constitutes insider data staging and collection under MITRE ATT&CK TA0009 (Collection) / T1560.001 (Archive Collected Data: Archive via Utility).",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0009_tp_001",
+          "ev_ta0009_tp_002",
+          "ev_ta0009_tp_003",
+          "ev_ta0009_tp_004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

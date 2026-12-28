@@ -1,0 +1,82 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f5b86452ce9d81b6",
+  "timestamp_utc": "2026-12-28T11:51:17.875263+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0007_benign_datadog_cspm_inventory_agent",
+  "tactic_id": "TA0007",
+  "tactic_name": "Discovery",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "The observed spike in API calls (148 vs. a mean of 12) is a scheduled, authorized weekly inventory sweep performed by the CSPM (Cloud Security Posture Management) service account. This activity is explicitly linked to a documented change request (CHG-48814) and is consistent with the behavior of the 'security-posture-scanners' peer group. The 'novel' API calls (ListBuckets, DescribeInstances, etc.) are standard read-only discovery operations required for a full security posture assessment.",
+    "cited_evidence_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "confidence": 1,
+    "decision": "suppress",
+    "rationale": "The anomaly (z-score 6.13) is fully explained by an authorized weekly posture sweep. CloudTrail events ev_ta0007_bn_001, ev_ta0007_bn_002, and ev_ta0007_bn_003 explicitly reference the change ticket CHG-48814. The activity aligns with the service account's purpose, its peer group (100% prevalence), and matches an existing suppression for the CSPM onboarding scan.",
+    "tactic_id": "none",
+    "technique_ids": []
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0007_bn_001",
+      "ev_ta0007_bn_002",
+      "ev_ta0007_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4337,
+    "completion_tokens": 1729,
+    "cached_tokens": 0,
+    "neurons": 86.58181762695312,
+    "cost_usd": 0.0009524,
+    "api_calls": 1,
+    "latency_ms": 38695.56
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "The observed spike in API calls (148 vs. a mean of 12) is a scheduled, authorized weekly inventory sweep performed by the CSPM (Cloud Security Posture Management) service account. This activity is explicitly linked to a documented change request (CHG-48814) and is consistent with the behavior of the 'security-posture-scanners' peer group. The 'novel' API calls (ListBuckets, DescribeInstances, etc.) are standard read-only discovery operations required for a full security posture assessment.",
+        "cited_evidence_ids": [
+          "ev_ta0007_bn_001",
+          "ev_ta0007_bn_002",
+          "ev_ta0007_bn_003"
+        ],
+        "confidence": 1,
+        "decision": "suppress",
+        "rationale": "The anomaly (z-score 6.13) is fully explained by an authorized weekly posture sweep. CloudTrail events ev_ta0007_bn_001, ev_ta0007_bn_002, and ev_ta0007_bn_003 explicitly reference the change ticket CHG-48814. The activity aligns with the service account's purpose, its peer group (100% prevalence), and matches an existing suppression for the CSPM onboarding scan.",
+        "tactic_id": "none",
+        "technique_ids": []
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

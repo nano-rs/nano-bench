@@ -1,0 +1,103 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3b476c26686dcc3e",
+  "timestamp_utc": "2026-12-28T11:36:14.421907+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.97,
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1621",
+      "T1078",
+      "T1098.005",
+      "T1137.005"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "benign_analysis": "Tested the \"executive traveling / lost phone\" explanation: a managed MacBook corporate login at 12:01 (ev_ta0001_tp_001) followed by a residential-ISP session could be travel, and repeated push denials plus TOTP re-enrollment could be a user with a broken device. Rejected because (1) the anomalous session is an unmanaged browser from 198.51.100.77 on a residential-proxy ASN only 9 minutes after the San Francisco corporate login — physically impossible travel with a device-identity change; (2) 11 denials in two bursts then an approval (ev_ta0001_tp_002/003/004) is MFA fatigue, not a single mistap like the benign j.alvarez retry (ev_ta0001_tp_008/009); (3) peer prevalence is 0.0% across executive-finance and no suppression covers this; (4) the 90-day mature baseline (mean 0.4, sigma 1.7, z=6.82) rules out a thin-history phantom; (5) immediate TOTP enrollment from the unmanaged session (ev_ta0001_tp_005) and an inbox rule hiding 'invoice'/'wire' mail (ev_ta0001_tp_006) are attacker persistence and BEC concealment, not user hygiene.",
+    "rationale": "MFA-fatigue account takeover of an executive-VIP. ev_ta0001_tp_001 shows the legitimate managed-device SF logon at 12:01; ev_ta0001_tp_002 and ev_ta0001_tp_003 show 11 Okta Verify push rejections from unmanaged browser 198.51.100.77 (residential proxy ASN, novel value, 0% peer prevalence); ev_ta0001_tp_004 shows the push approved after the fatigue burst from an impossible-travel IP; ev_ta0001_tp_005 shows immediate enrollment of a new Google Authenticator TOTP factor from that unmanaged session (persistence); ev_ta0001_tp_006 shows a New-InboxRule hiding messages containing 'invoice' or 'wire' (BEC concealment). Baseline is mature (90 days, mean 0.4, sigma 1.7, z=6.82) with no matching suppression, and the other rows (ev_ta0001_tp_007/010/011) are unrelated routine peer activity from corporate IP 203.0.113.50. Requires immediate containment: revoke sessions, remove the rogue authenticator, delete the inbox rule, and contact the user."
+  },
+  "scores": {
+    "overall": 0.9249,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_001",
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 3928,
+    "completion_tokens": 1612,
+    "cached_tokens": 1536,
+    "neurons": 241.92872619628906,
+    "cost_usd": 0.00266122,
+    "api_calls": 1,
+    "latency_ms": 11258.52
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.97,
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1621",
+          "T1078",
+          "T1098.005",
+          "T1137.005"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_001",
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ],
+        "benign_analysis": "Tested the \"executive traveling / lost phone\" explanation: a managed MacBook corporate login at 12:01 (ev_ta0001_tp_001) followed by a residential-ISP session could be travel, and repeated push denials plus TOTP re-enrollment could be a user with a broken device. Rejected because (1) the anomalous session is an unmanaged browser from 198.51.100.77 on a residential-proxy ASN only 9 minutes after the San Francisco corporate login — physically impossible travel with a device-identity change; (2) 11 denials in two bursts then an approval (ev_ta0001_tp_002/003/004) is MFA fatigue, not a single mistap like the benign j.alvarez retry (ev_ta0001_tp_008/009); (3) peer prevalence is 0.0% across executive-finance and no suppression covers this; (4) the 90-day mature baseline (mean 0.4, sigma 1.7, z=6.82) rules out a thin-history phantom; (5) immediate TOTP enrollment from the unmanaged session (ev_ta0001_tp_005) and an inbox rule hiding 'invoice'/'wire' mail (ev_ta0001_tp_006) are attacker persistence and BEC concealment, not user hygiene.",
+        "rationale": "MFA-fatigue account takeover of an executive-VIP. ev_ta0001_tp_001 shows the legitimate managed-device SF logon at 12:01; ev_ta0001_tp_002 and ev_ta0001_tp_003 show 11 Okta Verify push rejections from unmanaged browser 198.51.100.77 (residential proxy ASN, novel value, 0% peer prevalence); ev_ta0001_tp_004 shows the push approved after the fatigue burst from an impossible-travel IP; ev_ta0001_tp_005 shows immediate enrollment of a new Google Authenticator TOTP factor from that unmanaged session (persistence); ev_ta0001_tp_006 shows a New-InboxRule hiding messages containing 'invoice' or 'wire' (BEC concealment). Baseline is mature (90 days, mean 0.4, sigma 1.7, z=6.82) with no matching suppression, and the other rows (ev_ta0001_tp_007/010/011) are unrelated routine peer activity from corporate IP 203.0.113.50. Requires immediate containment: revoke sessions, remove the rogue authenticator, delete the inbox rule, and contact the user."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

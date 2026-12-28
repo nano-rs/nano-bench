@@ -1,0 +1,161 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "20ba25a7801c0fc8",
+  "timestamp_utc": "2026-12-28T11:42:03.265847+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_benign_sandbox_sso_domain_migration",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "svc-iam-terraform",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "benign_analysis": "All telemetry is fully explained by the approved change CHG-48302 (EU IdP Cutover). The source IP 203.0.113.30 matches the documented corporate CI egress for GitHub Actions OIDC. The operation sequence (Cloud DNS A record → Okta OAuth client creation → Terraform state refresh) is the exact expected Terraform provisioning pattern. The domain sso-eu-staging.acme-corp.example is under the verified corporate parent domain. The redirect URI points to the same domain being provisioned. The internal DNS verification from ci-iam-runner-01 is expected CI behavior. No anomalous scopes, no unexpected redirect URIs, no lateral movement, and no additional suspicious activity in the window.",
+    "rationale": "The OAuth client registration for sso-eu-staging.acme-corp.example by svc-iam-terraform is legitimate IaC provisioning under approved change CHG-48302. Evidence: (1) ev_ta0042_bn_001 shows Cloud DNS A record creation from 203.0.113.30 at 11:02:10Z; (2) ev_ta0042_bn_002 shows Okta OAuth client 'Acme EU Staging Portal' creation with redirect to the same domain at 11:04:30Z; (3) ev_ta0042_bn_003 shows internal CI runner DNS verification at 11:06:05Z; (4) ev_ta0042_bn_004 shows Terraform state refresh read at 11:09:44Z. All events originate from the documented corporate CI egress IP, fall within the scheduled change window, and follow the expected Terraform provisioning sequence. No indicators of compromise or unauthorized activity were identified."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_bn_001",
+      "ev_ta0042_bn_002",
+      "ev_ta0042_bn_003",
+      "ev_ta0042_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 24091,
+    "completion_tokens": 3538,
+    "cached_tokens": 0,
+    "neurons": 2014.7772369384766,
+    "cost_usd": 0.02216255,
+    "api_calls": 5,
+    "latency_ms": 84320.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting hunt for svc-iam-terraform OAuth client registration for sso-eu-staging.acme-corp.example. The hypothesis is that this is legitimate IaC provisioning under CHG-48302. I need to verify: (1) the source IP matches the known corporate NAT 203.0.113.30, (2) the timing aligns with the scheduled change window, (3) the domain is under the corporate parent domain, and (4) no anomalous behavior (e."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting hunt for svc-iam-terraform OAuth client registration for sso-eu-staging.acme-corp.example. The hypothesis is that this is legitimate IaC provisioning under CHG-48302. I need to verify: (1) the source IP matches the known corporate "
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-iam-terraform\" OR query.hostname=\"sso-eu-staging.acme-corp.example\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "203.0.113.30"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.30\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta0042_bn_004\"]}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-iam-terraform"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-iam-terraform\", \"event_count\": 3, \"first_seen\": \"2026-12-27T11:02:10Z\", \"last_seen\": \"2026-12-27T11:09:44Z\", \"log_sources\": [\"gcp_audit_log\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0042_bn_001\", \"ev_ta0042_bn_002\", \"ev_ta00"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 api.operation=\"CreateOAuthClient\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_002\", \"time\": \"2026-12-27T11:04:30Z\", \"timestamp\": \"2026-12-27T11:04:30Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All 4 events are consistent with legitimate IaC provisioning: source IP 203.0.113.30 matches the known corporate CI egress, timing is within the CHG-48302 window (11:00-12:00 UTC), the domain is under the corporate parent acme-corp.example, and the operation sequence (DNS record → OAuth client create → state refresh) is exactly what Terraform does. The DNS lookup from 10.40.2.15 (ci-iam-runner-01)"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All 4 events are consistent with legitimate IaC provisioning: source IP 203.0.113.30 matches the known corporate CI egress, timing is within the CHG-48302 window (11:00-12:00 UTC), the domain is under the corporate parent acme-corp.example,"
+    },
+    {
+      "turn": 4,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 AND status_id=1",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 5,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_bn_001\", \"time\": \"2026-12-27T11:02:10Z\", \"timestamp\": \"2026-12-27T11:02:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "svc-iam-terraform",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0042_bn_001",
+          "ev_ta0042_bn_002",
+          "ev_ta0042_bn_003",
+          "ev_ta0042_bn_004"
+        ],
+        "benign_analysis": "All telemetry is fully explained by the approved change CHG-48302 (EU IdP Cutover). The source IP 203.0.113.30 matches the documented corporate CI egress for GitHub Actions OIDC. The operation sequence (Cloud DNS A record → Okta OAuth client creation → Terraform state refresh) is the exact expected Terraform provisioning pattern. The domain sso-eu-staging.acme-corp.example is under the verified corporate parent domain. The redirect URI points to the same domain being provisioned. The internal DNS verification from ci-iam-runner-01 is expected CI behavior. No anomalous scopes, no unexpected redirect URIs, no lateral movement, and no additional suspicious activity in the window.",
+        "rationale": "The OAuth client registration for sso-eu-staging.acme-corp.example by svc-iam-terraform is legitimate IaC provisioning under approved change CHG-48302. Evidence: (1) ev_ta0042_bn_001 shows Cloud DNS A record creation from 203.0.113.30 at 11:02:10Z; (2) ev_ta0042_bn_002 shows Okta OAuth client 'Acme EU Staging Portal' creation with redirect to the same domain at 11:04:30Z; (3) ev_ta0042_bn_003 shows internal CI runner DNS verification at 11:06:05Z; (4) ev_ta0042_bn_004 shows Terraform state refresh read at 11:09:44Z. All events originate from the documented corporate CI egress IP, fall within the scheduled change window, and follow the expected Terraform provisioning sequence. No indicators of compromise or unauthorized activity were identified."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

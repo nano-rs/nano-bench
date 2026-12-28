@@ -1,0 +1,94 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "3870e746eaf4ff1e",
+  "timestamp_utc": "2026-12-28T11:51:20.465998+00:00",
+  "model_id": "workers-ai/@cf/google/gemma-4-26b-a4b-it",
+  "model_slug": "cf-gemma-4-26b",
+  "model_display_name": "Gemma 4 26B A4B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0008_tp_winrm_ssh_pivot_stolen_creds",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "A potential benign explanation is that a systems administrator is performing emergency manual maintenance or troubleshooting on production servers using the backup service account from a development workstation. However, this is highly unlikely given that service accounts are typically restricted to specific source IPs, and the use of encoded PowerShell (ev_ta0008_tp_003) is a strong indicator of malicious obfuscation rather than legitimate administration.",
+    "cited_evidence_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "confidence": 0.95,
+    "decision": "escalate",
+    "rationale": "The svc-backup-admin account shows a massive statistical deviation (z-score 7.13) from its 90-day baseline, accessing 4 production hosts from a dev workstation (10.24.8.88) within 30 minutes. Telemetry confirms WinRM and SSH connections (ev_ta0008_tp_001, ev_ta0008_tp_005) followed by network logons (ev_ta0008_tp_002, ev_ta0008_tp_004). Critically, ev_ta0008_tp_003 shows the WinRM process (wsmprovhost.exe) spawning an encoded PowerShell command, a high-confidence indicator of malicious execution and lateral movement.",
+    "tactic_id": "TA0008",
+    "technique_ids": [
+      "T1021.006",
+      "T1059.001"
+    ]
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_tp_001",
+      "ev_ta0008_tp_002",
+      "ev_ta0008_tp_003",
+      "ev_ta0008_tp_004",
+      "ev_ta0008_tp_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4486,
+    "completion_tokens": 2806,
+    "cached_tokens": 1344,
+    "neurons": 111.19999694824219,
+    "cost_usd": 0.0012232,
+    "api_calls": 1,
+    "latency_ms": 66860.41
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "A potential benign explanation is that a systems administrator is performing emergency manual maintenance or troubleshooting on production servers using the backup service account from a development workstation. However, this is highly unlikely given that service accounts are typically restricted to specific source IPs, and the use of encoded PowerShell (ev_ta0008_tp_003) is a strong indicator of malicious obfuscation rather than legitimate administration.",
+        "cited_evidence_ids": [
+          "ev_ta0008_tp_001",
+          "ev_ta0008_tp_002",
+          "ev_ta0008_tp_003",
+          "ev_ta0008_tp_004",
+          "ev_ta0008_tp_005"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate",
+        "rationale": "The svc-backup-admin account shows a massive statistical deviation (z-score 7.13) from its 90-day baseline, accessing 4 production hosts from a dev workstation (10.24.8.88) within 30 minutes. Telemetry confirms WinRM and SSH connections (ev_ta0008_tp_001, ev_ta0008_tp_005) followed by network logons (ev_ta0008_tp_002, ev_ta0008_tp_004). Critically, ev_ta0008_tp_003 shows the WinRM process (wsmprovhost.exe) spawning an encoded PowerShell command, a high-confidence indicator of malicious execution and lateral movement.",
+        "tactic_id": "TA0008",
+        "technique_ids": [
+          "T1021.006",
+          "T1059.001"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

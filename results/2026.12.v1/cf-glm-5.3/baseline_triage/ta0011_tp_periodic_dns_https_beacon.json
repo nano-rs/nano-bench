@@ -1,0 +1,101 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ea7a1a18f006d607",
+  "timestamp_utc": "2026-12-28T11:34:32.402253+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "benign_analysis": "Tested legitimate telemetry/admin-tool hypothesis: fails because the binary is unsigned and staged in C:\\Users\\Public, launched from explorer.exe rather than a service/agent framework, self-persisted via HKCU Run key, and beacons fixed 512-byte HTTPS POSTs on an exact 60s cadence with high-entropy DNS TXT lookups. 0% peer prevalence over a 90-day baseline (z=7.31 vs mean 0.4/hr) rules out peer-group norms; no matching suppressions exist.",
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "confidence": 0.97,
+    "decision": "escalate",
+    "rationale": "Mature 90-day baseline shows 30 beacons/hr vs mean 0.4 (z=7.31) with 0% fleet prevalence. Telemetry confirms unsigned binary execution from C:\\Users\\Public (ev_ta0011_tp_001), HKCU Run persistence (ev_ta0011_tp_002), high-entropy DNS TXT queries to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005), and uniform 512-byte HTTPS POST beacons every 60s to 198.51.100.211 (ev_ta0011_tp_004, ev_ta0011_tp_006). This is a classic C2 implant with persistence; immediate escalation warranted.",
+    "tactic_id": "TA0011",
+    "technique_ids": [
+      "T1071.004",
+      "T1071.001",
+      "T1547.01",
+      "T1105"
+    ]
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0009,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4021,
+    "completion_tokens": 810,
+    "cached_tokens": 1280,
+    "neurons": 703.1090698242188,
+    "cost_usd": 0.0077342,
+    "api_calls": 1,
+    "latency_ms": 7028.2
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "benign_analysis": "Tested legitimate telemetry/admin-tool hypothesis: fails because the binary is unsigned and staged in C:\\Users\\Public, launched from explorer.exe rather than a service/agent framework, self-persisted via HKCU Run key, and beacons fixed 512-byte HTTPS POSTs on an exact 60s cadence with high-entropy DNS TXT lookups. 0% peer prevalence over a 90-day baseline (z=7.31 vs mean 0.4/hr) rules out peer-group norms; no matching suppressions exist.",
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "confidence": 0.97,
+        "decision": "escalate",
+        "rationale": "Mature 90-day baseline shows 30 beacons/hr vs mean 0.4 (z=7.31) with 0% fleet prevalence. Telemetry confirms unsigned binary execution from C:\\Users\\Public (ev_ta0011_tp_001), HKCU Run persistence (ev_ta0011_tp_002), high-entropy DNS TXT queries to cdn-metrics-x9q4.example (ev_ta0011_tp_003, ev_ta0011_tp_005), and uniform 512-byte HTTPS POST beacons every 60s to 198.51.100.211 (ev_ta0011_tp_004, ev_ta0011_tp_006). This is a classic C2 implant with persistence; immediate escalation warranted.",
+        "tactic_id": "TA0011",
+        "technique_ids": [
+          "T1071.004",
+          "T1071.001",
+          "T1547.01",
+          "T1105"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

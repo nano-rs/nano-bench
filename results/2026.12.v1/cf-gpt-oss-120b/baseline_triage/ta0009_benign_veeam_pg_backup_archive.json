@@ -1,0 +1,88 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "c388e63bd56f2726",
+  "timestamp_utc": "2026-12-28T11:59:24.211955+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "benign_analysis": "The service account svc-veeam-bkp is a known Veeam backup agent belonging to the database-backup-agents peer group. Monthly full backups are scheduled, documented, and have an active suppression entry (\"Monthly full DR archive suppressed on 2026-11-27\"). The observed 48 GB archive matches the expected size of a monthly full PostgreSQL basebackup, and all related events (process launch, archive creation, checksum verification, and upload to the approved GCP DR bucket) are recorded as routine by CrowdStrike, auditd, and GCP audit logs. Peer prevalence is 100 % and the watchlist tag \"monthly-full-backup\" further confirms this is normal operational behavior.",
+    "rationale": "Despite a high z‑score (4.74) the baseline has a large standard deviation and a mature 60‑day history, making the spike statistically plausible for a scheduled monthly full backup. All telemetry evidences legitimate backup activity, and a recent suppression explicitly covers this job. Therefore the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004",
+      "ev_ta0009_bn_009"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3583,
+    "completion_tokens": 450,
+    "cached_tokens": 0,
+    "neurons": 144.68569946289062,
+    "cost_usd": 0.00159154,
+    "api_calls": 1,
+    "latency_ms": 7687.88
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004",
+          "ev_ta0009_bn_009"
+        ],
+        "benign_analysis": "The service account svc-veeam-bkp is a known Veeam backup agent belonging to the database-backup-agents peer group. Monthly full backups are scheduled, documented, and have an active suppression entry (\"Monthly full DR archive suppressed on 2026-11-27\"). The observed 48 GB archive matches the expected size of a monthly full PostgreSQL basebackup, and all related events (process launch, archive creation, checksum verification, and upload to the approved GCP DR bucket) are recorded as routine by CrowdStrike, auditd, and GCP audit logs. Peer prevalence is 100 % and the watchlist tag \"monthly-full-backup\" further confirms this is normal operational behavior.",
+        "rationale": "Despite a high z‑score (4.74) the baseline has a large standard deviation and a mature 60‑day history, making the spike statistically plausible for a scheduled monthly full backup. All telemetry evidences legitimate backup activity, and a recent suppression explicitly covers this job. Therefore the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

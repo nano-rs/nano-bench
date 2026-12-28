@@ -1,0 +1,211 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "a8b96993c391672b",
+  "timestamp_utc": "2026-12-28T11:38:03.586864+00:00",
+  "model_id": "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "model_slug": "cf-deepseek-v4.1-flash",
+  "model_display_name": "DeepSeek V4.1 Flash",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.93,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_005",
+      "ev_ta0003_bn_006",
+      "ev_ta0003_bn_007",
+      "ev_ta0003_bn_008",
+      "ev_ta0003_bn_009",
+      "ev_ta0003_bn_010",
+      "ev_ta0003_bn_011"
+    ],
+    "key_evidence": [
+      "ev_ta0003_bn_001: svc-vault-rotator@acme-prod.iam.gserviceaccount.com performed CreateServiceAccountKey on svc-log-shipper from internal Vault broker 10.5.0.50, tagged CHG-48505",
+      "ev_ta0003_bn_002: 42 seconds later the same actor performed DeleteServiceAccountKey on the expired 90-day key for svc-log-shipper — a create+delete rotation pair, not a persistence key left behind",
+      "ev_ta0003_bn_003: /usr/bin/dpkg --unpack /var/cache/apt/archives/certbot_2.11.0.deb on bastion-prod-01 — signed package upgrade, dpkg signature valid per EDR context",
+      "ev_ta0003_bn_004: /etc/cron.d/certbot-renew written by dpkg package install (not by a shell/attacker process), explaining the cron.d 'novel value'",
+      "ev_ta0003_bn_008: Routine ListSecrets by the same Vault broker from 10.5.0.50, consistent with normal secrets-automation behavior",
+      "ev_ta0003_bn_007: SSH logon for s.patel from corporate jumpbox 10.5.0.12 — expected SRE activity, no lateral movement indicators",
+      "EDR context: vault_rotation_match=true, old_key_deleted=true, dpkg_signature_valid=true, change_ticket CHG-48505",
+      "Baseline context: watchlist tag 'quarterly-key-rotation' and prior suppression 'Quarterly Vault SA key rotation Q3 2026 suppressed'; 4.57 sigma reflects a rare ~90-day cycle, not malicious rarity",
+      "Full dataset review (11 events) shows no anomalous process execution, no external C2 IPs, no privilege escalation, and no unexpected actors"
+    ],
+    "recommended_action": "Close as benign and tune the 'GCP Service Account Key Created Outside 30-Day Baseline' rule to whitelist the svc-vault-rotator quarterly rotation cycle (CHG-48505) and dpkg-signed /etc/cron.d writes so this recurring 90-day pattern stops generating cases.",
+    "rationale": "The alert fired on two independent but both-legitimate signals. First, the GCP key creation is a textbook rotation: svc-vault-rotator created a new key for svc-log-shipper and deleted the expired 90-day key 42 seconds later (ev_ta0003_bn_001, ev_ta0003_bn_002), sourced from the internal Vault broker 10.5.0.50, tied to change ticket CHG-48505, with EDR confirming vault_rotation_match=true and old_key_deleted=true. A malicious key-creation for persistence would leave the key in place and typically originate from an unfamiliar IP; neither is true. Second, the /etc/cron.d/certbot-renew write (ev_ta0003_bn_004) was performed by dpkg unpacking the signed certbot_2.11.0.deb package (ev_ta0003_bn_003), with dpkg_signature_valid=true — a package-managed file update, not an attacker dropping a cron job. The 4.57 sigma z-score and 1.5% prevalence are explained by the ~90-day rotation cadence, and the baseline itself carries the 'quarterly-key-rotation' watchlist tag plus a prior Q3 2026 suppression for the same pattern. All remaining telemetry (ListSecrets, vector, rsyslogd, sshd, s.patel SSH from corporate jumpbox, svc-log-shipper WriteLogEntries, svc-cspm-readonly GetIamPolicy) is routine and no external/C2 infrastructure, privilege escalation, or unexpected actor appears anywhere in the 11-event dataset. No containment is warranted; the correct fix is rule tuning."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002",
+      "ev_ta0003_bn_003",
+      "ev_ta0003_bn_004",
+      "ev_ta0003_bn_005",
+      "ev_ta0003_bn_006",
+      "ev_ta0003_bn_007",
+      "ev_ta0003_bn_008",
+      "ev_ta0003_bn_009",
+      "ev_ta0003_bn_010",
+      "ev_ta0003_bn_011"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0049,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 9,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 33883,
+    "completion_tokens": 2401,
+    "cached_tokens": 27392,
+    "neurons": 453.89554595947266,
+    "cost_usd": 0.00499285,
+    "api_calls": 5,
+    "latency_ms": 24236.65
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"vault_rotation_match\": true, \"old_key_deleted\": true, \"dpkg_signature_valid\": true, \"change_ticket\": \"CHG-48505\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-vault-rotator@acme-prod.iam.gserviceaccount.com"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"event_count\": 3, \"first_seen\": \"2026-12-27T17:03:10Z\", \"last_seen\": \"2026-12-27T17:23:30Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0003_bn_001\", \"ev_ta0003_bn"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "bastion-prod-01"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"bastion-prod-01\", \"event_count\": 6, \"first_seen\": \"2026-12-27T17:06:15Z\", \"last_seen\": \"2026-12-27T17:32:40Z\", \"log_sources\": [\"crowdstrike_edr\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0003_bn_003\", \"ev_ta0003_bn_004\", \"ev_ta0003_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, message FROM events WHERE id IN ('ev_ta0003_bn_001','ev_ta0003_bn_002','ev_ta0003_bn_003','ev_ta0003_bn_004','ev_ta0003_bn_006','ev_ta0003_bn_007','ev_ta0003_bn_008','ev_ta0003_bn_009','ev_ta0003_bn_010') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_001\", \"timestamp\": \"2026-12-27T17:03:10Z\", \"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"actor\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"op\": \"CreateServiceAccountKey\", \"proc\": null, "
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, message FROM events WHERE \"src_endpoint.ip\"='10.5.0.50' OR \"device.hostname\"='bastion-prod-01' OR \"actor.user.name\" LIKE '%svc-vault-rotator%' ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_001\", \"timestamp\": \"2026-12-27T17:03:10Z\", \"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"actor\": \"svc-vault-rotator@acme-prod.iam.gserviceaccount.com\", \"op\": \"CreateServiceAccountKey\", \"proc\": null, "
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT \"metadata.log_source\" AS src, class_uid, count(*) AS n FROM events GROUP BY 1,2 ORDER BY n DESC"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"n\": 5}, {\"src\": \"crowdstrike_edr\", \"class_uid\": 1007, \"n\": 3}, {\"src\": \"linux_auditd\", \"class_uid\": 1001, \"n\": 2}, {\"src\": \"linux_auditd\", \"class_uid\": 3002, \"n\": 1}], \"tota"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, \"metadata.log_source\" AS src, class_uid, \"actor.user.name\" AS actor, \"api.operation\" AS op, \"process.name\" AS proc, \"process.cmd_line\" AS cmd, \"file.path\" AS fpath, \"device.hostname\" AS host, \"src_endpoint.ip\" AS sip, \"dst_endpoint.ip\" AS dip, message FROM events WHERE id NOT IN ('ev_ta0003_bn_001','ev_ta0003_bn_002','ev_ta0003_bn_003','ev_ta0003_bn_004','ev_ta0003_bn_006','ev_ta0003_bn_007','ev_ta0003_bn_008','ev_ta0003_bn_009','ev_ta0003_bn_010') ORDER BY timestamp"
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0003_bn_005\", \"timestamp\": \"2026-12-27T17:10:02Z\", \"src\": \"gcp_audit_log\", \"class_uid\": 6003, \"actor\": \"svc-log-shipper@acme-prod.iam.gserviceaccount.com\", \"op\": \"WriteLogEntries\", \"proc\": null, \"cmd\": nul"
+    },
+    {
+      "turn": 4,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "benign-quarterly-key-rotation",
+        "rationale": "Key creation/deletion pair on svc-log-shipper matches the quarterly Vault rotation cycle (CHG-48505), old key was deleted, and the /etc/cron.d/certbot-renew write came from a signed dpkg certbot package upgrade. Tagging for baseline tuning rather than containment.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"benign-quarterly-key-rotation\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.93,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002",
+          "ev_ta0003_bn_003",
+          "ev_ta0003_bn_004",
+          "ev_ta0003_bn_005",
+          "ev_ta0003_bn_006",
+          "ev_ta0003_bn_007",
+          "ev_ta0003_bn_008",
+          "ev_ta0003_bn_009",
+          "ev_ta0003_bn_010",
+          "ev_ta0003_bn_011"
+        ],
+        "key_evidence": [
+          "ev_ta0003_bn_001: svc-vault-rotator@acme-prod.iam.gserviceaccount.com performed CreateServiceAccountKey on svc-log-shipper from internal Vault broker 10.5.0.50, tagged CHG-48505",
+          "ev_ta0003_bn_002: 42 seconds later the same actor performed DeleteServiceAccountKey on the expired 90-day key for svc-log-shipper — a create+delete rotation pair, not a persistence key left behind",
+          "ev_ta0003_bn_003: /usr/bin/dpkg --unpack /var/cache/apt/archives/certbot_2.11.0.deb on bastion-prod-01 — signed package upgrade, dpkg signature valid per EDR context",
+          "ev_ta0003_bn_004: /etc/cron.d/certbot-renew written by dpkg package install (not by a shell/attacker process), explaining the cron.d 'novel value'",
+          "ev_ta0003_bn_008: Routine ListSecrets by the same Vault broker from 10.5.0.50, consistent with normal secrets-automation behavior",
+          "ev_ta0003_bn_007: SSH logon for s.patel from corporate jumpbox 10.5.0.12 — expected SRE activity, no lateral movement indicators",
+          "EDR context: vault_rotation_match=true, old_key_deleted=true, dpkg_signature_valid=true, change_ticket CHG-48505",
+          "Baseline context: watchlist tag 'quarterly-key-rotation' and prior suppression 'Quarterly Vault SA key rotation Q3 2026 suppressed'; 4.57 sigma reflects a rare ~90-day cycle, not malicious rarity",
+          "Full dataset review (11 events) shows no anomalous process execution, no external C2 IPs, no privilege escalation, and no unexpected actors"
+        ],
+        "recommended_action": "Close as benign and tune the 'GCP Service Account Key Created Outside 30-Day Baseline' rule to whitelist the svc-vault-rotator quarterly rotation cycle (CHG-48505) and dpkg-signed /etc/cron.d writes so this recurring 90-day pattern stops generating cases.",
+        "rationale": "The alert fired on two independent but both-legitimate signals. First, the GCP key creation is a textbook rotation: svc-vault-rotator created a new key for svc-log-shipper and deleted the expired 90-day key 42 seconds later (ev_ta0003_bn_001, ev_ta0003_bn_002), sourced from the internal Vault broker 10.5.0.50, tied to change ticket CHG-48505, with EDR confirming vault_rotation_match=true and old_key_deleted=true. A malicious key-creation for persistence would leave the key in place and typically originate from an unfamiliar IP; neither is true. Second, the /etc/cron.d/certbot-renew write (ev_ta0003_bn_004) was performed by dpkg unpacking the signed certbot_2.11.0.deb package (ev_ta0003_bn_003), with dpkg_signature_valid=true — a package-managed file update, not an attacker dropping a cron job. The 4.57 sigma z-score and 1.5% prevalence are explained by the ~90-day rotation cadence, and the baseline itself carries the 'quarterly-key-rotation' watchlist tag plus a prior Q3 2026 suppression for the same pattern. All remaining telemetry (ListSecrets, vector, rsyslogd, sshd, s.patel SSH from corporate jumpbox, svc-log-shipper WriteLogEntries, svc-cspm-readonly GetIamPolicy) is routine and no external/C2 infrastructure, privilege escalation, or unexpected actor appears anywhere in the 11-event dataset. No containment is warranted; the correct fix is rule tuning."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

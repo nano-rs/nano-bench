@@ -1,0 +1,117 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "ca30e5e1e09c8539",
+  "timestamp_utc": "2026-12-28T12:02:09.412900+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0009_benign_veeam_pg_backup_archive",
+  "tactic_id": "TA0009",
+  "tactic_name": "Collection",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "benign",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "key_evidence": [
+      "Scheduled monthly pg_basebackup by svc-veeam-bkp on db-analytics-02 at 09:31:05 UTC",
+      "Creation of 48 GB compressed archive /var/backups/monthly/pg_20261227.tar.zst at 09:38:20 UTC",
+      "Upload of archive to approved corporate bucket gs://acme-dr-backups at 09:44:10 UTC",
+      "Checksum verification completed cleanly at 09:48:00 UTC"
+    ],
+    "recommended_action": "Add tag 'monthly-full-backup' to the case for future reference",
+    "rationale": "The telemetry shows a scheduled Veeam backup job executed by the authorized service account svc-veeam-bkp on db-analytics-02, producing a 48 GB archive and uploading it to the approved corporate DR bucket. All events match the baseline and expected workflow, confirming the alert is a benign, expected activity."
+  },
+  "scores": {
+    "overall": 0.9999,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0009_bn_001",
+      "ev_ta0009_bn_002",
+      "ev_ta0009_bn_003",
+      "ev_ta0009_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 9007,
+    "completion_tokens": 390,
+    "cached_tokens": 0,
+    "neurons": 174.39983367919922,
+    "cost_usd": 0.0019183999999999998,
+    "api_calls": 3,
+    "latency_ms": 3425.46
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"veeam_agent_signed\": true, \"destination_bucket_corporate\": true, \"bucket_name\": \"gs://acme-dr-backups\", \"schedule_match\": \"monthly_full_dr_27th\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "db-analytics-02"
+      },
+      "ok": true,
+      "row_count": 9,
+      "output_preview": "{\"entity\": \"db-analytics-02\", \"event_count\": 9, \"first_seen\": \"2026-12-27T09:31:05Z\", \"last_seen\": \"2026-12-27T10:14:05Z\", \"log_sources\": [\"crowdstrike_edr\", \"gcp_audit_log\", \"linux_auditd\"], \"event_ids\": [\"ev_ta0009_bn_001\", \"ev_ta0009_bn_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "benign",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0009_bn_001",
+          "ev_ta0009_bn_002",
+          "ev_ta0009_bn_003",
+          "ev_ta0009_bn_004"
+        ],
+        "key_evidence": [
+          "Scheduled monthly pg_basebackup by svc-veeam-bkp on db-analytics-02 at 09:31:05 UTC",
+          "Creation of 48 GB compressed archive /var/backups/monthly/pg_20261227.tar.zst at 09:38:20 UTC",
+          "Upload of archive to approved corporate bucket gs://acme-dr-backups at 09:44:10 UTC",
+          "Checksum verification completed cleanly at 09:48:00 UTC"
+        ],
+        "recommended_action": "Add tag 'monthly-full-backup' to the case for future reference",
+        "rationale": "The telemetry shows a scheduled Veeam backup job executed by the authorized service account svc-veeam-bkp on db-analytics-02, producing a 48 GB archive and uploading it to the approved corporate DR bucket. All events match the baseline and expected workflow, confirming the alert is a benign, expected activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f73dae74b0fd5c6a",
+  "timestamp_utc": "2026-12-28T12:01:10.776029+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "benign_analysis": "The anomaly is fully explained by a scheduled Qualys VMDR vulnerability scan. The baseline packet lists the user‑agent QualysGuard‑VMDR/4.2 and novel paths /swagger.json and /.env, all of which appear in the evidence window as 403/404 responses from the same IP. The suppression rule “Monthly Qualys external scan suppressed on 2026‑11‑27” applies to this scan type and period, and the peer prevalence of 0.6% is consistent with a small number of external scanners. No other suspicious telemetry is present.",
+    "rationale": "High z‑score (5.81) is driven by 71 distinct 404/403 probes from 203.0.113.15, but the evidence shows these are legitimate Qualys scanner requests (ev_ta0043_bn_001, _002, _005). The suppression rule covers monthly Qualys scans, matching the observed activity. Therefore the anomaly is benign and should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3748,
+    "completion_tokens": 550,
+    "cached_tokens": 0,
+    "neurons": 83.14537048339844,
+    "cost_usd": 0.0009146,
+    "api_calls": 1,
+    "latency_ms": 2921.2
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_005"
+        ],
+        "benign_analysis": "The anomaly is fully explained by a scheduled Qualys VMDR vulnerability scan. The baseline packet lists the user‑agent QualysGuard‑VMDR/4.2 and novel paths /swagger.json and /.env, all of which appear in the evidence window as 403/404 responses from the same IP. The suppression rule “Monthly Qualys external scan suppressed on 2026‑11‑27” applies to this scan type and period, and the peer prevalence of 0.6% is consistent with a small number of external scanners. No other suspicious telemetry is present.",
+        "rationale": "High z‑score (5.81) is driven by 71 distinct 404/403 probes from 203.0.113.15, but the evidence shows these are legitimate Qualys scanner requests (ev_ta0043_bn_001, _002, _005). The suppression rule covers monthly Qualys scans, matching the observed activity. Therefore the anomaly is benign and should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

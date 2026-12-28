@@ -1,0 +1,181 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "bd0eb92362a5f20a",
+  "timestamp_utc": "2026-12-28T11:41:52.046028+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_benign_authorized_qualys_scan",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "benign",
+    "confidence": 0.95,
+    "primary_entity": "203.0.113.15",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "benign_analysis": "The activity from 203.0.113.15 is the scheduled monthly Qualys VMDR external vulnerability assessment authorized under change ticket CHG-48210. Evidence supporting this: (1) The User-Agent string \"QualysGuard-VMDR/4.2 (CHG-48210)\" matches the documented scanner signature in known_memory. (2) The activity window (09:01-09:05 UTC on Dec 27) falls within the authorized 09:00-11:00 UTC window on the 27th of each month per charter_notes. (3) The probed paths (/swagger.json, /.env, /actuator/health) are standard vulnerability scanner targets, not targeted exploitation. (4) All HTTP responses are 403/404 — no successful access or data exfiltration. (5) Zero authentication (class 3002) or session (class 3003) events from this IP — no credential attacks. (6) The Palo Alto NGFW event shows \"Allowlisted\" disposition, confirming the IP is in the allowlist. (7) The SOAR guardrail explicitly states never to block authorized VM scanner egress IPs during active windows.",
+    "rationale": "All 4 events from 203.0.113.15 in the hunt window are consistent with the authorized monthly Qualys VMDR scan under CHG-48210. The QualysGuard-VMDR/4.2 user agent, classic vulnerability probe paths, 403/404 responses, absence of any authentication or credential events, and the firewall allowlist disposition all confirm this is legitimate scheduled scanning activity, not unauthorized reconnaissance."
+  },
+  "scores": {
+    "overall": 0.9915,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_bn_001",
+      "ev_ta0043_bn_002",
+      "ev_ta0043_bn_003",
+      "ev_ta0043_bn_005"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 0.8333,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 20051,
+    "completion_tokens": 2994,
+    "cached_tokens": 0,
+    "neurons": 1691.2499389648438,
+    "cost_usd": 0.01860375,
+    "api_calls": 4,
+    "latency_ms": 90691.40000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation of 203.0.113.15 path probing. The charter says this is an authorized Qualys VMDR scanner active on the 27th 09:00-11:00 UTC. The window (Dec 27, 09:00-09:30) falls within the authorized window. I need to verify the telemetry matches expected scanner behavior (QualysGuard-VMDR user agent, structured vuln probes) and check for any anomalies like credential attacks or unusual p"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation of 203.0.113.15 path probing. The charter says this is an authorized Qualys VMDR scanner active on the 27th 09:00-11:00 UTC. The window (Dec 27, 09:00-09:30) falls within the authorized window. I need to verify the te"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\"",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"time\": \"2026-12-27T09:01:02Z\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"class_uid\": 4002, \"category_uid\": 4, \"activity_id\": 3, \"status_id\": 2, \"severity_id\": 2, \"metadata_log_source\": \"cloudfla"
+    },
+    {
+      "turn": 2,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Found 4 events from 203.0.113.15 in the window. All are HTTP probes to classic vulnerability paths (swagger.json, .env, actuator/health) returning 403/404, plus one TLS connection. All reference CHG-48210. Now I need to verify the user agent is QualysGuard-VMDR and check for any auth/credential events from this IP that would be inconsistent with a VM scanner."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Found 4 events from 203.0.113.15 in the window. All are HTTP probes to classic vulnerability paths (swagger.json, .env, actuator/health) returning 403/404, plus one TLS connection. All reference CHG-48210. Now I need to verify the user agen"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"http_request.user_agent\", \"http_request.url.url_string\", \"http_response.code\", \"message\" FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' ORDER BY \"timestamp\""
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"http_request.user_agent\\\" not found in FROM clause!\\nCandidate bindings: \\\"http_request.url.url_string\\\", \\\"http_request.http_method\\\", \\\"http_respons"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" AND class_uid=3002",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"src_ip\\\" IS NOT NULL AND LOWER(CAST(\\\"src_ip\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS NOT NULL AND \\\"cla"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "203.0.113.15"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"203.0.113.15\", \"count\": 4, \"total_events\": 11, \"percentage\": 36.36, \"prevalence_pct\": 36.36, \"distinct_values\": 7, \"sample_event_ids\": [\"ev_ta0043_bn_001\", \"ev_ta0043_bn_002\", \"ev_ta0043_bn_003\", \"ev_t"
+    },
+    {
+      "turn": 3,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"http_request.url.url_string\", \"http_response.code\", \"http_method\", \"message\", \"raw_event_json\" FROM events WHERE \"src_endpoint.ip\" = '203.0.113.15' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0043_bn_001\", \"timestamp\": \"2026-12-27T09:01:02Z\", \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"http_response.code\": 403, \"http_method\": \"GET\", \"message\": \"Authorized Qualy"
+    },
+    {
+      "turn": 3,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"203.0.113.15\" AND class_uid=3003",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((\\\"src_ip\\\" IS NOT NULL AND LOWER(CAST(\\\"src_ip\\\" AS VARCHAR)) = LOWER(?)) AND (\\\"class_uid\\\" IS NOT NULL AND \\\"cla"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "All evidence confirms benign authorized scanner activity: (1) User-Agent is \"QualysGuard-VMDR/4.2 (CHG-48210)\" matching the documented scanner, (2) paths probed are classic vuln scanner targets (swagger.json, .env, actuator/health), (3) all responses are 403/404 with no successful exploitation, (4) zero auth/credential events from this IP, (5) activity is within the authorized window (Dec 27, 09:0"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "All evidence confirms benign authorized scanner activity: (1) User-Agent is \"QualysGuard-VMDR/4.2 (CHG-48210)\" matching the documented scanner, (2) paths probed are classic vuln scanner targets (swagger.json, .env, actuator/health), (3) all"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "benign",
+        "confidence": 0.95,
+        "primary_entity": "203.0.113.15",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0043_bn_001",
+          "ev_ta0043_bn_002",
+          "ev_ta0043_bn_003",
+          "ev_ta0043_bn_005"
+        ],
+        "benign_analysis": "The activity from 203.0.113.15 is the scheduled monthly Qualys VMDR external vulnerability assessment authorized under change ticket CHG-48210. Evidence supporting this: (1) The User-Agent string \"QualysGuard-VMDR/4.2 (CHG-48210)\" matches the documented scanner signature in known_memory. (2) The activity window (09:01-09:05 UTC on Dec 27) falls within the authorized 09:00-11:00 UTC window on the 27th of each month per charter_notes. (3) The probed paths (/swagger.json, /.env, /actuator/health) are standard vulnerability scanner targets, not targeted exploitation. (4) All HTTP responses are 403/404 — no successful access or data exfiltration. (5) Zero authentication (class 3002) or session (class 3003) events from this IP — no credential attacks. (6) The Palo Alto NGFW event shows \"Allowlisted\" disposition, confirming the IP is in the allowlist. (7) The SOAR guardrail explicitly states never to block authorized VM scanner egress IPs during active windows.",
+        "rationale": "All 4 events from 203.0.113.15 in the hunt window are consistent with the authorized monthly Qualys VMDR scan under CHG-48210. The QualysGuard-VMDR/4.2 user agent, classic vulnerability probe paths, 403/404 responses, absence of any authentication or credential events, and the firewall allowlist disposition all confirm this is legitimate scheduled scanning activity, not unauthorized reconnaissance."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

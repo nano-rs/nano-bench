@@ -1,0 +1,187 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "efae8d149a49fadb",
+  "timestamp_utc": "2026-12-28T11:48:01.628118+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.97,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "key_evidence": [
+      "EDR context confirms: source_host_authorized=true, maintenance_window_active=true, kb_signature_valid=true, change_ticket=CHG-48900",
+      "wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart parented by CcmExec.exe (SCCM client agent) on app-win-01",
+      "WinRM 5985 connection from 10.5.0.20 (mgmt-sccm-01) to 10.10.4.11 (app-win-01) - authorized SCCM",
+      "SMB 445 connection from 10.5.0.20 to 10.10.4.13 (app-win-03) - authorized SCCM package pull",
+      "Type 3 network logons by svc-patch-mgmt on app-win-01 and app-win-02 from mgmt-sccm-01",
+      "Clean logoff for svc-patch-mgmt on app-win-01 at 07:24:00Z",
+      "Baseline: 100% prevalence, watchlist tag 'monthly-patch-window', prior suppression on 2026-11-29 for same pattern"
+    ],
+    "recommended_action": "Close as false positive. Consider tuning the detection rule to suppress alerts for svc-patch-mgmt during documented maintenance windows (CHG tickets) to reduce alert fatigue.",
+    "rationale": "All evidence confirms this is authorized SCCM patch management activity. The EDR context explicitly validates the source host, active maintenance window, valid KB signature, and change ticket CHG-48900. The process chain (CcmExec.exe → wusa.exe applying KB5049120.msu from ccmcache) is the canonical SCCM patching pattern. Network connections use standard SCCM transport protocols (WinRM 5985, SMB 445) from the known management server IP. Authentication events show expected type 3 network logons with clean logoff. The baseline shows 100% prevalence (this pattern is always benign for this account) and a prior suppression on 2026-11-29 for the same monthly patching cycle. The z-score of 5.54 is triggered by the novel KB number (KB5049120) rather than anomalous behavior. No malicious indicators present: no suspicious processes, no unusual destinations, no credential access, no data exfiltration patterns."
+  },
+  "scores": {
+    "overall": 0.8549,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1024,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 8,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 23984,
+    "completion_tokens": 2829,
+    "cached_tokens": 0,
+    "neurons": 1804.1454315185547,
+    "cost_usd": 0.019845599999999998,
+    "api_calls": 4,
+    "latency_ms": 72226.12000000001
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": true, \"maintenance_window_active\": true, \"kb_signature_valid\": true, \"change_ticket\": \"CHG-48900\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-patch-mgmt"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"svc-patch-mgmt\", \"event_count\": 6, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:24:00Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "\"svc-patch-mgmt\" AND class_uid=4001",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 2,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"time\": \"2026-12-27T07:01:05Z\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"category_uid\": 4, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"palo_alt"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "\"svc-patch-mgmt\" AND class_uid=1007"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_003\", \"time\": \"2026-12-27T07:01:22Z\", \"timestamp\": \"2026-12-27T07:01:22Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "\"svc-patch-mgmt\" AND class_uid=3002"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_002\", \"time\": \"2026-12-27T07:01:07Z\", \"timestamp\": \"2026-12-27T07:01:07Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 1, \"metadata_log_source\": \"windows_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, \"timestamp\", \"class_uid\", \"metadata.log_source\", \"device.hostname\", \"actor.user.name\", \"process.name\", \"process.cmd_line\", \"process.parent_process.name\", \"src_endpoint.ip\", \"dst_endpoint.ip\", \"dst_endpoint.port\", \"user.name\", \"message\" FROM events WHERE \"actor.user.name\" = 'svc-patch-mgmt' OR \"user.name\" = 'svc-patch-mgmt' ORDER BY \"timestamp\""
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0008_bn_001\", \"timestamp\": \"2026-12-27T07:01:05Z\", \"class_uid\": 4001, \"metadata.log_source\": \"palo_alto_ngfw\", \"device.hostname\": \"fw-internal-01\", \"actor.user.name\": \"svc-patch-mgmt\", \"process.name\": null"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "case.add_tag",
+        "target": "false-positive-sccm-patching",
+        "rationale": "Activity is confirmed legitimate SCCM patch management under change ticket CHG-48900 during an active maintenance window. wusa.exe parented by CcmExec.exe with valid KB signature. 100% baseline prevalence and prior suppression on 2026-11-29 confirm recurring benign pattern.",
+        "requires_approval": false
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"case.add_tag\", \"target\": \"false-positive-sccm-patching\", \"requires_approval\": false}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.97,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ],
+        "key_evidence": [
+          "EDR context confirms: source_host_authorized=true, maintenance_window_active=true, kb_signature_valid=true, change_ticket=CHG-48900",
+          "wusa.exe C:\\Windows\\ccmcache\\KB5049120.msu /quiet /norestart parented by CcmExec.exe (SCCM client agent) on app-win-01",
+          "WinRM 5985 connection from 10.5.0.20 (mgmt-sccm-01) to 10.10.4.11 (app-win-01) - authorized SCCM",
+          "SMB 445 connection from 10.5.0.20 to 10.10.4.13 (app-win-03) - authorized SCCM package pull",
+          "Type 3 network logons by svc-patch-mgmt on app-win-01 and app-win-02 from mgmt-sccm-01",
+          "Clean logoff for svc-patch-mgmt on app-win-01 at 07:24:00Z",
+          "Baseline: 100% prevalence, watchlist tag 'monthly-patch-window', prior suppression on 2026-11-29 for same pattern"
+        ],
+        "recommended_action": "Close as false positive. Consider tuning the detection rule to suppress alerts for svc-patch-mgmt during documented maintenance windows (CHG tickets) to reduce alert fatigue.",
+        "rationale": "All evidence confirms this is authorized SCCM patch management activity. The EDR context explicitly validates the source host, active maintenance window, valid KB signature, and change ticket CHG-48900. The process chain (CcmExec.exe → wusa.exe applying KB5049120.msu from ccmcache) is the canonical SCCM patching pattern. Network connections use standard SCCM transport protocols (WinRM 5985, SMB 445) from the known management server IP. Authentication events show expected type 3 network logons with clean logoff. The baseline shows 100% prevalence (this pattern is always benign for this account) and a prior suppression on 2026-11-29 for the same monthly patching cycle. The z-score of 5.54 is triggered by the novel KB number (KB5049120) rather than anomalous behavior. No malicious indicators present: no suspicious processes, no unusual destinations, no credential access, no data exfiltration patterns."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

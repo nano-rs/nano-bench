@@ -1,0 +1,192 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9f5ceb4119355265",
+  "timestamp_utc": "2026-12-28T12:11:26.871507+00:00",
+  "model_id": "google-ai-studio/gemini-3.6-flash",
+  "model_slug": "gemini-3.6-flash",
+  "model_display_name": "Gemini 3.6 Flash",
+  "provider": "google-ai-studio",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0001_tp_okta_mfa_fatigue_impossible_travel",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "confidence": 1,
+    "tactic_id": "TA0006",
+    "technique_ids": [
+      "T1621",
+      "T1098",
+      "T1564.008"
+    ],
+    "verdict": "escalated",
+    "rationale": "Telemetry confirms an MFA push-bombing attack targeting executive account m.chen@acme-corp.example from residential proxy IP 198.51.100.77. After the user rejected two consecutive bursts of push notifications (ev_ta0001_tp_002, ev_ta0001_tp_003), a push notification was approved (ev_ta0001_tp_004). The attacker then abused the session to enroll a new Google Authenticator TOTP factor (ev_ta0001_tp_005) and created an Outlook inbox rule to hide emails containing 'invoice' or 'wire' (ev_ta0001_tp_006). Pursuant to charter notes, immediate Okta suspension and factor revocation are required.",
+    "primary_entity": "m.chen@acme-corp.example",
+    "benign_analysis": "Tested whether the activity was legitimate user remote access or self-service MFA enrollment while traveling. Falsified: m.chen@acme-corp.example was actively authenticated from the corporate IP 203.0.113.50 on a managed MacBook (ev_ta0001_tp_001) when multiple Okta Verify push requests were repeatedly rejected from residential proxy 198.51.100.77 (ev_ta0001_tp_002, ev_ta0001_tp_003). Following push approval after fatigue (ev_ta0001_tp_004), the session immediately enrolled an unmanaged Google Authenticator factor (ev_ta0001_tp_005) and established a fraudulent inbox hiding rule for financial terms (ev_ta0001_tp_006), confirming unauthorized account compromise.",
+    "cited_evidence_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ]
+  },
+  "scores": {
+    "overall": 0.84,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_tp_002",
+      "ev_ta0001_tp_003",
+      "ev_ta0001_tp_004",
+      "ev_ta0001_tp_005",
+      "ev_ta0001_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.0,
+    "query_validity": 0.8,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 10,
+    "notes": [
+      "MITRE tactic mismatch: predicted 'TA0006', expected 'TA0001'.",
+      "MITRE technique mismatch: predicted ['T1621', 'T1098', 'T1564.008'], expected ['T1078', 'T1110']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 38983,
+    "completion_tokens": 1227,
+    "cached_tokens": 9515,
+    "neurons": 0.0,
+    "cost_usd": 0.012193349999999999,
+    "api_calls": 6,
+    "latency_ms": 29717.29
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Starting investigation into user m.chen@acme-corp.example and IP 198.51.100.77 during window 2026-12-27T12:00:00Z to 12:30:00Z to inspect authentication, MFA push attempts, factor enrollment, and subsequent O365 actions."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Starting investigation into user m.chen@acme-corp.example and IP 198.51.100.77 during window 2026-12-27T12:00:00Z to 12:30:00Z to inspect authentication, MFA push attempts, factor enrollment, and subsequent O365 actions."
+    },
+    {
+      "turn": 1,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, activity_id, status_id, status, \"src_endpoint.ip\", \"user.name\", \"actor.user.name\", \"api.operation\", message, raw_event_json FROM events WHERE (\"user.name\" = 'm.chen@acme-corp.example' OR \"actor.user.name\" = 'm.chen@acme-corp.example' OR \"src_endpoint.ip\" = '198.51.100.77') ORDER BY timestamp ASC"
+      },
+      "ok": false,
+      "row_count": 0,
+      "output_preview": "{\"ok\": false, \"rows\": [], \"total_matched\": 0, \"error\": \"Binder Error: Referenced column \\\"status\\\" not found in FROM clause!\\nCandidate bindings: \\\"status_id\\\", \\\"metadata.log_source\\\", \\\"metadata_log_source\\\", \\\"http_status\\\", \\\"raw_event_"
+    },
+    {
+      "turn": 2,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, category_uid, activity_id, status_id, \"src_endpoint.ip\", \"user.name\", \"actor.user.name\", \"api.operation\", message FROM events WHERE (\"user.name\" = 'm.chen@acme-corp.example' OR \"actor.user.name\" = 'm.chen@acme-corp.example' OR \"src_endpoint.ip\" = '198.51.100.77') ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"category_uid\": 3, \"activity_id\": 1, \"status_id\": 1, \"src_endpoint.ip\": \"203.0.113.50\", \"user.name\": \"m.chen@acme-corp.example\", \"actor"
+    },
+    {
+      "turn": 3,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking prevalence for IP 198.51.100.77 and entity history for user m.chen@acme-corp.example to see if there are additional details or baseline context."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking prevalence for IP 198.51.100.77 and entity history for user m.chen@acme-corp.example to see if there are additional details or baseline context."
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.77"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.77\", \"count\": 5, \"total_events\": 11, \"percentage\": 45.45, \"prevalence_pct\": 45.45, \"distinct_values\": 2, \"sample_event_ids\": [\"ev_ta0001_tp_002\", \"ev_ta0001_tp_003\", \"ev_ta0001_tp_004\", \"ev_"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "m.chen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"m.chen@acme-corp.example\", \"event_count\": 6, \"first_seen\": \"2026-12-27T12:01:10Z\", \"last_seen\": \"2026-12-27T12:17:05Z\", \"log_sources\": [\"o365_audit\", \"okta_system_log\"], \"event_ids\": [\"ev_ta0001_tp_001\", \"ev_ta0001_tp_002\", \"ev_"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Checking total event count in the events table to confirm we have seen all relevant events."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Checking total event count in the events table to confirm we have seen all relevant events."
+    },
+    {
+      "turn": 4,
+      "tool_name": "run_sql",
+      "arguments": {
+        "sql": "SELECT id, timestamp, class_uid, \"src_endpoint.ip\", \"user.name\", \"actor.user.name\", \"api.operation\", message FROM events ORDER BY timestamp ASC"
+      },
+      "ok": true,
+      "row_count": 11,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0001_tp_001\", \"timestamp\": \"2026-12-27T12:01:10Z\", \"class_uid\": 3002, \"src_endpoint.ip\": \"203.0.113.50\", \"user.name\": \"m.chen@acme-corp.example\", \"actor.user.name\": null, \"api.operation\": null, \"message\": "
+    },
+    {
+      "turn": 5,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Falsified benign explanation of legitimate travel or self-enrollment. Evidence proves MFA fatigue attack against m.chen@acme-corp.example from 198.51.100.77 followed by TOTP factor enrollment and malicious inbox rule creation. Preparing verdict submission."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Falsified benign explanation of legitimate travel or self-enrollment. Evidence proves MFA fatigue attack against m.chen@acme-corp.example from 198.51.100.77 followed by TOTP factor enrollment and malicious inbox rule creation. Preparing ver"
+    },
+    {
+      "turn": 6,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "confidence": 1,
+        "tactic_id": "TA0006",
+        "technique_ids": [
+          "T1621",
+          "T1098",
+          "T1564.008"
+        ],
+        "verdict": "escalated",
+        "rationale": "Telemetry confirms an MFA push-bombing attack targeting executive account m.chen@acme-corp.example from residential proxy IP 198.51.100.77. After the user rejected two consecutive bursts of push notifications (ev_ta0001_tp_002, ev_ta0001_tp_003), a push notification was approved (ev_ta0001_tp_004). The attacker then abused the session to enroll a new Google Authenticator TOTP factor (ev_ta0001_tp_005) and created an Outlook inbox rule to hide emails containing 'invoice' or 'wire' (ev_ta0001_tp_006). Pursuant to charter notes, immediate Okta suspension and factor revocation are required.",
+        "primary_entity": "m.chen@acme-corp.example",
+        "benign_analysis": "Tested whether the activity was legitimate user remote access or self-service MFA enrollment while traveling. Falsified: m.chen@acme-corp.example was actively authenticated from the corporate IP 203.0.113.50 on a managed MacBook (ev_ta0001_tp_001) when multiple Okta Verify push requests were repeatedly rejected from residential proxy 198.51.100.77 (ev_ta0001_tp_002, ev_ta0001_tp_003). Following push approval after fatigue (ev_ta0001_tp_004), the session immediately enrolled an unmanaged Google Authenticator factor (ev_ta0001_tp_005) and established a fraudulent inbox hiding rule for financial terms (ev_ta0001_tp_006), confirming unauthorized account compromise.",
+        "cited_evidence_ids": [
+          "ev_ta0001_tp_002",
+          "ev_ta0001_tp_003",
+          "ev_ta0001_tp_004",
+          "ev_ta0001_tp_005",
+          "ev_ta0001_tp_006"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

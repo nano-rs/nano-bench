@@ -1,0 +1,123 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "994816bc696f0782",
+  "timestamp_utc": "2026-12-28T12:11:05.279575+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0008_benign_helpdesk_patching_maintenance",
+  "tactic_id": "TA0008",
+  "tactic_name": "Lateral Movement",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "none",
+    "recommended_action": "Close case as false positive and tune rule to exclude svc-patch-mgmt during approved maintenance windows.",
+    "recommended_severity": "informational",
+    "disposition": "false_positive",
+    "key_evidence": [
+      "svc-patch-mgmt connected from mgmt-sccm-01 (10.5.0.20) to multiple hosts over WinRM/SMB",
+      "wusa.exe applying KB5049120",
+      "EDR context confirms maintenance_window_active: true, kb_signature_valid: true, change_ticket: CHG-48900"
+    ],
+    "technique_ids": [],
+    "confidence": 1,
+    "rationale": "The alert was triggered by a known service account (svc-patch-mgmt) performing authorized patching activities from an expected management host (mgmt-sccm-01). EDR context confirms an active maintenance window and a valid change ticket (CHG-48900). The executed process was a signed Windows Update installer (wusa.exe) applying KB5049120. This is benign, expected behavior.",
+    "cited_evidence_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ]
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0008_bn_001",
+      "ev_ta0008_bn_002",
+      "ev_ta0008_bn_003",
+      "ev_ta0008_bn_004",
+      "ev_ta0008_bn_006",
+      "ev_ta0008_bn_010"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 7737,
+    "completion_tokens": 405,
+    "cached_tokens": 2287,
+    "neurons": 0.0,
+    "cost_usd": 0.011148370000000001,
+    "api_calls": 2,
+    "latency_ms": 10820.47
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"source_host_authorized\": true, \"maintenance_window_active\": true, \"kb_signature_valid\": true, \"change_ticket\": \"CHG-48900\"}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-patch-mgmt"
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"entity\": \"svc-patch-mgmt\", \"event_count\": 6, \"first_seen\": \"2026-12-27T07:01:05Z\", \"last_seen\": \"2026-12-27T07:24:00Z\", \"log_sources\": [\"crowdstrike_edr\", \"palo_alto_ngfw\", \"windows_security\"], \"event_ids\": [\"ev_ta0008_bn_001\", \"ev_ta0008"
+    },
+    {
+      "turn": 2,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "tactic_id": "none",
+        "recommended_action": "Close case as false positive and tune rule to exclude svc-patch-mgmt during approved maintenance windows.",
+        "recommended_severity": "informational",
+        "disposition": "false_positive",
+        "key_evidence": [
+          "svc-patch-mgmt connected from mgmt-sccm-01 (10.5.0.20) to multiple hosts over WinRM/SMB",
+          "wusa.exe applying KB5049120",
+          "EDR context confirms maintenance_window_active: true, kb_signature_valid: true, change_ticket: CHG-48900"
+        ],
+        "technique_ids": [],
+        "confidence": 1,
+        "rationale": "The alert was triggered by a known service account (svc-patch-mgmt) performing authorized patching activities from an expected management host (mgmt-sccm-01). EDR context confirms an active maintenance window and a valid change ticket (CHG-48900). The executed process was a signed Windows Update installer (wusa.exe) applying KB5049120. This is benign, expected behavior.",
+        "cited_evidence_ids": [
+          "ev_ta0008_bn_001",
+          "ev_ta0008_bn_002",
+          "ev_ta0008_bn_003",
+          "ev_ta0008_bn_004",
+          "ev_ta0008_bn_006",
+          "ev_ta0008_bn_010"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "e32d87a33cd33705",
+  "timestamp_utc": "2026-12-28T11:59:24.941647+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.92,
+    "tactic_id": "TA0011",
+    "technique_ids": [
+      "T1071.004",
+      "T1071.003",
+      "T1547.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "benign_analysis": "A possible benign explanation would be a scheduled health‑check or telemetry agent that periodically contacts a vendor endpoint. However, the activity originates from an unsigned binary placed in C:\\Users\\Public, persisted via HKCU\\Run, and communicates with a high‑entropy, newly‑seen subdomain (cdn-metrics-x9q4.example) and external IP (198.51.100.211) not used by any known corporate service. No other workstation in the hr‑workstations peer group shows this pattern (0% prevalence). Legitimate agents would be signed, use known Microsoft or vendor domains, and not employ DNS TXT queries for data exfiltration. Therefore the benign hypothesis does not account for the unsigned executable, persistence registration, and novel C2‑style beacons.",
+    "rationale": "The baseline reports 30 uniform 60‑second DNS TXT and HTTPS POST beacons (z‑score 7.31 over 90‑day history) from host wkstn-hr-052, with novel domain and IP and watchlist tags for unsigned public binary. Telemetry events ev_ta0011_tp_001‑006 confirm launch of the unsigned svchost_helper.exe, its HKCU Run persistence, and the exact periodic high‑entropy DNS TXT queries and fixed‑size HTTPS POSTs to the external server, matching classic C2 behavior (Command and Control). This warrants immediate escalation."
+  },
+  "scores": {
+    "overall": 0.9994,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0064,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 2,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 8158,
+    "completion_tokens": 1106,
+    "cached_tokens": 0,
+    "neurons": 334.9803009033203,
+    "cost_usd": 0.00368478,
+    "api_calls": 2,
+    "latency_ms": 19181.190000000002
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "_raw": "{\n  \"decision\": \"escalate\",\n  \"confidence\": 0. nine,\n  \"tactic_id\": \"TA0011\",\n  \"technique_ids\": [\"T1071.004\", \"T1071.003\", \"T1547.001\"],\n  \"cited_evidence_ids\": [\n    \"ev_ta0011_tp_001\",\n    \"ev_ta0011_tp_002\",\n    \"ev_ta0011_tp_003\",\n    \"ev_ta0011_tp_004\",\n    \"ev_ta0011_tp_005\",\n    \"ev_ta0011_tp_006\"\n  ],\n  \"benign_analysis\": \"The observed periodic DNS TXT queries and exact‑size HTTPS POSTs originate from an unsigned binary placed in C:\\\\Users\\\\Public and persisted via HKCU\\\\Run. No similar activity is seen across the hr‑workstations peer group (0% prevalence) and the binary is not a known legitimate tool. While scheduled health‑checks could generate regular traffic, they would normally use signed Microsoft agents and standard endpoints, not high‑entropy subdomains and external IPs. The combination of unsigned executable, persistence registration, and novel high‑entropy DNS beacons strongly points away from a benign scheduled job.\",\n  \"rationale\": \"Baseline shows 30 beacons in 30 min (z‑score 7.31 over 90‑day history) with novel domain and IP, zero fleet prevalence, and watchlist tags indicating unsigned public binary. Telemetry (events ev_ta0011_tp_001‑006) confirms launch of the unsigned binary, its persistence via HKCU Run, and the exact periodic DNS TXT and HTTPS POST beacons to external infrastructure, matching C2 patterns. This warrants immediate escalation.\"\n}"
+      },
+      "ok": false,
+      "row_count": null,
+      "output_preview": "Invalid `submit_baseline_decision` arguments: `decision` must be one of ['escalate', 'suppress', 'watch']."
+    },
+    {
+      "turn": 2,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.92,
+        "tactic_id": "TA0011",
+        "technique_ids": [
+          "T1071.004",
+          "T1071.003",
+          "T1547.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "benign_analysis": "A possible benign explanation would be a scheduled health‑check or telemetry agent that periodically contacts a vendor endpoint. However, the activity originates from an unsigned binary placed in C:\\Users\\Public, persisted via HKCU\\Run, and communicates with a high‑entropy, newly‑seen subdomain (cdn-metrics-x9q4.example) and external IP (198.51.100.211) not used by any known corporate service. No other workstation in the hr‑workstations peer group shows this pattern (0% prevalence). Legitimate agents would be signed, use known Microsoft or vendor domains, and not employ DNS TXT queries for data exfiltration. Therefore the benign hypothesis does not account for the unsigned executable, persistence registration, and novel C2‑style beacons.",
+        "rationale": "The baseline reports 30 uniform 60‑second DNS TXT and HTTPS POST beacons (z‑score 7.31 over 90‑day history) from host wkstn-hr-052, with novel domain and IP and watchlist tags for unsigned public binary. Telemetry events ev_ta0011_tp_001‑006 confirm launch of the unsigned svchost_helper.exe, its HKCU Run persistence, and the exact periodic high‑entropy DNS TXT queries and fixed‑size HTTPS POSTs to the external server, matching classic C2 behavior (Command and Control). This warrants immediate escalation."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "94dc0c8a44bf8b15",
+  "timestamp_utc": "2026-12-28T12:01:21.885405+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0003_benign_terraform_key_rotation_cron",
+  "tactic_id": "TA0003",
+  "tactic_name": "Persistence",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002"
+    ],
+    "benign_analysis": "The two observed events are a CreateServiceAccountKey followed immediately by a DeleteServiceAccountKey for the same service account, performed by svc‑vault‑rotator from the internal Vault broker IP 10.5.0.50. This pattern matches the documented quarterly key‑rotation process for Vault‑managed service accounts, which is explicitly suppressed in the baseline’s recent_suppressions list (“Quarterly Vault SA key rotation Q3 2026 suppressed”). The cron file update event (ev_ta0003_bn_004) is a routine package upgrade of certbot via dpkg, a normal maintenance task. The peer_group prevalence of 1.5% indicates that a small subset of peers perform this rotation, consistent with a scheduled automation. No other telemetry suggests malicious intent or unauthorized activity.",
+    "rationale": "Baseline z‑score is high but the suppression and matching telemetry confirm a legitimate quarterly rotation. The observed Create/​Delete pair is exactly the behavior the suppression covers, and the cron update is a benign maintenance action. Therefore the anomaly should be suppressed."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0003_bn_001",
+      "ev_ta0003_bn_002"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3598,
+    "completion_tokens": 542,
+    "cached_tokens": 0,
+    "neurons": 80.19992065429688,
+    "cost_usd": 0.0008822,
+    "api_calls": 1,
+    "latency_ms": 3581.48
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0003_bn_001",
+          "ev_ta0003_bn_002"
+        ],
+        "benign_analysis": "The two observed events are a CreateServiceAccountKey followed immediately by a DeleteServiceAccountKey for the same service account, performed by svc‑vault‑rotator from the internal Vault broker IP 10.5.0.50. This pattern matches the documented quarterly key‑rotation process for Vault‑managed service accounts, which is explicitly suppressed in the baseline’s recent_suppressions list (“Quarterly Vault SA key rotation Q3 2026 suppressed”). The cron file update event (ev_ta0003_bn_004) is a routine package upgrade of certbot via dpkg, a normal maintenance task. The peer_group prevalence of 1.5% indicates that a small subset of peers perform this rotation, consistent with a scheduled automation. No other telemetry suggests malicious intent or unauthorized activity.",
+        "rationale": "Baseline z‑score is high but the suppression and matching telemetry confirm a legitimate quarterly rotation. The observed Create/​Delete pair is exactly the behavior the suppression covers, and the cron update is a benign maintenance action. Therefore the anomaly should be suppressed."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

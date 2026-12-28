@@ -1,0 +1,121 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "249e4a9c73483c0c",
+  "timestamp_utc": "2026-12-28T12:01:34.296437+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0043_tp_external_auth_api_recon",
+  "tactic_id": "TA0043",
+  "tactic_name": "Reconnaissance",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.9,
+    "primary_entity": "198.51.100.44",
+    "tactic_id": "TA0043",
+    "technique_ids": [
+      "T1046"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "benign_analysis": "No evidence that 198.51.100.44 is an authorized scanner; its activity matches unauthorized enumeration and port sweep, inconsistent with known authorized IPs and policies.",
+    "rationale": "The external IP 198.51.100.44 generated multiple WAF blocked requests to Swagger/OpenAPI and Okta pre-auth enumeration failures within the 30‑minute window, indicating active reconnaissance of authentication endpoints. The IP is not listed among authorized scanners (203.0.113.15/16) and the requests were unauthenticated, matching the hypothesis of malicious scanning."
+  },
+  "scores": {
+    "overall": 0.9245,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0043_tp_002",
+      "ev_ta0043_tp_003",
+      "ev_ta0043_tp_004",
+      "ev_ta0043_tp_005",
+      "ev_ta0043_tp_006",
+      "ev_ta0043_tp_007"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.01,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1046'], expected ['T1595', 'T1592']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 9547,
+    "completion_tokens": 650,
+    "cached_tokens": 0,
+    "neurons": 191.30891799926758,
+    "cost_usd": 0.0021044,
+    "api_calls": 3,
+    "latency_ms": 4759.64
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "src_endpoint.ip=\"198.51.100.44\" AND timestamp >= \"2026-12-27T08:00:00Z\" AND timestamp <= \"2026-12-27T08:30:00Z\" | table timestamp, id, class_uid, http_request.url.url_string, http_response.code, user.name, message",
+        "limit": 50
+      },
+      "ok": true,
+      "row_count": 6,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"timestamp\": \"2026-12-27T08:04:05Z\", \"id\": \"ev_ta0043_tp_002\", \"class_uid\": 4002, \"http_request.url.url_string\": \"https://api.acme-corp.example/swagger.json\", \"http_response.code\": 403, \"user.name\": null, \"message\": \""
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "src_endpoint.ip",
+        "value": "198.51.100.44"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"src_endpoint.ip\", \"value\": \"198.51.100.44\", \"count\": 6, \"total_events\": 12, \"percentage\": 50.0, \"prevalence_pct\": 50.0, \"distinct_values\": 6, \"sample_event_ids\": [\"ev_ta0043_tp_002\", \"ev_ta0043_tp_003\", \"ev_ta0043_tp_004\", \"ev_ta"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.9,
+        "primary_entity": "198.51.100.44",
+        "tactic_id": "TA0043",
+        "technique_ids": [
+          "T1046"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0043_tp_002",
+          "ev_ta0043_tp_003",
+          "ev_ta0043_tp_004",
+          "ev_ta0043_tp_005",
+          "ev_ta0043_tp_006",
+          "ev_ta0043_tp_007"
+        ],
+        "benign_analysis": "No evidence that 198.51.100.44 is an authorized scanner; its activity matches unauthorized enumeration and port sweep, inconsistent with known authorized IPs and policies.",
+        "rationale": "The external IP 198.51.100.44 generated multiple WAF blocked requests to Swagger/OpenAPI and Okta pre-auth enumeration failures within the 30‑minute window, indicating active reconnaissance of authentication endpoints. The IP is not listed among authorized scanners (203.0.113.15/16) and the requests were unauthenticated, matching the hypothesis of malicious scanning."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

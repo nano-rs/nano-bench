@@ -1,0 +1,151 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9e8900b0478b8fc3",
+  "timestamp_utc": "2026-12-28T11:47:10.484755+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0004_benign_breakglass_jit_elevation",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 0.95,
+    "recommended_severity": "informational",
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004"
+    ],
+    "key_evidence": [
+      "IAM grant issued by PAM broker svc-pam-jit (not user-initiated), 2h TTL, tied to INC-9218, peer-approved by e.chen",
+      "sudo systemctl restart postgresql@16-main on db-primary-01 — standard SRE remediation during active PagerDuty incident",
+      "pg_isready health check immediately post-restart confirms legitimate operational workflow",
+      "EDR confirms sudoers_modified=false (no unauthorized privilege persistence)",
+      "No lateral movement, exfiltration, credential access, or other malicious indicators on host"
+    ],
+    "recommended_action": "Close case as false positive. Consider tuning the detection rule to suppress alerts when the IAM grant actor is a known PAM broker service account (svc-pam-jit) with an associated approved ticket.",
+    "rationale": "The alert triggered on the combination of an IAM admin role grant and sudo usage, but both are fully explained by the approved PAM JIT elevation process. The grant was issued by the PAM broker service account (svc-pam-jit) with a 2-hour TTL, peer-approved by e.chen, and tied to active PagerDuty incident INC-9218. The sudo command (postgresql restart) is a standard SRE remediation action, followed by a health check (pg_isready). EDR confirms no sudoers modification. No other malicious activity was observed on the host. The high z-score (5.19) is expected for JIT elevations which are inherently rare per-user events."
+  },
+  "scores": {
+    "overall": 0.8555,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_bn_001",
+      "ev_ta0004_bn_003",
+      "ev_ta0004_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.09,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 6,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 13213,
+    "completion_tokens": 1743,
+    "cached_tokens": 0,
+    "neurons": 1047.5862884521484,
+    "cost_usd": 0.011523450000000001,
+    "api_calls": 3,
+    "latency_ms": 37272.51
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"pam_jit_ticket\": \"INC-9218\", \"peer_approver\": \"e.chen@acme-corp.example\", \"ttl_minutes\": 120, \"sudoers_modified\": false}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "r.nguyen@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"entity\": \"r.nguyen@acme-corp.example\", \"event_count\": 1, \"first_seen\": \"2026-12-27T19:02:14Z\", \"last_seen\": \"2026-12-27T19:02:14Z\", \"log_sources\": [\"gcp_audit_log\"], \"event_ids\": [\"ev_ta0004_bn_001\"], \"timeline\": [{\"id\": \"ev_ta0004_bn_001"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "class_uid=6003 \"actor.user.name\"=\"r.nguyen@acme-corp.example\"",
+        "limit": 25
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_001\", \"time\": \"2026-12-27T19:02:14Z\", \"timestamp\": \"2026-12-27T19:02:14Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 3, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"gcp_audi"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "class_uid=1007 device.hostname=\"db-primary-01\""
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0004_bn_003\", \"time\": \"2026-12-27T19:05:18Z\", \"timestamp\": \"2026-12-27T19:05:18Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 2, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 25,
+        "query": "class_uid=1007 \"process.cmd_line\"=\"*sudo*\""
+      },
+      "ok": true,
+      "row_count": 0,
+      "output_preview": "{\"ok\": true, \"rows\": [], \"total_matched\": 0, \"error\": null, \"executed_sql\": \"SELECT * FROM (SELECT * FROM ocsf_events WHERE ((((\\\"class_uid\\\" IS NOT NULL AND \\\"class_uid\\\" = ?) AND (COALESCE(message, '') ILIKE ? ESCAPE '\\\\' OR raw_event_jso"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 0.95,
+        "recommended_severity": "informational",
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0004_bn_001",
+          "ev_ta0004_bn_003",
+          "ev_ta0004_bn_004"
+        ],
+        "key_evidence": [
+          "IAM grant issued by PAM broker svc-pam-jit (not user-initiated), 2h TTL, tied to INC-9218, peer-approved by e.chen",
+          "sudo systemctl restart postgresql@16-main on db-primary-01 — standard SRE remediation during active PagerDuty incident",
+          "pg_isready health check immediately post-restart confirms legitimate operational workflow",
+          "EDR confirms sudoers_modified=false (no unauthorized privilege persistence)",
+          "No lateral movement, exfiltration, credential access, or other malicious indicators on host"
+        ],
+        "recommended_action": "Close case as false positive. Consider tuning the detection rule to suppress alerts when the IAM grant actor is a known PAM broker service account (svc-pam-jit) with an associated approved ticket.",
+        "rationale": "The alert triggered on the combination of an IAM admin role grant and sudo usage, but both are fully explained by the approved PAM JIT elevation process. The grant was issued by the PAM broker service account (svc-pam-jit) with a 2-hour TTL, peer-approved by e.chen, and tied to active PagerDuty incident INC-9218. The sudo command (postgresql restart) is a standard SRE remediation action, followed by a health check (pg_isready). EDR confirms no sudoers modification. No other malicious activity was observed on the host. The high z-score (5.19) is expected for JIT elevations which are inherently rare per-user events."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

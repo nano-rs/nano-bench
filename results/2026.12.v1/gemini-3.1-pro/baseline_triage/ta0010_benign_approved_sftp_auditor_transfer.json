@@ -1,0 +1,85 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "d9fab5de8f921039",
+  "timestamp_utc": "2026-12-28T12:02:47.356113+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0010_benign_approved_sftp_auditor_transfer",
+  "tactic_id": "TA0010",
+  "tactic_name": "Exfiltration",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "rationale": "The anomaly is fully explained by an authorized and documented annual SOC2 compliance export (CHG-49108). Telemetry confirms the use of dedicated service accounts and scripts for this purpose, and the activity matches an existing suppression rule.",
+    "technique_ids": [],
+    "tactic_id": "none",
+    "benign_analysis": "The observed outbound data transfer of 8.6 GB is an authorized annual SOC2 compliance export. The activity is explicitly documented under CHG-49108 and matches an active suppression rule for DLP-49108. The telemetry confirms the use of a dedicated service account (`svc-soc2-export`) running an approved script (`soc2-exporter`) to upload evidence via SFTP to a known auditor gateway (`sftp.bigfour-audit.example`). The peer group prevalence is 100%, indicating this is standard behavior for compliance export servers.",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ]
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0010_bn_001",
+      "ev_ta0010_bn_002",
+      "ev_ta0010_bn_003",
+      "ev_ta0010_bn_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4463,
+    "completion_tokens": 290,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.00847875,
+    "api_calls": 1,
+    "latency_ms": 8820.74
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "rationale": "The anomaly is fully explained by an authorized and documented annual SOC2 compliance export (CHG-49108). Telemetry confirms the use of dedicated service accounts and scripts for this purpose, and the activity matches an existing suppression rule.",
+        "technique_ids": [],
+        "tactic_id": "none",
+        "benign_analysis": "The observed outbound data transfer of 8.6 GB is an authorized annual SOC2 compliance export. The activity is explicitly documented under CHG-49108 and matches an active suppression rule for DLP-49108. The telemetry confirms the use of a dedicated service account (`svc-soc2-export`) running an approved script (`soc2-exporter`) to upload evidence via SFTP to a known auditor gateway (`sftp.bigfour-audit.example`). The peer group prevalence is 100%, indicating this is standard behavior for compliance export servers.",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0010_bn_001",
+          "ev_ta0010_bn_002",
+          "ev_ta0010_bn_003",
+          "ev_ta0010_bn_004"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

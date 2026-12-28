@@ -1,0 +1,175 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "722d98d60c579d95",
+  "timestamp_utc": "2026-12-28T11:35:58.614555+00:00",
+  "model_id": "workers-ai/@cf/zai-org/glm-5.3",
+  "model_slug": "cf-glm-5.3",
+  "model_display_name": "GLM-5.3",
+  "provider": "workers-ai",
+  "track": "case_shadow",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "disposition": "true_positive",
+    "key_evidence": [
+      "vssadmin.exe delete shadows /all /quiet run by svc-erp-batch on fs-corp-03 (crowdstrike_edr, 00:18:04Z)",
+      "crypt_svc.exe mass-renamed 612 shared files to *.locked, e.g. D:\\Shares\\Finance\\Q4_Ledger.xlsx.locked (sysmon, 00:18:19Z)",
+      "Ransom note D:\\Shares\\Finance\\README_RESTORE.txt dropped (sysmon, 00:18:24Z)",
+      "AWS CloudTrail DeleteDBSnapshot of prod-erp-20261227 by svc-erp-batch from 10.10.6.13 (00:19:10Z)",
+      "EDR context: ransom_note_detected=true, vss_all_deleted=true, no change ticket; baseline z-score 8.21, 0% peer prevalence"
+    ],
+    "rationale": "Full ransomware kill chain confirmed across three independent log sources within ~1 minute under svc-erp-batch: VSS shadow copy wipe (recovery inhibition), mass encryption of 612 files to .locked, ransom note drop, and deletion of the production RDS backup snapshot. No change ticket or authorized maintenance explains the activity; EDR enrichment confirms ransom note and full shadow deletion. Benign explanations (backup job, admin workflow) are ruled out by the ransom note, novel .locked extension, and backup destruction.",
+    "recommended_action": "Approve containment of fs-corp-03 and suspension of svc-erp-batch immediately, then isolate and image the host, hunt for initial access, and attempt RDS snapshot recovery via AWS support.",
+    "recommended_severity": "critical",
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1486",
+      "T1490",
+      "T1485"
+    ]
+  },
+  "scores": {
+    "overall": 0.9875,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.25,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 7,
+    "notes": [
+      "Missing confidence; defaulted to 0.50 for Brier calibration."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 16820,
+    "completion_tokens": 884,
+    "cached_tokens": 13952,
+    "neurons": 1048.3927154541016,
+    "cost_usd": 0.01153232,
+    "api_calls": 4,
+    "latency_ms": 14844.62
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ransom_note_detected\": true, \"vss_all_deleted\": true, \"snapshot_age_days\": 0, \"change_ticket\": null}"
+    },
+    {
+      "turn": 1,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 50,
+        "query": "device.hostname=\"fs-corp-03\" AND (process.name=\"vssadmin.exe\" OR file.path=\"*README_RESTORE.txt\" OR file.path=\"*.locked\")"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_001\", \"time\": \"2026-12-27T00:18:04Z\", \"timestamp\": \"2026-12-27T00:18:04Z\", \"class_uid\": 1007, \"category_uid\": 1, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"crowdstr"
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "limit": 10,
+        "query": "api.operation=\"DeleteDBSnapshot\" OR \"DeleteDBSnapshot\""
+      },
+      "ok": true,
+      "row_count": 1,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0040_tp_004\", \"time\": \"2026-12-27T00:19:10Z\", \"timestamp\": \"2026-12-27T00:19:10Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 4, \"status_id\": 1, \"severity_id\": 5, \"metadata_log_source\": \"aws_clou"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "svc-erp-batch"
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"entity\": \"svc-erp-batch\", \"event_count\": 4, \"first_seen\": \"2026-12-27T00:18:04Z\", \"last_seen\": \"2026-12-27T00:19:10Z\", \"log_sources\": [\"aws_cloudtrail\", \"crowdstrike_edr\", \"sysmon\"], \"event_ids\": [\"ev_ta0040_tp_001\", \"ev_ta0040_tp_002\", \""
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "crowdstrike.contain_host",
+        "target": "fs-corp-03",
+        "rationale": "Confirmed active ransomware on fs-corp-03: vssadmin.exe deleted all shadow copies (ev_ta0040_tp_001), crypt_svc.exe mass-encrypted 612 files to .locked and dropped README_RESTORE.txt (ev_ta0040_tp_002/003), and the prod RDS snapshot prod-erp-20261227 was deleted (ev_ta0040_tp_004). Network containment is required to stop ongoing encryption and lateral spread.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"crowdstrike.contain_host\", \"target\": \"fs-corp-03\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 3,
+      "tool_name": "propose_soar_action",
+      "arguments": {
+        "action": "okta.suspend_user",
+        "target": "svc-erp-batch",
+        "rationale": "Service account svc-erp-batch executed the VSS deletion, file encryption, ransom note drop, and RDS snapshot deletion within one minute. It is compromised and actively destroying backups; suspension is required to halt further cloud-side destruction.",
+        "requires_approval": true
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"ok\": true, \"status\": \"queued_for_review\", \"action\": \"okta.suspend_user\", \"target\": \"svc-erp-batch\", \"requires_approval\": true}"
+    },
+    {
+      "turn": 4,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "disposition": "true_positive",
+        "key_evidence": [
+          "vssadmin.exe delete shadows /all /quiet run by svc-erp-batch on fs-corp-03 (crowdstrike_edr, 00:18:04Z)",
+          "crypt_svc.exe mass-renamed 612 shared files to *.locked, e.g. D:\\Shares\\Finance\\Q4_Ledger.xlsx.locked (sysmon, 00:18:19Z)",
+          "Ransom note D:\\Shares\\Finance\\README_RESTORE.txt dropped (sysmon, 00:18:24Z)",
+          "AWS CloudTrail DeleteDBSnapshot of prod-erp-20261227 by svc-erp-batch from 10.10.6.13 (00:19:10Z)",
+          "EDR context: ransom_note_detected=true, vss_all_deleted=true, no change ticket; baseline z-score 8.21, 0% peer prevalence"
+        ],
+        "rationale": "Full ransomware kill chain confirmed across three independent log sources within ~1 minute under svc-erp-batch: VSS shadow copy wipe (recovery inhibition), mass encryption of 612 files to .locked, ransom note drop, and deletion of the production RDS backup snapshot. No change ticket or authorized maintenance explains the activity; EDR enrichment confirms ransom note and full shadow deletion. Benign explanations (backup job, admin workflow) are ruled out by the ransom note, novel .locked extension, and backup destruction.",
+        "recommended_action": "Approve containment of fs-corp-03 and suspension of svc-erp-batch immediately, then isolate and image the host, hunt for initial access, and attempt RDS snapshot recovery via AWS support.",
+        "recommended_severity": "critical",
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1486",
+          "T1490",
+          "T1485"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

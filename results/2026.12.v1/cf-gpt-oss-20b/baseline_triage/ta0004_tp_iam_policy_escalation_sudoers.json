@@ -1,0 +1,86 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "7957e14ce694f737",
+  "timestamp_utc": "2026-12-28T12:01:23.083553+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0004_tp_iam_policy_escalation_sudoers",
+  "tactic_id": "TA0004",
+  "tactic_name": "Privilege Escalation",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0004",
+    "technique_ids": [
+      "T1548.003"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "benign_analysis": "No legitimate administrative or scheduled activity explains the simultaneous self‑grant of roles/owner, sudoers modification, and root escalation from the same user within the same 30‑minute window. The baseline shows a 7.45‑sigma deviation from a 90‑day history with zero peer prevalence, and there are no suppressions or prior alerts. The telemetry directly confirms unauthorized IAM policy changes and privileged escalation, which are clear indicators of malicious privilege escalation.",
+    "rationale": "The anomaly represents a 7.45‑sigma spike in high‑privilege IAM and sudoers changes for user j.morales, with zero prevalence among tier‑1 peers and no prior alerts. Evidence ev_ta0004_tp_001 shows the user added themselves to roles/owner, ev_ta0004_tp_002 shows unauthorized sudoers write, and ev_ta0004_tp_003 shows the user obtained a root shell via the new sudoers entry. These events match the MITRE technique T1548.003 (Privilege Escalation)."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0004_tp_001",
+      "ev_ta0004_tp_002",
+      "ev_ta0004_tp_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3532,
+    "completion_tokens": 837,
+    "cached_tokens": 0,
+    "neurons": 87.04537200927734,
+    "cost_usd": 0.0009575,
+    "api_calls": 1,
+    "latency_ms": 6091.54
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0004",
+        "technique_ids": [
+          "T1548.003"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0004_tp_001",
+          "ev_ta0004_tp_002",
+          "ev_ta0004_tp_003"
+        ],
+        "benign_analysis": "No legitimate administrative or scheduled activity explains the simultaneous self‑grant of roles/owner, sudoers modification, and root escalation from the same user within the same 30‑minute window. The baseline shows a 7.45‑sigma deviation from a 90‑day history with zero peer prevalence, and there are no suppressions or prior alerts. The telemetry directly confirms unauthorized IAM policy changes and privileged escalation, which are clear indicators of malicious privilege escalation.",
+        "rationale": "The anomaly represents a 7.45‑sigma spike in high‑privilege IAM and sudoers changes for user j.morales, with zero prevalence among tier‑1 peers and no prior alerts. Evidence ev_ta0004_tp_001 shows the user added themselves to roles/owner, ev_ta0004_tp_002 shows unauthorized sudoers write, and ev_ta0004_tp_003 shows the user obtained a root shell via the new sudoers entry. These events match the MITRE technique T1548.003 (Privilege Escalation)."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

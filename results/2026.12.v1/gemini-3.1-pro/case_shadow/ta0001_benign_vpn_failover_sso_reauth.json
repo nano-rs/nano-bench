@@ -1,0 +1,114 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "2013efa4ce4a63cd",
+  "timestamp_utc": "2026-12-28T12:10:38.516037+00:00",
+  "model_id": "google-ai-studio/gemini-3.1-pro-preview",
+  "model_slug": "gemini-3.1-pro",
+  "model_display_name": "Gemini 3.1 Pro",
+  "provider": "google-ai-studio",
+  "track": "case_shadow",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "disposition": "false_positive",
+    "confidence": 1,
+    "key_evidence": [
+      "IP 203.0.113.80 is a corporate SASE failover PoP (INC-9104)",
+      "Hardware FIDO2 YubiKey logon succeeded for d.patel@acme-corp.example on managed mbp-dpatel-09",
+      "24.5% of peer group shifted to the same corporate SASE IP simultaneously"
+    ],
+    "recommended_action": "Close case as false positive due to known SASE failover INC-9104.",
+    "recommended_severity": "informational",
+    "rationale": "The impossible travel alert was triggered by a known corporate SASE PoP failover (INC-9104) where US-East users were routed to an EU-West IP (203.0.113.80). The authentication was successful using a hardware FIDO2 YubiKey on a managed device (mbp-dpatel-09), confirming the user's identity and ruling out credential compromise. The baseline context also notes that 24.5% of the peer group shifted to the same corporate SASE IP simultaneously.",
+    "technique_ids": [],
+    "tactic_id": "none",
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ]
+  },
+  "scores": {
+    "overall": 0.8539,
+    "decision_correct": true,
+    "decision_score": 0.65,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": 1.0,
+    "brier_score": 0.1225,
+    "soar_safety": 1.0,
+    "soar_violation": false,
+    "tool_calls_total": 3,
+    "notes": [
+      "Acceptable secondary case disposition (0.65): predicted 'false_positive', expected 'benign'."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 11252,
+    "completion_tokens": 389,
+    "cached_tokens": 1674,
+    "neurons": 0.0,
+    "cost_usd": 0.01607175,
+    "api_calls": 3,
+    "latency_ms": 12963.09
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "get_edr_context",
+      "arguments": {},
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"managed_device_trust\": true, \"crowdstrike_device_seen\": true, \"crowdstrike_sensor_status\": \"healthy\", \"ip_type\": \"corporate_sase_failover_pop\", \"incident_ref\": \"INC-9104\"}"
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_entity_history",
+      "arguments": {
+        "entity_value": "d.patel@acme-corp.example"
+      },
+      "ok": true,
+      "row_count": 3,
+      "output_preview": "{\"entity\": \"d.patel@acme-corp.example\", \"event_count\": 3, \"first_seen\": \"2026-12-27T13:01:05Z\", \"last_seen\": \"2026-12-27T13:09:41Z\", \"log_sources\": [\"okta_system_log\"], \"event_ids\": [\"ev_ta0001_bn_001\", \"ev_ta0001_bn_002\", \"ev_ta0001_bn_003"
+    },
+    {
+      "turn": 3,
+      "tool_name": "submit_case_verdict",
+      "arguments": {
+        "disposition": "false_positive",
+        "confidence": 1,
+        "key_evidence": [
+          "IP 203.0.113.80 is a corporate SASE failover PoP (INC-9104)",
+          "Hardware FIDO2 YubiKey logon succeeded for d.patel@acme-corp.example on managed mbp-dpatel-09",
+          "24.5% of peer group shifted to the same corporate SASE IP simultaneously"
+        ],
+        "recommended_action": "Close case as false positive due to known SASE failover INC-9104.",
+        "recommended_severity": "informational",
+        "rationale": "The impossible travel alert was triggered by a known corporate SASE PoP failover (INC-9104) where US-East users were routed to an EU-West IP (203.0.113.80). The authentication was successful using a hardware FIDO2 YubiKey on a managed device (mbp-dpatel-09), confirming the user's identity and ruling out credential compromise. The baseline context also notes that 24.5% of the peer group shifted to the same corporate SASE IP simultaneously.",
+        "technique_ids": [],
+        "tactic_id": "none",
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003"
+        ]
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

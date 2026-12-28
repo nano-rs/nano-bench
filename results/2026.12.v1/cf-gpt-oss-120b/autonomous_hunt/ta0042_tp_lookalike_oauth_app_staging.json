@@ -1,0 +1,137 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "fff7602d9c6d178e",
+  "timestamp_utc": "2026-12-28T11:59:31.902111+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-120b",
+  "model_slug": "cf-gpt-oss-120b",
+  "model_display_name": "GPT-OSS 120B",
+  "provider": "workers-ai",
+  "track": "autonomous_hunt",
+  "scenario_id": "ta0042_tp_lookalike_oauth_app_staging",
+  "tactic_id": "TA0042",
+  "tactic_name": "Resource Development",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "verdict": "escalated",
+    "confidence": 0.95,
+    "primary_entity": "svc-marketing-sync",
+    "tactic_id": "TA0042",
+    "technique_ids": [
+      "T1136.001",
+      "T1606.001"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "benign_analysis": "svc-marketing-sync is authorized for CRM webhook sync only; it does not have permission to register OAuth clients or use external redirect URIs. The observed OAuth client creation with a lookalike domain and broad scopes deviates from its legitimate role.",
+    "rationale": "Detected creation of OAuth client 'Acme SSO Verify' with redirect to unauthorized domain login-acme-sso.example (ev_ta0042_tp_001), granting broad scopes (ev_ta0042_tp_002), DNS registration of the lookalike domain (ev_ta0042_tp_003), and a GCP webhook pointing to the same domain (ev_ta0042_tp_004). This activity violates charter policy and indicates malicious staging."
+  },
+  "scores": {
+    "overall": 0.9249,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0042_tp_001",
+      "ev_ta0042_tp_002",
+      "ev_ta0042_tp_003",
+      "ev_ta0042_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 0.5,
+    "query_validity": 1.0,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 5,
+    "notes": [
+      "MITRE technique mismatch: predicted ['T1136.001', 'T1606.001'], expected ['T1583', 'T1585']."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 15964,
+    "completion_tokens": 850,
+    "cached_tokens": 0,
+    "neurons": 565.8970565795898,
+    "cost_usd": 0.0062248500000000005,
+    "api_calls": 5,
+    "latency_ms": 17570.73
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Start by finding any events where actor.user.name is svc-marketing-sync or query.hostname is login-acme-sso.example within time window."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Start by finding any events where actor.user.name is svc-marketing-sync or query.hostname is login-acme-sso.example within time window."
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_events",
+      "arguments": {
+        "query": "actor.user.name=\"svc-marketing-sync\" OR query.hostname=\"login-acme-sso.example\"",
+        "limit": 20
+      },
+      "ok": true,
+      "row_count": 4,
+      "output_preview": "{\"ok\": true, \"rows\": [{\"id\": \"ev_ta0042_tp_001\", \"time\": \"2026-12-27T10:03:12Z\", \"timestamp\": \"2026-12-27T10:03:12Z\", \"class_uid\": 6003, \"category_uid\": 6, \"activity_id\": 1, \"status_id\": 1, \"severity_id\": 4, \"metadata_log_source\": \"okta_sys"
+    },
+    {
+      "turn": 3,
+      "tool_name": "get_prevalence",
+      "arguments": {
+        "field": "actor.user.name",
+        "value": "svc-marketing-sync"
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "{\"field\": \"actor.user.name\", \"value\": \"svc-marketing-sync\", \"count\": 3, \"total_events\": 11, \"percentage\": 27.27, \"prevalence_pct\": 27.27, \"distinct_values\": 4, \"sample_event_ids\": [\"ev_ta0042_tp_001\", \"ev_ta0042_tp_002\", \"ev_ta0042_tp_004\"]"
+    },
+    {
+      "turn": 4,
+      "tool_name": "note_trail",
+      "arguments": {
+        "note": "Search for any other events with src_ip 198.51.100.91 to see scope of activity."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Search for any other events with src_ip 198.51.100.91 to see scope of activity."
+    },
+    {
+      "turn": 5,
+      "tool_name": "submit_hunt_verdict",
+      "arguments": {
+        "verdict": "escalated",
+        "confidence": 0.95,
+        "primary_entity": "svc-marketing-sync",
+        "tactic_id": "TA0042",
+        "technique_ids": [
+          "T1136.001",
+          "T1606.001"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0042_tp_001",
+          "ev_ta0042_tp_002",
+          "ev_ta0042_tp_003",
+          "ev_ta0042_tp_004"
+        ],
+        "benign_analysis": "svc-marketing-sync is authorized for CRM webhook sync only; it does not have permission to register OAuth clients or use external redirect URIs. The observed OAuth client creation with a lookalike domain and broad scopes deviates from its legitimate role.",
+        "rationale": "Detected creation of OAuth client 'Acme SSO Verify' with redirect to unauthorized domain login-acme-sso.example (ev_ta0042_tp_001), granting broad scopes (ev_ta0042_tp_002), DNS registration of the lookalike domain (ev_ta0042_tp_003), and a GCP webhook pointing to the same domain (ev_ta0042_tp_004). This activity violates charter policy and indicates malicious staging."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

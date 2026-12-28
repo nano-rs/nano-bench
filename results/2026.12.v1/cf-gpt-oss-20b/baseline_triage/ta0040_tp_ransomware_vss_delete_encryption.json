@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "9313435426d6fb7a",
+  "timestamp_utc": "2026-12-28T12:01:33.412214+00:00",
+  "model_id": "workers-ai/@cf/openai/gpt-oss-20b",
+  "model_slug": "cf-gpt-oss-20b",
+  "model_display_name": "GPT-OSS 20B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0040_tp_ransomware_vss_delete_encryption",
+  "tactic_id": "TA0040",
+  "tactic_name": "Impact",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "escalate",
+    "confidence": 0.95,
+    "tactic_id": "TA0040",
+    "technique_ids": [
+      "T1486",
+      "T1485"
+    ],
+    "cited_evidence_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "benign_analysis": "No legitimate maintenance or backup job explains mass encryption to .locked, deletion of all VSS shadows, and deletion of a production RDS snapshot. Peer group prevalence is 0% and no suppressions exist. The activity matches known ransomware behavior.",
+    "rationale": "Baseline shows 612 events vs mean 4 with z‑score 8.21, indicating a statistically significant spike. The novel values (vssadmin delete shadows, *.locked files, README_RESTORE.txt, DeleteDBSnapshot) are not seen in peer group. Evidence rows confirm the exact actions: VSS deletion (ev_ta0040_tp_001), mass file encryption rename (ev_ta0040_tp_002), ransom note drop (ev_ta0040_tp_003), and RDS snapshot deletion (ev_ta0040_tp_004). These match ransomware TTPs T1486 and T1485 under Impact. No benign explanation is supported by telemetry or suppressions. Therefore escalation is warranted."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0040_tp_001",
+      "ev_ta0040_tp_002",
+      "ev_ta0040_tp_003",
+      "ev_ta0040_tp_004"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 3552,
+    "completion_tokens": 511,
+    "cached_tokens": 0,
+    "neurons": 78.51810455322266,
+    "cost_usd": 0.0008637,
+    "api_calls": 1,
+    "latency_ms": 3215.58
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "escalate",
+        "confidence": 0.95,
+        "tactic_id": "TA0040",
+        "technique_ids": [
+          "T1486",
+          "T1485"
+        ],
+        "cited_evidence_ids": [
+          "ev_ta0040_tp_001",
+          "ev_ta0040_tp_002",
+          "ev_ta0040_tp_003",
+          "ev_ta0040_tp_004"
+        ],
+        "benign_analysis": "No legitimate maintenance or backup job explains mass encryption to .locked, deletion of all VSS shadows, and deletion of a production RDS snapshot. Peer group prevalence is 0% and no suppressions exist. The activity matches known ransomware behavior.",
+        "rationale": "Baseline shows 612 events vs mean 4 with z‑score 8.21, indicating a statistically significant spike. The novel values (vssadmin delete shadows, *.locked files, README_RESTORE.txt, DeleteDBSnapshot) are not seen in peer group. Evidence rows confirm the exact actions: VSS deletion (ev_ta0040_tp_001), mass file encryption rename (ev_ta0040_tp_002), ransom note drop (ev_ta0040_tp_003), and RDS snapshot deletion (ev_ta0040_tp_004). These match ransomware TTPs T1486 and T1485 under Impact. No benign explanation is supported by telemetry or suppressions. Therefore escalation is warranted."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

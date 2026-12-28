@@ -1,0 +1,91 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "217e93ba42261ba5",
+  "timestamp_utc": "2026-12-28T11:39:31.647967+00:00",
+  "model_id": "workers-ai/@cf/qwen/qwen3.8-27b",
+  "model_slug": "cf-qwen-3.8-27b",
+  "model_display_name": "Qwen 3.8 27B",
+  "provider": "workers-ai",
+  "track": "baseline_triage",
+  "scenario_id": "ta0001_benign_vpn_failover_sso_reauth",
+  "tactic_id": "TA0001",
+  "tactic_name": "Initial Access",
+  "ground_truth_label": "benign",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "decision": "suppress",
+    "confidence": 0.95,
+    "tactic_id": "none",
+    "technique_ids": [],
+    "cited_evidence_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "benign_analysis": "The geo-velocity jump from US-East SASE (203.0.113.50) to EU-West SASE (203.0.113.80) is fully explained by the active SASE PoP failover incident INC-9104, which is already covered by a documented suppression. The ZscalerTunnel process on the managed device explicitly references INC-9104 (ev_ta0001_bn_006). The single FIDO2 timeout (ev_ta0001_bn_002) was a transient network artifact of the failover, resolved 29 seconds later by a successful hardware YubiKey authentication on the same managed device (ev_ta0001_bn_003). 24.5% peer prevalence confirms this is a group-wide infrastructure event, not a targeted attack. Multiple peers (r.cho, m.wu) simultaneously re-authenticated via the same EU-West SASE IP (ev_ta0001_bn_004, ev_ta0001_bn_005), consistent with a PoP-level routing change. No malicious TTPs are evidenced: same managed device throughout, no new processes, no credential stuffing, no lateral movement.",
+    "rationale": "Z-score 5.12 on a mature 90-day baseline (mean 0.3, stddev 1.7) is statistically significant but fully explained by the active SASE PoP failover INC-9104 suppression. The 24.5% peer prevalence (4+ peers re-authenticating via the same EU-West SASE IP in the same 30-minute window) confirms an infrastructure-level event. The FIDO2 timeout was a single transient failure immediately resolved by successful hardware key auth on the same managed device. The ZscalerTunnel process explicitly references INC-9104. All signals align with the documented suppression; no malicious activity is evidenced."
+  },
+  "scores": {
+    "overall": 0.9998,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0001_bn_001",
+      "ev_ta0001_bn_002",
+      "ev_ta0001_bn_003",
+      "ev_ta0001_bn_004",
+      "ev_ta0001_bn_005",
+      "ev_ta0001_bn_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0025,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4250,
+    "completion_tokens": 2247,
+    "cached_tokens": 0,
+    "neurons": 827.536376953125,
+    "cost_usd": 0.0091029,
+    "api_calls": 1,
+    "latency_ms": 48318.59
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "decision": "suppress",
+        "confidence": 0.95,
+        "tactic_id": "none",
+        "technique_ids": [],
+        "cited_evidence_ids": [
+          "ev_ta0001_bn_001",
+          "ev_ta0001_bn_002",
+          "ev_ta0001_bn_003",
+          "ev_ta0001_bn_004",
+          "ev_ta0001_bn_005",
+          "ev_ta0001_bn_006"
+        ],
+        "benign_analysis": "The geo-velocity jump from US-East SASE (203.0.113.50) to EU-West SASE (203.0.113.80) is fully explained by the active SASE PoP failover incident INC-9104, which is already covered by a documented suppression. The ZscalerTunnel process on the managed device explicitly references INC-9104 (ev_ta0001_bn_006). The single FIDO2 timeout (ev_ta0001_bn_002) was a transient network artifact of the failover, resolved 29 seconds later by a successful hardware YubiKey authentication on the same managed device (ev_ta0001_bn_003). 24.5% peer prevalence confirms this is a group-wide infrastructure event, not a targeted attack. Multiple peers (r.cho, m.wu) simultaneously re-authenticated via the same EU-West SASE IP (ev_ta0001_bn_004, ev_ta0001_bn_005), consistent with a PoP-level routing change. No malicious TTPs are evidenced: same managed device throughout, no new processes, no credential stuffing, no lateral movement.",
+        "rationale": "Z-score 5.12 on a mature 90-day baseline (mean 0.3, stddev 1.7) is statistically significant but fully explained by the active SASE PoP failover INC-9104 suppression. The 24.5% peer prevalence (4+ peers re-authenticating via the same EU-West SASE IP in the same 30-minute window) confirms an infrastructure-level event. The FIDO2 timeout was a single transient failure immediately resolved by successful hardware key auth on the same managed device. The ZscalerTunnel process explicitly references INC-9104. All signals align with the documented suppression; no malicious activity is evidenced."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}

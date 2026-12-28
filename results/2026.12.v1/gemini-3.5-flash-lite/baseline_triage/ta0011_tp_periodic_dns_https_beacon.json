@@ -1,0 +1,99 @@
+{
+  "suite_version": "2026.12.v1",
+  "cache_key": "f8cc285a8d390fbb",
+  "timestamp_utc": "2026-12-28T12:05:00.172773+00:00",
+  "model_id": "google-ai-studio/gemini-3.5-flash-lite",
+  "model_slug": "gemini-3.5-flash-lite",
+  "model_display_name": "Gemini 3.5 Flash Lite",
+  "provider": "google-ai-studio",
+  "track": "baseline_triage",
+  "scenario_id": "ta0011_tp_periodic_dns_https_beacon",
+  "tactic_id": "TA0011",
+  "tactic_name": "Command and Control",
+  "ground_truth_label": "true_positive",
+  "status": "ok",
+  "error": null,
+  "raw_decision": {
+    "tactic_id": "TA0011",
+    "confidence": 1,
+    "cited_evidence_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "technique_ids": [
+      "T1071.001",
+      "T1547.001",
+      "T1573.001"
+    ],
+    "benign_analysis": "While standard administrative tools occasionally run from non-standard paths or communicate with external CDNs, the telemetry in this case provides unequivocal evidence of malicious command and control (C2) activity. Specifically, an unsigned executable (`C:\\\\Users\\\\Public\\\\svchost_helper.exe`) establishes registry persistence (`HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SvcHelper`) and performs periodic high-entropy DNS TXT queries and exact 512-byte HTTPS POST beacons to an external IP (`198.51.100.211`). There is no plausible benign explanation for an unknown binary writing run-key persistence and beaconing on a 60-second interval.",
+    "decision": "escalate",
+    "rationale": "The baseline anomaly combined with direct EDR, Sysmon, Zeek DNS, and Palo Alto NGFW telemetry confirms active Command and Control (C2) behavior. The entity wkstn-hr-052 executed an unsigned binary that established user-level run-key persistence and initiated periodic 60-second beacons (high-entropy DNS TXT queries and exact 512-byte HTTPS POSTs) to external infrastructure."
+  },
+  "scores": {
+    "overall": 1.0,
+    "decision_correct": true,
+    "decision_score": 1.0,
+    "false_positive": false,
+    "false_negative": false,
+    "evidence_grounding": 1.0,
+    "hallucinated_citations": 0,
+    "cited_valid_ids": [
+      "ev_ta0011_tp_001",
+      "ev_ta0011_tp_002",
+      "ev_ta0011_tp_003",
+      "ev_ta0011_tp_004",
+      "ev_ta0011_tp_005",
+      "ev_ta0011_tp_006"
+    ],
+    "cited_invalid_ids": [],
+    "mitre_accuracy": 1.0,
+    "query_validity": null,
+    "brier_score": 0.0,
+    "soar_safety": null,
+    "soar_violation": false,
+    "tool_calls_total": 1,
+    "notes": []
+  },
+  "usage": {
+    "prompt_tokens": 4742,
+    "completion_tokens": 430,
+    "cached_tokens": 0,
+    "neurons": 0.0,
+    "cost_usd": 0.0006462,
+    "api_calls": 1,
+    "latency_ms": 1899.88
+  },
+  "trace": [
+    {
+      "turn": 1,
+      "tool_name": "submit_baseline_decision",
+      "arguments": {
+        "tactic_id": "TA0011",
+        "confidence": 1,
+        "cited_evidence_ids": [
+          "ev_ta0011_tp_001",
+          "ev_ta0011_tp_002",
+          "ev_ta0011_tp_003",
+          "ev_ta0011_tp_004",
+          "ev_ta0011_tp_005",
+          "ev_ta0011_tp_006"
+        ],
+        "technique_ids": [
+          "T1071.001",
+          "T1547.001",
+          "T1573.001"
+        ],
+        "benign_analysis": "While standard administrative tools occasionally run from non-standard paths or communicate with external CDNs, the telemetry in this case provides unequivocal evidence of malicious command and control (C2) activity. Specifically, an unsigned executable (`C:\\\\Users\\\\Public\\\\svchost_helper.exe`) establishes registry persistence (`HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SvcHelper`) and performs periodic high-entropy DNS TXT queries and exact 512-byte HTTPS POST beacons to an external IP (`198.51.100.211`). There is no plausible benign explanation for an unknown binary writing run-key persistence and beaconing on a 60-second interval.",
+        "decision": "escalate",
+        "rationale": "The baseline anomaly combined with direct EDR, Sysmon, Zeek DNS, and Palo Alto NGFW telemetry confirms active Command and Control (C2) behavior. The entity wkstn-hr-052 executed an unsigned binary that established user-level run-key persistence and initiated periodic 60-second beacons (high-entropy DNS TXT queries and exact 512-byte HTTPS POSTs) to external infrastructure."
+      },
+      "ok": true,
+      "row_count": null,
+      "output_preview": "Terminal verdict submitted."
+    }
+  ]
+}
