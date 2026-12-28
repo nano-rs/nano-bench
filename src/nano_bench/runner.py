@@ -2054,11 +2054,17 @@ class BenchmarkRunner:
             first_raw_content = ""
             final_decision: dict[str, Any] | None = None
 
+            terminal_only_tools = [
+                t
+                for t in tools
+                if (t.get("function") or {}).get("name") == terminal_tool
+            ] or tools
             for turn in range(1, max_loop_turns + 1):
+                turn_tools = terminal_only_tools if turn == max_loop_turns else tools
                 resp = await self.gateway.chat(
                     model=model,
                     messages=messages,
-                    tools=tools,
+                    tools=turn_tools,
                     tool_choice="auto",
                 )
                 self._accumulate_usage(usage, resp)
