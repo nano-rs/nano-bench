@@ -20,9 +20,9 @@ models:
     context_window: 1000000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 15.00
-    output_per_1m: 75.00
-    notes: "Anthropic Claude Opus 5.6 frontier reasoning model."
+    input_per_1m: 4.00
+    output_per_1m: 20.00
+    notes: "Anthropic Claude Opus 5.6 frontier reasoning model ($4/$20 per 1M)."
 
   - id: "anthropic/claude-sonnet-5-6"
     slug: "claude-sonnet-5.6"
@@ -34,9 +34,9 @@ models:
     context_window: 1000000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 3.00
-    output_per_1m: 15.00
-    notes: "Anthropic Claude Sonnet 5.6 balanced frontier model."
+    input_per_1m: 2.00
+    output_per_1m: 10.00
+    notes: "Anthropic Claude Sonnet 5.6 balanced frontier model ($2/$10 per 1M)."
 
   - id: "anthropic/claude-fable-5-2"
     slug: "claude-fable-5.2"
@@ -48,9 +48,9 @@ models:
     context_window: 1000000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 5.00
-    output_per_1m: 25.00
-    notes: "Anthropic Claude Fable 5.2 deep-analysis model."
+    input_per_1m: 8.00
+    output_per_1m: 40.00
+    notes: "Anthropic Claude Fable 5.2 deep-analysis model ($8/$40 per 1M)."
 
   - id: "anthropic/claude-haiku-5-5"
     slug: "claude-haiku-5.5"
@@ -62,24 +62,24 @@ models:
     context_window: 200000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 1.00
-    output_per_1m: 5.00
-    notes: "Anthropic Claude Haiku 5.5 fast economy model."
+    input_per_1m: 0.10
+    output_per_1m: 0.50
+    notes: "Anthropic Claude Haiku 5.5 fast economy model ($0.10/$0.50 per 1M)."
 
-  # ── Google Gemini 4 & 3.8 (Live via Cloudflare AI Gateway BYOK) ──
+  # ── Google Gemini 4 (Live via Cloudflare AI Gateway BYOK) ──
   - id: "google-ai-studio/gemini-4-neon"
     slug: "gemini-4-neon"
     display_name: "Gemini 4 Neon"
     provider: "google-ai-studio"
     family: "Gemini"
-    tier: "frontier"
+    tier: "standard"
     enabled: true
     context_window: 1048576
     max_tokens: 8192
     temperature: 0.2
-    input_per_1m: 2.00
-    output_per_1m: 12.00
-    notes: "Google Gemini 4 Neon flagship reasoning model."
+    input_per_1m: 3.00
+    output_per_1m: 15.00
+    notes: "Google Gemini 4 Neon balanced mid-tier reasoning model ($3/$15 per 1M)."
 
   - id: "google-ai-studio/gemini-4-carbon"
     slug: "gemini-4-carbon"
@@ -91,9 +91,9 @@ models:
     context_window: 1048576
     max_tokens: 8192
     temperature: 0.2
-    input_per_1m: 1.50
-    output_per_1m: 10.00
-    notes: "Google Gemini 4 Carbon high-capability reasoning model."
+    input_per_1m: 4.00
+    output_per_1m: 20.00
+    notes: "Google Gemini 4 Carbon flagship reasoning model ($4/$20 per 1M)."
 
   - id: "google-ai-studio/gemini-4-argon"
     slug: "gemini-4-argon"
@@ -105,9 +105,9 @@ models:
     context_window: 1048576
     max_tokens: 8192
     temperature: 0.2
-    input_per_1m: 0.60
-    output_per_1m: 3.50
-    notes: "Retired Dec 15, 2026 (auto-routed to gemini-4-carbon); replaced by Carbon / Neon / Helium / Hydrogen."
+    input_per_1m: 4.00
+    output_per_1m: 20.00
+    notes: "Retired Dec 15, 2026 (auto-routed to gemini-4-carbon); replaced by Carbon / Neon / Helium."
 
   - id: "google-ai-studio/gemini-4-helium"
     slug: "gemini-4-helium"
@@ -119,37 +119,37 @@ models:
     context_window: 1048576
     max_tokens: 8192
     temperature: 0.2
-    input_per_1m: 0.25
-    output_per_1m: 1.50
-    notes: "Google Gemini 4 Helium fast/lightweight model."
+    input_per_1m: 1.50
+    output_per_1m: 7.50
+    notes: "Google Gemini 4 Helium (Dec 18, 2026) fast workhorse replacing Hydrogen ($1.50/$7.50 per 1M)."
 
   - id: "google-ai-studio/gemini-4-hydrogen"
     slug: "gemini-4-hydrogen"
-    display_name: "Gemini 4 Hydrogen"
+    display_name: "Gemini 4 Hydrogen (Legacy)"
     provider: "google-ai-studio"
     family: "Gemini"
     tier: "economy"
-    enabled: true
+    enabled: false
     context_window: 1048576
     max_tokens: 8192
     temperature: 0.2
-    input_per_1m: 0.15
-    output_per_1m: 0.60
-    notes: "Google Gemini 4 Hydrogen ultra-fast economy model."
+    input_per_1m: 1.50
+    output_per_1m: 7.50
+    notes: "Legacy fast Gemini 4 tier succeeded by Gemini Helium ($1.50/$7.50 per 1M)."
 
   - id: "google-ai-studio/gemini-3.8-flash"
     slug: "gemini-3.8-flash"
     display_name: "Gemini 3.8 Flash"
     provider: "google-ai-studio"
     family: "Gemini"
-    tier: "standard"
-    enabled: true
+    tier: "economy"
+    enabled: false
     context_window: 1048576
     max_tokens: 8192
     temperature: 0.2
     input_per_1m: 0.30
     output_per_1m: 2.50
-    notes: "Google Gemini 3.8 Flash."
+    notes: "Previous-gen Google Gemini 3.8 Flash."
 
   # ── OpenAI GPT-6.x (Live via Cloudflare AI Gateway BYOK) ──
   - id: "openai/gpt-6.3-astra"
@@ -162,23 +162,23 @@ models:
     context_window: 1050000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 10.00
+    input_per_1m: 8.00
     output_per_1m: 40.00
-    notes: "OpenAI GPT-6.3 Astra frontier reasoning model."
+    notes: "OpenAI GPT-6.3 Astra flagship reasoning model ($8/$40 per 1M)."
 
   - id: "openai/gpt-6.2-sol"
     slug: "gpt-6.2-sol"
     display_name: "GPT-6.2 Sol"
     provider: "openai"
     family: "GPT"
-    tier: "frontier"
+    tier: "standard"
     enabled: true
     context_window: 1050000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 6.00
-    output_per_1m: 24.00
-    notes: "OpenAI GPT-6.2 Sol."
+    input_per_1m: 2.00
+    output_per_1m: 10.00
+    notes: "OpenAI GPT-6.2 Sol balanced frontier model ($2/$10 per 1M)."
 
   - id: "openai/gpt-6.1-terra"
     slug: "gpt-6.1-terra"
@@ -190,9 +190,9 @@ models:
     context_window: 1050000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 2.50
-    output_per_1m: 10.00
-    notes: "OpenAI GPT-6.1 Terra balanced model."
+    input_per_1m: 1.00
+    output_per_1m: 5.00
+    notes: "OpenAI GPT-6.1 Terra fast workhorse model ($1/$5 per 1M)."
 
   - id: "openai/gpt-6-luna"
     slug: "gpt-6-luna"
@@ -204,9 +204,9 @@ models:
     context_window: 1050000
     max_tokens: 8192
     supports_temperature: false
-    input_per_1m: 0.40
-    output_per_1m: 1.60
-    notes: "OpenAI GPT-6 Luna fast economy model."
+    input_per_1m: 0.10
+    output_per_1m: 0.50
+    notes: "OpenAI GPT-6 Luna fast economy model ($0.10/$0.50 per 1M)."
 
   # ── Cloudflare Workers AI Open-Weight (Live via AI Gateway) ──
   - id: "workers-ai/@cf/zai-org/glm-5.3"
