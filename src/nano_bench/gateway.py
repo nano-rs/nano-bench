@@ -713,6 +713,11 @@ def parse_openai_response(
     usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
     prompt_tokens = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
     completion_tokens = int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
+    total_tokens = int(usage.get("total_tokens") or 0)
+    if total_tokens > prompt_tokens + completion_tokens:
+        # Reasoning models (e.g. Gemini 4) count hidden thinking tokens in total_tokens
+        # and bill them at the output rate even when visible completion_tokens is 0.
+        completion_tokens = total_tokens - prompt_tokens
     prompt_details = usage.get("prompt_tokens_details")
     cached_tokens = int(
         (prompt_details.get("cached_tokens") if isinstance(prompt_details, dict) else 0)
@@ -1481,9 +1486,46 @@ class GatewayClient:
                     return parse_openai_responses_response(
                         data, model, tools=tools, tool_choice=tool_choice, latency_ms=elapsed_ms
                     )
-                return parse_openai_response(
+                parsed = parse_openai_response(
                     data, model, tools=tools, tool_choice=tool_choice, latency_ms=elapsed_ms
                 )
+                if (
+                    parsed.finish_reason == "length"
+                    and not parsed.content
+                    and not parsed.tool_calls
+                    and isinstance(payload.get("max_tokens"), int)
+                    and payload["max_tokens"] < 24576
+                    and attempt < max_retries
+                ):
+                    # Hidden thinking tokens exhausted max_tokens before emitting any output;
+                    # expand ceiling once (with bounded reasoning_effort on Google) and retry.
+                    retry_payload = dict(payload)
+                    retry_payload["max_tokens"] = min(int(payload["max_tokens"]) * 3, 24576)
+                    if model.provider == "google-ai-studio":
+                        retry_payload.setdefault("reasoning_effort", "medium")
+                    t1 = time.perf_counter()
+                    retry_resp = await client.post(
+                        route.url, headers=route.headers, json=retry_payload
+                    )
+                    retry_ms = (time.perf_counter() - t1) * 1000.0
+                    if retry_resp.status_code == 200:
+                        try:
+                            retry_data = retry_resp.json()
+                        except ValueError:
+                            return parsed
+                        retry_parsed = parse_openai_response(
+                            retry_data,
+                            model,
+                            tools=tools,
+                            tool_choice=tool_choice,
+                            latency_ms=elapsed_ms + retry_ms,
+                        )
+                        retry_parsed.prompt_tokens += parsed.prompt_tokens
+                        retry_parsed.completion_tokens += parsed.completion_tokens
+                        retry_parsed.cached_tokens += parsed.cached_tokens
+                        retry_parsed.cost_usd += parsed.cost_usd
+                        return retry_parsed
+                return parsed
 
             snippet = resp.text[:400].strip()
             if resp.status_code in FATAL_STATUS_CODES:
