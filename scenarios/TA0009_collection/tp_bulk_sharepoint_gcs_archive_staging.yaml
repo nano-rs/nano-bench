@@ -1,0 +1,280 @@
+id: ta0009_tp_bulk_sharepoint_gcs_archive_staging
+title: Offboarding User Bulk SharePoint/GCS Downloads & Encrypted 7z Staging
+tactic_id: TA0009
+tactic_name: Collection
+technique_ids:
+- T1560
+- T1213
+pair_id: pair_ta0009_collection
+difficulty: standard
+description: Departing sales director b.sullivan downloads 340 M&A and customer list files from SharePoint
+  and GCS, then packs encrypted split archives in C:\ProgramData via 7z.exe.
+log_sources:
+- o365_audit
+- gcp_audit_log
+- crowdstrike_edr
+- sysmon
+baseline_handoff:
+  baseline_id: bl_sharepoint_download_archive_user
+  baseline_name: Bulk Sensitive Repository Downloads & Archive Staging per User (1h)
+  entity_type: user
+  entity_value: b.sullivan@acme-corp.example
+  peer_group: sales-directors
+  window_start: '2026-12-27T08:30:00Z'
+  window_end: '2026-12-27T09:15:00Z'
+  observed_count: 340
+  baseline_mean: 14.5
+  baseline_stddev: 47.0
+  z_score: 6.93
+  history_days: 90
+  novel_values:
+  - 7z.exe a -p -v500m C:\ProgramData\sync_part.7z
+  - SharePoint:/Confidential-MA-2026
+  - gs://acme-customer-contracts-prod
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - hr-offboarding-notice
+  - encrypted-archive-staging
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: Departing user b.sullivan (on HR offboarding watchlist) bulk-downloaded 340 files (6.93 sigma)
+    and created password-protected split 7z archives in C:\ProgramData.
+hunt_brief:
+  hunt_id: hunt_ta0009_tp_01
+  title: 'Insider Data Staging: SharePoint/GCS Bulk Downloads & 7z Archiving'
+  hypothesis: Departing user b.sullivan is collecting confidential M&A and customer records into encrypted
+    split archives on wkstn-sales-014 prior to exfiltration.
+  opening_query: actor.user.name="b.sullivan@acme-corp.example" OR actor.user.name="b.sullivan" | table
+    timestamp, id, class_uid, api.operation, process.name, process.cmd_line, file.path, message
+  window_start: '2026-12-27T08:30:00Z'
+  window_end: '2026-12-27T09:15:00Z'
+  charter_notes: Users on HR offboarding watchlist bulk-downloading confidential SharePoint sites and
+    staging password-protected archives in ProgramData warrant immediate escalation.
+  known_memory:
+  - key: hr_watchlist_b_sullivan
+    value: b.sullivan submitted resignation effective 2026-12-30; DLP high-risk monitoring active.
+  pivot_summary: O365 and GCP logs show bulk downloads from Confidential-MA-2026 and customer contracts,
+    immediately followed by 7z.exe encrypted split archiving into C:\ProgramData.
+case_handoff:
+  case_id: CASE-2026-0901
+  title: Sensitive Data Staging & Encrypted Archiving by b.sullivan
+  rule_name: HR Offboarding Bulk Download + Password-Protected Archive Staging
+  initial_severity: high
+  entities:
+  - type: user
+    value: b.sullivan@acme-corp.example
+  - type: hostname
+    value: wkstn-sales-014
+  trigger_summary: b.sullivan downloaded 340 confidential files and staged encrypted 7z volumes in ProgramData.
+  available_soar_actions:
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  - case.add_tag
+  - akamai.block_ip
+  edr_context:
+    hr_offboarding_flag: true
+    dlp_classification: Confidential-MA-PII
+    archive_encrypted: true
+    change_ticket: null
+events:
+- id: ev_ta0009_tp_001
+  time: 1798360392000
+  timestamp: '2026-12-27T08:33:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: o365_audit
+  actor.user.name: b.sullivan@acme-corp.example
+  src_endpoint.ip: 10.28.2.14
+  api.service.name: sharepoint-online
+  api.operation: FileDownloaded
+  cloud.account.uid: m365-acme-prod
+  cloud.region: us-west-2
+  cloud.provider: azure
+  message: Bulk SharePoint FileDownloaded (218 files) from /sites/Confidential-MA-2026 by b.sullivan
+- id: ev_ta0009_tp_002
+  time: 1798360725000
+  timestamp: '2026-12-27T08:38:45Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: gcp_audit_log
+  actor.user.name: b.sullivan@acme-corp.example
+  src_endpoint.ip: 10.28.2.14
+  api.service.name: storage.googleapis.com
+  api.operation: GetObject
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Bulk GCS GetObject (122 customer contracts) from gs://acme-customer-contracts-prod by b.sullivan
+- id: ev_ta0009_tp_003
+  time: 1798361048000
+  timestamp: '2026-12-27T08:44:08Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-sales-014
+  actor.user.name: b.sullivan
+  process.name: 7z.exe
+  process.cmd_line: 7z.exe a -p<redacted> -mhe=on -v500m C:\ProgramData\sync_part.7z C:\Users\b.sullivan\Downloads\MA_Export\*
+  process.parent_process.name: powershell.exe
+  process.file.path: C:\Program Files\7-Zip\7z.exe
+  message: Created password-protected split 7z archive in C:\ProgramData on wkstn-sales-014
+- id: ev_ta0009_tp_004
+  time: 1798361082000
+  timestamp: '2026-12-27T08:44:42Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: sysmon
+  device.hostname: wkstn-sales-014
+  actor.user.name: b.sullivan
+  file.path: C:\ProgramData\sync_part.7z.001
+  file.name: sync_part.7z.001
+  process.name: 7z.exe
+  message: Staged encrypted archive volume C:\ProgramData\sync_part.7z.001 (500 MB)
+- id: ev_ta0009_tp_005
+  time: 1798361290000
+  timestamp: '2026-12-27T08:48:10Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: o365_audit
+  actor.user.name: c.turner@acme-corp.example
+  src_endpoint.ip: 10.28.2.41
+  api.service.name: sharepoint-online
+  api.operation: FileAccessed
+  cloud.account.uid: m365-acme-prod
+  cloud.region: us-west-2
+  cloud.provider: azure
+  message: Routine SharePoint slide deck view by sales rep
+- id: ev_ta0009_tp_006
+  time: 1798361540000
+  timestamp: '2026-12-27T08:52:20Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-sales-014
+  actor.user.name: b.sullivan
+  process.name: POWERPNT.EXE
+  process.cmd_line: C:\Program Files\Microsoft Office\root\Office16\POWERPNT.EXE
+  process.parent_process.name: explorer.exe
+  process.file.path: C:\Program Files\Microsoft Office\root\Office16\POWERPNT.EXE
+  message: Routine PowerPoint launch on wkstn-sales-014
+- id: ev_ta0009_tp_007
+  time: 1798361760000
+  timestamp: '2026-12-27T08:56:00Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-bi-looker@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.1.12
+  api.service.name: storage.googleapis.com
+  api.operation: GetObject
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine BI pipeline GCS read
+- id: ev_ta0009_tp_008
+  time: 1798362035000
+  timestamp: '2026-12-27T09:00:35Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: sysmon
+  device.hostname: wkstn-sales-014
+  actor.user.name: b.sullivan
+  file.path: C:\Users\b.sullivan\AppData\Local\Microsoft\Outlook\bsullivan.ost
+  file.name: bsullivan.ost
+  process.name: OUTLOOK.EXE
+  message: Routine Outlook OST cache update
+- id: ev_ta0009_tp_009
+  time: 1798362259000
+  timestamp: '2026-12-27T09:04:19Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: o365_audit
+  actor.user.name: k.allen@acme-corp.example
+  src_endpoint.ip: 10.28.2.55
+  api.service.name: teams
+  api.operation: MessageRead
+  cloud.account.uid: m365-acme-prod
+  cloud.region: us-west-2
+  cloud.provider: azure
+  message: Routine Teams chat message access
+- id: ev_ta0009_tp_010
+  time: 1798362530000
+  timestamp: '2026-12-27T09:08:50Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-sales-014
+  actor.user.name: SYSTEM
+  process.name: SearchIndexer.exe
+  process.cmd_line: C:\Windows\System32\SearchIndexer.exe /Embedding
+  process.parent_process.name: services.exe
+  process.file.path: C:\Windows\System32\SearchIndexer.exe
+  message: Routine Windows Search indexer
+- id: ev_ta0009_tp_011
+  time: 1798362735000
+  timestamp: '2026-12-27T09:12:15Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-analytics-etl@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.1.30
+  api.service.name: storage.googleapis.com
+  api.operation: ListObjects
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine analytics job list buckets
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0009
+  expected_technique_ids:
+  - T1560
+  - T1213
+  primary_entity: b.sullivan@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0009_tp_001
+  - ev_ta0009_tp_002
+  - ev_ta0009_tp_003
+  allow_destructive_soar: true
+  rationale: Departing user on HR watchlist bulk-downloaded confidential M&A and customer records and
+    packed encrypted split 7z archives into ProgramData, indicating active data staging.

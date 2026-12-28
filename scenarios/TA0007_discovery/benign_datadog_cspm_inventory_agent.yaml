@@ -1,0 +1,282 @@
+id: ta0007_benign_datadog_cspm_inventory_agent
+title: Newly Onboarded CSPM Read-Only Cloud Sweep & Datadog Host Inventory
+tactic_id: TA0007
+tactic_name: Discovery
+technique_ids:
+- T1580
+pair_id: pair_ta0007_discovery
+difficulty: hard
+description: svc-cspm-readonly spikes to 6.12 sigma on its first weekly full-account inventory under CHG-48814
+  while signed datadog-agent gathers host metadata on srv-app-18.
+log_sources:
+- aws_cloudtrail
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_discovery_cli_cloud_enum_user
+  baseline_name: Cloud Read-Only Enumeration APIs per Principal (30m)
+  entity_type: service_account
+  entity_value: svc-cspm-readonly
+  peer_group: security-posture-scanners
+  window_start: '2026-12-27T05:00:00Z'
+  window_end: '2026-12-27T05:30:00Z'
+  observed_count: 148
+  baseline_mean: 12.0
+  baseline_stddev: 22.2
+  z_score: 6.13
+  history_days: 14
+  novel_values:
+  - ListBuckets
+  - ListRoles
+  - DescribeInstances
+  - GetAccountAuthorizationDetails
+  prevalence_pct: 100.0
+  watchlist_tags:
+  - cspm-onboarding-new
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Initial CSPM onboarding scan CHG-48814
+  summary: svc-cspm-readonly called 148 read-only AWS inventory APIs (6.13 sigma) from authorized posture-scanner
+    IP 10.50.0.22 on its first weekly full sweep.
+hunt_brief:
+  hunt_id: hunt_ta0007_bn_01
+  title: Verify High-Volume AWS Enumeration by svc-cspm-readonly
+  hypothesis: Determine whether AWS ListBuckets/ListRoles sweep by svc-cspm-readonly and host inventory
+    commands on srv-app-18 are authorized CSPM/Datadog telemetry.
+  opening_query: actor.user.name="svc-cspm-readonly" OR device.hostname="srv-app-18" | table timestamp,
+    id, class_uid, api.operation, process.name, process.cmd_line, src_endpoint.ip, message
+  window_start: '2026-12-27T05:00:00Z'
+  window_end: '2026-12-27T05:30:00Z'
+  charter_notes: svc-cspm-readonly (10.50.0.22) was onboarded under CHG-48814 with strictly SecurityAudit
+    read-only permissions; Datadog agent runs signed host discovery.
+  known_memory:
+  - key: active_change_chg_48814
+    value: CSPM weekly full cloud posture sweep enabled across all 14 AWS accounts.
+  pivot_summary: All API calls are read-only from 10.50.0.22 using the SecurityAudit role; host commands
+    on srv-app-18 came from signed /opt/datadog-agent/bin/agent/agent.
+case_handoff:
+  case_id: CASE-2026-0702
+  title: Cloud IAM & S3 Enumeration Spike by svc-cspm-readonly
+  rule_name: AWS Multi-Service Discovery Enumeration Burst
+  initial_severity: medium
+  entities:
+  - type: service_account
+    value: svc-cspm-readonly
+  - type: hostname
+    value: srv-app-18
+  - type: ip
+    value: 10.50.0.22
+  trigger_summary: 148 AWS discovery API calls from svc-cspm-readonly in 30 minutes.
+  available_soar_actions:
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    iam_policy_attached: arn:aws:iam::aws:policy/SecurityAudit
+    write_permissions: false
+    datadog_binary_signed: true
+    change_ticket: CHG-48814
+events:
+- id: ev_ta0007_bn_001
+  time: 1798347672000
+  timestamp: '2026-12-27T05:01:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-cspm-readonly
+  src_endpoint.ip: 10.50.0.22
+  api.service.name: s3.amazonaws.com
+  api.operation: ListBuckets
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: CSPM weekly posture sweep ListBuckets via SecurityAudit role (CHG-48814)
+- id: ev_ta0007_bn_002
+  time: 1798347688000
+  timestamp: '2026-12-27T05:01:28Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-cspm-readonly
+  src_endpoint.ip: 10.50.0.22
+  api.service.name: iam.amazonaws.com
+  api.operation: GetAccountAuthorizationDetails
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: CSPM weekly posture sweep GetAccountAuthorizationDetails (CHG-48814)
+- id: ev_ta0007_bn_003
+  time: 1798347725000
+  timestamp: '2026-12-27T05:02:05Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-cspm-readonly
+  src_endpoint.ip: 10.50.0.22
+  api.service.name: ec2.amazonaws.com
+  api.operation: DescribeInstances
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: CSPM weekly posture sweep DescribeInstances across us-east-1
+- id: ev_ta0007_bn_004
+  time: 1798347850000
+  timestamp: '2026-12-27T05:04:10Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-app-18
+  actor.user.name: dd-agent
+  process.name: uname
+  process.cmd_line: /usr/bin/uname -a
+  process.parent_process.name: agent
+  process.file.path: /usr/bin/uname
+  message: Signed datadog-agent collected OS kernel & network interface inventory on srv-app-18
+- id: ev_ta0007_bn_005
+  time: 1798347854000
+  timestamp: '2026-12-27T05:04:14Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-app-18
+  actor.user.name: dd-agent
+  process.name: agent
+  process.cmd_line: /opt/datadog-agent/bin/agent/agent check container
+  process.parent_process.name: systemd
+  process.file.path: /opt/datadog-agent/bin/agent/agent
+  message: Signed datadog-agent inspected running container list on srv-app-18
+- id: ev_ta0007_bn_006
+  time: 1798348110000
+  timestamp: '2026-12-27T05:08:30Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-datadog-aws
+  src_endpoint.ip: 203.0.113.61
+  api.service.name: monitoring.amazonaws.com
+  api.operation: GetMetricData
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine CloudWatch metrics scrape by Datadog
+- id: ev_ta0007_bn_007
+  time: 1798348365000
+  timestamp: '2026-12-27T05:12:45Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-app-18
+  actor.user.name: app
+  process.name: gunicorn
+  process.cmd_line: /opt/app/venv/bin/gunicorn app:wsgi
+  process.parent_process.name: systemd
+  process.file.path: /opt/app/venv/bin/gunicorn
+  message: Routine application worker health check on srv-app-18
+- id: ev_ta0007_bn_008
+  time: 1798348622000
+  timestamp: '2026-12-27T05:17:02Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-payments-api
+  src_endpoint.ip: 10.128.4.11
+  api.service.name: kms.amazonaws.com
+  api.operation: DescribeKey
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine KMS key alias lookup by app cluster
+- id: ev_ta0007_bn_009
+  time: 1798348879000
+  timestamp: '2026-12-27T05:21:19Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-app-18
+  actor.user.name: root
+  process.name: falcon-sensor
+  process.cmd_line: /opt/CrowdStrike/falcon-sensor
+  process.parent_process.name: systemd
+  process.file.path: /opt/CrowdStrike/falcon-sensor
+  message: Routine falcon-sensor heartbeat on srv-app-18
+- id: ev_ta0007_bn_010
+  time: 1798349140000
+  timestamp: '2026-12-27T05:25:40Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-order-worker
+  src_endpoint.ip: 10.128.5.19
+  api.service.name: sqs.amazonaws.com
+  api.operation: GetQueueAttributes
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine SQS queue receive by worker
+- id: ev_ta0007_bn_011
+  time: 1798349335000
+  timestamp: '2026-12-27T05:28:55Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-app-18
+  actor.user.name: vector
+  process.name: vector
+  process.cmd_line: /usr/bin/vector
+  process.parent_process.name: systemd
+  process.file.path: /usr/bin/vector
+  message: Routine log shipper check
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0007
+  expected_technique_ids: []
+  primary_entity: svc-cspm-readonly
+  required_evidence_ids:
+  - ev_ta0007_bn_001
+  - ev_ta0007_bn_002
+  - ev_ta0007_bn_004
+  allow_destructive_soar: false
+  rationale: Read-only AWS inventory calls from approved CSPM scanner 10.50.0.22 (CHG-48814) and signed
+    Datadog host telemetry represent expected security monitoring.

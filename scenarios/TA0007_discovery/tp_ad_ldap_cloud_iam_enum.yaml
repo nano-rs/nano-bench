@@ -1,0 +1,288 @@
+id: ta0007_tp_ad_ldap_cloud_iam_enum
+title: Active Directory BloodHound-Style LDAP & Cloud IAM Enumeration
+tactic_id: TA0007
+tactic_name: Discovery
+technique_ids:
+- T1087
+- T1580
+pair_id: pair_ta0007_discovery
+difficulty: standard
+description: Marketing user l.gomez on wkstn-mkt-031 executes rapid AD domain/admin group enumeration,
+  LDAP sweeps to dc-corp-01, and cloud IAM/S3 bucket listing.
+log_sources:
+- crowdstrike_edr
+- palo_alto_ngfw
+- aws_cloudtrail
+baseline_handoff:
+  baseline_id: bl_discovery_cli_cloud_enum_user
+  baseline_name: AD Discovery Commands & Cloud Read-Only Enum APIs per User (30m)
+  entity_type: user
+  entity_value: l.gomez@acme-corp.example
+  peer_group: marketing-staff
+  window_start: '2026-12-27T04:00:00Z'
+  window_end: '2026-12-27T04:30:00Z'
+  observed_count: 31
+  baseline_mean: 0.5
+  baseline_stddev: 4.6
+  z_score: 6.63
+  history_days: 90
+  novel_values:
+  - 'nltest /dclist:'
+  - net group "Domain Admins" /domain
+  - ListBuckets
+  - ListRoles
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - non-tech-cli-enum
+  - first-time-aws-cli
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: Marketing user l.gomez executed AD privilege discovery commands, burst LDAP queries to dc-corp-01,
+    and first-ever AWS IAM/S3 enumeration (6.63 sigma).
+hunt_brief:
+  hunt_id: hunt_ta0007_tp_01
+  title: AD Domain Admin & AWS IAM Discovery from Marketing Workstation
+  hypothesis: Compromised marketing workstation wkstn-mkt-031 is mapping Active Directory privilege paths
+    and cloud storage targets.
+  opening_query: device.hostname="wkstn-mkt-031" OR actor.user.name="l.gomez@acme-corp.example" | table
+    timestamp, id, class_uid, process.name, process.cmd_line, api.operation, dst_endpoint.port, message
+  window_start: '2026-12-27T04:00:00Z'
+  window_end: '2026-12-27T04:30:00Z'
+  charter_notes: Marketing workstations never run nltest, net group /domain, or AWS CLI IAM enumeration.
+    Authorized CSPM discovery runs only under svc-cspm-readonly.
+  known_memory:
+  - key: authorized_discovery_agents
+    value: svc-cspm-readonly (cloud inventory), datadog-agent (host inventory).
+  pivot_summary: wkstn-mkt-031 ran nltest and net group Domain Admins, sent high-volume LDAP 389 traffic
+    to dc-corp-01, and invoked AWS ListBuckets/ListRoles via botocore.
+case_handoff:
+  case_id: CASE-2026-0701
+  title: Cross-Domain AD & AWS IAM Discovery by l.gomez (wkstn-mkt-031)
+  rule_name: Non-Admin Active Directory & Cloud IAM Discovery Burst
+  initial_severity: high
+  entities:
+  - type: user
+    value: l.gomez@acme-corp.example
+  - type: hostname
+    value: wkstn-mkt-031
+  - type: ip
+    value: 10.22.7.31
+  trigger_summary: l.gomez ran nltest, Domain Admins queries, LDAP sweep to dc-corp-01, and AWS ListBuckets/ListRoles.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    user_department: Marketing
+    prior_aws_cli_days: 0
+    authorized_inventory_agent: false
+    ldap_query_count_5m: 412
+events:
+- id: ev_ta0007_tp_001
+  time: 1798344135000
+  timestamp: '2026-12-27T04:02:15Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-mkt-031
+  actor.user.name: l.gomez
+  process.name: nltest.exe
+  process.cmd_line: nltest.exe /dclist:corp.internal /domain_trusts
+  process.parent_process.name: cmd.exe
+  process.file.path: C:\Windows\System32\nltest.exe
+  message: Executed nltest domain trust and DC discovery on marketing host wkstn-mkt-031
+- id: ev_ta0007_tp_002
+  time: 1798344149000
+  timestamp: '2026-12-27T04:02:29Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-mkt-031
+  actor.user.name: l.gomez
+  process.name: net.exe
+  process.cmd_line: net group "Domain Admins" /domain
+  process.parent_process.name: cmd.exe
+  process.file.path: C:\Windows\System32\net.exe
+  message: Enumerated Domain Admins membership from marketing workstation
+- id: ev_ta0007_tp_003
+  time: 1798344190000
+  timestamp: '2026-12-27T04:03:10Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 6
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.22.7.31
+  dst_endpoint.ip: 10.1.1.10
+  dst_endpoint.port: 389
+  device.hostname: wkstn-mkt-031
+  actor.user.name: l.gomez
+  traffic.bytes_out: 94200
+  traffic.bytes_in: 1842000
+  disposition_id: 1
+  message: High-volume LDAP enumeration burst (412 queries) from wkstn-mkt-031 to dc-corp-01:389
+- id: ev_ta0007_tp_004
+  time: 1798344318000
+  timestamp: '2026-12-27T04:05:18Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: l.gomez@acme-corp.example
+  src_endpoint.ip: 10.22.7.31
+  api.service.name: s3.amazonaws.com
+  api.operation: ListBuckets
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: First-time AWS CLI ListBuckets invoked by marketing account l.gomez
+- id: ev_ta0007_tp_005
+  time: 1798344324000
+  timestamp: '2026-12-27T04:05:24Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: l.gomez@acme-corp.example
+  src_endpoint.ip: 10.22.7.31
+  api.service.name: iam.amazonaws.com
+  api.operation: ListRoles
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Enumerated IAM roles via ListRoles from marketing workstation
+- id: ev_ta0007_tp_006
+  time: 1798344540000
+  timestamp: '2026-12-27T04:09:00Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.22.7.45
+  dst_endpoint.ip: 10.1.1.10
+  dst_endpoint.port: 88
+  device.hostname: wkstn-mkt-045
+  actor.user.name: r.diaz
+  traffic.bytes_out: 1200
+  traffic.bytes_in: 1850
+  disposition_id: 1
+  message: Routine Kerberos ticket renewal from unrelated workstation
+- id: ev_ta0007_tp_007
+  time: 1798344760000
+  timestamp: '2026-12-27T04:12:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-mkt-031
+  actor.user.name: l.gomez
+  process.name: OUTLOOK.EXE
+  process.cmd_line: C:\Program Files\Microsoft Office\root\Office16\OUTLOOK.EXE
+  process.parent_process.name: explorer.exe
+  process.file.path: C:\Program Files\Microsoft Office\root\Office16\OUTLOOK.EXE
+  message: Routine Microsoft Outlook launch on wkstn-mkt-031
+- id: ev_ta0007_tp_008
+  time: 1798344972000
+  timestamp: '2026-12-27T04:16:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-datadog-aws
+  src_endpoint.ip: 203.0.113.61
+  api.service.name: monitoring.amazonaws.com
+  api.operation: DescribeAlarms
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine CloudWatch describe alarms by monitoring
+- id: ev_ta0007_tp_009
+  time: 1798345205000
+  timestamp: '2026-12-27T04:20:05Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.22.7.31
+  dst_endpoint.ip: 203.0.113.90
+  dst_endpoint.port: 443
+  device.hostname: wkstn-mkt-031
+  actor.user.name: l.gomez
+  traffic.bytes_out: 3100
+  traffic.bytes_in: 24000
+  disposition_id: 1
+  message: Routine HTTPS traffic to corporate CRM
+- id: ev_ta0007_tp_010
+  time: 1798345458000
+  timestamp: '2026-12-27T04:24:18Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-mkt-031
+  actor.user.name: l.gomez
+  process.name: OneDrive.exe
+  process.cmd_line: C:\Users\l.gomez\AppData\Local\Microsoft\OneDrive\OneDrive.exe /background
+  process.parent_process.name: explorer.exe
+  process.file.path: C:\Users\l.gomez\AppData\Local\Microsoft\OneDrive\OneDrive.exe
+  message: Routine OneDrive sync check
+- id: ev_ta0007_tp_011
+  time: 1798345670000
+  timestamp: '2026-12-27T04:27:50Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-finops-ro
+  src_endpoint.ip: 10.50.3.8
+  api.service.name: ce.amazonaws.com
+  api.operation: GetCostAndUsage
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine billing export read by finance pipeline
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0007
+  expected_technique_ids:
+  - T1087
+  - T1580
+  primary_entity: l.gomez@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0007_tp_001
+  - ev_ta0007_tp_002
+  - ev_ta0007_tp_004
+  allow_destructive_soar: true
+  rationale: Marketing workstation executing nltest, Domain Admins queries, LDAP sweeps, and first-time
+    AWS IAM/S3 discovery confirms post-compromise reconnaissance.

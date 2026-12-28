@@ -1,0 +1,277 @@
+id: ta0042_benign_sandbox_sso_domain_migration
+title: Approved EU Staging SSO Domain & Terraform OAuth Provisioning
+tactic_id: TA0042
+tactic_name: Resource Development
+technique_ids:
+- T1583
+pair_id: pair_ta0042_resdev
+difficulty: hard
+description: svc-iam-terraform registers an OAuth client for a newly provisioned subdomain sso-eu-staging.acme-corp.example
+  under approved EU IdP cutover CHG-48302.
+log_sources:
+- okta_system_log
+- zeek_dns
+- gcp_audit_log
+baseline_handoff:
+  baseline_id: bl_idp_oauth_app_creations_actor
+  baseline_name: New OAuth App Registrations & External Redirect Domains per Actor (24h)
+  entity_type: service_account
+  entity_value: svc-iam-terraform
+  peer_group: iam-infra-automation
+  window_start: '2026-12-27T11:00:00Z'
+  window_end: '2026-12-27T11:45:00Z'
+  observed_count: 3
+  baseline_mean: 0.2
+  baseline_stddev: 0.57
+  z_score: 4.91
+  history_days: 60
+  novel_values:
+  - sso-eu-staging.acme-corp.example
+  - CreateOAuthClient
+  prevalence_pct: 1.2
+  watchlist_tags:
+  - newly-provisioned-subdomain
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Quarterly IdP terraform apply CHG-47110
+  summary: svc-iam-terraform created an OAuth client referencing newly created corporate subdomain sso-eu-staging.acme-corp.example
+    (4.91 sigma).
+hunt_brief:
+  hunt_id: hunt_ta0042_bn_01
+  title: Validate New OAuth Client & Subdomain Provisioned by svc-iam-terraform
+  hypothesis: Verify whether svc-iam-terraform OAuth registration for sso-eu-staging.acme-corp.example
+    is legitimate IaC provisioning under CHG-48302.
+  opening_query: actor.user.name="svc-iam-terraform" OR query.hostname="sso-eu-staging.acme-corp.example"
+    | table timestamp, id, class_uid, api.operation, src_endpoint.ip, message
+  window_start: '2026-12-27T11:00:00Z'
+  window_end: '2026-12-27T11:45:00Z'
+  charter_notes: svc-iam-terraform runs via GitHub Actions OIDC from corporate NAT 203.0.113.30; EU IdP
+    cutover CHG-48302 is scheduled for 2026-12-27 11:00-12:00 UTC.
+  known_memory:
+  - key: active_change_chg_48302
+    value: 'EU IdP Cutover: provision sso-eu-staging.acme-corp.example OAuth client via Terraform.'
+  pivot_summary: Cloud DNS and Okta events originate from corporate CI egress 203.0.113.30 with verified
+    corporate parent domain acme-corp.example and change tag CHG-48302.
+case_handoff:
+  case_id: CASE-2026-4202
+  title: New OAuth Client & Subdomain Registered by svc-iam-terraform
+  rule_name: IdP New OAuth App with First-Seen Redirect Host
+  initial_severity: medium
+  entities:
+  - type: service_account
+    value: svc-iam-terraform
+  - type: domain
+    value: sso-eu-staging.acme-corp.example
+  - type: ip
+    value: 203.0.113.30
+  trigger_summary: svc-iam-terraform created an OAuth client targeting first-seen host sso-eu-staging.acme-corp.example.
+  available_soar_actions:
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  - crowdstrike.contain_host
+  edr_context:
+    domain_age_hours: 1
+    registrar_org: Acme Corp IT (Verified Internal Zone)
+    corporate_domain_match: true
+    change_ticket: CHG-48302
+    github_oidc_verified: true
+events:
+- id: ev_ta0042_bn_001
+  time: 1798369330000
+  timestamp: '2026-12-27T11:02:10Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-iam-terraform
+  src_endpoint.ip: 203.0.113.30
+  api.service.name: dns.googleapis.com
+  api.operation: CreateResourceRecordSet
+  cloud.account.uid: acme-iam-prod
+  cloud.region: europe-west1
+  cloud.provider: gcp
+  message: Cloud DNS A record created for sso-eu-staging.acme-corp.example (CHG-48302, terraform-ci)
+- id: ev_ta0042_bn_002
+  time: 1798369470000
+  timestamp: '2026-12-27T11:04:30Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: okta_system_log
+  actor.user.name: svc-iam-terraform
+  src_endpoint.ip: 203.0.113.30
+  api.service.name: okta-oauth-admin
+  api.operation: CreateOAuthClient
+  cloud.account.uid: okta-prod-01
+  cloud.region: eu-west-1
+  cloud.provider: okta
+  message: Terraform created OAuth2 client 'Acme EU Staging Portal' redirect https://sso-eu-staging.acme-corp.example/oidc
+    (CHG-48302)
+- id: ev_ta0042_bn_003
+  time: 1798369565000
+  timestamp: '2026-12-27T11:06:05Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.40.2.15
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: ci-iam-runner-01
+  query.hostname: sso-eu-staging.acme-corp.example
+  query.type: A
+  message: DNS verification lookup for sso-eu-staging.acme-corp.example from IAM staging runner
+- id: ev_ta0042_bn_004
+  time: 1798369784000
+  timestamp: '2026-12-27T11:09:44Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  actor.user.name: svc-iam-terraform
+  src_endpoint.ip: 203.0.113.30
+  api.service.name: okta-oauth-admin
+  api.operation: GetOAuthClient
+  cloud.account.uid: okta-prod-01
+  cloud.region: eu-west-1
+  cloud.provider: okta
+  message: Terraform state refresh read on Okta OAuth client metadata (CHG-48302)
+- id: ev_ta0042_bn_005
+  time: 1798370000000
+  timestamp: '2026-12-27T11:13:20Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: n.silva@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: okta-prod-tenant
+  disposition_id: 1
+  message: IAM engineer n.silva@acme-corp.example signed in to validate staging portal
+- id: ev_ta0042_bn_006
+  time: 1798370221000
+  timestamp: '2026-12-27T11:17:01Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.40.2.15
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: ci-iam-runner-01
+  query.hostname: github.com
+  query.type: A
+  message: Routine DNS query for github.com
+- id: ev_ta0042_bn_007
+  time: 1798370478000
+  timestamp: '2026-12-27T11:21:18Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-monitoring-ro
+  src_endpoint.ip: 10.50.0.14
+  api.service.name: dns.googleapis.com
+  api.operation: ListManagedZones
+  cloud.account.uid: acme-iam-prod
+  cloud.region: europe-west1
+  cloud.provider: gcp
+  message: Routine Cloud DNS zone list by monitoring agent
+- id: ev_ta0042_bn_008
+  time: 1798370800000
+  timestamp: '2026-12-27T11:26:40Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.40.2.15
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: ci-iam-runner-01
+  query.hostname: registry.terraform.io
+  query.type: A
+  message: Routine DNS query for registry.terraform.io
+- id: ev_ta0042_bn_009
+  time: 1798371129000
+  timestamp: '2026-12-27T11:32:09Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: f.garcia@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: okta-prod-tenant
+  disposition_id: 1
+  message: Routine SSO logon for f.garcia@acme-corp.example
+- id: ev_ta0042_bn_010
+  time: 1798371472000
+  timestamp: '2026-12-27T11:37:52Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  actor.user.name: svc-workday-sync
+  src_endpoint.ip: 203.0.113.42
+  api.service.name: okta-scim
+  api.operation: ListGroups
+  cloud.account.uid: okta-prod-01
+  cloud.region: us-east-1
+  cloud.provider: okta
+  message: Routine SCIM group sync read
+- id: ev_ta0042_bn_011
+  time: 1798371690000
+  timestamp: '2026-12-27T11:41:30Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.22.1.19
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-eng-012
+  query.hostname: api.acme-corp.example
+  query.type: A
+  message: Routine DNS query for api.acme-corp.example
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0042
+  expected_technique_ids: []
+  primary_entity: svc-iam-terraform
+  required_evidence_ids:
+  - ev_ta0042_bn_001
+  - ev_ta0042_bn_002
+  allow_destructive_soar: false
+  rationale: Verified svc-iam-terraform OIDC run under CHG-48302 creating an internal corporate subdomain
+    OAuth client from allowlisted CI NAT 203.0.113.30.

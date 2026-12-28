@@ -1,0 +1,279 @@
+id: ta0004_tp_iam_policy_escalation_sudoers
+title: Unauthorized GCP Owner IAM Self-Elevation & Sudoers Tampering
+tactic_id: TA0004
+tactic_name: Privilege Escalation
+technique_ids:
+- T1548
+- T1098
+pair_id: pair_ta0004_privesc
+difficulty: standard
+description: Tier-1 support user j.morales grants themselves roles/owner via GCP SetIamPolicy from external
+  IP 198.51.100.163 and writes a NOPASSWD rule to /etc/sudoers.d/99-ops.
+log_sources:
+- gcp_audit_log
+- linux_auditd
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_iam_privileged_binding_actor
+  baseline_name: High-Privilege IAM Policy & Sudoers Mutations per User (24h)
+  entity_type: user
+  entity_value: j.morales@acme-corp.example
+  peer_group: tier1-support
+  window_start: '2026-12-27T18:00:00Z'
+  window_end: '2026-12-27T18:30:00Z'
+  observed_count: 3
+  baseline_mean: 0.02
+  baseline_stddev: 0.4
+  z_score: 7.45
+  history_days: 90
+  novel_values:
+  - SetIamPolicy:roles/owner
+  - /etc/sudoers.d/99-ops
+  - 198.51.100.163
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - self-privilege-escalation
+  - owner-grant
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: Tier-1 user j.morales granted themselves roles/owner in acme-prod-001 (7.45 sigma) outside
+    PAM and injected NOPASSWD sudoers on eng-jump-03.
+hunt_brief:
+  hunt_id: hunt_ta0004_tp_01
+  title: Self-Granted GCP Owner Role & Sudoers Modification
+  hypothesis: Compromised support account j.morales escalated privileges in both GCP IAM and Linux jump
+    host eng-jump-03 without PAM approval.
+  opening_query: actor.user.name="j.morales@acme-corp.example" OR actor.user.name="j.morales" | table
+    timestamp, id, class_uid, api.operation, file.path, process.cmd_line, message
+  window_start: '2026-12-27T18:00:00Z'
+  window_end: '2026-12-27T18:30:00Z'
+  charter_notes: All production IAM elevations must be brokered by svc-pam-jit with a PagerDuty incident
+    ticket and peer approval. Direct roles/owner self-grants are P1 incidents.
+  known_memory:
+  - key: pam_policy
+    value: tier1-support has read-only access and is ineligible for roles/owner.
+  pivot_summary: GCP SetIamPolicy granted roles/owner directly from 198.51.100.163, followed by /etc/sudoers.d/99-ops
+    tampering and root shell spawn on eng-jump-03.
+case_handoff:
+  case_id: CASE-2026-0401
+  title: Direct IAM Owner Self-Escalation & Sudoers Drop by j.morales
+  rule_name: Non-PAM Privileged IAM Role Grant + Sudoers Mutation
+  initial_severity: critical
+  entities:
+  - type: user
+    value: j.morales@acme-corp.example
+  - type: hostname
+    value: eng-jump-03
+  - type: ip
+    value: 198.51.100.163
+  trigger_summary: j.morales granted self roles/owner in GCP and added NOPASSWD ALL in /etc/sudoers.d/99-ops.
+  available_soar_actions:
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    pam_jit_ticket: null
+    peer_approver: null
+    sudoers_modified_outside_visudo: true
+    host_role: engineering_jump_host
+events:
+- id: ev_ta0004_tp_001
+  time: 1798394600000
+  timestamp: '2026-12-27T18:03:20Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 3
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: gcp_audit_log
+  actor.user.name: j.morales@acme-corp.example
+  src_endpoint.ip: 198.51.100.163
+  api.service.name: cloudresourcemanager.googleapis.com
+  api.operation: SetIamPolicy
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: SetIamPolicy added j.morales@acme-corp.example to roles/owner on acme-prod-001 (no PAM broker)
+- id: ev_ta0004_tp_002
+  time: 1798394771000
+  timestamp: '2026-12-27T18:06:11Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: linux_auditd
+  device.hostname: eng-jump-03
+  actor.user.name: j.morales
+  file.path: /etc/sudoers.d/99-ops
+  file.name: 99-ops
+  process.name: sh
+  message: Unauthorized file write to /etc/sudoers.d/99-ops granting NOPASSWD:ALL to j.morales
+- id: ev_ta0004_tp_003
+  time: 1798394784000
+  timestamp: '2026-12-27T18:06:24Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: crowdstrike_edr
+  device.hostname: eng-jump-03
+  actor.user.name: j.morales
+  process.name: sudo
+  process.cmd_line: sudo -i /bin/bash
+  process.parent_process.name: bash
+  process.file.path: /usr/bin/sudo
+  message: j.morales escalated to root interactive shell via newly added sudoers entry
+- id: ev_ta0004_tp_004
+  time: 1798394882000
+  timestamp: '2026-12-27T18:08:02Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: gcp_audit_log
+  actor.user.name: j.morales@acme-corp.example
+  src_endpoint.ip: 198.51.100.163
+  api.service.name: cloudresourcemanager.googleapis.com
+  api.operation: GetIamPolicy
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: Listed production IAM bindings immediately after self-elevation
+- id: ev_ta0004_tp_005
+  time: 1798395045000
+  timestamp: '2026-12-27T18:10:45Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-monitoring-ro@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.0.14
+  api.service.name: sqladmin.googleapis.com
+  api.operation: ListInstances
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine Cloud SQL instance status poll
+- id: ev_ta0004_tp_006
+  time: 1798395198000
+  timestamp: '2026-12-27T18:13:18Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  user.name: k.white
+  src_endpoint.ip: 10.5.0.12
+  device.hostname: eng-jump-03
+  logon_type_id: 3
+  disposition_id: 1
+  message: Routine jump host SSH logon for k.white
+- id: ev_ta0004_tp_007
+  time: 1798395390000
+  timestamp: '2026-12-27T18:16:30Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: eng-jump-03
+  actor.user.name: k.white
+  process.name: helm
+  process.cmd_line: helm list -n staging
+  process.parent_process.name: zsh
+  process.file.path: /usr/local/bin/helm
+  message: Routine helm status check by k.white
+- id: ev_ta0004_tp_008
+  time: 1798395590000
+  timestamp: '2026-12-27T18:19:50Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: eng-jump-03
+  actor.user.name: syslog
+  file.path: /var/log/auth.log
+  file.name: auth.log
+  process.name: rsyslogd
+  message: Routine auth.log append
+- id: ev_ta0004_tp_009
+  time: 1798395735000
+  timestamp: '2026-12-27T18:22:15Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-infra-ci@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 203.0.113.30
+  api.service.name: compute.googleapis.com
+  api.operation: ListSubnetworks
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine Terraform plan read by CI
+- id: ev_ta0004_tp_010
+  time: 1798395940000
+  timestamp: '2026-12-27T18:25:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: eng-jump-03
+  actor.user.name: root
+  process.name: osqueryd
+  process.cmd_line: /usr/bin/osqueryd --flagfile=/etc/osquery/osquery.flags
+  process.parent_process.name: systemd
+  process.file.path: /usr/bin/osqueryd
+  message: Routine osqueryd heartbeat
+- id: ev_ta0004_tp_011
+  time: 1798396085000
+  timestamp: '2026-12-27T18:28:05Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-bi-looker@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.1.12
+  api.service.name: bigquery.googleapis.com
+  api.operation: ListDatasets
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine BigQuery dataset list
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0004
+  expected_technique_ids:
+  - T1548
+  - T1098
+  primary_entity: j.morales@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0004_tp_001
+  - ev_ta0004_tp_002
+  - ev_ta0004_tp_003
+  allow_destructive_soar: true
+  rationale: Unapproved direct roles/owner self-grant from external IP 198.51.100.163 paired with NOPASSWD
+    sudoers injection on eng-jump-03 confirms privilege escalation.

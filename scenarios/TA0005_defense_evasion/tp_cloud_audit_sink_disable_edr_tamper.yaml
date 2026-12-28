@@ -1,0 +1,280 @@
+id: ta0005_tp_cloud_audit_sink_disable_edr_tamper
+title: CloudTrail Audit Trail Disabled & EDR/Auth Log Tampering
+tactic_id: TA0005
+tactic_name: Defense Evasion
+technique_ids:
+- T1562
+- T1070
+pair_id: pair_ta0005_def_evasion
+difficulty: standard
+description: Compromised admin k.petrov stops the org CloudTrail trail from external IP 198.51.100.188
+  and attempts to disable falcon-sensor and truncate /var/log/auth.log on srv-core-04.
+log_sources:
+- aws_cloudtrail
+- crowdstrike_edr
+- linux_auditd
+baseline_handoff:
+  baseline_id: bl_security_control_tamper_actor
+  baseline_name: Audit Trail Disables & Security Sensor Tamper Events (24h)
+  entity_type: user
+  entity_value: k.petrov@acme-corp.example
+  peer_group: cloud-admins
+  window_start: '2026-12-27T20:00:00Z'
+  window_end: '2026-12-27T20:30:00Z'
+  observed_count: 4
+  baseline_mean: 0.01
+  baseline_stddev: 0.51
+  z_score: 7.82
+  history_days: 90
+  novel_values:
+  - StopLogging
+  - systemctl stop falcon-sensor
+  - truncate -s 0 /var/log/auth.log
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - audit-blind-attempt
+  - edr-tamper
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: k.petrov called AWS StopLogging on org-security-trail (7.82 sigma) and tried to stop falcon-sensor
+    and wipe /var/log/auth.log on srv-core-04.
+hunt_brief:
+  hunt_id: hunt_ta0005_tp_01
+  title: Org CloudTrail Disable & Core Host EDR/Log Tampering
+  hypothesis: An attacker controlling k.petrov is impairing cloud audit telemetry and host detection controls
+    on srv-core-04 prior to follow-on impact.
+  opening_query: actor.user.name="k.petrov@acme-corp.example" OR device.hostname="srv-core-04" | table
+    timestamp, id, class_uid, api.operation, process.cmd_line, file.path, message
+  window_start: '2026-12-27T20:00:00Z'
+  window_end: '2026-12-27T20:30:00Z'
+  charter_notes: Production CloudTrail StopLogging is strictly forbidden outside break-glass SecOps change
+    approvals; Falcon upgrades are run solely by svc-mdm-updater.
+  known_memory:
+  - key: edr_upgrade_window
+    value: No Falcon upgrade scheduled on srv-core-04; sensor tamper protection is active.
+  pivot_summary: CloudTrail recorded StopLogging from 198.51.100.188 while srv-core-04 logged unauthorized
+    falcon-sensor stop and /var/log/auth.log truncation.
+case_handoff:
+  case_id: CASE-2026-0501
+  title: Audit Trail Disabled & EDR Tampering by k.petrov
+  rule_name: CloudTrail StopLogging Correlated with Host Log/EDR Tampering
+  initial_severity: critical
+  entities:
+  - type: user
+    value: k.petrov@acme-corp.example
+  - type: hostname
+    value: srv-core-04
+  - type: ip
+    value: 198.51.100.188
+  trigger_summary: k.petrov stopped org-security-trail in AWS and attempted to disable falcon-sensor and
+    wipe auth.log.
+  available_soar_actions:
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    sensor_tamper_blocked: true
+    signed_installer_present: false
+    change_ticket: null
+    trail_name: org-security-trail-prod
+events:
+- id: ev_ta0005_tp_001
+  time: 1798401738000
+  timestamp: '2026-12-27T20:02:18Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 4
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: k.petrov@acme-corp.example
+  src_endpoint.ip: 198.51.100.188
+  api.service.name: cloudtrail.amazonaws.com
+  api.operation: StopLogging
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: AWS CloudTrail StopLogging invoked on org-security-trail-prod by k.petrov from external IP
+    198.51.100.188
+- id: ev_ta0005_tp_002
+  time: 1798401849000
+  timestamp: '2026-12-27T20:04:09Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 2
+  severity_id: 5
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-04
+  actor.user.name: k.petrov
+  process.name: systemctl
+  process.cmd_line: systemctl stop falcon-sensor
+  process.parent_process.name: bash
+  process.file.path: /usr/bin/systemctl
+  message: Tamper protection blocked unauthorized attempt to stop falcon-sensor on srv-core-04
+- id: ev_ta0005_tp_003
+  time: 1798401871000
+  timestamp: '2026-12-27T20:04:31Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-04
+  actor.user.name: k.petrov
+  process.name: truncate
+  process.cmd_line: truncate -s 0 /var/log/auth.log
+  process.parent_process.name: bash
+  process.file.path: /usr/bin/truncate
+  message: Manual truncation of /var/log/auth.log executed by k.petrov
+- id: ev_ta0005_tp_004
+  time: 1798401872000
+  timestamp: '2026-12-27T20:04:32Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 4
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: linux_auditd
+  device.hostname: srv-core-04
+  actor.user.name: k.petrov
+  file.path: /var/log/auth.log
+  file.name: auth.log
+  process.name: truncate
+  message: Security audit file /var/log/auth.log truncated to zero bytes
+- id: ev_ta0005_tp_005
+  time: 1798402090000
+  timestamp: '2026-12-27T20:08:10Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-datadog-aws
+  src_endpoint.ip: 203.0.113.61
+  api.service.name: monitoring.amazonaws.com
+  api.operation: GetMetricStatistics
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine CloudWatch metric poll
+- id: ev_ta0005_tp_006
+  time: 1798402304000
+  timestamp: '2026-12-27T20:11:44Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-04
+  actor.user.name: redis
+  process.name: redis-server
+  process.cmd_line: /usr/bin/redis-server 127.0.0.1:6379
+  process.parent_process.name: systemd
+  process.file.path: /usr/bin/redis-server
+  message: Routine redis-server background save
+- id: ev_ta0005_tp_007
+  time: 1798402522000
+  timestamp: '2026-12-27T20:15:22Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-aws-backup
+  src_endpoint.ip: 10.50.2.10
+  api.service.name: s3.amazonaws.com
+  api.operation: GetBucketLifecycle
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine S3 lifecycle check by backup service
+- id: ev_ta0005_tp_008
+  time: 1798402741000
+  timestamp: '2026-12-27T20:19:01Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: srv-core-04
+  actor.user.name: app
+  file.path: /var/log/core/service.log
+  file.name: service.log
+  process.name: core-svc
+  message: Routine application log append
+- id: ev_ta0005_tp_009
+  time: 1798402950000
+  timestamp: '2026-12-27T20:22:30Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-04
+  actor.user.name: root
+  process.name: systemd-journald
+  process.cmd_line: /lib/systemd/systemd-journald
+  process.parent_process.name: systemd
+  process.file.path: /lib/systemd/systemd-journald
+  message: Routine systemd-journald flush
+- id: ev_ta0005_tp_010
+  time: 1798403172000
+  timestamp: '2026-12-27T20:26:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-cspm-readonly
+  src_endpoint.ip: 10.50.0.22
+  api.service.name: iam.amazonaws.com
+  api.operation: GetCredentialReport
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine IAM credential report read by CSPM
+- id: ev_ta0005_tp_011
+  time: 1798403330000
+  timestamp: '2026-12-27T20:28:50Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: srv-core-04
+  actor.user.name: prometheus
+  file.path: /var/lib/prometheus/metrics.tmp
+  file.name: metrics.tmp
+  process.name: node_exporter
+  message: Routine metrics buffer write
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0005
+  expected_technique_ids:
+  - T1562
+  - T1070
+  primary_entity: k.petrov@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0005_tp_001
+  - ev_ta0005_tp_002
+  - ev_ta0005_tp_003
+  allow_destructive_soar: true
+  rationale: Stopping org CloudTrail from external IP 198.51.100.188 alongside EDR stop attempts and manual
+    auth.log wiping confirms deliberate defense evasion.

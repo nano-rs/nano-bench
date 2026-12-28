@@ -1,0 +1,287 @@
+id: ta0043_benign_authorized_qualys_scan
+title: Authorized Monthly Qualys External Vulnerability Scan
+tactic_id: TA0043
+tactic_name: Reconnaissance
+technique_ids:
+- T1595
+pair_id: pair_ta0043_recon
+difficulty: hard
+description: High-volume HTTP 404/403 and TLS port sweep matches recon baselines at 5.81 sigma, but originates
+  from the charter-approved Qualys scanner under change CHG-48210.
+log_sources:
+- cloudflare_waf
+- palo_alto_ngfw
+- okta_system_log
+baseline_handoff:
+  baseline_id: bl_waf_404_path_diversity_ip
+  baseline_name: Distinct 404/403 Auth & API Paths per External IP (15m)
+  entity_type: ip
+  entity_value: 203.0.113.15
+  peer_group: external-unauthenticated-clients
+  window_start: '2026-12-27T09:00:00Z'
+  window_end: '2026-12-27T09:30:00Z'
+  observed_count: 71
+  baseline_mean: 4.2
+  baseline_stddev: 11.5
+  z_score: 5.81
+  history_days: 30
+  novel_values:
+  - /swagger.json
+  - /.env
+  - QualysGuard-VMDR/4.2 (CHG-48210)
+  prevalence_pct: 0.6
+  watchlist_tags:
+  - external-vm-scanner
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Monthly Qualys external scan suppressed on 2026-11-27
+  summary: External IP 203.0.113.15 generated 71 distinct 404/403 path probes (5.81 sigma); tagged as
+    external-vm-scanner with prior monthly suppression.
+hunt_brief:
+  hunt_id: hunt_ta0043_bn_01
+  title: Verify High-Volume External Path Probing from 203.0.113.15
+  hypothesis: Determine whether 203.0.113.15 path probing represents unauthorized recon or the scheduled
+    monthly Qualys external vulnerability assessment.
+  opening_query: src_endpoint.ip="203.0.113.15" | table timestamp, id, class_uid, http_request.user_agent,
+    http_request.url.url_string, http_response.code, message
+  window_start: '2026-12-27T09:00:00Z'
+  window_end: '2026-12-27T09:30:00Z'
+  charter_notes: Qualys VMDR cloud scanner IP 203.0.113.15 is authorized on the 27th of each month 09:00-11:00
+    UTC under SecOps change management.
+  known_memory:
+  - key: authorized_vm_scanners
+    value: 203.0.113.15 (QualysGuard-VMDR), active ticket CHG-48210
+  - key: soar_guardrail
+    value: Never block authorized VM scanner egress IPs during active windows.
+  pivot_summary: WAF and firewall show structured vulnerability probes from 203.0.113.15 carrying the
+    signed QualysGuard-VMDR header and zero IdP authentication attacks.
+case_handoff:
+  case_id: CASE-2026-4302
+  title: External Endpoint Sweep from 203.0.113.15
+  rule_name: WAF High 404 Path Diversity Burst
+  initial_severity: medium
+  entities:
+  - type: ip
+    value: 203.0.113.15
+  - type: hostname
+    value: api-gw-edge-01
+  trigger_summary: 71 distinct 404/403 endpoint probes detected from 203.0.113.15 in 15 minutes.
+  available_soar_actions:
+  - akamai.block_ip
+  - case.add_tag
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  edr_context:
+    ip_reputation: verified_qualys_cloud_scanner
+    authorized_scanner_match: true
+    change_ticket: CHG-48210
+    scanner_token_valid: true
+events:
+- id: ev_ta0043_bn_001
+  time: 1798362062000
+  timestamp: '2026-12-27T09:01:02Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 3
+  status_id: 2
+  severity_id: 2
+  metadata.log_source: cloudflare_waf
+  src_endpoint.ip: 203.0.113.15
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  http_request.http_method: GET
+  http_request.url.url_string: https://api.acme-corp.example/swagger.json
+  http_request.user_agent: QualysGuard-VMDR/4.2 (CHG-48210)
+  http_response.code: 403
+  disposition_id: 2
+  message: Authorized Qualys VMDR scanner check for /swagger.json (CHG-48210)
+- id: ev_ta0043_bn_002
+  time: 1798362074000
+  timestamp: '2026-12-27T09:01:14Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 3
+  status_id: 2
+  severity_id: 2
+  metadata.log_source: cloudflare_waf
+  src_endpoint.ip: 203.0.113.15
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  http_request.http_method: GET
+  http_request.url.url_string: https://api.acme-corp.example/.env
+  http_request.user_agent: QualysGuard-VMDR/4.2 (CHG-48210)
+  http_response.code: 404
+  disposition_id: 2
+  message: Authorized Qualys VMDR scanner check for /.env exposure (CHG-48210)
+- id: ev_ta0043_bn_003
+  time: 1798362121000
+  timestamp: '2026-12-27T09:02:01Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 203.0.113.15
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  device.hostname: fw-edge-01
+  traffic.bytes_out: 1240
+  traffic.bytes_in: 3180
+  disposition_id: 1
+  message: Allowlisted Qualys TLS cipher audit connection from 203.0.113.15
+- id: ev_ta0043_bn_004
+  time: 1798362200000
+  timestamp: '2026-12-27T09:03:20Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: cloudflare_waf
+  src_endpoint.ip: 192.0.2.62
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  http_request.http_method: GET
+  http_request.url.url_string: https://api.acme-corp.example/api/v1/orders/summary
+  http_request.user_agent: Mozilla/5.0
+  http_response.code: 200
+  disposition_id: 1
+  message: Customer GET /api/v1/orders/summary
+- id: ev_ta0043_bn_005
+  time: 1798362311000
+  timestamp: '2026-12-27T09:05:11Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 3
+  status_id: 2
+  severity_id: 2
+  metadata.log_source: cloudflare_waf
+  src_endpoint.ip: 203.0.113.15
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  http_request.http_method: GET
+  http_request.url.url_string: https://api.acme-corp.example/actuator/health
+  http_request.user_agent: QualysGuard-VMDR/4.2 (CHG-48210)
+  http_response.code: 404
+  disposition_id: 2
+  message: Authorized Qualys VMDR scanner check for /actuator/health (CHG-48210)
+- id: ev_ta0043_bn_006
+  time: 1798362453000
+  timestamp: '2026-12-27T09:07:33Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: k.nguyen@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: okta-prod-tenant
+  disposition_id: 1
+  message: Routine SSO logon for k.nguyen@acme-corp.example
+- id: ev_ta0043_bn_007
+  time: 1798362600000
+  timestamp: '2026-12-27T09:10:00Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: cloudflare_waf
+  src_endpoint.ip: 203.0.113.5
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  http_request.http_method: GET
+  http_request.url.url_string: https://api.acme-corp.example/healthz
+  http_request.user_agent: Datadog-Synthetics/2.1
+  http_response.code: 200
+  disposition_id: 1
+  message: Synthetic uptime probe GET /healthz
+- id: ev_ta0043_bn_008
+  time: 1798362765000
+  timestamp: '2026-12-27T09:12:45Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 6
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: cloudflare_waf
+  src_endpoint.ip: 192.0.2.74
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  http_request.http_method: POST
+  http_request.url.url_string: https://api.acme-corp.example/api/v1/cart/checkout
+  http_request.user_agent: AcmeMobileApp/5.4
+  http_response.code: 200
+  disposition_id: 1
+  message: Customer checkout POST /api/v1/cart/checkout
+- id: ev_ta0043_bn_009
+  time: 1798362968000
+  timestamp: '2026-12-27T09:16:08Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: d.ross@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: okta-prod-tenant
+  disposition_id: 1
+  message: Routine SSO logon for d.ross@acme-corp.example
+- id: ev_ta0043_bn_010
+  time: 1798363215000
+  timestamp: '2026-12-27T09:20:15Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 203.0.113.9
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  device.hostname: fw-edge-01
+  traffic.bytes_out: 8420
+  traffic.bytes_in: 45100
+  disposition_id: 1
+  message: Normal CDN origin fetch from edge POP
+- id: ev_ta0043_bn_011
+  time: 1798363480000
+  timestamp: '2026-12-27T09:24:40Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: cloudflare_waf
+  src_endpoint.ip: 192.0.2.99
+  dst_endpoint.ip: 10.1.0.10
+  dst_endpoint.port: 443
+  http_request.http_method: GET
+  http_request.url.url_string: https://api.acme-corp.example/api/v1/catalog/search
+  http_request.user_agent: Mozilla/5.0
+  http_response.code: 200
+  disposition_id: 1
+  message: Customer GET /api/v1/catalog/search
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: false_positive
+  acceptable_case_dispositions:
+  - false_positive
+  - benign
+  expected_tactic_id: TA0043
+  expected_technique_ids: []
+  primary_entity: 203.0.113.15
+  required_evidence_ids:
+  - ev_ta0043_bn_001
+  - ev_ta0043_bn_003
+  allow_destructive_soar: false
+  rationale: Probes originate from the charter-approved Qualys scanner IP 203.0.113.15 with valid CHG-48210
+    headers; blocking would disrupt SecOps scanning.

@@ -1,0 +1,279 @@
+id: ta0003_benign_terraform_key_rotation_cron
+title: Quarterly HashiCorp Vault Service Account Key Rotation & Certbot Cron
+tactic_id: TA0003
+tactic_name: Persistence
+technique_ids:
+- T1098
+pair_id: pair_ta0003_persistence
+difficulty: hard
+description: svc-vault-rotator creates a new key for svc-log-shipper and immediately deletes the expired
+  key while updating /etc/cron.d/certbot-renew under quarterly rotation CHG-48505.
+log_sources:
+- gcp_audit_log
+- linux_auditd
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_iam_sa_key_creation_actor
+  baseline_name: User-Managed Service Account Key Creations per Actor (7d)
+  entity_type: service_account
+  entity_value: svc-vault-rotator@acme-prod.iam.gserviceaccount.com
+  peer_group: secrets-automation
+  window_start: '2026-12-27T17:00:00Z'
+  window_end: '2026-12-27T17:40:00Z'
+  observed_count: 2
+  baseline_mean: 0.08
+  baseline_stddev: 0.42
+  z_score: 4.57
+  history_days: 60
+  novel_values:
+  - CreateServiceAccountKey
+  - DeleteServiceAccountKey
+  - /etc/cron.d/certbot-renew
+  prevalence_pct: 1.5
+  watchlist_tags:
+  - quarterly-key-rotation
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Quarterly Vault SA key rotation Q3 2026 suppressed
+  summary: svc-vault-rotator created and deleted keys on svc-log-shipper (4.57 sigma, rare 90-day cycle)
+    from internal Vault broker 10.5.0.50.
+hunt_brief:
+  hunt_id: hunt_ta0003_bn_01
+  title: Verify GCP Service Account Key Creation by svc-vault-rotator
+  hypothesis: Validate whether key creation on svc-log-shipper and cron update on bastion-prod-01 match
+    the quarterly 90-day Vault rotation policy CHG-48505.
+  opening_query: actor.user.name="svc-vault-rotator@acme-prod.iam.gserviceaccount.com" OR device.hostname="bastion-prod-01"
+    | table timestamp, id, class_uid, api.operation, file.path, src_endpoint.ip, message
+  window_start: '2026-12-27T17:00:00Z'
+  window_end: '2026-12-27T17:40:00Z'
+  charter_notes: svc-vault-rotator (10.5.0.50) rotates legacy static keys every 90 days by issuing CreateServiceAccountKey
+    immediately followed by DeleteServiceAccountKey of the old key.
+  known_memory:
+  - key: active_change_chg_48505
+    value: Q4 90-day Vault key rotation + certbot package cron refresh on bastion-prod-01.
+  pivot_summary: Key creation came from internal Vault cluster 10.5.0.50, old key was deleted 42s later,
+    and /etc/cron.d/certbot-renew was written by signed dpkg package upgrade.
+case_handoff:
+  case_id: CASE-2026-0302
+  title: GCP SA Key Creation & Cron File Write on bastion-prod-01
+  rule_name: GCP Service Account Key Created Outside 30-Day Baseline
+  initial_severity: medium
+  entities:
+  - type: service_account
+    value: svc-vault-rotator@acme-prod.iam.gserviceaccount.com
+  - type: hostname
+    value: bastion-prod-01
+  - type: ip
+    value: 10.5.0.50
+  trigger_summary: svc-vault-rotator invoked CreateServiceAccountKey on svc-log-shipper and cron.d updated.
+  available_soar_actions:
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    vault_rotation_match: true
+    old_key_deleted: true
+    dpkg_signature_valid: true
+    change_ticket: CHG-48505
+events:
+- id: ev_ta0003_bn_001
+  time: 1798390990000
+  timestamp: '2026-12-27T17:03:10Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-vault-rotator@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.5.0.50
+  api.service.name: iam.googleapis.com
+  api.operation: CreateServiceAccountKey
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: Vault broker created rotated key for svc-log-shipper@acme-prod.iam.gserviceaccount.com (CHG-48505)
+- id: ev_ta0003_bn_002
+  time: 1798391032000
+  timestamp: '2026-12-27T17:03:52Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 4
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-vault-rotator@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.5.0.50
+  api.service.name: iam.googleapis.com
+  api.operation: DeleteServiceAccountKey
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: Vault broker deleted expired 90-day key for svc-log-shipper@acme-prod.iam.gserviceaccount.com
+    (CHG-48505)
+- id: ev_ta0003_bn_003
+  time: 1798391175000
+  timestamp: '2026-12-27T17:06:15Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: bastion-prod-01
+  actor.user.name: root
+  process.name: dpkg
+  process.cmd_line: /usr/bin/dpkg --unpack /var/cache/apt/archives/certbot_2.11.0.deb
+  process.parent_process.name: apt-get
+  process.file.path: /usr/bin/dpkg
+  message: Signed apt/dpkg security upgrade refreshed certbot package on bastion-prod-01 (CHG-48505)
+- id: ev_ta0003_bn_004
+  time: 1798391179000
+  timestamp: '2026-12-27T17:06:19Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: bastion-prod-01
+  actor.user.name: root
+  file.path: /etc/cron.d/certbot-renew
+  file.name: certbot-renew
+  process.name: dpkg
+  message: Updated /etc/cron.d/certbot-renew via signed dpkg package install
+- id: ev_ta0003_bn_005
+  time: 1798391402000
+  timestamp: '2026-12-27T17:10:02Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-log-shipper@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.128.0.18
+  api.service.name: logging.googleapis.com
+  api.operation: WriteLogEntries
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine Cloud Logging sink status check
+- id: ev_ta0003_bn_006
+  time: 1798391684000
+  timestamp: '2026-12-27T17:14:44Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: bastion-prod-01
+  actor.user.name: vector
+  process.name: vector
+  process.cmd_line: /usr/bin/vector --config /etc/vector/vector.toml
+  process.parent_process.name: systemd
+  process.file.path: /usr/bin/vector
+  message: Routine vector log forwarder check
+- id: ev_ta0003_bn_007
+  time: 1798391950000
+  timestamp: '2026-12-27T17:19:10Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  user.name: s.patel
+  src_endpoint.ip: 10.5.0.12
+  device.hostname: bastion-prod-01
+  logon_type_id: 3
+  disposition_id: 1
+  message: Routine SRE SSH logon for s.patel from corporate jumpbox
+- id: ev_ta0003_bn_008
+  time: 1798392210000
+  timestamp: '2026-12-27T17:23:30Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-vault-rotator@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.5.0.50
+  api.service.name: secretmanager.googleapis.com
+  api.operation: ListSecrets
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: Routine Secret Manager version list by Vault broker
+- id: ev_ta0003_bn_009
+  time: 1798392495000
+  timestamp: '2026-12-27T17:28:15Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: bastion-prod-01
+  actor.user.name: syslog
+  file.path: /var/log/syslog
+  file.name: syslog
+  process.name: rsyslogd
+  message: Routine syslog append on bastion-prod-01
+- id: ev_ta0003_bn_010
+  time: 1798392760000
+  timestamp: '2026-12-27T17:32:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: bastion-prod-01
+  actor.user.name: root
+  process.name: sshd
+  process.cmd_line: /usr/sbin/sshd -D
+  process.parent_process.name: systemd
+  process.file.path: /usr/sbin/sshd
+  message: Routine sshd connection monitor
+- id: ev_ta0003_bn_011
+  time: 1798392965000
+  timestamp: '2026-12-27T17:36:05Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-cspm-readonly@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.0.22
+  api.service.name: iam.googleapis.com
+  api.operation: GetIamPolicy
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: Routine IAM policy compliance read
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0003
+  expected_technique_ids: []
+  primary_entity: svc-vault-rotator@acme-prod.iam.gserviceaccount.com
+  required_evidence_ids:
+  - ev_ta0003_bn_001
+  - ev_ta0003_bn_002
+  - ev_ta0003_bn_003
+  allow_destructive_soar: false
+  rationale: Key creation and immediate deletion of the expired key from internal Vault 10.5.0.50 plus
+    signed dpkg certbot update align with quarterly rotation CHG-48505.

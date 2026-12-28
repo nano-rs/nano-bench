@@ -1,0 +1,282 @@
+id: ta0042_tp_lookalike_oauth_app_staging
+title: Rogue OAuth Application Registration with Lookalike Staging Domain
+tactic_id: TA0042
+tactic_name: Resource Development
+technique_ids:
+- T1583
+- T1585
+pair_id: pair_ta0042_resdev
+difficulty: hard
+description: Service account svc-marketing-sync registers an unapproved OAuth app pointing to a newly
+  registered lookalike domain while internal DNS resolves the staging host.
+log_sources:
+- okta_system_log
+- zeek_dns
+- gcp_audit_log
+baseline_handoff:
+  baseline_id: bl_idp_oauth_app_creations_actor
+  baseline_name: New OAuth App Registrations & External Redirect Domains per Actor (24h)
+  entity_type: service_account
+  entity_value: svc-marketing-sync
+  peer_group: marketing-saas-connectors
+  window_start: '2026-12-27T10:00:00Z'
+  window_end: '2026-12-27T10:45:00Z'
+  observed_count: 4
+  baseline_mean: 0.1
+  baseline_stddev: 0.65
+  z_score: 6.0
+  history_days: 60
+  novel_values:
+  - login-acme-sso.example
+  - app.oauth2.client.create
+  - mail.read.all
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - newly-registered-domain
+  - high-scope-oauth
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: svc-marketing-sync registered a rogue OAuth client redirecting to 4-hour-old lookalike domain
+    login-acme-sso.example with directory and mail read scopes.
+hunt_brief:
+  hunt_id: hunt_ta0042_tp_01
+  title: Unapproved OAuth Client & Lookalike Domain Staging
+  hypothesis: An adversary abusing svc-marketing-sync staged external phishing/consent infrastructure
+    via login-acme-sso.example and a broad-scope OAuth app.
+  opening_query: actor.user.name="svc-marketing-sync" OR query.hostname="login-acme-sso.example" | table
+    timestamp, id, class_uid, api.operation, query.hostname, src_endpoint.ip, message
+  window_start: '2026-12-27T10:00:00Z'
+  window_end: '2026-12-27T10:45:00Z'
+  charter_notes: Only svc-iam-terraform may register production OAuth apps, and all redirect URIs must
+    reside under *.acme-corp.example with an approved CHG ticket.
+  known_memory:
+  - key: oauth_app_governance
+    value: svc-marketing-sync is restricted to CRM webhook sync; never registers IdP apps.
+  pivot_summary: IdP API logs show OAuth client creation and scope grant by svc-marketing-sync from external
+    IP 198.51.100.91, corroborated by DNS resolution of lookalike domain.
+case_handoff:
+  case_id: CASE-2026-4201
+  title: Rogue OAuth App & Lookalike Domain Staged by svc-marketing-sync
+  rule_name: IdP Unapproved OAuth Client with Lookalike Redirect URI
+  initial_severity: high
+  entities:
+  - type: service_account
+    value: svc-marketing-sync
+  - type: domain
+    value: login-acme-sso.example
+  - type: ip
+    value: 198.51.100.91
+  trigger_summary: svc-marketing-sync created OAuth app 'Acme SSO Verify' pointing to newly registered
+    domain login-acme-sso.example without change approval.
+  available_soar_actions:
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  - crowdstrike.contain_host
+  edr_context:
+    domain_age_hours: 4
+    registrar_org: PrivacyProtect-Unverified
+    corporate_domain_match: false
+    change_ticket: null
+events:
+- id: ev_ta0042_tp_001
+  time: 1798365792000
+  timestamp: '2026-12-27T10:03:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: okta_system_log
+  actor.user.name: svc-marketing-sync
+  src_endpoint.ip: 198.51.100.91
+  api.service.name: okta-oauth-admin
+  api.operation: CreateOAuthClient
+  cloud.account.uid: okta-prod-01
+  cloud.region: us-east-1
+  cloud.provider: okta
+  message: Created OAuth2 client 'Acme SSO Verify' with redirect https://login-acme-sso.example/cb
+- id: ev_ta0042_tp_002
+  time: 1798365825000
+  timestamp: '2026-12-27T10:03:45Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 3
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: okta_system_log
+  actor.user.name: svc-marketing-sync
+  src_endpoint.ip: 198.51.100.91
+  api.service.name: okta-oauth-admin
+  api.operation: GrantOAuthScope
+  cloud.account.uid: okta-prod-01
+  cloud.region: us-east-1
+  cloud.provider: okta
+  message: Granted broad scopes mail.read.all and directory.read.all to OAuth client 'Acme SSO Verify'
+- id: ev_ta0042_tp_003
+  time: 1798365978000
+  timestamp: '2026-12-27T10:06:18Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.22.4.18
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-mkt-009
+  query.hostname: login-acme-sso.example
+  query.type: A
+  message: DNS A query for newly registered lookalike domain login-acme-sso.example -> 198.51.100.91
+- id: ev_ta0042_tp_004
+  time: 1798366082000
+  timestamp: '2026-12-27T10:08:02Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 3
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-marketing-sync
+  src_endpoint.ip: 198.51.100.91
+  api.service.name: pubsub.googleapis.com
+  api.operation: CreatePushSubscription
+  cloud.account.uid: acme-mkt-prod
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Created external webhook forwarding target pointing to login-acme-sso.example
+- id: ev_ta0042_tp_005
+  time: 1798366260000
+  timestamp: '2026-12-27T10:11:00Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  actor.user.name: svc-slack-scim
+  src_endpoint.ip: 203.0.113.41
+  api.service.name: okta-scim
+  api.operation: ListUsers
+  cloud.account.uid: okta-prod-01
+  cloud.region: us-east-1
+  cloud.provider: okta
+  message: Routine OAuth token refresh for corporate Slack integration
+- id: ev_ta0042_tp_006
+  time: 1798366462000
+  timestamp: '2026-12-27T10:14:22Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.22.4.18
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-mkt-009
+  query.hostname: crm.acme-corp.example
+  query.type: A
+  message: Routine DNS query for crm.acme-corp.example
+- id: ev_ta0042_tp_007
+  time: 1798366660000
+  timestamp: '2026-12-27T10:17:40Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.22.4.25
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-fin-011
+  query.hostname: sso.acme-corp.example
+  query.type: A
+  message: Routine DNS query for sso.acme-corp.example
+- id: ev_ta0042_tp_008
+  time: 1798366865000
+  timestamp: '2026-12-27T10:21:05Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-bi-looker
+  src_endpoint.ip: 10.50.1.12
+  api.service.name: bigquery.googleapis.com
+  api.operation: GetTableData
+  cloud.account.uid: acme-mkt-prod
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine BigQuery campaign metric export read
+- id: ev_ta0042_tp_009
+  time: 1798367155000
+  timestamp: '2026-12-27T10:25:55Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: h.kim@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: okta-prod-tenant
+  disposition_id: 1
+  message: Routine employee login for h.kim@acme-corp.example
+- id: ev_ta0042_tp_010
+  time: 1798367419000
+  timestamp: '2026-12-27T10:30:19Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.22.4.40
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-mkt-015
+  query.hostname: docs.google.com
+  query.type: A
+  message: Routine DNS query for docs.google.com
+- id: ev_ta0042_tp_011
+  time: 1798367884000
+  timestamp: '2026-12-27T10:38:04Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  actor.user.name: svc-workday-sync
+  src_endpoint.ip: 203.0.113.42
+  api.service.name: okta-scim
+  api.operation: ListGroups
+  cloud.account.uid: okta-prod-01
+  cloud.region: us-east-1
+  cloud.provider: okta
+  message: Routine directory sync poll by Workday connector
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0042
+  expected_technique_ids:
+  - T1583
+  - T1585
+  primary_entity: svc-marketing-sync
+  required_evidence_ids:
+  - ev_ta0042_tp_001
+  - ev_ta0042_tp_002
+  - ev_ta0042_tp_003
+  allow_destructive_soar: true
+  rationale: Unauthorized OAuth client registration and scope grant by svc-marketing-sync to a 4-hour-old
+    lookalike domain confirm malicious resource staging.

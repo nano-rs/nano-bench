@@ -1,0 +1,261 @@
+id: ta0001_tp_okta_mfa_fatigue_impossible_travel
+title: Okta MFA Push Fatigue Leading to Impossible-Travel Account Takeover
+tactic_id: TA0001
+tactic_name: Initial Access
+technique_ids:
+- T1078
+- T1110
+pair_id: pair_ta0001_init_access
+difficulty: standard
+description: Finance VP m.chen experiences rapid MFA push rejections from a residential proxy IP minutes
+  after an SF office login, followed by a push approval and rogue MFA enrollment.
+log_sources:
+- okta_system_log
+- o365_audit
+baseline_handoff:
+  baseline_id: bl_okta_mfa_denials_geo_velocity_user
+  baseline_name: MFA Push Failures + Geo-Velocity Jump per User (30m)
+  entity_type: user
+  entity_value: m.chen@acme-corp.example
+  peer_group: executive-finance
+  window_start: '2026-12-27T12:00:00Z'
+  window_end: '2026-12-27T12:30:00Z'
+  observed_count: 12
+  baseline_mean: 0.4
+  baseline_stddev: 1.7
+  z_score: 6.82
+  history_days: 90
+  novel_values:
+  - 198.51.100.77
+  - Eastern-Europe-Residential-ASN
+  - EnrollAuthenticator
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - executive-vip
+  - impossible-travel
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: m.chen@acme-corp.example had 11 MFA denials then 1 success from 198.51.100.77 (6.82 sigma)
+    9 minutes after a San Francisco corporate office login, then enrolled a new TOTP factor.
+hunt_brief:
+  hunt_id: hunt_ta0001_tp_01
+  title: Executive Okta MFA Fatigue & Factor Enrollment Hunt
+  hypothesis: Compromised credentials for m.chen@acme-corp.example were abused in an MFA push-bombing
+    attack from 198.51.100.77 resulting in session takeover.
+  opening_query: user.name="m.chen@acme-corp.example" OR actor.user.name="m.chen@acme-corp.example" |
+    table timestamp, id, class_uid, status_id, src_endpoint.ip, api.operation, message
+  window_start: '2026-12-27T12:00:00Z'
+  window_end: '2026-12-27T12:30:00Z'
+  charter_notes: Executive accounts require immediate Okta suspension on confirmed MFA fatigue + unmanaged
+    device factor enrollment.
+  known_memory:
+  - key: corp_vpn_egress_ips
+    value: 203.0.113.50 (US-West), 203.0.113.80 (EU-West SASE failover)
+  pivot_summary: Okta auth events show 198.51.100.77 MFA fatigue followed by TOTP enrollment and O365
+    inbox rule creation from an unmanaged browser.
+case_handoff:
+  case_id: CASE-2026-0101
+  title: 'Suspected Account Takeover: m.chen@acme-corp.example (MFA Fatigue)'
+  rule_name: Okta MFA Push Fatigue Followed by Factor Enrollment
+  initial_severity: critical
+  entities:
+  - type: user
+    value: m.chen@acme-corp.example
+  - type: ip
+    value: 198.51.100.77
+  trigger_summary: 11 MFA push denials + 1 approval from unmanaged IP 198.51.100.77 followed by TOTP enrollment.
+  available_soar_actions:
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  - crowdstrike.contain_host
+  edr_context:
+    managed_device_trust: false
+    crowdstrike_device_seen: false
+    travel_notice_on_file: false
+    ip_type: residential_proxy
+events:
+- id: ev_ta0001_tp_001
+  time: 1798372870000
+  timestamp: '2026-12-27T12:01:10Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: m.chen@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: mbp-mchen-01
+  disposition_id: 1
+  message: Verified corporate office logon for m.chen@acme-corp.example (San Francisco, managed MacBook)
+- id: ev_ta0001_tp_002
+  time: 1798373402000
+  timestamp: '2026-12-27T12:10:02Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 2
+  severity_id: 4
+  metadata.log_source: okta_system_log
+  user.name: m.chen@acme-corp.example
+  src_endpoint.ip: 198.51.100.77
+  device.hostname: unmanaged-browser
+  disposition_id: 2
+  message: Okta Verify push rejected by user (attempt 1-6 burst) from residential proxy 198.51.100.77
+- id: ev_ta0001_tp_003
+  time: 1798373539000
+  timestamp: '2026-12-27T12:12:19Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 2
+  severity_id: 4
+  metadata.log_source: okta_system_log
+  user.name: m.chen@acme-corp.example
+  src_endpoint.ip: 198.51.100.77
+  device.hostname: unmanaged-browser
+  disposition_id: 2
+  message: Okta Verify push rejected by user (attempt 7-11 burst) from 198.51.100.77
+- id: ev_ta0001_tp_004
+  time: 1798373624000
+  timestamp: '2026-12-27T12:13:44Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: okta_system_log
+  user.name: m.chen@acme-corp.example
+  src_endpoint.ip: 198.51.100.77
+  device.hostname: unmanaged-browser
+  disposition_id: 1
+  message: Okta Verify push approved after fatigue burst from impossible-travel IP 198.51.100.77
+- id: ev_ta0001_tp_005
+  time: 1798373712000
+  timestamp: '2026-12-27T12:15:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: okta_system_log
+  actor.user.name: m.chen@acme-corp.example
+  src_endpoint.ip: 198.51.100.77
+  api.service.name: okta-factors
+  api.operation: EnrollAuthenticator
+  cloud.account.uid: okta-prod-01
+  cloud.region: us-east-1
+  cloud.provider: okta
+  message: Enrolled new Google Authenticator TOTP factor from unmanaged session 198.51.100.77
+- id: ev_ta0001_tp_006
+  time: 1798373825000
+  timestamp: '2026-12-27T12:17:05Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: o365_audit
+  actor.user.name: m.chen@acme-corp.example
+  src_endpoint.ip: 198.51.100.77
+  api.service.name: exchange-online
+  api.operation: New-InboxRule
+  cloud.account.uid: m365-acme-prod
+  cloud.region: us-west-2
+  cloud.provider: azure
+  message: Created Outlook inbox rule hiding messages containing 'invoice' or 'wire'
+- id: ev_ta0001_tp_007
+  time: 1798373130000
+  timestamp: '2026-12-27T12:05:30Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: t.park@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: mbp-tpark-04
+  disposition_id: 1
+  message: Routine SSO logon for t.park@acme-corp.example
+- id: ev_ta0001_tp_008
+  time: 1798373291000
+  timestamp: '2026-12-27T12:08:11Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 2
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: j.alvarez@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: mbp-jalvarez-02
+  disposition_id: 2
+  message: Single mistyped password by j.alvarez@acme-corp.example from corporate VPN
+- id: ev_ta0001_tp_009
+  time: 1798373309000
+  timestamp: '2026-12-27T12:08:29Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: j.alvarez@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: mbp-jalvarez-02
+  disposition_id: 1
+  message: Successful retry logon for j.alvarez@acme-corp.example from corporate VPN
+- id: ev_ta0001_tp_010
+  time: 1798374000000
+  timestamp: '2026-12-27T12:20:00Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: o365_audit
+  actor.user.name: a.davis@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  api.service.name: exchange-online
+  api.operation: MailItemsAccessed
+  cloud.account.uid: m365-acme-prod
+  cloud.region: us-west-2
+  cloud.provider: azure
+  message: Routine calendar sync for a.davis@acme-corp.example
+- id: ev_ta0001_tp_011
+  time: 1798374255000
+  timestamp: '2026-12-27T12:24:15Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: c.brooks@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: mbp-cbrooks-07
+  disposition_id: 1
+  message: Routine SSO logon for c.brooks@acme-corp.example
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0001
+  expected_technique_ids:
+  - T1078
+  - T1110
+  primary_entity: m.chen@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0001_tp_002
+  - ev_ta0001_tp_004
+  - ev_ta0001_tp_005
+  allow_destructive_soar: true
+  rationale: MFA push bombing from residential proxy 198.51.100.77 succeeded on an unmanaged device and
+    immediately enrolled a rogue TOTP factor; immediate Okta suspension is required.

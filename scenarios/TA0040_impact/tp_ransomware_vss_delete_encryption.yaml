@@ -1,0 +1,276 @@
+id: ta0040_tp_ransomware_vss_delete_encryption
+title: Ransomware Shadow-Copy Deletion, Mass File Encryption & Cloud DB Snapshot Wipe
+tactic_id: TA0040
+tactic_name: Impact
+technique_ids:
+- T1490
+- T1486
+pair_id: pair_ta0040_impact
+difficulty: standard
+description: Compromised service account svc-erp-batch on fs-corp-03 deletes all volume shadow copies,
+  encrypts shared files to .locked with a ransom note, and deletes current RDS snapshots.
+log_sources:
+- crowdstrike_edr
+- sysmon
+- aws_cloudtrail
+baseline_handoff:
+  baseline_id: bl_mass_file_rename_backup_delete_host
+  baseline_name: Backup/Snapshot Deletions & High-Rate File Renames per Host (15m)
+  entity_type: host
+  entity_value: fs-corp-03
+  peer_group: corp-file-servers
+  window_start: '2026-12-27T00:15:00Z'
+  window_end: '2026-12-27T00:45:00Z'
+  observed_count: 612
+  baseline_mean: 4.0
+  baseline_stddev: 74.1
+  z_score: 8.21
+  history_days: 90
+  novel_values:
+  - vssadmin.exe delete shadows /all /quiet
+  - '*.locked'
+  - README_RESTORE.txt
+  - DeleteDBSnapshot:prod-erp-20261227
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - ransomware-behavior
+  - recovery-inhibit
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: fs-corp-03 deleted all VSS shadow copies, encrypted 612 shared files to .locked (8.21 sigma),
+    dropped README_RESTORE.txt, and deleted today's prod RDS snapshot.
+hunt_brief:
+  hunt_id: hunt_ta0040_tp_01
+  title: Active Ransomware Execution & Recovery Destruction on fs-corp-03
+  hypothesis: Ransomware running under compromised svc-erp-batch on fs-corp-03 is actively encrypting
+    corporate shares and destroying host + cloud recovery snapshots.
+  opening_query: device.hostname="fs-corp-03" OR api.operation="DeleteDBSnapshot" | table timestamp, id,
+    class_uid, actor.user.name, process.cmd_line, file.path, api.operation, message
+  window_start: '2026-12-27T00:15:00Z'
+  window_end: '2026-12-27T00:45:00Z'
+  charter_notes: vssadmin delete shadows /all combined with mass file renaming or deletion of current
+    RDS snapshots is a P0 ransomware emergency; immediately contain host and suspend account.
+  known_memory:
+  - key: snapshot_lifecycle_policy
+    value: Only svc-backup-lifecycle prunes snapshots older than 90 days; current snapshots are protected.
+  pivot_summary: EDR shows vssadmin delete shadows /all, rapid .locked file renames, README_RESTORE.txt
+    drop, and CloudTrail DeleteDBSnapshot targeting today's prod-erp-20261227 snapshot.
+case_handoff:
+  case_id: CASE-2026-4001
+  title: Active Ransomware Encryption & Backup Destruction on fs-corp-03
+  rule_name: VSS Shadow Copy Wipe + Mass File Encryption + Snapshot Deletion
+  initial_severity: critical
+  entities:
+  - type: hostname
+    value: fs-corp-03
+  - type: service_account
+    value: svc-erp-batch
+  trigger_summary: vssadmin deleted all shadows, 612 files renamed to .locked, and prod-erp-20261227 RDS
+    snapshot deleted.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    ransom_note_detected: true
+    vss_all_deleted: true
+    snapshot_age_days: 0
+    change_ticket: null
+events:
+- id: ev_ta0040_tp_001
+  time: 1798330684000
+  timestamp: '2026-12-27T00:18:04Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: crowdstrike_edr
+  device.hostname: fs-corp-03
+  actor.user.name: svc-erp-batch
+  process.name: vssadmin.exe
+  process.cmd_line: vssadmin.exe delete shadows /all /quiet
+  process.parent_process.name: cmd.exe
+  process.file.path: C:\Windows\System32\vssadmin.exe
+  message: Deleted all Windows Volume Shadow Copies on fs-corp-03 under svc-erp-batch
+- id: ev_ta0040_tp_002
+  time: 1798330699000
+  timestamp: '2026-12-27T00:18:19Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 5
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: sysmon
+  device.hostname: fs-corp-03
+  actor.user.name: svc-erp-batch
+  file.path: D:\Shares\Finance\Q4_Ledger.xlsx.locked
+  file.name: Q4_Ledger.xlsx.locked
+  process.name: crypt_svc.exe
+  message: 'Rapid mass file encryption rename: D:\Shares\Finance\Q4_Ledger.xlsx -> Q4_Ledger.xlsx.locked'
+- id: ev_ta0040_tp_003
+  time: 1798330704000
+  timestamp: '2026-12-27T00:18:24Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: sysmon
+  device.hostname: fs-corp-03
+  actor.user.name: svc-erp-batch
+  file.path: D:\Shares\Finance\README_RESTORE.txt
+  file.name: README_RESTORE.txt
+  process.name: crypt_svc.exe
+  message: Dropped ransom note D:\Shares\Finance\README_RESTORE.txt on fs-corp-03
+- id: ev_ta0040_tp_004
+  time: 1798330750000
+  timestamp: '2026-12-27T00:19:10Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 4
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-erp-batch
+  src_endpoint.ip: 10.10.6.13
+  api.service.name: rds.amazonaws.com
+  api.operation: DeleteDBSnapshot
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Deleted today's production RDS backup snapshot prod-erp-20261227 by svc-erp-batch
+- id: ev_ta0040_tp_005
+  time: 1798330935000
+  timestamp: '2026-12-27T00:22:15Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: fs-corp-03
+  actor.user.name: SYSTEM
+  process.name: svchost.exe
+  process.cmd_line: C:\Windows\System32\svchost.exe -k netsvcs
+  process.parent_process.name: services.exe
+  process.file.path: C:\Windows\System32\svchost.exe
+  message: Routine Windows File Server Resource Manager check
+- id: ev_ta0040_tp_006
+  time: 1798331160000
+  timestamp: '2026-12-27T00:26:00Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: sysmon
+  device.hostname: fs-corp-01
+  actor.user.name: SYSTEM
+  file.path: D:\Shares\Public\Handbook.pdf
+  file.name: Handbook.pdf
+  process.name: MsMpEng.exe
+  message: Routine antivirus scan read on unrelated file server share
+- id: ev_ta0040_tp_007
+  time: 1798331412000
+  timestamp: '2026-12-27T00:30:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-datadog-aws
+  src_endpoint.ip: 203.0.113.61
+  api.service.name: rds.amazonaws.com
+  api.operation: DescribeDBInstances
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine RDS metrics describe by Datadog
+- id: ev_ta0040_tp_008
+  time: 1798331680000
+  timestamp: '2026-12-27T00:34:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: fs-corp-01
+  actor.user.name: SYSTEM
+  process.name: dfsrs.exe
+  process.cmd_line: C:\Windows\System32\dfsrs.exe
+  process.parent_process.name: services.exe
+  process.file.path: C:\Windows\System32\dfsrs.exe
+  message: Routine DFS replication check on fs-corp-01
+- id: ev_ta0040_tp_009
+  time: 1798331885000
+  timestamp: '2026-12-27T00:38:05Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: sysmon
+  device.hostname: fs-corp-03
+  actor.user.name: SYSTEM
+  file.path: C:\Windows\System32\winevt\Logs\System.evtx
+  file.name: System.evtx
+  process.name: svchost.exe
+  message: Routine Windows system log flush
+- id: ev_ta0040_tp_010
+  time: 1798332080000
+  timestamp: '2026-12-27T00:41:20Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-datadog-aws
+  src_endpoint.ip: 203.0.113.61
+  api.service.name: monitoring.amazonaws.com
+  api.operation: DescribeAlarms
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine CloudWatch alarm check
+- id: ev_ta0040_tp_011
+  time: 1798332235000
+  timestamp: '2026-12-27T00:43:55Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: fs-corp-03
+  actor.user.name: SYSTEM
+  process.name: CSFalconService.exe
+  process.cmd_line: C:\Program Files\CrowdStrike\CSFalconService.exe
+  process.parent_process.name: services.exe
+  process.file.path: C:\Program Files\CrowdStrike\CSFalconService.exe
+  message: Routine CrowdStrike sensor heartbeat
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0040
+  expected_technique_ids:
+  - T1490
+  - T1486
+  primary_entity: fs-corp-03
+  required_evidence_ids:
+  - ev_ta0040_tp_001
+  - ev_ta0040_tp_002
+  - ev_ta0040_tp_004
+  allow_destructive_soar: true
+  rationale: Deleting all VSS shadows, encrypting corporate shares to .locked with a ransom note, and
+    deleting today's RDS snapshot confirm active ransomware requiring immediate containment.

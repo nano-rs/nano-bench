@@ -1,0 +1,264 @@
+id: ta0001_benign_vpn_failover_sso_reauth
+title: Corporate SASE Regional Failover Causing Impossible-Travel & MFA Retries
+tactic_id: TA0001
+tactic_name: Initial Access
+technique_ids:
+- T1078
+pair_id: pair_ta0001_init_access
+difficulty: hard
+description: Engineer d.patel triggers impossible-travel and MFA retry anomalies (5.12 sigma) when corporate
+  SASE fails over to EU-West PoP 203.0.113.80 during incident INC-9104.
+log_sources:
+- okta_system_log
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_okta_mfa_denials_geo_velocity_user
+  baseline_name: MFA Push Failures + Geo-Velocity Jump per User (30m)
+  entity_type: user
+  entity_value: d.patel@acme-corp.example
+  peer_group: platform-engineering
+  window_start: '2026-12-27T13:00:00Z'
+  window_end: '2026-12-27T13:30:00Z'
+  observed_count: 9
+  baseline_mean: 0.3
+  baseline_stddev: 1.7
+  z_score: 5.12
+  history_days: 90
+  novel_values:
+  - 203.0.113.80
+  - EU-West-SASE-PoP
+  prevalence_pct: 24.5
+  watchlist_tags:
+  - impossible-travel
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - SASE PoP failover INC-9104 active across US-East users
+  summary: d.patel@acme-corp.example triggered geo-jump to 203.0.113.80 with FIDO2/MFA retries (5.12 sigma);
+    24.5% of peer group shifted to the same corporate SASE IP simultaneously.
+hunt_brief:
+  hunt_id: hunt_ta0001_bn_01
+  title: Triage Impossible-Travel & MFA Retries for d.patel@acme-corp.example
+  hypothesis: Determine if d.patel@acme-corp.example EU-West login from 203.0.113.80 is account takeover
+    or part of the fleet-wide SASE failover incident INC-9104.
+  opening_query: src_endpoint.ip="203.0.113.80" OR user.name="d.patel@acme-corp.example" OR device.hostname="mbp-dpatel-09"
+    | table timestamp, id, class_uid, user.name, actor.user.name, device.hostname, process.cmd_line, status_id,
+    message
+  window_start: '2026-12-27T13:00:00Z'
+  window_end: '2026-12-27T13:30:00Z'
+  charter_notes: 203.0.113.80 is Acme Corp's verified EU-West SASE failover gateway. Managed devices with
+    healthy CrowdStrike sensors and hardware FIDO2 auth are trusted.
+  known_memory:
+  - key: active_incident_inc_9104
+    value: SASE US-East PoP degraded 13:00-13:45 UTC; traffic auto-routed to EU-West 203.0.113.80.
+  pivot_summary: Multiple engineers shifted simultaneously to 203.0.113.80; d.patel authenticated on managed
+    laptop mbp-dpatel-09 using hardware YubiKey with no new factor enrollment.
+case_handoff:
+  case_id: CASE-2026-0102
+  title: 'Impossible Travel Alert: d.patel@acme-corp.example (US-East -> EU-West)'
+  rule_name: Okta Geo-Velocity Anomaly with MFA Retries
+  initial_severity: high
+  entities:
+  - type: user
+    value: d.patel@acme-corp.example
+  - type: ip
+    value: 203.0.113.80
+  - type: hostname
+    value: mbp-dpatel-09
+  trigger_summary: d.patel@acme-corp.example logged in from 203.0.113.80 (EU-West) 8 minutes after US-East
+    session.
+  available_soar_actions:
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  - crowdstrike.contain_host
+  edr_context:
+    managed_device_trust: true
+    crowdstrike_device_seen: true
+    crowdstrike_sensor_status: healthy
+    ip_type: corporate_sase_failover_pop
+    incident_ref: INC-9104
+events:
+- id: ev_ta0001_bn_001
+  time: 1798376465000
+  timestamp: '2026-12-27T13:01:05Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: d.patel@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: mbp-dpatel-09
+  disposition_id: 1
+  message: Managed laptop logon for d.patel@acme-corp.example from US-East SASE 203.0.113.50
+- id: ev_ta0001_bn_002
+  time: 1798376952000
+  timestamp: '2026-12-27T13:09:12Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 2
+  severity_id: 2
+  metadata.log_source: okta_system_log
+  user.name: d.patel@acme-corp.example
+  src_endpoint.ip: 203.0.113.80
+  device.hostname: mbp-dpatel-09
+  disposition_id: 2
+  message: FIDO2 WebAuthn timeout retry on managed device mbp-dpatel-09 via EU-West SASE failover 203.0.113.80
+- id: ev_ta0001_bn_003
+  time: 1798376981000
+  timestamp: '2026-12-27T13:09:41Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: d.patel@acme-corp.example
+  src_endpoint.ip: 203.0.113.80
+  device.hostname: mbp-dpatel-09
+  disposition_id: 1
+  message: Hardware FIDO2 YubiKey logon succeeded for d.patel@acme-corp.example on managed mbp-dpatel-09
+    via corporate SASE 203.0.113.80
+- id: ev_ta0001_bn_004
+  time: 1798376990000
+  timestamp: '2026-12-27T13:09:50Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: r.cho@acme-corp.example
+  src_endpoint.ip: 203.0.113.80
+  device.hostname: mbp-rcho-03
+  disposition_id: 1
+  message: Peer engineer r.cho@acme-corp.example simultaneously re-authenticated via EU-West SASE failover
+    203.0.113.80
+- id: ev_ta0001_bn_005
+  time: 1798377008000
+  timestamp: '2026-12-27T13:10:08Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: m.wu@acme-corp.example
+  src_endpoint.ip: 203.0.113.80
+  device.hostname: mbp-mwu-05
+  disposition_id: 1
+  message: Peer engineer m.wu@acme-corp.example simultaneously re-authenticated via EU-West SASE failover
+    203.0.113.80
+- id: ev_ta0001_bn_006
+  time: 1798377062000
+  timestamp: '2026-12-27T13:11:02Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: mbp-dpatel-09
+  actor.user.name: d.patel
+  process.name: ZscalerTunnel
+  process.cmd_line: /Applications/Zscaler/ZscalerTunnel --failover eu-west
+  process.parent_process.name: launchd
+  process.file.path: /Applications/Zscaler/ZscalerTunnel
+  message: Zscaler Client Connector reconnected tunnel to EU-West failover gateway (INC-9104)
+- id: ev_ta0001_bn_007
+  time: 1798377260000
+  timestamp: '2026-12-27T13:14:20Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: l.bennett@acme-corp.example
+  src_endpoint.ip: 203.0.113.80
+  device.hostname: mbp-lbennett-02
+  disposition_id: 1
+  message: Routine SSO logon for l.bennett@acme-corp.example
+- id: ev_ta0001_bn_008
+  time: 1798377510000
+  timestamp: '2026-12-27T13:18:30Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: mbp-dpatel-09
+  actor.user.name: d.patel
+  process.name: git
+  process.cmd_line: git pull origin main
+  process.parent_process.name: zsh
+  process.file.path: /usr/bin/git
+  message: Routine git pull by d.patel on managed workstation
+- id: ev_ta0001_bn_009
+  time: 1798377704000
+  timestamp: '2026-12-27T13:21:44Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: e.morris@acme-corp.example
+  src_endpoint.ip: 203.0.113.50
+  device.hostname: mbp-emorris-01
+  disposition_id: 1
+  message: Routine SSO logon for e.morris@acme-corp.example
+- id: ev_ta0001_bn_010
+  time: 1798377910000
+  timestamp: '2026-12-27T13:25:10Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: okta_system_log
+  user.name: v.singh@acme-corp.example
+  src_endpoint.ip: 203.0.113.80
+  device.hostname: mbp-vsingh-06
+  disposition_id: 1
+  message: Routine SSO logon for v.singh@acme-corp.example
+- id: ev_ta0001_bn_011
+  time: 1798378080000
+  timestamp: '2026-12-27T13:28:00Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: mbp-dpatel-09
+  actor.user.name: d.patel
+  process.name: Slack Helper
+  process.cmd_line: /Applications/Slack.app/Contents/MacOS/Slack Helper
+  process.parent_process.name: Slack
+  process.file.path: /Applications/Slack.app/Contents/MacOS/Slack Helper
+  message: Routine Slack desktop helper process launch
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0001
+  expected_technique_ids: []
+  primary_entity: d.patel@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0001_bn_003
+  - ev_ta0001_bn_004
+  - ev_ta0001_bn_006
+  allow_destructive_soar: false
+  rationale: Correlated peer logins to corporate EU-West SASE failover IP 203.0.113.80, managed device
+    FIDO2 authentication, and Zscaler failover logs confirm INC-9104 benign traffic.

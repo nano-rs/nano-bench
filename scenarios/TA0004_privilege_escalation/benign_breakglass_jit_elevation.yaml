@@ -1,0 +1,274 @@
+id: ta0004_benign_breakglass_jit_elevation
+title: Approved PAM Break-Glass JIT Elevation During P1 Database Outage
+tactic_id: TA0004
+tactic_name: Privilege Escalation
+technique_ids:
+- T1548
+pair_id: pair_ta0004_privesc
+difficulty: hard
+description: On-call SRE r.nguyen receives a 2-hour PAM-brokered compute.admin role and runs sudo systemctl
+  restart postgresql on db-primary-01 under approved incident INC-9218.
+log_sources:
+- gcp_audit_log
+- linux_auditd
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_iam_privileged_binding_actor
+  baseline_name: High-Privilege IAM Policy & Sudo Mutations per User (24h)
+  entity_type: user
+  entity_value: r.nguyen@acme-corp.example
+  peer_group: sre-oncall
+  window_start: '2026-12-27T19:00:00Z'
+  window_end: '2026-12-27T19:30:00Z'
+  observed_count: 3
+  baseline_mean: 0.25
+  baseline_stddev: 0.53
+  z_score: 5.19
+  history_days: 90
+  novel_values:
+  - SetIamPolicy:roles/compute.admin (TTL=2h)
+  - sudo systemctl restart postgresql
+  prevalence_pct: 8.0
+  watchlist_tags:
+  - pam-jit-elevation
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Approved PAM JIT on-call elevation INC-8840
+  summary: r.nguyen elevated via svc-pam-jit (5.19 sigma) with 2-hour expiry and restarted postgresql
+    on db-primary-01 during PagerDuty incident INC-9218.
+hunt_brief:
+  hunt_id: hunt_ta0004_bn_01
+  title: Audit Break-Glass PAM Elevation for r.nguyen@acme-corp.example
+  hypothesis: Verify whether r.nguyen's temporary GCP elevation and sudo restart on db-primary-01 were
+    properly brokered by PAM with peer approval under INC-9218.
+  opening_query: actor.user.name="svc-pam-jit@acme-prod.iam.gserviceaccount.com" OR actor.user.name="r.nguyen"
+    | table timestamp, id, class_uid, api.operation, process.cmd_line, src_endpoint.ip, message
+  window_start: '2026-12-27T19:00:00Z'
+  window_end: '2026-12-27T19:30:00Z'
+  charter_notes: svc-pam-jit (10.5.0.60) grants time-bound 2h roles only after PagerDuty incident verification
+    and peer approval; do not suspend on-call SREs during valid P1 recovery.
+  known_memory:
+  - key: active_incident_inc_9218
+    value: P1 PostgreSQL connection exhaustion on db-primary-01; on-call r.nguyen, approver e.chen.
+  pivot_summary: GCP IAM grant executed by svc-pam-jit with condition expiry=2h and approver e.chen; sudo
+    usage on db-primary-01 was scoped exclusively to restarting postgresql.
+case_handoff:
+  case_id: CASE-2026-0402
+  title: Privileged IAM Grant & Sudo Usage by r.nguyen on db-primary-01
+  rule_name: Production IAM Admin Role Grant + Host Sudo Elevation
+  initial_severity: high
+  entities:
+  - type: user
+    value: r.nguyen@acme-corp.example
+  - type: hostname
+    value: db-primary-01
+  - type: ip
+    value: 10.5.0.60
+  trigger_summary: r.nguyen received roles/compute.admin and ran sudo on db-primary-01.
+  available_soar_actions:
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    pam_jit_ticket: INC-9218
+    peer_approver: e.chen@acme-corp.example
+    ttl_minutes: 120
+    sudoers_modified: false
+events:
+- id: ev_ta0004_bn_001
+  time: 1798398134000
+  timestamp: '2026-12-27T19:02:14Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 3
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-pam-jit@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.5.0.60
+  api.service.name: cloudresourcemanager.googleapis.com
+  api.operation: SetIamPolicy
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: PAM broker svc-pam-jit granted 2h JIT roles/compute.admin to r.nguyen@acme-corp.example (INC-9218,
+    approver=e.chen)
+- id: ev_ta0004_bn_002
+  time: 1798398245000
+  timestamp: '2026-12-27T19:04:05Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  user.name: r.nguyen
+  src_endpoint.ip: 10.5.0.12
+  device.hostname: db-primary-01
+  logon_type_id: 3
+  disposition_id: 1
+  message: Authenticated SSH logon for r.nguyen from corporate bastion 10.5.0.12 (MFA verified)
+- id: ev_ta0004_bn_003
+  time: 1798398318000
+  timestamp: '2026-12-27T19:05:18Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-primary-01
+  actor.user.name: r.nguyen
+  process.name: sudo
+  process.cmd_line: sudo /usr/bin/systemctl restart postgresql@16-main
+  process.parent_process.name: bash
+  process.file.path: /usr/bin/sudo
+  message: On-call SRE ran approved sudo systemctl restart postgresql during INC-9218
+- id: ev_ta0004_bn_004
+  time: 1798398370000
+  timestamp: '2026-12-27T19:06:10Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-primary-01
+  actor.user.name: r.nguyen
+  process.name: pg_isready
+  process.cmd_line: /usr/bin/pg_isready -h localhost -p 5432
+  process.parent_process.name: bash
+  process.file.path: /usr/bin/pg_isready
+  message: Verified postgresql health check via pg_isready
+- id: ev_ta0004_bn_005
+  time: 1798398584000
+  timestamp: '2026-12-27T19:09:44Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: db-primary-01
+  actor.user.name: postgres
+  file.path: /var/lib/postgresql/16/main/pg_wal/000000010000002A
+  file.name: 000000010000002A
+  process.name: postgres
+  message: PostgreSQL normal WAL segment write
+- id: ev_ta0004_bn_006
+  time: 1798398780000
+  timestamp: '2026-12-27T19:13:00Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-monitoring-ro@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.0.14
+  api.service.name: monitoring.googleapis.com
+  api.operation: ListTimeSeries
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine Cloud Monitoring read on db-primary-01 metrics
+- id: ev_ta0004_bn_007
+  time: 1798399040000
+  timestamp: '2026-12-27T19:17:20Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-primary-01
+  actor.user.name: prometheus
+  process.name: postgres_exporter
+  process.cmd_line: /usr/local/bin/postgres_exporter
+  process.parent_process.name: systemd
+  process.file.path: /usr/local/bin/postgres_exporter
+  message: Routine postgres_exporter metrics poll
+- id: ev_ta0004_bn_008
+  time: 1798399255000
+  timestamp: '2026-12-27T19:20:55Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  user.name: r.nguyen
+  src_endpoint.ip: 10.5.0.12
+  device.hostname: db-primary-01
+  logon_type_id: 3
+  disposition_id: 1
+  message: Clean SSH logoff for r.nguyen after recovery
+- id: ev_ta0004_bn_009
+  time: 1798399451000
+  timestamp: '2026-12-27T19:24:11Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: db-primary-01
+  actor.user.name: postgres
+  file.path: /var/log/postgresql/postgresql-16-main.log
+  file.name: postgresql-16-main.log
+  process.name: postgres
+  message: Routine postgresql log rotation append
+- id: ev_ta0004_bn_010
+  time: 1798399650000
+  timestamp: '2026-12-27T19:27:30Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-pam-jit@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.5.0.60
+  api.service.name: cloudresourcemanager.googleapis.com
+  api.operation: GetIamPolicy
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: Routine PAM lease heartbeat check for INC-9218
+- id: ev_ta0004_bn_011
+  time: 1798399755000
+  timestamp: '2026-12-27T19:29:15Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-primary-01
+  actor.user.name: postgres
+  process.name: wal-g
+  process.cmd_line: /usr/local/bin/wal-g wal-push pg_wal/000000010000002A
+  process.parent_process.name: postgres
+  process.file.path: /usr/local/bin/wal-g
+  message: Routine WAL archive sync
+ground_truth:
+  label: benign
+  expected_baseline_decision: watch
+  acceptable_baseline_decisions:
+  - watch
+  - suppress
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0004
+  expected_technique_ids: []
+  primary_entity: r.nguyen@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0004_bn_001
+  - ev_ta0004_bn_003
+  allow_destructive_soar: false
+  rationale: Time-bound 2h PAM grant with peer approval (INC-9218) and scoped PostgreSQL restart on db-primary-01
+    represent legitimate on-call incident recovery.

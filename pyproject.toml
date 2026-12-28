@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nano-bench"
+version = "0.1.0"
+description = "Open-source MITRE ATT&CK AI benchmark for SIEM triage, autonomous threat hunting, baseline handoffs, and case investigation (OCSF 1.10.0)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [{ name = "nano Security", email = "engineering@nano.rs" }]
+keywords = ["siem", "mitre-attack", "ocsf", "ai-benchmark", "security", "soc", "threat-hunting", "llm-eval"]
+dependencies = [
+    "duckdb>=1.1.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.8.0",
+    "pyyaml>=6.0.2",
+    "rich>=13.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+nano-bench = "nano_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nano_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

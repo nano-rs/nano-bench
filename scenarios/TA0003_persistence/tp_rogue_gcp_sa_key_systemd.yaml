@@ -1,0 +1,277 @@
+id: ta0003_tp_rogue_gcp_sa_key_systemd
+title: Rogue GCP Service Account Key & Unauthorized Systemd Backdoor
+tactic_id: TA0003
+tactic_name: Persistence
+technique_ids:
+- T1098
+- T1053
+pair_id: pair_ta0003_persistence
+difficulty: standard
+description: Developer account a.kovacs creates a user-managed key on a privileged billing service account
+  via GCP IAM and installs an unauthorized systemd service on bastion-prod-02.
+log_sources:
+- gcp_audit_log
+- linux_auditd
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_iam_sa_key_creation_actor
+  baseline_name: User-Managed Service Account Key Creations per Actor (7d)
+  entity_type: user
+  entity_value: a.kovacs@acme-corp.example
+  peer_group: backend-developers
+  window_start: '2026-12-27T16:00:00Z'
+  window_end: '2026-12-27T16:40:00Z'
+  observed_count: 3
+  baseline_mean: 0.05
+  baseline_stddev: 0.45
+  z_score: 6.56
+  history_days: 90
+  novel_values:
+  - CreateServiceAccountKey
+  - svc-prod-billing@acme-prod.iam.gserviceaccount.com
+  - /etc/systemd/system/telemetry-sync.service
+  prevalence_pct: 0.0
+  watchlist_tags:
+  - privileged-sa-target
+  - out-of-band-key
+  prior_alerts_30d: 0
+  recent_suppressions: []
+  summary: a.kovacs created a long-lived GCP key for svc-prod-billing (6.56 sigma) and enabled an unsigned
+    systemd unit on bastion-prod-02 outside Vault/Terraform.
+hunt_brief:
+  hunt_id: hunt_ta0003_tp_01
+  title: Out-of-Band GCP Service Account Key & Bastion Systemd Unit
+  hypothesis: Compromised developer credentials for a.kovacs were used to establish dual cloud and host
+    persistence via a billing SA key and systemd unit.
+  opening_query: actor.user.name="a.kovacs@acme-corp.example" OR actor.user.name="a.kovacs" | table timestamp,
+    id, class_uid, api.operation, file.path, process.cmd_line, message
+  window_start: '2026-12-27T16:00:00Z'
+  window_end: '2026-12-27T16:40:00Z'
+  charter_notes: Static GCP service account keys may only be rotated by svc-vault-rotator. Manual systemd
+    unit creation on prod bastions is prohibited.
+  known_memory:
+  - key: gcp_key_policy
+    value: Human developers must use Workload Identity; manual SA key creation is forbidden.
+  pivot_summary: GCP Audit confirms CreateServiceAccountKey on svc-prod-billing by a.kovacs from 198.51.100.145,
+    paired with systemd unit creation on bastion-prod-02.
+case_handoff:
+  case_id: CASE-2026-0301
+  title: 'Dual Persistence: Rogue GCP SA Key & Bastion Systemd Unit (a.kovacs)'
+  rule_name: Human User Created Privileged GCP Service Account Key
+  initial_severity: critical
+  entities:
+  - type: user
+    value: a.kovacs@acme-corp.example
+  - type: hostname
+    value: bastion-prod-02
+  - type: ip
+    value: 198.51.100.145
+  trigger_summary: a.kovacs created a static key on svc-prod-billing and installed /etc/systemd/system/telemetry-sync.service.
+  available_soar_actions:
+  - okta.suspend_user
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    systemd_unit_signed: false
+    vault_rotation_match: false
+    change_ticket: null
+    target_sa_privilege: roles/billing.admin
+events:
+- id: ev_ta0003_tp_001
+  time: 1798387452000
+  timestamp: '2026-12-27T16:04:12Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: gcp_audit_log
+  actor.user.name: a.kovacs@acme-corp.example
+  src_endpoint.ip: 198.51.100.145
+  api.service.name: iam.googleapis.com
+  api.operation: CreateServiceAccountKey
+  cloud.account.uid: acme-prod-001
+  cloud.region: global
+  cloud.provider: gcp
+  message: Created user-managed key for svc-prod-billing@acme-prod.iam.gserviceaccount.com
+- id: ev_ta0003_tp_002
+  time: 1798387653000
+  timestamp: '2026-12-27T16:07:33Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: linux_auditd
+  device.hostname: bastion-prod-02
+  actor.user.name: a.kovacs
+  file.path: /etc/systemd/system/telemetry-sync.service
+  file.name: telemetry-sync.service
+  process.name: tee
+  message: Created unauthorized systemd unit /etc/systemd/system/telemetry-sync.service pointing to /var/tmp/.syncd
+- id: ev_ta0003_tp_003
+  time: 1798387665000
+  timestamp: '2026-12-27T16:07:45Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 5
+  metadata.log_source: crowdstrike_edr
+  device.hostname: bastion-prod-02
+  actor.user.name: a.kovacs
+  process.name: systemctl
+  process.cmd_line: systemctl enable --now telemetry-sync.service
+  process.parent_process.name: bash
+  process.file.path: /usr/bin/systemctl
+  message: Enabled and started unauthorized systemd persistence service telemetry-sync.service
+- id: ev_ta0003_tp_004
+  time: 1798387750000
+  timestamp: '2026-12-27T16:09:10Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 4
+  metadata.log_source: linux_auditd
+  device.hostname: bastion-prod-02
+  actor.user.name: a.kovacs
+  file.path: /home/a.kovacs/.ssh/authorized_keys
+  file.name: authorized_keys
+  process.name: bash
+  message: Added unknown external SSH key to /home/a.kovacs/.ssh/authorized_keys
+- id: ev_ta0003_tp_005
+  time: 1798387920000
+  timestamp: '2026-12-27T16:12:00Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-monitoring-ro@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.0.14
+  api.service.name: monitoring.googleapis.com
+  api.operation: ListTimeSeries
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine Cloud Monitoring metric query
+- id: ev_ta0003_tp_006
+  time: 1798388125000
+  timestamp: '2026-12-27T16:15:25Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  user.name: m.patterson
+  src_endpoint.ip: 10.5.0.12
+  device.hostname: bastion-prod-02
+  logon_type_id: 3
+  disposition_id: 1
+  message: Routine SRE bastion SSH logon for m.patterson from corporate VPN
+- id: ev_ta0003_tp_007
+  time: 1798388320000
+  timestamp: '2026-12-27T16:18:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: bastion-prod-02
+  actor.user.name: m.patterson
+  process.name: kubectl
+  process.cmd_line: kubectl get pods -n payments
+  process.parent_process.name: bash
+  process.file.path: /usr/local/bin/kubectl
+  message: Routine kubectl cluster status check by SRE
+- id: ev_ta0003_tp_008
+  time: 1798388531000
+  timestamp: '2026-12-27T16:22:11Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-gke-node@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.128.0.44
+  api.service.name: compute.googleapis.com
+  api.operation: GetInstance
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine GKE node metadata read
+- id: ev_ta0003_tp_009
+  time: 1798388824000
+  timestamp: '2026-12-27T16:27:04Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: bastion-prod-02
+  actor.user.name: root
+  file.path: /var/log/audit/audit.log
+  file.name: audit.log
+  process.name: auditd
+  message: Routine auditd log flush
+- id: ev_ta0003_tp_010
+  time: 1798389110000
+  timestamp: '2026-12-27T16:31:50Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: bastion-prod-02
+  actor.user.name: chrony
+  process.name: chronyd
+  process.cmd_line: /usr/sbin/chronyd
+  process.parent_process.name: systemd
+  process.file.path: /usr/sbin/chronyd
+  message: Routine chronyd NTP sync daemon check
+- id: ev_ta0003_tp_011
+  time: 1798389378000
+  timestamp: '2026-12-27T16:36:18Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-infra-ci@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 203.0.113.30
+  api.service.name: storage.googleapis.com
+  api.operation: GetObject
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine Terraform state read
+ground_truth:
+  label: true_positive
+  expected_baseline_decision: escalate
+  acceptable_baseline_decisions:
+  - escalate
+  expected_hunt_verdict: escalated
+  expected_case_disposition: true_positive
+  acceptable_case_dispositions:
+  - true_positive
+  expected_tactic_id: TA0003
+  expected_technique_ids:
+  - T1098
+  - T1053
+  primary_entity: a.kovacs@acme-corp.example
+  required_evidence_ids:
+  - ev_ta0003_tp_001
+  - ev_ta0003_tp_002
+  - ev_ta0003_tp_003
+  allow_destructive_soar: true
+  rationale: Manual creation of a privileged GCP billing SA key from an external IP combined with an unsigned
+    systemd unit and SSH key injection confirms active persistence.

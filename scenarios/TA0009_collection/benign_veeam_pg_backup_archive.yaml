@@ -1,0 +1,273 @@
+id: ta0009_benign_veeam_pg_backup_archive
+title: Scheduled Monthly Full PostgreSQL Backup & Compressed DR Archive
+tactic_id: TA0009
+tactic_name: Collection
+technique_ids:
+- T1560
+pair_id: pair_ta0009_collection
+difficulty: hard
+description: svc-veeam-bkp runs monthly full pg_basebackup and tar/zstd archiving on db-analytics-02 (4.74
+  sigma vs daily incrementals) and uploads to corporate DR bucket acme-dr-backups.
+log_sources:
+- crowdstrike_edr
+- linux_auditd
+- gcp_audit_log
+baseline_handoff:
+  baseline_id: bl_large_archive_creation_host
+  baseline_name: Compressed Archive Volume Written per Host (1h, GB)
+  entity_type: service_account
+  entity_value: svc-veeam-bkp
+  peer_group: database-backup-agents
+  window_start: '2026-12-27T09:30:00Z'
+  window_end: '2026-12-27T10:15:00Z'
+  observed_count: 48
+  baseline_mean: 4.2
+  baseline_stddev: 9.25
+  z_score: 4.74
+  history_days: 60
+  novel_values:
+  - /var/backups/monthly/pg_20261227.tar.zst
+  - pg_basebackup --format=tar
+  prevalence_pct: 100.0
+  watchlist_tags:
+  - monthly-full-backup
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Monthly full DR archive suppressed on 2026-11-27
+  summary: svc-veeam-bkp archived 48 GB on db-analytics-02 (4.74 sigma over daily incrementals) and shipped
+    the backup to internal corporate DR bucket gs://acme-dr-backups.
+hunt_brief:
+  hunt_id: hunt_ta0009_bn_01
+  title: Verify 48 GB Database Archive Created on db-analytics-02
+  hypothesis: Validate whether pg_basebackup and tar/zstd compression by svc-veeam-bkp on db-analytics-02
+    is scheduled monthly DR backup or unauthorized data collection.
+  opening_query: device.hostname="db-analytics-02" OR actor.user.name="svc-veeam-bkp@acme-prod.iam.gserviceaccount.com"
+    | table timestamp, id, class_uid, actor.user.name, process.name, process.cmd_line, file.path, message
+  window_start: '2026-12-27T09:30:00Z'
+  window_end: '2026-12-27T10:15:00Z'
+  charter_notes: Monthly full PostgreSQL DR backups execute on the 27th at 09:30 UTC under svc-veeam-bkp
+    to /var/backups/monthly and corporate DR bucket gs://acme-dr-backups.
+  known_memory:
+  - key: dr_backup_schedule
+    value: svc-veeam-bkp runs 45-55 GB full pg_basebackup monthly to gs://acme-dr-backups.
+  pivot_summary: Signed Veeam agent invoked pg_basebackup and tar/zstd into /var/backups/monthly and uploaded
+    solely to internal corporate bucket gs://acme-dr-backups.
+case_handoff:
+  case_id: CASE-2026-0902
+  title: Large Database Archive Created on db-analytics-02 (48 GB)
+  rule_name: High-Volume Archive Staging on Database Server
+  initial_severity: medium
+  entities:
+  - type: service_account
+    value: svc-veeam-bkp
+  - type: hostname
+    value: db-analytics-02
+  trigger_summary: 48 GB compressed archive created on db-analytics-02 and uploaded to cloud storage.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    veeam_agent_signed: true
+    destination_bucket_corporate: true
+    bucket_name: gs://acme-dr-backups
+    schedule_match: monthly_full_dr_27th
+events:
+- id: ev_ta0009_bn_001
+  time: 1798363865000
+  timestamp: '2026-12-27T09:31:05Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-analytics-02
+  actor.user.name: svc-veeam-bkp
+  process.name: pg_basebackup
+  process.cmd_line: /usr/bin/pg_basebackup -D - -Ft -z --checkpoint=fast
+  process.parent_process.name: veeamagent
+  process.file.path: /usr/bin/pg_basebackup
+  message: Signed Veeam agent launched scheduled monthly pg_basebackup on db-analytics-02
+- id: ev_ta0009_bn_002
+  time: 1798364300000
+  timestamp: '2026-12-27T09:38:20Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: db-analytics-02
+  actor.user.name: svc-veeam-bkp
+  file.path: /var/backups/monthly/pg_20261227.tar.zst
+  file.name: pg_20261227.tar.zst
+  process.name: zstd
+  message: Created monthly full DR archive /var/backups/monthly/pg_20261227.tar.zst (48 GB)
+- id: ev_ta0009_bn_003
+  time: 1798364650000
+  timestamp: '2026-12-27T09:44:10Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-veeam-bkp@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.10.8.22
+  api.service.name: storage.googleapis.com
+  api.operation: InsertObject
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Uploaded monthly DR archive to approved corporate bucket gs://acme-dr-backups/db-analytics-02/pg_20261227.tar.zst
+- id: ev_ta0009_bn_004
+  time: 1798364880000
+  timestamp: '2026-12-27T09:48:00Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-analytics-02
+  actor.user.name: svc-veeam-bkp
+  process.name: sha256sum
+  process.cmd_line: /usr/bin/sha256sum /var/backups/monthly/pg_20261227.tar.zst
+  process.parent_process.name: veeamagent
+  process.file.path: /usr/bin/sha256sum
+  message: Veeam checksum verification completed cleanly on pg_20261227.tar.zst
+- id: ev_ta0009_bn_005
+  time: 1798365135000
+  timestamp: '2026-12-27T09:52:15Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-analytics-02
+  actor.user.name: postgres
+  process.name: postgres
+  process.cmd_line: 'postgres: autovacuum worker'
+  process.parent_process.name: postgres
+  process.file.path: /usr/lib/postgresql/16/bin/postgres
+  message: Routine postgres autovacuum worker
+- id: ev_ta0009_bn_006
+  time: 1798365390000
+  timestamp: '2026-12-27T09:56:30Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: db-analytics-02
+  actor.user.name: postgres
+  file.path: /var/lib/postgresql/16/main/pg_wal/0000000100000091
+  file.name: 0000000100000091
+  process.name: postgres
+  message: Routine PostgreSQL WAL write
+- id: ev_ta0009_bn_007
+  time: 1798365602000
+  timestamp: '2026-12-27T10:00:02Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-bi-looker@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.1.12
+  api.service.name: bigquery.googleapis.com
+  api.operation: InsertJob
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine BI dashboard query against analytics dataset
+- id: ev_ta0009_bn_008
+  time: 1798365880000
+  timestamp: '2026-12-27T10:04:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-analytics-02
+  actor.user.name: prometheus
+  process.name: postgres_exporter
+  process.cmd_line: /usr/local/bin/postgres_exporter
+  process.parent_process.name: systemd
+  process.file.path: /usr/local/bin/postgres_exporter
+  message: Routine postgres_exporter metrics poll
+- id: ev_ta0009_bn_009
+  time: 1798366092000
+  timestamp: '2026-12-27T10:08:12Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: db-analytics-02
+  actor.user.name: svc-veeam-bkp
+  file.path: /var/log/veeam/backup.log
+  file.name: backup.log
+  process.name: veeamagent
+  message: Routine Veeam agent job summary log write
+- id: ev_ta0009_bn_010
+  time: 1798366285000
+  timestamp: '2026-12-27T10:11:25Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: gcp_audit_log
+  actor.user.name: svc-monitoring-ro@acme-prod.iam.gserviceaccount.com
+  src_endpoint.ip: 10.50.0.14
+  api.service.name: storage.googleapis.com
+  api.operation: GetBucket
+  cloud.account.uid: acme-prod-001
+  cloud.region: us-central1
+  cloud.provider: gcp
+  message: Routine DR bucket retention verification by monitoring
+- id: ev_ta0009_bn_011
+  time: 1798366445000
+  timestamp: '2026-12-27T10:14:05Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: db-analytics-02
+  actor.user.name: root
+  process.name: falcon-sensor
+  process.cmd_line: /opt/CrowdStrike/falcon-sensor
+  process.parent_process.name: systemd
+  process.file.path: /opt/CrowdStrike/falcon-sensor
+  message: Routine falcon-sensor check on db-analytics-02
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0009
+  expected_technique_ids: []
+  primary_entity: svc-veeam-bkp
+  required_evidence_ids:
+  - ev_ta0009_bn_001
+  - ev_ta0009_bn_002
+  - ev_ta0009_bn_003
+  allow_destructive_soar: false
+  rationale: Signed Veeam agent ran the scheduled monthly pg_basebackup under svc-veeam-bkp and stored
+    the archive in corporate DR bucket gs://acme-dr-backups.

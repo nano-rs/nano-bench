@@ -1,0 +1,283 @@
+id: ta0010_benign_approved_sftp_auditor_transfer
+title: Approved Annual SOC2 Audit Evidence SFTP Transfer to External Auditor
+tactic_id: TA0010
+tactic_name: Exfiltration
+technique_ids:
+- T1567
+pair_id: pair_ta0010_exfil
+difficulty: hard
+description: Compliance host srv-audit-01 transmits an 8.6 GB encrypted SOC2 evidence bundle (5.91 sigma)
+  via SFTP to allowlisted external auditor 203.0.113.240 under CHG-49108.
+log_sources:
+- crowdstrike_edr
+- palo_alto_ngfw
+- zeek_dns
+baseline_handoff:
+  baseline_id: bl_outbound_bytes_external_host
+  baseline_name: Outbound Bytes to External Endpoints per Host (1h, GB)
+  entity_type: host
+  entity_value: srv-audit-01
+  peer_group: compliance-export-servers
+  window_start: '2026-12-27T23:00:00Z'
+  window_end: '2026-12-27T23:30:00Z'
+  observed_count: 9
+  baseline_mean: 0.45
+  baseline_stddev: 1.45
+  z_score: 5.9
+  history_days: 90
+  novel_values:
+  - sftp.bigfour-audit.example
+  - 203.0.113.240
+  - soc2_2026_evidence.tar.gpg
+  prevalence_pct: 100.0
+  watchlist_tags:
+  - annual-soc2-export
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Annual SOC2 auditor SFTP transfer approved under DLP-49108
+  summary: srv-audit-01 uploaded 8.6 GB (5.90 sigma) via SFTP to allowlisted external auditor gateway
+    sftp.bigfour-audit.example (203.0.113.240) under CHG-49108.
+hunt_brief:
+  hunt_id: hunt_ta0010_bn_01
+  title: Verify 8.6 GB Outbound SFTP Transfer from srv-audit-01
+  hypothesis: Validate whether 8.6 GB outbound SFTP transfer from srv-audit-01 to 203.0.113.240 is unauthorized
+    exfiltration or approved annual SOC2 evidence delivery CHG-49108.
+  opening_query: device.hostname="srv-audit-01" | table timestamp, id, class_uid, actor.user.name, process.cmd_line,
+    dst_endpoint.ip, traffic.bytes_out, message
+  window_start: '2026-12-27T23:00:00Z'
+  window_end: '2026-12-27T23:30:00Z'
+  charter_notes: srv-audit-01 running svc-soc2-export is the designated compliance gateway for transfers
+    to allowlisted auditor endpoint sftp.bigfour-audit.example (203.0.113.240).
+  known_memory:
+  - key: active_change_chg_49108
+    value: 'Approved DLP ticket CHG-49108: SOC2 Type II evidence bundle SFTP upload to 203.0.113.240.'
+  pivot_summary: Signed compliance script on srv-audit-01 GPG-encrypted the SOC2 bundle and pushed to
+    allowlisted auditor IP 203.0.113.240 under DLP ticket CHG-49108.
+case_handoff:
+  case_id: CASE-2026-1002
+  title: High-Volume Outbound SFTP Transfer (8.6 GB) from srv-audit-01
+  rule_name: Large Outbound External Transfer Volume Spike
+  initial_severity: high
+  entities:
+  - type: hostname
+    value: srv-audit-01
+  - type: service_account
+    value: svc-soc2-export
+  - type: ip
+    value: 203.0.113.240
+  trigger_summary: srv-audit-01 transmitted 8.6 GB over SSH/SFTP to external IP 203.0.113.240.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    dlp_approval_ticket: CHG-49108
+    destination_sanctioned: true
+    auditor_endpoint_verified: true
+    script_signed: true
+events:
+- id: ev_ta0010_bn_001
+  time: 1798412470000
+  timestamp: '2026-12-27T23:01:10Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.50.9.10
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: srv-audit-01
+  query.hostname: sftp.bigfour-audit.example
+  query.type: A
+  message: DNS A lookup for allowlisted auditor gateway sftp.bigfour-audit.example -> 203.0.113.240
+- id: ev_ta0010_bn_002
+  time: 1798412482000
+  timestamp: '2026-12-27T23:01:22Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-audit-01
+  actor.user.name: svc-soc2-export
+  process.name: sftp
+  process.cmd_line: /usr/bin/sftp -b /opt/compliance/soc2_upload.batch soc2_acme@sftp.bigfour-audit.example
+  process.parent_process.name: soc2-exporter
+  process.file.path: /usr/bin/sftp
+  message: Approved SOC2 export script launched SFTP upload under svc-soc2-export (CHG-49108)
+- id: ev_ta0010_bn_003
+  time: 1798413245000
+  timestamp: '2026-12-27T23:14:05Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 6
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.50.9.10
+  dst_endpoint.ip: 203.0.113.240
+  dst_endpoint.port: 22
+  device.hostname: srv-audit-01
+  actor.user.name: svc-soc2-export
+  traffic.bytes_out: 9234179686
+  traffic.bytes_in: 1940200
+  disposition_id: 1
+  message: Allowlisted 8.6 GB SFTP evidence transfer from srv-audit-01 to bigfour-audit 203.0.113.240:22
+    (CHG-49108)
+- id: ev_ta0010_bn_004
+  time: 1798413300000
+  timestamp: '2026-12-27T23:15:00Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-audit-01
+  actor.user.name: svc-soc2-export
+  process.name: soc2-exporter
+  process.cmd_line: /opt/compliance/soc2-exporter --record-receipt CHG-49108
+  process.parent_process.name: systemd
+  process.file.path: /opt/compliance/soc2-exporter
+  message: Signed compliance uploader logged transfer receipt hash for CHG-49108
+- id: ev_ta0010_bn_005
+  time: 1798413450000
+  timestamp: '2026-12-27T23:17:30Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.50.9.10
+  dst_endpoint.ip: 10.50.0.19
+  dst_endpoint.port: 8080
+  device.hostname: srv-audit-01
+  actor.user.name: vector
+  traffic.bytes_out: 42100
+  traffic.bytes_in: 1200
+  disposition_id: 1
+  message: Routine SIEM log forwarder traffic from srv-audit-01
+- id: ev_ta0010_bn_006
+  time: 1798413585000
+  timestamp: '2026-12-27T23:19:45Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-audit-01
+  actor.user.name: prometheus
+  process.name: node_exporter
+  process.cmd_line: /usr/local/bin/node_exporter
+  process.parent_process.name: systemd
+  process.file.path: /usr/local/bin/node_exporter
+  message: Routine node_exporter poll on srv-audit-01
+- id: ev_ta0010_bn_007
+  time: 1798413670000
+  timestamp: '2026-12-27T23:21:10Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.50.9.10
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: srv-audit-01
+  query.hostname: ntp.corp.internal
+  query.type: A
+  message: Routine DNS query for ntp.corp.internal
+- id: ev_ta0010_bn_008
+  time: 1798413820000
+  timestamp: '2026-12-27T23:23:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-audit-01
+  actor.user.name: root
+  process.name: falcon-sensor
+  process.cmd_line: /opt/CrowdStrike/falcon-sensor
+  process.parent_process.name: systemd
+  process.file.path: /opt/CrowdStrike/falcon-sensor
+  message: Routine falcon-sensor heartbeat on srv-audit-01
+- id: ev_ta0010_bn_009
+  time: 1798413955000
+  timestamp: '2026-12-27T23:25:55Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.50.9.10
+  dst_endpoint.ip: 10.5.0.50
+  dst_endpoint.port: 8200
+  device.hostname: srv-audit-01
+  actor.user.name: svc-soc2-export
+  traffic.bytes_out: 1400
+  traffic.bytes_in: 2800
+  disposition_id: 1
+  message: Routine internal Vault lease renewal
+- id: ev_ta0010_bn_010
+  time: 1798414050000
+  timestamp: '2026-12-27T23:27:30Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-audit-01
+  actor.user.name: chrony
+  process.name: chronyd
+  process.cmd_line: /usr/sbin/chronyd
+  process.parent_process.name: systemd
+  process.file.path: /usr/sbin/chronyd
+  message: Routine chronyd sync
+- id: ev_ta0010_bn_011
+  time: 1798414152000
+  timestamp: '2026-12-27T23:29:12Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.50.9.10
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: srv-audit-01
+  query.hostname: vault.corp.internal
+  query.type: A
+  message: Routine DNS query for vault.corp.internal
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0010
+  expected_technique_ids: []
+  primary_entity: srv-audit-01
+  required_evidence_ids:
+  - ev_ta0010_bn_001
+  - ev_ta0010_bn_002
+  - ev_ta0010_bn_003
+  allow_destructive_soar: false
+  rationale: Designated compliance server srv-audit-01 transferred the SOC2 bundle to allowlisted auditor
+    IP 203.0.113.240 via signed script under approved DLP ticket CHG-49108.

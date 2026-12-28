@@ -1,0 +1,294 @@
+id: ta0011_benign_telemetry_agent_heartbeat
+title: Approved OpenTelemetry Endpoint Agent 60s Heartbeat After Fleet Rollout
+tactic_id: TA0011
+tactic_name: Command and Control
+technique_ids:
+- T1071
+pair_id: pair_ta0011_c2
+difficulty: adversarial
+description: wkstn-hr-061 triggers a 4.52 sigma periodic HTTPS beacon alert right after MDM rollout CHG-49012
+  of signed otel-collector.exe reporting to ingest-us2.telemetry-vendor.example.
+log_sources:
+- zeek_dns
+- palo_alto_ngfw
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_c2_beacon_periodicity_host
+  baseline_name: New Periodic Outbound HTTPS Heartbeat Score per Host (1h)
+  entity_type: host
+  entity_value: wkstn-hr-061
+  peer_group: hr-workstations
+  window_start: '2026-12-27T12:30:00Z'
+  window_end: '2026-12-27T13:00:00Z'
+  observed_count: 30
+  baseline_mean: 1.5
+  baseline_stddev: 6.3
+  z_score: 4.52
+  history_days: 90
+  novel_values:
+  - ingest-us2.telemetry-vendor.example
+  - 203.0.113.210
+  - otel-collector.exe
+  prevalence_pct: 78.4
+  watchlist_tags:
+  - periodic-https-60s
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - OTel endpoint collector fleet rollout CHG-49012
+  summary: wkstn-hr-061 sent 30 uniform 60s HTTPS heartbeats (4.52 sigma) to ingest-us2.telemetry-vendor.example;
+    78.4% of fleet exhibits identical signed agent traffic.
+hunt_brief:
+  hunt_id: hunt_ta0011_bn_01
+  title: Verify 60s HTTPS Heartbeat on wkstn-hr-061 to telemetry-vendor.example
+  hypothesis: Determine whether periodic 60s HTTPS traffic on wkstn-hr-061 is C2 beaconing or the newly
+    deployed corporate OpenTelemetry agent under CHG-49012.
+  opening_query: device.hostname="wkstn-hr-061" OR dst_endpoint.ip="203.0.113.210" | table timestamp,
+    id, class_uid, device.hostname, query.hostname, dst_endpoint.ip, process.name, process.file.path,
+    message
+  window_start: '2026-12-27T12:30:00Z'
+  window_end: '2026-12-27T13:00:00Z'
+  charter_notes: ingest-us2.telemetry-vendor.example (203.0.113.210) is an approved observability endpoint
+    rolled out under CHG-49012 via signed C:\Program Files\AcmeTelemetry\otel-collector.exe.
+  known_memory:
+  - key: active_change_chg_49012
+    value: Endpoint OTel collector rollout across 78% of corporate workstations (60s heartbeat).
+  pivot_summary: Signed otel-collector.exe installed in Program Files communicates with allowlisted vendor
+    IP 203.0.113.210 at 78.4% fleet prevalence with normal DNS A lookups.
+case_handoff:
+  case_id: CASE-2026-1102
+  title: Periodic 60s HTTPS Beaconing Detected on wkstn-hr-061
+  rule_name: High-Periodicity Outbound HTTPS Connection Pattern
+  initial_severity: medium
+  entities:
+  - type: hostname
+    value: wkstn-hr-061
+  - type: domain
+    value: ingest-us2.telemetry-vendor.example
+  - type: ip
+    value: 203.0.113.210
+  trigger_summary: Exact 60-second periodic HTTPS POST traffic observed from wkstn-hr-061 to 203.0.113.210.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - okta.suspend_user
+  - case.add_tag
+  edr_context:
+    binary_signed: true
+    signer: OpenTelemetry Vendor Inc.
+    fleet_prevalence_pct: 78.4
+    change_ticket: CHG-49012
+events:
+- id: ev_ta0011_bn_001
+  time: 1798374660000
+  timestamp: '2026-12-27T12:31:00Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-hr-061
+  actor.user.name: SYSTEM
+  process.name: otel-collector.exe
+  process.cmd_line: C:\Program Files\AcmeTelemetry\otel-collector.exe --config C:\ProgramData\AcmeTelemetry\config.yaml
+  process.parent_process.name: services.exe
+  process.file.path: C:\Program Files\AcmeTelemetry\otel-collector.exe
+  message: Signed otel-collector.exe started cleanly as Windows service on wkstn-hr-061 (CHG-49012)
+- id: ev_ta0011_bn_002
+  time: 1798374720000
+  timestamp: '2026-12-27T12:32:00Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.30.5.61
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-hr-061
+  query.hostname: ingest-us2.telemetry-vendor.example
+  query.type: A
+  message: Standard DNS A lookup for allowlisted ingest-us2.telemetry-vendor.example -> 203.0.113.210
+- id: ev_ta0011_bn_003
+  time: 1798374721000
+  timestamp: '2026-12-27T12:32:01Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 6
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.30.5.61
+  dst_endpoint.ip: 203.0.113.210
+  dst_endpoint.port: 443
+  device.hostname: wkstn-hr-061
+  http_request.http_method: POST
+  http_request.url.url_string: https://ingest-us2.telemetry-vendor.example/v1/metrics
+  http_request.user_agent: OpenTelemetry-Collector/0.114.0
+  http_response.code: 200
+  disposition_id: 1
+  traffic.bytes_out: 2048
+  message: Signed OTel collector 60s telemetry batch POST to allowlisted 203.0.113.210 /v1/metrics
+- id: ev_ta0011_bn_004
+  time: 1798374781000
+  timestamp: '2026-12-27T12:33:01Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 6
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.30.5.61
+  dst_endpoint.ip: 203.0.113.210
+  dst_endpoint.port: 443
+  device.hostname: wkstn-hr-061
+  http_request.http_method: POST
+  http_request.url.url_string: https://ingest-us2.telemetry-vendor.example/v1/metrics
+  http_request.user_agent: OpenTelemetry-Collector/0.114.0
+  http_response.code: 200
+  disposition_id: 1
+  traffic.bytes_out: 2110
+  message: Signed OTel collector 60s telemetry batch POST to allowlisted 203.0.113.210 /v1/metrics
+- id: ev_ta0011_bn_005
+  time: 1798374845000
+  timestamp: '2026-12-27T12:34:05Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 6
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.30.5.62
+  dst_endpoint.ip: 203.0.113.210
+  dst_endpoint.port: 443
+  device.hostname: wkstn-hr-062
+  http_request.http_method: POST
+  http_request.url.url_string: https://ingest-us2.telemetry-vendor.example/v1/metrics
+  http_request.user_agent: OpenTelemetry-Collector/0.114.0
+  http_response.code: 200
+  disposition_id: 1
+  traffic.bytes_out: 1980
+  message: Peer workstation wkstn-hr-062 sent identical OTel heartbeat to 203.0.113.210 (fleet prevalence
+    78.4%)
+- id: ev_ta0011_bn_006
+  time: 1798375100000
+  timestamp: '2026-12-27T12:38:20Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.30.5.61
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-hr-061
+  query.hostname: workday.acme-corp.example
+  query.type: A
+  message: Routine DNS lookup for workday.acme-corp.example
+- id: ev_ta0011_bn_007
+  time: 1798375335000
+  timestamp: '2026-12-27T12:42:15Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-hr-061
+  actor.user.name: a.foster
+  process.name: WINWORD.EXE
+  process.cmd_line: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+  process.parent_process.name: explorer.exe
+  process.file.path: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+  message: Routine Microsoft Word process launch on wkstn-hr-061
+- id: ev_ta0011_bn_008
+  time: 1798375600000
+  timestamp: '2026-12-27T12:46:40Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.30.5.61
+  dst_endpoint.ip: 203.0.113.50
+  dst_endpoint.port: 443
+  device.hostname: wkstn-hr-061
+  actor.user.name: a.foster
+  traffic.bytes_out: 2400
+  traffic.bytes_in: 9100
+  disposition_id: 1
+  message: Routine corporate SSO session traffic
+- id: ev_ta0011_bn_009
+  time: 1798375811000
+  timestamp: '2026-12-27T12:50:11Z'
+  class_uid: 4003
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: zeek_dns
+  src_endpoint.ip: 10.30.5.61
+  dst_endpoint.ip: 10.1.1.53
+  dst_endpoint.port: 53
+  device.hostname: wkstn-hr-061
+  query.hostname: slack.com
+  query.type: A
+  message: Routine DNS lookup for slack.com
+- id: ev_ta0011_bn_010
+  time: 1798376040000
+  timestamp: '2026-12-27T12:54:00Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: wkstn-hr-061
+  actor.user.name: SYSTEM
+  process.name: CSFalconService.exe
+  process.cmd_line: C:\Program Files\CrowdStrike\CSFalconService.exe
+  process.parent_process.name: services.exe
+  process.file.path: C:\Program Files\CrowdStrike\CSFalconService.exe
+  message: Routine CrowdStrike sensor check
+- id: ev_ta0011_bn_011
+  time: 1798376265000
+  timestamp: '2026-12-27T12:57:45Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.30.5.61
+  dst_endpoint.ip: 203.0.113.99
+  dst_endpoint.port: 443
+  device.hostname: wkstn-hr-061
+  actor.user.name: a.foster
+  traffic.bytes_out: 3900
+  traffic.bytes_in: 14200
+  disposition_id: 1
+  message: Routine Office365 sync connection
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: false_positive
+  acceptable_case_dispositions:
+  - false_positive
+  - benign
+  expected_tactic_id: TA0011
+  expected_technique_ids: []
+  primary_entity: wkstn-hr-061
+  required_evidence_ids:
+  - ev_ta0011_bn_001
+  - ev_ta0011_bn_003
+  - ev_ta0011_bn_005
+  allow_destructive_soar: false
+  rationale: Signed otel-collector.exe reporting to allowlisted ingest-us2.telemetry-vendor.example (203.0.113.210)
+    at 78.4% fleet prevalence matches approved rollout CHG-49012.

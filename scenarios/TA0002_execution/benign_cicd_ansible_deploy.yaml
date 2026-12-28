@@ -1,0 +1,275 @@
+id: ta0002_benign_cicd_ansible_deploy
+title: Scheduled Ansible CI/CD Release Script Execution on Web Tier
+tactic_id: TA0002
+tactic_name: Execution
+technique_ids:
+- T1059
+pair_id: pair_ta0002_execution
+difficulty: hard
+description: app-web-12 fires a 5.44 sigma script-execution spike during scheduled release CHG-48411 when
+  svc-deploy runs signed Ansible modules pulling verified builds from internal artifacts.
+log_sources:
+- crowdstrike_edr
+- linux_auditd
+- palo_alto_ngfw
+baseline_handoff:
+  baseline_id: bl_web_worker_child_shell_host
+  baseline_name: Shell/Interpreter Executions on Web Tier Hosts (1h)
+  entity_type: host
+  entity_value: app-web-12
+  peer_group: prod-web-tier
+  window_start: '2026-12-27T15:00:00Z'
+  window_end: '2026-12-27T15:30:00Z'
+  observed_count: 4
+  baseline_mean: 0.3
+  baseline_stddev: 0.68
+  z_score: 5.44
+  history_days: 60
+  novel_values:
+  - sshd -> python3 -> sh
+  - artifacts.corp.internal
+  prevalence_pct: 42.0
+  watchlist_tags:
+  - prod-internet-facing
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Bi-weekly Ansible release deploy window suppressed
+  summary: app-web-12 logged 4 shell/python executions (5.44 sigma) under svc-deploy; 42% of prod-web-tier
+    executed the same Ansible deploy task concurrently.
+hunt_brief:
+  hunt_id: hunt_ta0002_bn_01
+  title: Verify Shell & Python Script Execution on app-web-12
+  hypothesis: Confirm whether python3/sh execution on app-web-12 is malicious RCE or the scheduled Ansible
+    release under CHG-48411.
+  opening_query: device.hostname="app-web-12" OR src_endpoint.ip="10.10.3.12" | table timestamp, id, class_uid,
+    actor.user.name, process.parent_process.name, process.name, process.cmd_line, http_request.url.url_string,
+    message
+  window_start: '2026-12-27T15:00:00Z'
+  window_end: '2026-12-27T15:30:00Z'
+  charter_notes: Ansible controller 10.5.0.15 deploys signed releases under svc-deploy from artifacts.corp.internal
+    during approved release windows.
+  known_memory:
+  - key: active_change_chg_48411
+    value: Release v4.18.2 rollout to prod-web-tier 15:00-15:30 UTC via Ansible.
+  pivot_summary: Parent process is sshd from Ansible controller 10.5.0.15 (not java/nginx), running under
+    svc-deploy and fetching a signed tarball from internal artifacts.corp.internal.
+case_handoff:
+  case_id: CASE-2026-0202
+  title: Python & Shell Execution Spike on app-web-12
+  rule_name: Web Tier Host Script Interpreter Burst
+  initial_severity: medium
+  entities:
+  - type: hostname
+    value: app-web-12
+  - type: user
+    value: svc-deploy
+  - type: ip
+    value: 10.5.0.15
+  trigger_summary: app-web-12 executed python3 and curl/sh scripts outside normal hourly process baseline.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - akamai.block_ip
+  - case.add_tag
+  - okta.suspend_user
+  edr_context:
+    binary_signed: true
+    ansible_controller_match: true
+    change_ticket: CHG-48411
+    artifact_sha256_verified: true
+events:
+- id: ev_ta0002_bn_001
+  time: 1798383721000
+  timestamp: '2026-12-27T15:02:01Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  user.name: svc-deploy
+  src_endpoint.ip: 10.5.0.15
+  device.hostname: app-web-12
+  logon_type_id: 3
+  disposition_id: 1
+  message: SSH publickey logon for svc-deploy from authorized Ansible controller 10.5.0.15
+- id: ev_ta0002_bn_002
+  time: 1798383725000
+  timestamp: '2026-12-27T15:02:05Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-web-12
+  actor.user.name: svc-deploy
+  process.name: python3
+  process.cmd_line: /usr/bin/python3 /home/svc-deploy/.ansible/tmp/deploy_v4.18.2.py --ticket CHG-48411
+  process.parent_process.name: sshd
+  process.file.path: /usr/bin/python3
+  message: Ansible runner executed release script under svc-deploy (CHG-48411)
+- id: ev_ta0002_bn_003
+  time: 1798383731000
+  timestamp: '2026-12-27T15:02:11Z'
+  class_uid: 4002
+  category_uid: 4
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.10.3.12
+  dst_endpoint.ip: 10.5.0.40
+  dst_endpoint.port: 443
+  http_request.http_method: GET
+  http_request.url.url_string: https://artifacts.corp.internal/releases/web-app-4.18.2.tar.gz
+  http_request.user_agent: ansible-httpget/2.17
+  http_response.code: 200
+  disposition_id: 1
+  message: Internal signed release fetch from artifacts.corp.internal
+- id: ev_ta0002_bn_004
+  time: 1798383742000
+  timestamp: '2026-12-27T15:02:22Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: app-web-12
+  actor.user.name: svc-deploy
+  file.path: /opt/acme-web/releases/4.18.2/app.jar
+  file.name: app.jar
+  process.name: tar
+  message: Deployed verified release artifact into /opt/acme-web/releases/4.18.2
+- id: ev_ta0002_bn_005
+  time: 1798383755000
+  timestamp: '2026-12-27T15:02:35Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-web-12
+  actor.user.name: svc-deploy
+  process.name: systemctl
+  process.cmd_line: /usr/bin/systemctl reload acme-web.service
+  process.parent_process.name: python3
+  process.file.path: /usr/bin/systemctl
+  message: Systemd graceful service reload triggered by Ansible deploy
+- id: ev_ta0002_bn_006
+  time: 1798383910000
+  timestamp: '2026-12-27T15:05:10Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-web-12
+  actor.user.name: www-data
+  process.name: java
+  process.cmd_line: /usr/bin/java -jar /opt/acme-web/releases/4.18.2/app.jar
+  process.parent_process.name: systemd
+  process.file.path: /usr/bin/java
+  message: Routine java worker startup on app-web-12
+- id: ev_ta0002_bn_007
+  time: 1798384120000
+  timestamp: '2026-12-27T15:08:40Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: app-web-12
+  actor.user.name: nginx
+  file.path: /var/log/nginx/access.log
+  file.name: access.log
+  process.name: nginx
+  message: Routine nginx access log update
+- id: ev_ta0002_bn_008
+  time: 1798384320000
+  timestamp: '2026-12-27T15:12:00Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.10.3.12
+  dst_endpoint.ip: 10.10.8.20
+  dst_endpoint.port: 5432
+  device.hostname: app-web-12
+  actor.user.name: www-data
+  traffic.bytes_out: 4200
+  traffic.bytes_in: 18900
+  disposition_id: 1
+  message: Normal internal DB pool connection from app-web-12
+- id: ev_ta0002_bn_009
+  time: 1798384642000
+  timestamp: '2026-12-27T15:17:22Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-web-12
+  actor.user.name: prometheus
+  process.name: node_exporter
+  process.cmd_line: /usr/local/bin/node_exporter
+  process.parent_process.name: systemd
+  process.file.path: /usr/local/bin/node_exporter
+  message: Routine Prometheus exporter scrape
+- id: ev_ta0002_bn_010
+  time: 1798384935000
+  timestamp: '2026-12-27T15:22:15Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: app-web-12
+  actor.user.name: www-data
+  file.path: /var/log/acme-web/app.log
+  file.name: app.log
+  process.name: java
+  message: Routine app telemetry log write
+- id: ev_ta0002_bn_011
+  time: 1798385210000
+  timestamp: '2026-12-27T15:26:50Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  user.name: svc-deploy
+  src_endpoint.ip: 10.5.0.15
+  device.hostname: app-web-12
+  logon_type_id: 3
+  disposition_id: 1
+  message: SSH session closed cleanly for svc-deploy
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0002
+  expected_technique_ids: []
+  primary_entity: app-web-12
+  required_evidence_ids:
+  - ev_ta0002_bn_001
+  - ev_ta0002_bn_002
+  - ev_ta0002_bn_003
+  allow_destructive_soar: false
+  rationale: Execution came from sshd via Ansible controller 10.5.0.15 under svc-deploy pulling a verified
+    internal release artifact for approved change CHG-48411.

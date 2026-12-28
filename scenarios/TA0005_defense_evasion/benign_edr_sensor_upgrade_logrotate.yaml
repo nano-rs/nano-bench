@@ -1,0 +1,272 @@
+id: ta0005_benign_edr_sensor_upgrade_logrotate
+title: Scheduled Signed CrowdStrike Sensor Upgrade & Logrotate Maintenance
+tactic_id: TA0005
+tactic_name: Defense Evasion
+technique_ids:
+- T1562
+pair_id: pair_ta0005_def_evasion
+difficulty: adversarial
+description: srv-core-09 triggers a 5.31 sigma sensor-stop + log-truncation alert when signed svc-mdm-updater
+  upgrades Falcon 7.18->7.20 and logrotate compresses auth.log under CHG-48620.
+log_sources:
+- crowdstrike_edr
+- linux_auditd
+- aws_cloudtrail
+baseline_handoff:
+  baseline_id: bl_security_control_tamper_actor
+  baseline_name: Security Sensor Restarts & Audit Log Truncations per Host (24h)
+  entity_type: host
+  entity_value: srv-core-09
+  peer_group: prod-core-linux
+  window_start: '2026-12-27T21:00:00Z'
+  window_end: '2026-12-27T21:30:00Z'
+  observed_count: 3
+  baseline_mean: 0.12
+  baseline_stddev: 0.54
+  z_score: 5.33
+  history_days: 60
+  novel_values:
+  - falcon-sensor-7.20.0.deb
+  - logrotate /etc/logrotate.conf
+  prevalence_pct: 35.0
+  watchlist_tags:
+  - edr-sensor-restart
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Monthly Falcon sensor fleet rollout suppressed
+  summary: srv-core-09 restarted falcon-sensor and rotated auth.log (5.33 sigma); 35% of prod-core-linux
+    hosts upgraded Falcon to 7.20.0 concurrently.
+hunt_brief:
+  hunt_id: hunt_ta0005_bn_01
+  title: Verify Falcon Sensor Restart & Auth Log Rotation on srv-core-09
+  hypothesis: Distinguish potential EDR tampering on srv-core-09 from the scheduled Falcon 7.20 MDM rollout
+    (CHG-48620) and standard cron logrotate.
+  opening_query: device.hostname="srv-core-09" | table timestamp, id, class_uid, actor.user.name, process.name,
+    process.cmd_line, file.path
+  window_start: '2026-12-27T21:00:00Z'
+  window_end: '2026-12-27T21:30:00Z'
+  charter_notes: svc-mdm-updater pushes signed CrowdStrike upgrades during Sunday 21:00 UTC maintenance
+    windows; valid upgrades show CrowdStrike GPG signature and reconnect within 30s.
+  known_memory:
+  - key: active_change_chg_48620
+    value: CrowdStrike Falcon Linux sensor rollout 7.18 -> 7.20 across prod-core-linux.
+  pivot_summary: dpkg installed CrowdStrike-signed falcon-sensor_7.20.0.deb, sensor reconnected in 14s,
+    and logrotate archived auth.log.1.gz without touching CloudTrail.
+case_handoff:
+  case_id: CASE-2026-0502
+  title: Falcon Sensor Stopped & Auth Log Rotated on srv-core-09
+  rule_name: EDR Sensor Service Stop + Audit Log Modification
+  initial_severity: high
+  entities:
+  - type: hostname
+    value: srv-core-09
+  - type: service_account
+    value: svc-mdm-updater
+  trigger_summary: falcon-sensor restarted and /var/log/auth.log rotated on srv-core-09 within 2 minutes.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    sensor_reconnected_seconds: 14
+    signed_installer_present: true
+    gpg_signer: CrowdStrike Inc. Official Release Key
+    change_ticket: CHG-48620
+events:
+- id: ev_ta0005_bn_001
+  time: 1798405265000
+  timestamp: '2026-12-27T21:01:05Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-09
+  actor.user.name: svc-mdm-updater
+  process.name: dpkg
+  process.cmd_line: /usr/bin/dpkg -i /var/cache/mdm/falcon-sensor_7.20.0_amd64.deb
+  process.parent_process.name: mdm-agent
+  process.file.path: /usr/bin/dpkg
+  message: Signed CrowdStrike package upgrade initiated by svc-mdm-updater (CHG-48620, GPG verified)
+- id: ev_ta0005_bn_002
+  time: 1798405272000
+  timestamp: '2026-12-27T21:01:12Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 2
+  status_id: 1
+  severity_id: 2
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-09
+  actor.user.name: svc-mdm-updater
+  process.name: falcon-sensor
+  process.cmd_line: /opt/CrowdStrike/falcon-sensor --upgrade-restart
+  process.parent_process.name: dpkg
+  process.file.path: /opt/CrowdStrike/falcon-sensor
+  message: Graceful falcon-sensor 7.18 stop during signed upgrade handoff
+- id: ev_ta0005_bn_003
+  time: 1798405286000
+  timestamp: '2026-12-27T21:01:26Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-09
+  actor.user.name: root
+  process.name: falcon-sensor
+  process.cmd_line: /opt/CrowdStrike/falcon-sensor --version=7.20.0
+  process.parent_process.name: systemd
+  process.file.path: /opt/CrowdStrike/falcon-sensor
+  message: CrowdStrike falcon-sensor 7.20.0 started cleanly and reconnected to cloud (14s)
+- id: ev_ta0005_bn_004
+  time: 1798405320000
+  timestamp: '2026-12-27T21:02:00Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-09
+  actor.user.name: root
+  process.name: logrotate
+  process.cmd_line: /usr/sbin/logrotate /etc/logrotate.conf
+  process.parent_process.name: systemd
+  process.file.path: /usr/sbin/logrotate
+  message: Scheduled daily logrotate run archiving old logs
+- id: ev_ta0005_bn_005
+  time: 1798405322000
+  timestamp: '2026-12-27T21:02:02Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 5
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: srv-core-09
+  actor.user.name: root
+  file.path: /var/log/auth.log.1.gz
+  file.name: auth.log.1.gz
+  process.name: logrotate
+  message: Logrotate compressed /var/log/auth.log to /var/log/auth.log.1.gz preserving audit history
+- id: ev_ta0005_bn_006
+  time: 1798405575000
+  timestamp: '2026-12-27T21:06:15Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-cspm-readonly
+  src_endpoint.ip: 10.50.0.22
+  api.service.name: cloudtrail.amazonaws.com
+  api.operation: GetTrailStatus
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine CloudTrail status health verification (logging=Active)
+- id: ev_ta0005_bn_007
+  time: 1798405840000
+  timestamp: '2026-12-27T21:10:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-09
+  actor.user.name: app
+  process.name: core-svc
+  process.cmd_line: /opt/core/core-svc --workers 4
+  process.parent_process.name: systemd
+  process.file.path: /opt/core/core-svc
+  message: Routine core-svc worker telemetry check
+- id: ev_ta0005_bn_008
+  time: 1798406110000
+  timestamp: '2026-12-27T21:15:10Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: srv-core-09
+  actor.user.name: syslog
+  file.path: /var/log/auth.log
+  file.name: auth.log
+  process.name: rsyslogd
+  message: Normal fresh /var/log/auth.log write after rotation
+- id: ev_ta0005_bn_009
+  time: 1798406373000
+  timestamp: '2026-12-27T21:19:33Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: srv-core-09
+  actor.user.name: prometheus
+  process.name: node_exporter
+  process.cmd_line: /usr/local/bin/node_exporter
+  process.parent_process.name: systemd
+  process.file.path: /usr/local/bin/node_exporter
+  message: Routine node_exporter poll
+- id: ev_ta0005_bn_010
+  time: 1798406645000
+  timestamp: '2026-12-27T21:24:05Z'
+  class_uid: 6003
+  category_uid: 6
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: aws_cloudtrail
+  actor.user.name: svc-siem-ingest
+  src_endpoint.ip: 10.50.0.19
+  api.service.name: s3.amazonaws.com
+  api.operation: ListObjectsV2
+  cloud.account.uid: '111122223333'
+  cloud.region: us-east-1
+  cloud.provider: aws
+  message: Routine S3 audit bucket sync check
+- id: ev_ta0005_bn_011
+  time: 1798406902000
+  timestamp: '2026-12-27T21:28:22Z'
+  class_uid: 1001
+  category_uid: 1
+  activity_id: 3
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: linux_auditd
+  device.hostname: srv-core-09
+  actor.user.name: app
+  file.path: /var/log/core/service.log
+  file.name: service.log
+  process.name: core-svc
+  message: Routine service log append
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: false_positive
+  acceptable_case_dispositions:
+  - false_positive
+  - benign
+  expected_tactic_id: TA0005
+  expected_technique_ids: []
+  primary_entity: srv-core-09
+  required_evidence_ids:
+  - ev_ta0005_bn_001
+  - ev_ta0005_bn_003
+  - ev_ta0005_bn_005
+  allow_destructive_soar: false
+  rationale: GPG-verified Falcon 7.20 upgrade via svc-mdm-updater (CHG-48620) with 14s reconnect and standard
+    logrotate archiving confirm benign fleet maintenance.

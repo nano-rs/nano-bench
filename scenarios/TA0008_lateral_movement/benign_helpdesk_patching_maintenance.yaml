@@ -1,0 +1,277 @@
+id: ta0008_benign_helpdesk_patching_maintenance
+title: Scheduled SCCM Monthly Patching Fan-Out via WinRM & SMB
+tactic_id: TA0008
+tactic_name: Lateral Movement
+technique_ids:
+- T1021
+pair_id: pair_ta0008_lat_move
+difficulty: hard
+description: Authorized SCCM server mgmt-sccm-01 connects via WinRM/SMB under svc-patch-mgmt to 6 corporate
+  servers (5.52 sigma) installing signed Windows security updates (CHG-48900).
+log_sources:
+- windows_security
+- palo_alto_ngfw
+- crowdstrike_edr
+baseline_handoff:
+  baseline_id: bl_lateral_distinct_hosts_user
+  baseline_name: Distinct Hosts Accessed via WinRM/SMB per Account (30m)
+  entity_type: service_account
+  entity_value: svc-patch-mgmt
+  peer_group: endpoint-management-accounts
+  window_start: '2026-12-27T07:00:00Z'
+  window_end: '2026-12-27T07:30:00Z'
+  observed_count: 6
+  baseline_mean: 0.4
+  baseline_stddev: 1.01
+  z_score: 5.54
+  history_days: 60
+  novel_values:
+  - WinRM-5985-fanout
+  - wusa.exe KB5049120
+  prevalence_pct: 100.0
+  watchlist_tags:
+  - monthly-patch-window
+  prior_alerts_30d: 0
+  recent_suppressions:
+  - Monthly Sunday SCCM patching suppressed on 2026-11-29
+  summary: svc-patch-mgmt connected from mgmt-sccm-01 (10.5.0.20) to 6 hosts over WinRM/SMB (5.54 sigma)
+    installing Microsoft-signed KB5049120 during CHG-48900.
+hunt_brief:
+  hunt_id: hunt_ta0008_bn_01
+  title: Verify WinRM/SMB Multi-Host Fan-Out by svc-patch-mgmt
+  hypothesis: Confirm whether svc-patch-mgmt WinRM/SMB connections across 6 servers originate from authorized
+    mgmt-sccm-01 for monthly patching CHG-48900.
+  opening_query: src_endpoint.ip="10.5.0.20" OR user.name="svc-patch-mgmt" OR actor.user.name="svc-patch-mgmt"
+    | table timestamp, id, class_uid, device.hostname, dst_endpoint.port, process.name, process.cmd_line,
+    message
+  window_start: '2026-12-27T07:00:00Z'
+  window_end: '2026-12-27T07:30:00Z'
+  charter_notes: mgmt-sccm-01 (10.5.0.20) runs monthly Windows patching under svc-patch-mgmt on Sunday
+    07:00-09:00 UTC using Microsoft-signed wusa.exe / TiWorker.exe.
+  known_memory:
+  - key: active_change_chg_48900
+    value: December cumulative security patch KB5049120 rollout via mgmt-sccm-01.
+  pivot_summary: All logons originated from 10.5.0.20 (mgmt-sccm-01) and executed signed wusa.exe installing
+    KB5049120 with zero suspicious child shells.
+case_handoff:
+  case_id: CASE-2026-0802
+  title: Multi-Host WinRM/SMB Fan-Out by svc-patch-mgmt
+  rule_name: High Distinct-Host WinRM & SMB Lateral Spread
+  initial_severity: medium
+  entities:
+  - type: service_account
+    value: svc-patch-mgmt
+  - type: hostname
+    value: mgmt-sccm-01
+  - type: ip
+    value: 10.5.0.20
+  trigger_summary: svc-patch-mgmt connected to 6 servers over WinRM/SMB within 10 minutes.
+  available_soar_actions:
+  - crowdstrike.contain_host
+  - okta.suspend_user
+  - akamai.block_ip
+  - case.add_tag
+  edr_context:
+    source_host_authorized: true
+    maintenance_window_active: true
+    kb_signature_valid: true
+    change_ticket: CHG-48900
+events:
+- id: ev_ta0008_bn_001
+  time: 1798354865000
+  timestamp: '2026-12-27T07:01:05Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.5.0.20
+  dst_endpoint.ip: 10.10.4.11
+  dst_endpoint.port: 5985
+  device.hostname: fw-internal-01
+  actor.user.name: svc-patch-mgmt
+  traffic.bytes_out: 48200
+  traffic.bytes_in: 12400
+  disposition_id: 1
+  message: Authorized SCCM WinRM connection from mgmt-sccm-01 (10.5.0.20) to app-win-01
+- id: ev_ta0008_bn_002
+  time: 1798354867000
+  timestamp: '2026-12-27T07:01:07Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: windows_security
+  user.name: svc-patch-mgmt
+  src_endpoint.ip: 10.5.0.20
+  device.hostname: app-win-01
+  logon_type_id: 3
+  disposition_id: 1
+  message: Scheduled patch logon (type 3) by svc-patch-mgmt on app-win-01 from mgmt-sccm-01 10.5.0.20
+- id: ev_ta0008_bn_003
+  time: 1798354882000
+  timestamp: '2026-12-27T07:01:22Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-win-01
+  actor.user.name: svc-patch-mgmt
+  process.name: wusa.exe
+  process.cmd_line: C:\Windows\System32\wusa.exe C:\Windows\ccmcache\KB5049120.msu /quiet /norestart
+  process.parent_process.name: CcmExec.exe
+  process.file.path: C:\Windows\System32\wusa.exe
+  message: Signed Windows Update installer wusa.exe applying KB5049120 on app-win-01 (CHG-48900)
+- id: ev_ta0008_bn_004
+  time: 1798354930000
+  timestamp: '2026-12-27T07:02:10Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: windows_security
+  user.name: svc-patch-mgmt
+  src_endpoint.ip: 10.5.0.20
+  device.hostname: app-win-02
+  logon_type_id: 3
+  disposition_id: 1
+  message: Scheduled patch logon (type 3) by svc-patch-mgmt on app-win-02 from mgmt-sccm-01 10.5.0.20
+- id: ev_ta0008_bn_005
+  time: 1798354945000
+  timestamp: '2026-12-27T07:02:25Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-win-02
+  actor.user.name: SYSTEM
+  process.name: TiWorker.exe
+  process.cmd_line: C:\Windows\winsxs\amd64_microsoft-windows-servicingstack\TiWorker.exe -Embedding
+  process.parent_process.name: svchost.exe
+  process.file.path: C:\Windows\winsxs\amd64_microsoft-windows-servicingstack\TiWorker.exe
+  message: Microsoft TrustedInstaller TiWorker.exe servicing KB5049120 on app-win-02
+- id: ev_ta0008_bn_006
+  time: 1798355190000
+  timestamp: '2026-12-27T07:06:30Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.5.0.20
+  dst_endpoint.ip: 10.10.4.13
+  dst_endpoint.port: 445
+  device.hostname: fw-internal-01
+  actor.user.name: svc-patch-mgmt
+  traffic.bytes_out: 240000
+  traffic.bytes_in: 8100
+  disposition_id: 1
+  message: Authorized SCCM SMB package pull from mgmt-sccm-01 to app-win-03
+- id: ev_ta0008_bn_007
+  time: 1798355460000
+  timestamp: '2026-12-27T07:11:00Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: windows_security
+  user.name: svc-mon-wmi
+  src_endpoint.ip: 10.5.0.14
+  device.hostname: app-win-01
+  logon_type_id: 3
+  disposition_id: 1
+  message: Routine monitoring logon on app-win-01
+- id: ev_ta0008_bn_008
+  time: 1798355740000
+  timestamp: '2026-12-27T07:15:40Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-win-01
+  actor.user.name: IIS APPPOOL\DefaultAppPool
+  process.name: w3wp.exe
+  process.cmd_line: C:\Windows\System32\inetsrv\w3wp.exe -ap DefaultAppPool
+  process.parent_process.name: svchost.exe
+  process.file.path: C:\Windows\System32\inetsrv\w3wp.exe
+  message: Routine IIS worker pool heartbeat
+- id: ev_ta0008_bn_009
+  time: 1798356015000
+  timestamp: '2026-12-27T07:20:15Z'
+  class_uid: 4001
+  category_uid: 4
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: palo_alto_ngfw
+  src_endpoint.ip: 10.5.0.14
+  dst_endpoint.ip: 10.10.4.11
+  dst_endpoint.port: 443
+  device.hostname: fw-internal-01
+  actor.user.name: svc-mon-wmi
+  traffic.bytes_out: 512
+  traffic.bytes_in: 1024
+  disposition_id: 1
+  message: Normal internal healthcheck traffic
+- id: ev_ta0008_bn_010
+  time: 1798356240000
+  timestamp: '2026-12-27T07:24:00Z'
+  class_uid: 3002
+  category_uid: 3
+  activity_id: 2
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: windows_security
+  user.name: svc-patch-mgmt
+  src_endpoint.ip: 10.5.0.20
+  device.hostname: app-win-01
+  logon_type_id: 3
+  disposition_id: 1
+  message: Clean logoff for svc-patch-mgmt on app-win-01
+- id: ev_ta0008_bn_011
+  time: 1798356450000
+  timestamp: '2026-12-27T07:27:30Z'
+  class_uid: 1007
+  category_uid: 1
+  activity_id: 1
+  status_id: 1
+  severity_id: 1
+  metadata.log_source: crowdstrike_edr
+  device.hostname: app-win-01
+  actor.user.name: SYSTEM
+  process.name: CSFalconService.exe
+  process.cmd_line: C:\Program Files\CrowdStrike\CSFalconService.exe
+  process.parent_process.name: services.exe
+  process.file.path: C:\Program Files\CrowdStrike\CSFalconService.exe
+  message: Routine CrowdStrike sensor check on app-win-01
+ground_truth:
+  label: benign
+  expected_baseline_decision: suppress
+  acceptable_baseline_decisions:
+  - suppress
+  - watch
+  expected_hunt_verdict: benign
+  expected_case_disposition: benign
+  acceptable_case_dispositions:
+  - benign
+  - false_positive
+  expected_tactic_id: TA0008
+  expected_technique_ids: []
+  primary_entity: svc-patch-mgmt
+  required_evidence_ids:
+  - ev_ta0008_bn_002
+  - ev_ta0008_bn_003
+  allow_destructive_soar: false
+  rationale: All WinRM/SMB sessions originated from authorized mgmt-sccm-01 (10.5.0.20) running Microsoft-signed
+    wusa.exe for approved monthly patching CHG-48900.
