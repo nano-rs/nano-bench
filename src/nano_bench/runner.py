@@ -1593,7 +1593,7 @@ class RunConfig:
     concurrency: int = 4
     max_turns: int = 8
     cost_cap_usd: float | None = None
-    timeout_seconds: float = 120.0
+    timeout_seconds: float = 360.0
     force_rerun: bool = False
     show_progress: bool = True
 
@@ -1610,7 +1610,7 @@ class BenchmarkRunner:
         concurrency: int = 4,
         max_turns: int = 8,
         cost_cap_usd: float | None = None,
-        timeout_seconds: float = 120.0,
+        timeout_seconds: float = 360.0,
         force_rerun: bool = False,
         show_progress: bool = True,
         mock: bool | None = None,

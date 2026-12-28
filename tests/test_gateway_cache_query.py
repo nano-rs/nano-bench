@@ -1658,7 +1658,15 @@ class TestGateway:
         assert route_g.headers["Authorization"] == "Bearer gem-key"
         assert route_g.headers["User-Agent"] == USER_AGENT
         payload_g = gw._build_payload(route_g, g_model, [{"role": "user", "content": "hi"}], None, None)
-        assert "reasoning_effort" not in payload_g
+        assert payload_g["reasoning_effort"] == "low"
+        g_model_no_effort = _make_model(
+            model_id="google-ai-studio/gemini-3.6-flash",
+            slug="gemini-3.6-flash",
+            provider="google-ai-studio",
+            reasoning_effort=None,
+        )
+        payload_g_none = gw._build_payload(route_g, g_model_no_effort, [{"role": "user", "content": "hi"}], None, None)
+        assert "reasoning_effort" not in payload_g_none
 
         custom_model = _make_model(
             model_id="local-llama",

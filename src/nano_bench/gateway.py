@@ -954,7 +954,7 @@ class GatewayClient:
     def __init__(
         self,
         config: ProviderConfig,
-        timeout: float = 120.0,
+        timeout: float = 180.0,
         mock: bool = False,
         *,
         max_retries: int = 3,
@@ -1231,7 +1231,7 @@ class GatewayClient:
         }
         if model.supports_temperature and model.temperature is not None:
             payload["temperature"] = model.temperature
-        if model.reasoning_effort and model.provider in ("workers-ai", "openai"):
+        if model.reasoning_effort and model.provider in ("workers-ai", "openai", "google-ai-studio"):
             payload["reasoning_effort"] = model.reasoning_effort
         if tools:
             payload["tools"] = tools
