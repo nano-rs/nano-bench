@@ -2078,22 +2078,52 @@ class BenchmarkRunner:
 
                     if not nudged and turn < max_loop_turns:
                         nudged = True
-                        messages.append({"role": "assistant", "content": content})
-                        messages.append(
-                            {
-                                "role": "user",
-                                "content": (
-                                    f"You did not call `{terminal_tool}`. Submit your final answer "
-                                    f"now by calling the `{terminal_tool}` tool with all required fields."
-                                ),
-                            }
+                        nudge_text = (
+                            f"You did not call `{terminal_tool}`. Submit your final answer "
+                            f"now by calling the `{terminal_tool}` tool with all required fields."
                         )
+                        if content.strip():
+                            messages.append({"role": "assistant", "content": content})
+                            messages.append({"role": "user", "content": nudge_text})
+                        elif messages and messages[-1].get("role") == "user":
+                            messages[-1] = {
+                                "role": "user",
+                                "content": f"{messages[-1].get('content', '')}\n\n{nudge_text}",
+                            }
+                        else:
+                            messages.append({"role": "user", "content": nudge_text})
                         continue
 
                     # Already nudged once (or out of turns): attempt graceful raw-JSON fallback.
                     fallback = _extract_json_decision(content, track) or _extract_json_decision(
                         first_raw_content, track
                     )
+                    if fallback is None and not content.strip():
+                        # Gemini OpenAI-compat proxies map MALFORMED_FUNCTION_CALL to an empty choice
+                        # whenever tools are attached; issue one bounded tool-free JSON fallback call.
+                        json_fallback_msgs = list(messages)
+                        fallback_prompt = (
+                            f"Return ONLY a single valid JSON object containing the exact arguments "
+                            f"required for `{terminal_tool}` (no markdown prose outside JSON)."
+                        )
+                        if json_fallback_msgs and json_fallback_msgs[-1].get("role") == "user":
+                            json_fallback_msgs[-1] = {
+                                "role": "user",
+                                "content": f"{json_fallback_msgs[-1].get('content', '')}\n\n{fallback_prompt}",
+                            }
+                        else:
+                            json_fallback_msgs.append({"role": "user", "content": fallback_prompt})
+                        fb_resp = await self.gateway.chat(
+                            model=model,
+                            messages=json_fallback_msgs,
+                            tools=None,
+                            tool_choice=None,
+                        )
+                        self._accumulate_usage(usage, fb_resp)
+                        fb_content = str(getattr(fb_resp, "content", "") or "")
+                        if fb_content:
+                            content = fb_content
+                        fallback = _extract_json_decision(fb_content, track)
                     if fallback is not None:
                         final_decision = fallback
                         scoring_seen_ids = set(delivered_seen_ids)
