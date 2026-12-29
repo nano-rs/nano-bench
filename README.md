@@ -164,7 +164,7 @@ This writes:
 
 ## Test Decision Models Against Your Own Cases
 
-Decision models (`Perplexity Guardian 1`, `Perplexity Decider v1.3`, `Google Gemini Decision 2`, `Cloudflare CLEF`, `OpenAI /v1/decisions`, or any self-hosted Decisions API) can behave very differently on real messy SOC tickets than on clean synthetic alerts.
+Decision models (`Perplexity Guardian 1`, `Perplexity Decider v1.3`, `Microsoft Decision 1.1`, `Google Gemini Decision 2`, `Cloudflare CLEF`, `OpenAI /v1/decisions`, or any self-hosted Decisions API) can behave very differently on real messy SOC tickets than on clean synthetic alerts.
 
 You do not need to share your telemetry or upload your cases anywhere to measure them. `scripts/test_decision_models.py` runs completely locally against your own JSONL case export and evaluates every provider side-by-side with the same five triage questions:
 

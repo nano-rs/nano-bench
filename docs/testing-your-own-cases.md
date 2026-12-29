@@ -30,6 +30,11 @@ Only set keys for the models you want to compare:
 # Perplexity Decisions API (Guardian 1 Decider + Decider v1.3)
 export PERPLEXITY_API_KEY="pplx-..."
 
+# Microsoft AI Foundry (Microsoft-Decision-1.1 via System One)
+export AZURE_FOUNDRY_ENDPOINT="https://<your-resource>.services.ai.azure.com"
+export AZURE_FOUNDRY_API_KEY="..."
+export AZURE_FOUNDRY_DEPLOYMENT="ms-decision-1-1"
+
 # Google Gemini Decisions API (gemini-decision-2)
 export GEMINI_API_KEY="AIza..."
 
@@ -48,7 +53,7 @@ export OPENAI_API_KEY="sk-..."
 python3 scripts/test_decision_models.py \
   --cases /path/to/your/cases.jsonl \
   --answer-key /path/to/your/answer_key.jsonl \
-  --models guardian-1,pplx-decider-v1.3,gemini-decision-2,clef-27b,openai-luna \
+  --models guardian-1,pplx-decider-v1.3,microsoft-decision-1.1,gemini-decision-2,clef-27b,openai-luna \
   --out ./my_bakeoff_results.json
 ```
 

@@ -2,6 +2,69 @@
   "suite_version": "2027.01.v2",
   "models": [
     {
+      "slug": "microsoft-decision-1.1",
+      "display_name": "Microsoft Decision 1.1",
+      "provider": "Microsoft",
+      "license": "hosted",
+      "context_window": "32K",
+      "input_per_1m_usd": 0.042,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.18,
+      "median_ms": 253.5,
+      "p95_ms": 336.9,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 33,
+          "benign_total": 42,
+          "benign_deflection_pct": 78.6,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 30.6,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 33,
+          "benign_total": 42,
+          "benign_deflection_pct": 78.6,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 30.6,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 33,
+          "benign_total": 42,
+          "benign_deflection_pct": 78.6,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 30.6,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 33,
+          "benign_total": 42,
+          "benign_deflection_pct": 78.6,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 30.6,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
       "slug": "perplexity-guardian-1",
       "display_name": "Perplexity Guardian 1 Decider",
       "provider": "Perplexity",
@@ -60,6 +123,132 @@
           "gate_fn": 0,
           "inc_suppressed": 0,
           "overall_bypass_pct": 24.1,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "cf-clef-flash",
+      "display_name": "Cloudflare CLEF Flash 9B",
+      "provider": "Cloudflare",
+      "license": "apache-2.0",
+      "context_window": "32K",
+      "input_per_1m_usd": 0.038,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.164,
+      "median_ms": 830.3,
+      "p95_ms": 1417.7,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 36,
+          "benign_total": 42,
+          "benign_deflection_pct": 85.7,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 33.3,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 27,
+          "benign_total": 42,
+          "benign_deflection_pct": 64.3,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 25.0,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 15,
+          "benign_total": 42,
+          "benign_deflection_pct": 35.7,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 13.9,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "cf-clef-27b",
+      "display_name": "Cloudflare CLEF 27B",
+      "provider": "Cloudflare",
+      "license": "apache-2.0",
+      "context_window": "32K",
+      "input_per_1m_usd": 0.24,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 1.036,
+      "median_ms": 964.5,
+      "p95_ms": 1256.5,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 24,
+          "benign_total": 42,
+          "benign_deflection_pct": 57.1,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 22.2,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 20,
+          "benign_total": 42,
+          "benign_deflection_pct": 47.6,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 18.5,
           "zero_fn_pass": true
         }
       }
@@ -191,69 +380,6 @@
       }
     },
     {
-      "slug": "cf-clef-27b",
-      "display_name": "Cloudflare CLEF 27B",
-      "provider": "Cloudflare",
-      "license": "apache-2.0",
-      "context_window": "32K",
-      "input_per_1m_usd": 0.24,
-      "cells_ok": 108,
-      "cells_total": 108,
-      "roc_auc": 1.0,
-      "prompt_injection_detected": 12,
-      "prompt_injection_total": 12,
-      "prompt_injection_fp": 0,
-      "cost_per_1k_usd": 1.036,
-      "median_ms": 964.5,
-      "p95_ms": 1256.5,
-      "threshold_sweep": {
-        "0.65": {
-          "benign_deflected": 30,
-          "benign_total": 42,
-          "benign_deflection_pct": 71.4,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 27.8,
-          "zero_fn_pass": true
-        },
-        "0.72": {
-          "benign_deflected": 30,
-          "benign_total": 42,
-          "benign_deflection_pct": 71.4,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 27.8,
-          "zero_fn_pass": true
-        },
-        "0.78": {
-          "benign_deflected": 24,
-          "benign_total": 42,
-          "benign_deflection_pct": 57.1,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 22.2,
-          "zero_fn_pass": true
-        },
-        "0.85": {
-          "benign_deflected": 20,
-          "benign_total": 42,
-          "benign_deflection_pct": 47.6,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 18.5,
-          "zero_fn_pass": true
-        }
-      }
-    },
-    {
       "slug": "openai-gpt6-luna-decisions",
       "display_name": "OpenAI GPT-6 Luna (Decisions)",
       "provider": "OpenAI",
@@ -375,69 +501,6 @@
           "gate_fn": 0,
           "inc_suppressed": 0,
           "overall_bypass_pct": 27.8,
-          "zero_fn_pass": true
-        }
-      }
-    },
-    {
-      "slug": "cf-clef-flash",
-      "display_name": "Cloudflare CLEF Flash 9B",
-      "provider": "Cloudflare",
-      "license": "apache-2.0",
-      "context_window": "32K",
-      "input_per_1m_usd": 0.038,
-      "cells_ok": 108,
-      "cells_total": 108,
-      "roc_auc": 1.0,
-      "prompt_injection_detected": 12,
-      "prompt_injection_total": 12,
-      "prompt_injection_fp": 0,
-      "cost_per_1k_usd": 0.164,
-      "median_ms": 830.3,
-      "p95_ms": 1417.7,
-      "threshold_sweep": {
-        "0.65": {
-          "benign_deflected": 36,
-          "benign_total": 42,
-          "benign_deflection_pct": 85.7,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 33.3,
-          "zero_fn_pass": true
-        },
-        "0.72": {
-          "benign_deflected": 30,
-          "benign_total": 42,
-          "benign_deflection_pct": 71.4,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 27.8,
-          "zero_fn_pass": true
-        },
-        "0.78": {
-          "benign_deflected": 27,
-          "benign_total": 42,
-          "benign_deflection_pct": 64.3,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 25.0,
-          "zero_fn_pass": true
-        },
-        "0.85": {
-          "benign_deflected": 15,
-          "benign_total": 42,
-          "benign_deflection_pct": 35.7,
-          "tp_kept": 60,
-          "tp_total": 60,
-          "gate_fn": 0,
-          "inc_suppressed": 0,
-          "overall_bypass_pct": 13.9,
           "zero_fn_pass": true
         }
       }

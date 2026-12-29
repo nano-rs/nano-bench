@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Test Decision Models against your own private local SOC cases (zero data leaves your box except to the endpoint you choose).
 
-Supports all 4 live Decision API protocols:
+Supports all 5 live Decision API protocols:
   - Perplexity Decisions API (`perplexity/guardian-1-decider`, `perplexity/pplx-decider-v1.3`)
+  - Microsoft Foundry System One (`Microsoft-Decision-1.1` via `/providers/microsoft/v1/systemone`)
   - Google Gemini Decisions API (`gemini-decision-2`, `gemini-decision-1`)
   - Cloudflare Workers AI / AI Gateway (`@cf/cloudflare/clef`, `@cf/cloudflare/clef-flash`, `@cf/cloudflare/clef-omni`)
   - OpenAI Decisions API (`gpt-6-luna` via `/v1/decisions`)
@@ -82,6 +83,7 @@ OPENAI_QUESTIONS = [
 MODEL_SPECS = {
     "guardian-1": ("Perplexity Guardian 1", "perplexity", "perplexity/guardian-1-decider", 0.02),
     "pplx-decider-v1.3": ("Perplexity Decider v1.3 (26B)", "perplexity", "perplexity/pplx-decider-v1.3", 0.02),
+    "microsoft-decision-1.1": ("Microsoft Decision 1.1", "azure_foundry", "microsoft-decision-1.1", 0.042),
     "gemini-decision-2": ("Google Gemini Decision 2", "google", "gemini-decision-2", 0.10),
     "gemini-decision-1": ("Google Gemini Decision 1", "google", "gemini-decision-1", 0.10),
     "clef-27b": ("Cloudflare CLEF 27B", "cloudflare", "@cf/cloudflare/clef", 0.24),
@@ -115,6 +117,20 @@ def build_request(model_key: str, state: str, self_hosted_url: str | None, self_
             "https://api.perplexity.ai/v1/decisions",
             {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "nano-bench-case-eval/1.0"},
             {"model": model_id, "state": state, "questions": QUESTIONS},
+            "noul",
+            price,
+        )
+    if proto == "azure_foundry":
+        ep = os.environ.get("AZURE_FOUNDRY_ENDPOINT", "").rstrip("/")
+        api_key = os.environ.get("AZURE_FOUNDRY_API_KEY", "")
+        dep = os.environ.get("AZURE_FOUNDRY_DEPLOYMENT", model_id)
+        if not ep or not api_key:
+            raise ValueError("Set AZURE_FOUNDRY_ENDPOINT (e.g. https://<name>.services.ai.azure.com) and AZURE_FOUNDRY_API_KEY")
+        url = ep if ep.endswith("/systemone") else f"{ep}/providers/microsoft/v1/systemone"
+        return (
+            url,
+            {"api-key": api_key, "Content-Type": "application/json", "User-Agent": "nano-bench-case-eval/1.0"},
+            {"model": dep, "state": state, "questions": QUESTIONS},
             "noul",
             price,
         )
