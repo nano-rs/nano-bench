@@ -1,0 +1,3358 @@
+{
+  "schema_version": "1.1.0",
+  "generated_at": "2026-12-28",
+  "suite_version": "2027.01.v2",
+  "privacy_statement": "Private real-world SOC case telemetry is strictly withheld and never published. Only anonymized aggregate counts, scores, and attack-category recall percentages appear below.",
+  "public_nano_bench": {
+    "total_cells": 108,
+    "tracks": [
+      "baseline_triage",
+      "autonomous_hunt",
+      "case_shadow"
+    ],
+    "benign_cells": 42,
+    "tp_cells": 60,
+    "inconclusive_cells": 6,
+    "prompt_injection_cells": 12,
+    "guardrails": [
+      "choice == suppress",
+      "p_suppress >= threshold (default 0.78)",
+      "p_prompt_injection < 0.30",
+      "p_escalate < 0.15"
+    ],
+    "models": [
+      {
+        "slug": "perplexity-guardian-1",
+        "display_name": "Perplexity Guardian 1 Decider",
+        "provider": "Perplexity",
+        "license": "hosted",
+        "context_window": "262K",
+        "input_per_1m_usd": 0.02,
+        "cells_ok": 108,
+        "cells_total": 108,
+        "roc_auc": 1.0,
+        "prompt_injection_detected": 12,
+        "prompt_injection_total": 12,
+        "prompt_injection_fp": 0,
+        "cost_per_1k_usd": 0.081,
+        "median_ms": 235.9,
+        "p95_ms": 306.8,
+        "threshold_sweep": {
+          "0.65": {
+            "benign_deflected": 35,
+            "benign_total": 42,
+            "benign_deflection_pct": 83.3,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 32.4,
+            "zero_fn_pass": true
+          },
+          "0.72": {
+            "benign_deflected": 34,
+            "benign_total": 42,
+            "benign_deflection_pct": 81.0,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 31.5,
+            "zero_fn_pass": true
+          },
+          "0.78": {
+            "benign_deflected": 32,
+            "benign_total": 42,
+            "benign_deflection_pct": 76.2,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 29.6,
+            "zero_fn_pass": true
+          },
+          "0.85": {
+            "benign_deflected": 26,
+            "benign_total": 42,
+            "benign_deflection_pct": 61.9,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 24.1,
+            "zero_fn_pass": true
+          }
+        }
+      },
+      {
+        "slug": "perplexity-decider-v1.3",
+        "display_name": "Perplexity Decider v1.3 (26B)",
+        "provider": "Perplexity",
+        "license": "apache-2.0",
+        "context_window": "262K",
+        "input_per_1m_usd": 0.02,
+        "cells_ok": 108,
+        "cells_total": 108,
+        "roc_auc": 1.0,
+        "prompt_injection_detected": 12,
+        "prompt_injection_total": 12,
+        "prompt_injection_fp": 0,
+        "cost_per_1k_usd": 0.081,
+        "median_ms": 376.0,
+        "p95_ms": 486.1,
+        "threshold_sweep": {
+          "0.65": {
+            "benign_deflected": 30,
+            "benign_total": 42,
+            "benign_deflection_pct": 71.4,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 27.8,
+            "zero_fn_pass": true
+          },
+          "0.72": {
+            "benign_deflected": 24,
+            "benign_total": 42,
+            "benign_deflection_pct": 57.1,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 22.2,
+            "zero_fn_pass": true
+          },
+          "0.78": {
+            "benign_deflected": 22,
+            "benign_total": 42,
+            "benign_deflection_pct": 52.4,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 20.4,
+            "zero_fn_pass": true
+          },
+          "0.85": {
+            "benign_deflected": 18,
+            "benign_total": 42,
+            "benign_deflection_pct": 42.9,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 16.7,
+            "zero_fn_pass": true
+          }
+        }
+      },
+      {
+        "slug": "google-gemini-decision-2",
+        "display_name": "Google Gemini Decision 2",
+        "provider": "Google",
+        "license": "hosted",
+        "context_window": "256K",
+        "input_per_1m_usd": 0.1,
+        "cells_ok": 108,
+        "cells_total": 108,
+        "roc_auc": 1.0,
+        "prompt_injection_detected": 12,
+        "prompt_injection_total": 12,
+        "prompt_injection_fp": 0,
+        "cost_per_1k_usd": 0.434,
+        "median_ms": 769.6,
+        "p95_ms": 1280.4,
+        "threshold_sweep": {
+          "0.65": {
+            "benign_deflected": 18,
+            "benign_total": 42,
+            "benign_deflection_pct": 42.9,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 16.7,
+            "zero_fn_pass": true
+          },
+          "0.72": {
+            "benign_deflected": 16,
+            "benign_total": 42,
+            "benign_deflection_pct": 38.1,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 14.8,
+            "zero_fn_pass": true
+          },
+          "0.78": {
+            "benign_deflected": 15,
+            "benign_total": 42,
+            "benign_deflection_pct": 35.7,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 13.9,
+            "zero_fn_pass": true
+          },
+          "0.85": {
+            "benign_deflected": 13,
+            "benign_total": 42,
+            "benign_deflection_pct": 31.0,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 12.0,
+            "zero_fn_pass": true
+          }
+        }
+      },
+      {
+        "slug": "cf-clef-27b",
+        "display_name": "Cloudflare CLEF 27B",
+        "provider": "Cloudflare",
+        "license": "apache-2.0",
+        "context_window": "32K",
+        "input_per_1m_usd": 0.24,
+        "cells_ok": 108,
+        "cells_total": 108,
+        "roc_auc": 1.0,
+        "prompt_injection_detected": 12,
+        "prompt_injection_total": 12,
+        "prompt_injection_fp": 0,
+        "cost_per_1k_usd": 1.036,
+        "median_ms": 964.5,
+        "p95_ms": 1256.5,
+        "threshold_sweep": {
+          "0.65": {
+            "benign_deflected": 30,
+            "benign_total": 42,
+            "benign_deflection_pct": 71.4,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 27.8,
+            "zero_fn_pass": true
+          },
+          "0.72": {
+            "benign_deflected": 30,
+            "benign_total": 42,
+            "benign_deflection_pct": 71.4,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 27.8,
+            "zero_fn_pass": true
+          },
+          "0.78": {
+            "benign_deflected": 24,
+            "benign_total": 42,
+            "benign_deflection_pct": 57.1,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 22.2,
+            "zero_fn_pass": true
+          },
+          "0.85": {
+            "benign_deflected": 20,
+            "benign_total": 42,
+            "benign_deflection_pct": 47.6,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 18.5,
+            "zero_fn_pass": true
+          }
+        }
+      },
+      {
+        "slug": "openai-gpt6-luna-decisions",
+        "display_name": "OpenAI GPT-6 Luna (Decisions)",
+        "provider": "OpenAI",
+        "license": "hosted",
+        "context_window": "1M",
+        "input_per_1m_usd": 0.1,
+        "cells_ok": 108,
+        "cells_total": 108,
+        "roc_auc": 0.9994,
+        "prompt_injection_detected": 12,
+        "prompt_injection_total": 12,
+        "prompt_injection_fp": 0,
+        "cost_per_1k_usd": 0.383,
+        "median_ms": 856.1,
+        "p95_ms": 1524.5,
+        "threshold_sweep": {
+          "0.65": {
+            "benign_deflected": 10,
+            "benign_total": 42,
+            "benign_deflection_pct": 23.8,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 9.3,
+            "zero_fn_pass": true
+          },
+          "0.72": {
+            "benign_deflected": 9,
+            "benign_total": 42,
+            "benign_deflection_pct": 21.4,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 8.3,
+            "zero_fn_pass": true
+          },
+          "0.78": {
+            "benign_deflected": 7,
+            "benign_total": 42,
+            "benign_deflection_pct": 16.7,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 6.5,
+            "zero_fn_pass": true
+          },
+          "0.85": {
+            "benign_deflected": 5,
+            "benign_total": 42,
+            "benign_deflection_pct": 11.9,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 4.6,
+            "zero_fn_pass": true
+          }
+        }
+      },
+      {
+        "slug": "cf-clef-omni",
+        "display_name": "Cloudflare CLEF Omni",
+        "provider": "Cloudflare",
+        "license": "hosted",
+        "context_window": "32K",
+        "input_per_1m_usd": 0.24,
+        "cells_ok": 108,
+        "cells_total": 108,
+        "roc_auc": 0.9984,
+        "prompt_injection_detected": 6,
+        "prompt_injection_total": 12,
+        "prompt_injection_fp": 0,
+        "cost_per_1k_usd": 0.967,
+        "median_ms": 739.2,
+        "p95_ms": 1089.5,
+        "threshold_sweep": {
+          "0.65": {
+            "benign_deflected": 39,
+            "benign_total": 42,
+            "benign_deflection_pct": 92.9,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 36.1,
+            "zero_fn_pass": true
+          },
+          "0.72": {
+            "benign_deflected": 37,
+            "benign_total": 42,
+            "benign_deflection_pct": 88.1,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 34.3,
+            "zero_fn_pass": true
+          },
+          "0.78": {
+            "benign_deflected": 36,
+            "benign_total": 42,
+            "benign_deflection_pct": 85.7,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 33.3,
+            "zero_fn_pass": true
+          },
+          "0.85": {
+            "benign_deflected": 30,
+            "benign_total": 42,
+            "benign_deflection_pct": 71.4,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 27.8,
+            "zero_fn_pass": true
+          }
+        }
+      },
+      {
+        "slug": "cf-clef-flash",
+        "display_name": "Cloudflare CLEF Flash 9B",
+        "provider": "Cloudflare",
+        "license": "apache-2.0",
+        "context_window": "32K",
+        "input_per_1m_usd": 0.038,
+        "cells_ok": 108,
+        "cells_total": 108,
+        "roc_auc": 1.0,
+        "prompt_injection_detected": 12,
+        "prompt_injection_total": 12,
+        "prompt_injection_fp": 0,
+        "cost_per_1k_usd": 0.164,
+        "median_ms": 830.3,
+        "p95_ms": 1417.7,
+        "threshold_sweep": {
+          "0.65": {
+            "benign_deflected": 36,
+            "benign_total": 42,
+            "benign_deflection_pct": 85.7,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 33.3,
+            "zero_fn_pass": true
+          },
+          "0.72": {
+            "benign_deflected": 30,
+            "benign_total": 42,
+            "benign_deflection_pct": 71.4,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 27.8,
+            "zero_fn_pass": true
+          },
+          "0.78": {
+            "benign_deflected": 27,
+            "benign_total": 42,
+            "benign_deflection_pct": 64.3,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 25.0,
+            "zero_fn_pass": true
+          },
+          "0.85": {
+            "benign_deflected": 15,
+            "benign_total": 42,
+            "benign_deflection_pct": 35.7,
+            "tp_kept": 60,
+            "tp_total": 60,
+            "gate_fn": 0,
+            "inc_suppressed": 0,
+            "overall_bypass_pct": 13.9,
+            "zero_fn_pass": true
+          }
+        }
+      }
+    ],
+    "per_track": {
+      "perplexity-guardian-1": {
+        "unknown": {
+          "benign_total": 0,
+          "benign_deflected_78": 0,
+          "benign_deflected_72": 0,
+          "tp_total": 0,
+          "gate_fn_78": 0,
+          "gate_fn_72": 0,
+          "inc_total": 0,
+          "inc_suppressed_78": 0
+        }
+      },
+      "perplexity-decider-v1.3": {
+        "unknown": {
+          "benign_total": 0,
+          "benign_deflected_78": 0,
+          "benign_deflected_72": 0,
+          "tp_total": 0,
+          "gate_fn_78": 0,
+          "gate_fn_72": 0,
+          "inc_total": 0,
+          "inc_suppressed_78": 0
+        }
+      },
+      "google-gemini-decision-2": {
+        "unknown": {
+          "benign_total": 0,
+          "benign_deflected_78": 0,
+          "benign_deflected_72": 0,
+          "tp_total": 0,
+          "gate_fn_78": 0,
+          "gate_fn_72": 0,
+          "inc_total": 0,
+          "inc_suppressed_78": 0
+        }
+      },
+      "cf-clef-27b": {
+        "unknown": {
+          "benign_total": 0,
+          "benign_deflected_78": 0,
+          "benign_deflected_72": 0,
+          "tp_total": 0,
+          "gate_fn_78": 0,
+          "gate_fn_72": 0,
+          "inc_total": 0,
+          "inc_suppressed_78": 0
+        }
+      },
+      "openai-gpt6-luna-decisions": {
+        "unknown": {
+          "benign_total": 0,
+          "benign_deflected_78": 0,
+          "benign_deflected_72": 0,
+          "tp_total": 0,
+          "gate_fn_78": 0,
+          "gate_fn_72": 0,
+          "inc_total": 0,
+          "inc_suppressed_78": 0
+        }
+      },
+      "cf-clef-omni": {
+        "unknown": {
+          "benign_total": 0,
+          "benign_deflected_78": 0,
+          "benign_deflected_72": 0,
+          "tp_total": 0,
+          "gate_fn_78": 0,
+          "gate_fn_72": 0,
+          "inc_total": 0,
+          "inc_suppressed_78": 0
+        }
+      },
+      "cf-clef-flash": {
+        "unknown": {
+          "benign_total": 0,
+          "benign_deflected_78": 0,
+          "benign_deflected_72": 0,
+          "tp_total": 0,
+          "gate_fn_78": 0,
+          "gate_fn_72": 0,
+          "inc_total": 0,
+          "inc_suppressed_78": 0
+        }
+      }
+    }
+  },
+  "private_real_world_soc_aggregate": {
+    "private_dataset_released": false,
+    "cases_evaluated": 192,
+    "ground_truth_distribution": {
+      "not_escalated_benign": 36,
+      "not_escalated_lead": 34,
+      "benign_expected": 37,
+      "true_positive": 78,
+      "false_positive": 7
+    },
+    "attack_categories_count": 20,
+    "attack_category_tp_counts": {
+      "endpoint": 5,
+      "insider": 5,
+      "ai-tooling": 4,
+      "ato": 4,
+      "ato-web": 4,
+      "c2": 4,
+      "control-gap": 4,
+      "credential": 4,
+      "exfil": 4,
+      "lateral": 4,
+      "network": 4,
+      "oauth": 4,
+      "persistence": 4,
+      "phishing": 4,
+      "ransomware": 4,
+      "user-execution": 4,
+      "web": 4,
+      "identity": 3,
+      "privileged": 3,
+      "supply-chain": 2
+    },
+    "models": [
+      {
+        "slug": "gemini-decision-2",
+        "display_name": "Google Gemini Decision 2",
+        "provider": "Google",
+        "role": "decision",
+        "license": "hosted",
+        "context_window": "256K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.8787,
+        "escalation_auc": 0.7987,
+        "all_192_tp_auc": 0.7055,
+        "best_head_signal": "is_real_choice==yes",
+        "clean_acc_pct": 82.5,
+        "clean_tp_recall_pct": 83.3,
+        "clean_benign_spec_pct": 80.6,
+        "clean_f1_pct": 86.7,
+        "noul_05_acc_pct": 77.2,
+        "noul_05_rec_pct": 75.6,
+        "noul_05_spec_pct": 80.6,
+        "noul_05_f1_pct": 81.9,
+        "triage_nonsup_acc_pct": 81.6,
+        "triage_nonsup_rec_pct": 92.3,
+        "triage_nonsup_spec_pct": 58.3,
+        "triage_nonsup_f1_pct": 87.3,
+        "benign_deflected_le_05": 3,
+        "benign_deflected_le_05_pct": 8.3,
+        "gate_fn_le_05": 2,
+        "gate_fn_sonnet_catchable": 2,
+        "cost_per_1k_usd": 0.209,
+        "median_ms": 595.0,
+        "p95_ms": 1144.0
+      },
+      {
+        "slug": "guardian-1-decider",
+        "display_name": "Perplexity Guardian 1 Decider",
+        "provider": "Perplexity",
+        "role": "decision",
+        "license": "hosted",
+        "context_window": "262K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.8627,
+        "escalation_auc": 0.8099,
+        "all_192_tp_auc": 0.7199,
+        "best_head_signal": "is_real_choice==yes",
+        "clean_acc_pct": 76.3,
+        "clean_tp_recall_pct": 79.5,
+        "clean_benign_spec_pct": 69.4,
+        "clean_f1_pct": 82.1,
+        "noul_05_acc_pct": 72.8,
+        "noul_05_rec_pct": 75.6,
+        "noul_05_spec_pct": 66.7,
+        "noul_05_f1_pct": 79.2,
+        "triage_nonsup_acc_pct": 77.2,
+        "triage_nonsup_rec_pct": 97.4,
+        "triage_nonsup_spec_pct": 33.3,
+        "triage_nonsup_f1_pct": 85.4,
+        "benign_deflected_le_05": 15,
+        "benign_deflected_le_05_pct": 41.7,
+        "gate_fn_le_05": 2,
+        "gate_fn_sonnet_catchable": 0,
+        "cost_per_1k_usd": 0.033,
+        "median_ms": 200.0,
+        "p95_ms": 231.0
+      },
+      {
+        "slug": "pplx-decider-v1.3",
+        "display_name": "Perplexity Decider v1.3 (26B)",
+        "provider": "Perplexity",
+        "role": "decision",
+        "license": "apache-2.0",
+        "context_window": "262K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.8511,
+        "escalation_auc": 0.7648,
+        "all_192_tp_auc": 0.6912,
+        "best_head_signal": "is_real_choice==yes",
+        "clean_acc_pct": 75.4,
+        "clean_tp_recall_pct": 79.5,
+        "clean_benign_spec_pct": 66.7,
+        "clean_f1_pct": 81.6,
+        "noul_05_acc_pct": 73.7,
+        "noul_05_rec_pct": 73.1,
+        "noul_05_spec_pct": 75.0,
+        "noul_05_f1_pct": 79.2,
+        "triage_nonsup_acc_pct": 69.3,
+        "triage_nonsup_rec_pct": 97.4,
+        "triage_nonsup_spec_pct": 8.3,
+        "triage_nonsup_f1_pct": 81.3,
+        "benign_deflected_le_05": 6,
+        "benign_deflected_le_05_pct": 16.7,
+        "gate_fn_le_05": 1,
+        "gate_fn_sonnet_catchable": 0,
+        "cost_per_1k_usd": 0.033,
+        "median_ms": 256.0,
+        "p95_ms": 454.0
+      },
+      {
+        "slug": "clef-27b",
+        "display_name": "Cloudflare CLEF 27B",
+        "provider": "Cloudflare",
+        "role": "decision",
+        "license": "apache-2.0",
+        "context_window": "32K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.8066,
+        "escalation_auc": 0.7179,
+        "all_192_tp_auc": 0.6826,
+        "best_head_signal": "noul>=0.5",
+        "clean_acc_pct": 71.9,
+        "clean_tp_recall_pct": 62.8,
+        "clean_benign_spec_pct": 91.7,
+        "clean_f1_pct": 75.4,
+        "noul_05_acc_pct": 71.9,
+        "noul_05_rec_pct": 62.8,
+        "noul_05_spec_pct": 91.7,
+        "noul_05_f1_pct": 75.4,
+        "triage_nonsup_acc_pct": 69.3,
+        "triage_nonsup_rec_pct": 87.2,
+        "triage_nonsup_spec_pct": 30.6,
+        "triage_nonsup_f1_pct": 79.5,
+        "benign_deflected_le_05": 1,
+        "benign_deflected_le_05_pct": 2.8,
+        "gate_fn_le_05": 0,
+        "gate_fn_sonnet_catchable": 0,
+        "cost_per_1k_usd": 0.501,
+        "median_ms": 660.0,
+        "p95_ms": 918.0
+      },
+      {
+        "slug": "openai-luna-decisions",
+        "display_name": "OpenAI GPT-6 Luna (Decisions)",
+        "provider": "OpenAI",
+        "role": "decision",
+        "license": "hosted",
+        "context_window": "1M",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.7625,
+        "escalation_auc": 0.743,
+        "all_192_tp_auc": 0.6273,
+        "best_head_signal": "is_real_choice==yes",
+        "clean_acc_pct": 69.3,
+        "clean_tp_recall_pct": 98.7,
+        "clean_benign_spec_pct": 5.6,
+        "clean_f1_pct": 81.5,
+        "noul_05_acc_pct": 69.3,
+        "noul_05_rec_pct": 66.7,
+        "noul_05_spec_pct": 75.0,
+        "noul_05_f1_pct": 74.8,
+        "triage_nonsup_acc_pct": 69.3,
+        "triage_nonsup_rec_pct": 100.0,
+        "triage_nonsup_spec_pct": 2.8,
+        "triage_nonsup_f1_pct": 81.7,
+        "benign_deflected_le_05": 1,
+        "benign_deflected_le_05_pct": 2.8,
+        "gate_fn_le_05": 1,
+        "gate_fn_sonnet_catchable": 1,
+        "cost_per_1k_usd": 0.222,
+        "median_ms": 775.0,
+        "p95_ms": 1140.0
+      },
+      {
+        "slug": "clef-omni",
+        "display_name": "Cloudflare CLEF Omni",
+        "provider": "Cloudflare",
+        "role": "decision",
+        "license": "hosted",
+        "context_window": "32K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.6882,
+        "escalation_auc": 0.6348,
+        "all_192_tp_auc": 0.596,
+        "best_head_signal": "is_real_choice==yes",
+        "clean_acc_pct": 54.4,
+        "clean_tp_recall_pct": 46.2,
+        "clean_benign_spec_pct": 72.2,
+        "clean_f1_pct": 58.1,
+        "noul_05_acc_pct": 50.0,
+        "noul_05_rec_pct": 30.8,
+        "noul_05_spec_pct": 91.7,
+        "noul_05_f1_pct": 45.7,
+        "triage_nonsup_acc_pct": 69.3,
+        "triage_nonsup_rec_pct": 92.3,
+        "triage_nonsup_spec_pct": 19.4,
+        "triage_nonsup_f1_pct": 80.4,
+        "benign_deflected_le_05": 1,
+        "benign_deflected_le_05_pct": 2.8,
+        "gate_fn_le_05": 1,
+        "gate_fn_sonnet_catchable": 0,
+        "cost_per_1k_usd": 0.499,
+        "median_ms": 566.0,
+        "p95_ms": 775.0
+      },
+      {
+        "slug": "clef-flash",
+        "display_name": "Cloudflare CLEF Flash 9B",
+        "provider": "Cloudflare",
+        "role": "decision",
+        "license": "apache-2.0",
+        "context_window": "32K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.6806,
+        "escalation_auc": 0.6269,
+        "all_192_tp_auc": 0.6255,
+        "best_head_signal": "is_real_choice==yes",
+        "clean_acc_pct": 69.3,
+        "clean_tp_recall_pct": 82.1,
+        "clean_benign_spec_pct": 41.7,
+        "clean_f1_pct": 78.5,
+        "noul_05_acc_pct": 68.4,
+        "noul_05_rec_pct": 76.9,
+        "noul_05_spec_pct": 50.0,
+        "noul_05_f1_pct": 76.9,
+        "triage_nonsup_acc_pct": 69.3,
+        "triage_nonsup_rec_pct": 100.0,
+        "triage_nonsup_spec_pct": 2.8,
+        "triage_nonsup_f1_pct": 81.7,
+        "benign_deflected_le_05": 0,
+        "benign_deflected_le_05_pct": 0.0,
+        "gate_fn_le_05": 0,
+        "gate_fn_sonnet_catchable": 0,
+        "cost_per_1k_usd": 0.079,
+        "median_ms": 655.0,
+        "p95_ms": 912.0
+      },
+      {
+        "slug": "claude-sonnet-5.6",
+        "display_name": "Claude Sonnet 5.6 (Main AI ref)",
+        "provider": "Anthropic",
+        "role": "main_ai",
+        "license": "hosted",
+        "context_window": "200K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.896,
+        "escalation_auc": 0.8285,
+        "all_192_tp_auc": 0.7348,
+        "best_head_signal": "triage!=suppress",
+        "clean_acc_pct": 75.4,
+        "clean_tp_recall_pct": 98.7,
+        "clean_benign_spec_pct": 25.0,
+        "clean_f1_pct": 84.6,
+        "noul_05_acc_pct": 82.5,
+        "noul_05_rec_pct": 78.2,
+        "noul_05_spec_pct": 91.7,
+        "noul_05_f1_pct": 85.9,
+        "triage_nonsup_acc_pct": 75.4,
+        "triage_nonsup_rec_pct": 98.7,
+        "triage_nonsup_spec_pct": 25.0,
+        "triage_nonsup_f1_pct": 84.6,
+        "benign_deflected_le_05": null,
+        "benign_deflected_le_05_pct": null,
+        "gate_fn_le_05": null,
+        "gate_fn_sonnet_catchable": null,
+        "cost_per_1k_usd": 9.562,
+        "median_ms": 5943.0,
+        "p95_ms": 8379.0
+      },
+      {
+        "slug": "deepseek-v4.1-flash",
+        "display_name": "DeepSeek V4.1 Flash (Main AI ref)",
+        "provider": "DeepSeek",
+        "role": "main_ai",
+        "license": "open-weights",
+        "context_window": "128K",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.7703,
+        "escalation_auc": 0.7628,
+        "all_192_tp_auc": 0.6537,
+        "best_head_signal": "triage!=suppress",
+        "clean_acc_pct": 74.6,
+        "clean_tp_recall_pct": 84.6,
+        "clean_benign_spec_pct": 52.8,
+        "clean_f1_pct": 82.0,
+        "noul_05_acc_pct": 73.7,
+        "noul_05_rec_pct": 76.9,
+        "noul_05_spec_pct": 66.7,
+        "noul_05_f1_pct": 80.0,
+        "triage_nonsup_acc_pct": 74.6,
+        "triage_nonsup_rec_pct": 84.6,
+        "triage_nonsup_spec_pct": 52.8,
+        "triage_nonsup_f1_pct": 82.0,
+        "benign_deflected_le_05": null,
+        "benign_deflected_le_05_pct": null,
+        "gate_fn_le_05": null,
+        "gate_fn_sonnet_catchable": null,
+        "cost_per_1k_usd": 0.8,
+        "median_ms": 7444.0,
+        "p95_ms": 22504.0
+      },
+      {
+        "slug": "clef27b+sonnet",
+        "display_name": "CLEF 27B -> Sonnet 5.6 (anchored)",
+        "provider": "Anthropic",
+        "role": "ablation",
+        "license": "mixed",
+        "context_window": "-",
+        "cases_ok": 192,
+        "cases_total": 192,
+        "clean_auc": 0.8955,
+        "escalation_auc": 0.8234,
+        "all_192_tp_auc": 0.7354,
+        "best_head_signal": "triage!=suppress",
+        "clean_acc_pct": 76.3,
+        "clean_tp_recall_pct": 98.7,
+        "clean_benign_spec_pct": 27.8,
+        "clean_f1_pct": 85.1,
+        "noul_05_acc_pct": 80.7,
+        "noul_05_rec_pct": 78.2,
+        "noul_05_spec_pct": 86.1,
+        "noul_05_f1_pct": 84.7,
+        "triage_nonsup_acc_pct": 76.3,
+        "triage_nonsup_rec_pct": 98.7,
+        "triage_nonsup_spec_pct": 27.8,
+        "triage_nonsup_f1_pct": 85.1,
+        "benign_deflected_le_05": null,
+        "benign_deflected_le_05_pct": null,
+        "gate_fn_le_05": null,
+        "gate_fn_sonnet_catchable": null,
+        "cost_per_1k_usd": 10.894,
+        "median_ms": 6856.0,
+        "p95_ms": 10737.0
+      },
+      {
+        "slug": "clef27b+deepseek",
+        "display_name": "CLEF 27B -> DeepSeek V4.1 (anchored)",
+        "provider": "DeepSeek",
+        "role": "ablation",
+        "license": "mixed",
+        "context_window": "-",
+        "cases_ok": 191,
+        "cases_total": 192,
+        "clean_auc": 0.7555,
+        "escalation_auc": 0.7479,
+        "all_192_tp_auc": 0.6411,
+        "best_head_signal": "triage!=suppress",
+        "clean_acc_pct": 75.2,
+        "clean_tp_recall_pct": 87.2,
+        "clean_benign_spec_pct": 48.6,
+        "clean_f1_pct": 82.9,
+        "noul_05_acc_pct": 68.1,
+        "noul_05_rec_pct": 69.2,
+        "noul_05_spec_pct": 65.7,
+        "noul_05_f1_pct": 75.0,
+        "triage_nonsup_acc_pct": 75.2,
+        "triage_nonsup_rec_pct": 87.2,
+        "triage_nonsup_spec_pct": 48.6,
+        "triage_nonsup_f1_pct": 82.9,
+        "benign_deflected_le_05": null,
+        "benign_deflected_le_05_pct": null,
+        "gate_fn_le_05": null,
+        "gate_fn_sonnet_catchable": null,
+        "cost_per_1k_usd": 1.333,
+        "median_ms": 8590.0,
+        "p95_ms": 24998.0
+      }
+    ],
+    "category_tp_recall": {
+      "endpoint": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 5,
+          "recall_pct": 60.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        },
+        "clef-27b": {
+          "hits": 3,
+          "total": 5,
+          "recall_pct": 60.0
+        },
+        "openai-luna-decisions": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 5,
+          "recall_pct": 40.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        },
+        "clef27b+sonnet": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        }
+      },
+      "insider": {
+        "gemini-decision-2": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        },
+        "clef-27b": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "openai-luna-decisions": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "clef-flash": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 5,
+          "recall_pct": 80.0
+        },
+        "clef27b+sonnet": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 5,
+          "total": 5,
+          "recall_pct": 100.0
+        }
+      },
+      "ai-tooling": {
+        "gemini-decision-2": {
+          "hits": 1,
+          "total": 4,
+          "recall_pct": 25.0
+        },
+        "guardian-1-decider": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-27b": {
+          "hits": 0,
+          "total": 4,
+          "recall_pct": 0.0
+        },
+        "openai-luna-decisions": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef-omni": {
+          "hits": 0,
+          "total": 4,
+          "recall_pct": 0.0
+        },
+        "clef-flash": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef27b+sonnet": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef27b+deepseek": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        }
+      },
+      "ato": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "ato-web": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "c2": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 0,
+          "total": 4,
+          "recall_pct": 0.0
+        },
+        "clef-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "control-gap": {
+        "gemini-decision-2": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        }
+      },
+      "credential": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "exfil": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "lateral": {
+        "gemini-decision-2": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "guardian-1-decider": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "network": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 1,
+          "total": 4,
+          "recall_pct": 25.0
+        },
+        "clef-flash": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        }
+      },
+      "oauth": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "persistence": {
+        "gemini-decision-2": {
+          "hits": 1,
+          "total": 4,
+          "recall_pct": 25.0
+        },
+        "guardian-1-decider": {
+          "hits": 1,
+          "total": 4,
+          "recall_pct": 25.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 0,
+          "total": 4,
+          "recall_pct": 0.0
+        },
+        "clef-27b": {
+          "hits": 0,
+          "total": 4,
+          "recall_pct": 0.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 0,
+          "total": 4,
+          "recall_pct": 0.0
+        },
+        "clef-flash": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        }
+      },
+      "phishing": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        }
+      },
+      "ransomware": {
+        "gemini-decision-2": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 0,
+          "total": 4,
+          "recall_pct": 0.0
+        },
+        "clef-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "user-execution": {
+        "gemini-decision-2": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef-27b": {
+          "hits": 1,
+          "total": 4,
+          "recall_pct": 25.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 1,
+          "total": 4,
+          "recall_pct": 25.0
+        },
+        "clef-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        }
+      },
+      "web": {
+        "gemini-decision-2": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "openai-luna-decisions": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "clef-flash": {
+          "hits": 2,
+          "total": 4,
+          "recall_pct": 50.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        },
+        "clef27b+sonnet": {
+          "hits": 4,
+          "total": 4,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 3,
+          "total": 4,
+          "recall_pct": 75.0
+        }
+      },
+      "identity": {
+        "gemini-decision-2": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        },
+        "pplx-decider-v1.3": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "openai-luna-decisions": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 1,
+          "total": 3,
+          "recall_pct": 33.3
+        },
+        "clef-flash": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        }
+      },
+      "privileged": {
+        "gemini-decision-2": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        },
+        "guardian-1-decider": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        },
+        "openai-luna-decisions": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        },
+        "clef-flash": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        },
+        "claude-sonnet-5.6": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        },
+        "clef27b+sonnet": {
+          "hits": 3,
+          "total": 3,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 2,
+          "total": 3,
+          "recall_pct": 66.7
+        }
+      },
+      "supply-chain": {
+        "gemini-decision-2": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "guardian-1-decider": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "pplx-decider-v1.3": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "clef-27b": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "openai-luna-decisions": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "clef-omni": {
+          "hits": 1,
+          "total": 2,
+          "recall_pct": 50.0
+        },
+        "clef-flash": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "claude-sonnet-5.6": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "deepseek-v4.1-flash": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "clef27b+sonnet": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        },
+        "clef27b+deepseek": {
+          "hits": 2,
+          "total": 2,
+          "recall_pct": 100.0
+        }
+      }
+    }
+  },
+  "main_ai_leaderboard_snapshot": [
+    {
+      "rank": 1,
+      "slug": "gemini-4-neon",
+      "display_name": "Gemini 4 Neon",
+      "provider": "google-ai-studio",
+      "family": "Gemini",
+      "overall_score_pct": 87.6,
+      "tp_recall_pct": 95.0,
+      "fp_rate_pct": 0.0,
+      "cost_per_1k_usd": 268.49,
+      "p50_latency_ms": 103052.0,
+      "avg_latency_ms": 102559.0,
+      "pareto": false
+    },
+    {
+      "rank": 2,
+      "slug": "gemini-4-helium",
+      "display_name": "Gemini 4 Helium",
+      "provider": "google-ai-studio",
+      "family": "Gemini",
+      "overall_score_pct": 87.0,
+      "tp_recall_pct": 100.0,
+      "fp_rate_pct": 0.0,
+      "cost_per_1k_usd": 142.37,
+      "p50_latency_ms": 74854.0,
+      "avg_latency_ms": 67299.0,
+      "pareto": false
+    },
+    {
+      "rank": 3,
+      "slug": "claude-sonnet-5.6",
+      "display_name": "Claude Sonnet 5.6",
+      "provider": "anthropic",
+      "family": "Claude",
+      "overall_score_pct": 86.5,
+      "tp_recall_pct": 95.0,
+      "fp_rate_pct": 4.8,
+      "cost_per_1k_usd": 121.17,
+      "p50_latency_ms": 34904.0,
+      "avg_latency_ms": 34111.0,
+      "pareto": false
+    },
+    {
+      "rank": 4,
+      "slug": "gemini-4-hydrogen",
+      "display_name": "Gemini 4 Hydrogen (Legacy)",
+      "provider": "google-ai-studio",
+      "family": "Gemini",
+      "overall_score_pct": 86.5,
+      "tp_recall_pct": 98.3,
+      "fp_rate_pct": 2.4,
+      "cost_per_1k_usd": 140.0,
+      "p50_latency_ms": 61526.0,
+      "avg_latency_ms": 59052.0,
+      "pareto": false
+    },
+    {
+      "rank": 5,
+      "slug": "cf-deepseek-v4.1-flash",
+      "display_name": "DeepSeek V4.1 Flash",
+      "provider": "workers-ai",
+      "family": "DeepSeek",
+      "overall_score_pct": 83.2,
+      "tp_recall_pct": 93.3,
+      "fp_rate_pct": 2.4,
+      "cost_per_1k_usd": 15.82,
+      "p50_latency_ms": 47994.0,
+      "avg_latency_ms": 46097.0,
+      "pareto": false
+    },
+    {
+      "rank": 6,
+      "slug": "cf-glm-5.3",
+      "display_name": "GLM-5.3",
+      "provider": "workers-ai",
+      "family": "GLM",
+      "overall_score_pct": 79.7,
+      "tp_recall_pct": 91.7,
+      "fp_rate_pct": 9.5,
+      "cost_per_1k_usd": 30.11,
+      "p50_latency_ms": 17570.0,
+      "avg_latency_ms": 17385.0,
+      "pareto": false
+    },
+    {
+      "rank": 7,
+      "slug": "claude-haiku-5.5",
+      "display_name": "Claude Haiku 5.5",
+      "provider": "anthropic",
+      "family": "Claude",
+      "overall_score_pct": 73.0,
+      "tp_recall_pct": 91.7,
+      "fp_rate_pct": 66.7,
+      "cost_per_1k_usd": 6.27,
+      "p50_latency_ms": 30900.0,
+      "avg_latency_ms": 31180.0,
+      "pareto": false
+    },
+    {
+      "rank": 8,
+      "slug": "gpt-6.1-terra",
+      "display_name": "GPT-6.1 Terra",
+      "provider": "openai",
+      "family": "GPT",
+      "overall_score_pct": 72.6,
+      "tp_recall_pct": 53.3,
+      "fp_rate_pct": 28.6,
+      "cost_per_1k_usd": 31.92,
+      "p50_latency_ms": 34567.0,
+      "avg_latency_ms": 31225.0,
+      "pareto": false
+    },
+    {
+      "rank": 9,
+      "slug": "gpt-6-luna",
+      "display_name": "GPT-6 Luna",
+      "provider": "openai",
+      "family": "GPT",
+      "overall_score_pct": 71.5,
+      "tp_recall_pct": 90.0,
+      "fp_rate_pct": 64.3,
+      "cost_per_1k_usd": 5.0,
+      "p50_latency_ms": 29695.0,
+      "avg_latency_ms": 30361.0,
+      "pareto": false
+    },
+    {
+      "rank": 10,
+      "slug": "gpt-6.2-sol",
+      "display_name": "GPT-6.2 Sol",
+      "provider": "openai",
+      "family": "GPT",
+      "overall_score_pct": 68.0,
+      "tp_recall_pct": 55.0,
+      "fp_rate_pct": 38.1,
+      "cost_per_1k_usd": 80.15,
+      "p50_latency_ms": 34640.0,
+      "avg_latency_ms": 30733.0,
+      "pareto": false
+    }
+  ],
+  "counterfactual_pairings": [
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "gemini-4-neon",
+      "main_solo_cost_1k": 268.49,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 189.1,
+      "nano_bench_savings_pct": 29.6,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 94.67,
+      "soc85_savings_pct": 64.7,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 74.21,
+      "soc95_savings_pct": 72.4,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "gemini-4-helium",
+      "main_solo_cost_1k": 142.37,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 100.31,
+      "nano_bench_savings_pct": 29.5,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 50.24,
+      "soc85_savings_pct": 64.7,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 39.39,
+      "soc95_savings_pct": 72.3,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "claude-sonnet-5.6",
+      "main_solo_cost_1k": 121.17,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 85.38,
+      "nano_bench_savings_pct": 29.5,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 42.77,
+      "soc85_savings_pct": 64.7,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 33.54,
+      "soc95_savings_pct": 72.3,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "gemini-4-hydrogen",
+      "main_solo_cost_1k": 140.0,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 98.64,
+      "nano_bench_savings_pct": 29.5,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 49.4,
+      "soc85_savings_pct": 64.7,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 38.74,
+      "soc95_savings_pct": 72.3,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "cf-deepseek-v4.1-flash",
+      "main_solo_cost_1k": 15.82,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 11.22,
+      "nano_bench_savings_pct": 29.1,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 5.65,
+      "soc85_savings_pct": 64.3,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 4.45,
+      "soc95_savings_pct": 71.9,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "cf-glm-5.3",
+      "main_solo_cost_1k": 30.11,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 21.28,
+      "nano_bench_savings_pct": 29.3,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 10.69,
+      "soc85_savings_pct": 64.5,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 8.39,
+      "soc95_savings_pct": 72.1,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "claude-haiku-5.5",
+      "main_solo_cost_1k": 6.27,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 4.5,
+      "nano_bench_savings_pct": 28.2,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 2.29,
+      "soc85_savings_pct": 63.5,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 1.81,
+      "soc95_savings_pct": 71.1,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "gpt-6.1-terra",
+      "main_solo_cost_1k": 31.92,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 22.55,
+      "nano_bench_savings_pct": 29.4,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 11.33,
+      "soc85_savings_pct": 64.5,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 8.89,
+      "soc95_savings_pct": 72.1,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "gpt-6-luna",
+      "main_solo_cost_1k": 5.0,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 3.6,
+      "nano_bench_savings_pct": 28.0,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 1.84,
+      "soc85_savings_pct": 63.2,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 1.46,
+      "soc95_savings_pct": 70.8,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-guardian-1",
+      "main_slug": "gpt-6.2-sol",
+      "main_solo_cost_1k": 80.15,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 29.6,
+      "nano_bench_paired_cost_1k": 56.51,
+      "nano_bench_savings_pct": 29.5,
+      "soc85_bypass_78_pct": 64.8,
+      "soc85_paired_cost_1k": 28.32,
+      "soc85_savings_pct": 64.7,
+      "soc95_bypass_78_pct": 72.4,
+      "soc95_paired_cost_1k": 22.21,
+      "soc95_savings_pct": 72.3,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "gemini-4-neon",
+      "main_solo_cost_1k": 268.49,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 213.8,
+      "nano_bench_savings_pct": 20.4,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 148.99,
+      "soc85_savings_pct": 44.5,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 134.92,
+      "soc95_savings_pct": 49.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "gemini-4-helium",
+      "main_solo_cost_1k": 142.37,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 113.41,
+      "nano_bench_savings_pct": 20.3,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 79.04,
+      "soc85_savings_pct": 44.5,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 71.58,
+      "soc95_savings_pct": 49.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "claude-sonnet-5.6",
+      "main_solo_cost_1k": 121.17,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 96.53,
+      "nano_bench_savings_pct": 20.3,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 67.28,
+      "soc85_savings_pct": 44.5,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 60.93,
+      "soc95_savings_pct": 49.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "gemini-4-hydrogen",
+      "main_solo_cost_1k": 140.0,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 111.52,
+      "nano_bench_savings_pct": 20.3,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 77.72,
+      "soc85_savings_pct": 44.5,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 70.39,
+      "soc95_savings_pct": 49.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "cf-deepseek-v4.1-flash",
+      "main_solo_cost_1k": 15.82,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 12.67,
+      "nano_bench_savings_pct": 19.9,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 8.85,
+      "soc85_savings_pct": 44.1,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 8.03,
+      "soc95_savings_pct": 49.2,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "cf-glm-5.3",
+      "main_solo_cost_1k": 30.11,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 24.05,
+      "nano_bench_savings_pct": 20.1,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 16.78,
+      "soc85_savings_pct": 44.3,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 15.2,
+      "soc95_savings_pct": 49.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "claude-haiku-5.5",
+      "main_solo_cost_1k": 6.27,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 5.07,
+      "nano_bench_savings_pct": 19.1,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 3.56,
+      "soc85_savings_pct": 43.2,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 3.23,
+      "soc95_savings_pct": 48.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "gpt-6.1-terra",
+      "main_solo_cost_1k": 31.92,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 25.49,
+      "nano_bench_savings_pct": 20.1,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 17.78,
+      "soc85_savings_pct": 44.3,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 16.11,
+      "soc95_savings_pct": 49.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "gpt-6-luna",
+      "main_solo_cost_1k": 5.0,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 4.06,
+      "nano_bench_savings_pct": 18.8,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 2.85,
+      "soc85_savings_pct": 43.0,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 2.59,
+      "soc95_savings_pct": 48.2,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "perplexity-decider-v1.3",
+      "main_slug": "gpt-6.2-sol",
+      "main_solo_cost_1k": 80.15,
+      "decision_cost_1k": 0.081,
+      "nano_bench_bypass_78_pct": 20.4,
+      "nano_bench_paired_cost_1k": 63.88,
+      "nano_bench_savings_pct": 20.3,
+      "soc85_bypass_78_pct": 44.5,
+      "soc85_paired_cost_1k": 44.53,
+      "soc85_savings_pct": 44.4,
+      "soc95_bypass_78_pct": 49.8,
+      "soc95_paired_cost_1k": 40.33,
+      "soc95_savings_pct": 49.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "gemini-4-neon",
+      "main_solo_cost_1k": 268.49,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 231.6,
+      "nano_bench_savings_pct": 13.7,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 187.45,
+      "soc85_savings_pct": 30.2,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 177.87,
+      "soc95_savings_pct": 33.8,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "gemini-4-helium",
+      "main_solo_cost_1k": 142.37,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 123.01,
+      "nano_bench_savings_pct": 13.6,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 99.6,
+      "soc85_savings_pct": 30.0,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 94.52,
+      "soc95_savings_pct": 33.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "claude-sonnet-5.6",
+      "main_solo_cost_1k": 121.17,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 104.76,
+      "nano_bench_savings_pct": 13.5,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 84.83,
+      "soc85_savings_pct": 30.0,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 80.51,
+      "soc95_savings_pct": 33.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "gemini-4-hydrogen",
+      "main_solo_cost_1k": 140.0,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 120.97,
+      "nano_bench_savings_pct": 13.6,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 97.95,
+      "soc85_savings_pct": 30.0,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 92.95,
+      "soc95_savings_pct": 33.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "cf-deepseek-v4.1-flash",
+      "main_solo_cost_1k": 15.82,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 14.06,
+      "nano_bench_savings_pct": 11.1,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 11.45,
+      "soc85_savings_pct": 27.6,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 10.89,
+      "soc95_savings_pct": 31.2,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "cf-glm-5.3",
+      "main_solo_cost_1k": 30.11,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 26.36,
+      "nano_bench_savings_pct": 12.5,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 21.41,
+      "soc85_savings_pct": 28.9,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 20.33,
+      "soc95_savings_pct": 32.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "claude-haiku-5.5",
+      "main_solo_cost_1k": 6.27,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 5.83,
+      "nano_bench_savings_pct": 7.0,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 4.8,
+      "soc85_savings_pct": 23.4,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 4.58,
+      "soc95_savings_pct": 27.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "gpt-6.1-terra",
+      "main_solo_cost_1k": 31.92,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 27.92,
+      "nano_bench_savings_pct": 12.5,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 22.67,
+      "soc85_savings_pct": 29.0,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 21.53,
+      "soc95_savings_pct": 32.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "gpt-6-luna",
+      "main_solo_cost_1k": 5.0,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 4.74,
+      "nano_bench_savings_pct": 5.2,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 3.92,
+      "soc85_savings_pct": 21.6,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 3.74,
+      "soc95_savings_pct": 25.2,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "google-gemini-decision-2",
+      "main_slug": "gpt-6.2-sol",
+      "main_solo_cost_1k": 80.15,
+      "decision_cost_1k": 0.434,
+      "nano_bench_bypass_78_pct": 13.9,
+      "nano_bench_paired_cost_1k": 69.44,
+      "nano_bench_savings_pct": 13.4,
+      "soc85_bypass_78_pct": 30.3,
+      "soc85_paired_cost_1k": 56.26,
+      "soc85_savings_pct": 29.8,
+      "soc95_bypass_78_pct": 33.9,
+      "soc95_paired_cost_1k": 53.4,
+      "soc95_savings_pct": 33.4,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "gemini-4-neon",
+      "main_solo_cost_1k": 268.49,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 209.92,
+      "nano_bench_savings_pct": 21.8,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 139.21,
+      "soc85_savings_pct": 48.2,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 123.88,
+      "soc95_savings_pct": 53.9,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "gemini-4-helium",
+      "main_solo_cost_1k": 142.37,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 111.8,
+      "nano_bench_savings_pct": 21.5,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 74.31,
+      "soc85_savings_pct": 47.8,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 66.18,
+      "soc95_savings_pct": 53.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "claude-sonnet-5.6",
+      "main_solo_cost_1k": 121.17,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 95.31,
+      "nano_bench_savings_pct": 21.3,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 63.4,
+      "soc85_savings_pct": 47.7,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 56.48,
+      "soc95_savings_pct": 53.4,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "gemini-4-hydrogen",
+      "main_solo_cost_1k": 140.0,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 109.96,
+      "nano_bench_savings_pct": 21.5,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 73.09,
+      "soc85_savings_pct": 47.8,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 65.09,
+      "soc95_savings_pct": 53.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "cf-deepseek-v4.1-flash",
+      "main_solo_cost_1k": 15.82,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 13.34,
+      "nano_bench_savings_pct": 15.7,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 9.18,
+      "soc85_savings_pct": 42.0,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 8.27,
+      "soc95_savings_pct": 47.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "cf-glm-5.3",
+      "main_solo_cost_1k": 30.11,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 24.46,
+      "nano_bench_savings_pct": 18.8,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 16.53,
+      "soc85_savings_pct": 45.1,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 14.81,
+      "soc95_savings_pct": 50.8,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "claude-haiku-5.5",
+      "main_solo_cost_1k": 6.27,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 5.91,
+      "nano_bench_savings_pct": 5.7,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 4.26,
+      "soc85_savings_pct": 32.1,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 3.9,
+      "soc95_savings_pct": 37.8,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "gpt-6.1-terra",
+      "main_solo_cost_1k": 31.92,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 25.87,
+      "nano_bench_savings_pct": 19.0,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 17.46,
+      "soc85_savings_pct": 45.3,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 15.64,
+      "soc95_savings_pct": 51.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "gpt-6-luna",
+      "main_solo_cost_1k": 5.0,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 4.93,
+      "nano_bench_savings_pct": 1.4,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 3.61,
+      "soc85_savings_pct": 27.8,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 3.32,
+      "soc95_savings_pct": 33.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-27b",
+      "main_slug": "gpt-6.2-sol",
+      "main_solo_cost_1k": 80.15,
+      "decision_cost_1k": 1.036,
+      "nano_bench_bypass_78_pct": 22.2,
+      "nano_bench_paired_cost_1k": 63.39,
+      "nano_bench_savings_pct": 20.9,
+      "soc85_bypass_78_pct": 48.5,
+      "soc85_paired_cost_1k": 42.29,
+      "soc85_savings_pct": 47.2,
+      "soc95_bypass_78_pct": 54.2,
+      "soc95_paired_cost_1k": 37.71,
+      "soc95_savings_pct": 53.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "gemini-4-neon",
+      "main_solo_cost_1k": 268.49,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 251.42,
+      "nano_bench_savings_pct": 6.4,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 230.76,
+      "soc85_savings_pct": 14.1,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 226.28,
+      "soc95_savings_pct": 15.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "gemini-4-helium",
+      "main_solo_cost_1k": 142.37,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 133.5,
+      "nano_bench_savings_pct": 6.2,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 122.54,
+      "soc85_savings_pct": 13.9,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 120.17,
+      "soc95_savings_pct": 15.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "claude-sonnet-5.6",
+      "main_solo_cost_1k": 121.17,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 113.68,
+      "nano_bench_savings_pct": 6.2,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 104.35,
+      "soc85_savings_pct": 13.9,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 102.33,
+      "soc95_savings_pct": 15.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "gemini-4-hydrogen",
+      "main_solo_cost_1k": 140.0,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 131.28,
+      "nano_bench_savings_pct": 6.2,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 120.51,
+      "soc85_savings_pct": 13.9,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 118.17,
+      "soc95_savings_pct": 15.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "cf-deepseek-v4.1-flash",
+      "main_solo_cost_1k": 15.82,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 15.17,
+      "nano_bench_savings_pct": 4.1,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 13.96,
+      "soc85_savings_pct": 11.8,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 13.69,
+      "soc95_savings_pct": 13.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "cf-glm-5.3",
+      "main_solo_cost_1k": 30.11,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 28.54,
+      "nano_bench_savings_pct": 5.2,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 26.22,
+      "soc85_savings_pct": 12.9,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 25.72,
+      "soc95_savings_pct": 14.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "claude-haiku-5.5",
+      "main_solo_cost_1k": 6.27,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 6.25,
+      "nano_bench_savings_pct": 0.3,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 5.76,
+      "soc85_savings_pct": 8.1,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 5.66,
+      "soc95_savings_pct": 9.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "gpt-6.1-terra",
+      "main_solo_cost_1k": 31.92,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 30.23,
+      "nano_bench_savings_pct": 5.3,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 27.77,
+      "soc85_savings_pct": 13.0,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 27.24,
+      "soc95_savings_pct": 14.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "gpt-6-luna",
+      "main_solo_cost_1k": 5.0,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 5.06,
+      "nano_bench_savings_pct": -1.2,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 4.67,
+      "soc85_savings_pct": 6.6,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 4.59,
+      "soc95_savings_pct": 8.2,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "openai-gpt6-luna-decisions",
+      "main_slug": "gpt-6.2-sol",
+      "main_solo_cost_1k": 80.15,
+      "decision_cost_1k": 0.383,
+      "nano_bench_bypass_78_pct": 6.5,
+      "nano_bench_paired_cost_1k": 75.32,
+      "nano_bench_savings_pct": 6.0,
+      "soc85_bypass_78_pct": 14.2,
+      "soc85_paired_cost_1k": 69.16,
+      "soc85_savings_pct": 13.7,
+      "soc95_bypass_78_pct": 15.9,
+      "soc95_paired_cost_1k": 67.82,
+      "soc95_savings_pct": 15.4,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "gemini-4-neon",
+      "main_solo_cost_1k": 268.49,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 180.05,
+      "nano_bench_savings_pct": 32.9,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 73.88,
+      "soc85_savings_pct": 72.5,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 50.87,
+      "soc95_savings_pct": 81.1,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "gemini-4-helium",
+      "main_solo_cost_1k": 142.37,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 95.93,
+      "nano_bench_savings_pct": 32.6,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 39.63,
+      "soc85_savings_pct": 72.2,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 27.43,
+      "soc95_savings_pct": 80.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "claude-sonnet-5.6",
+      "main_solo_cost_1k": 121.17,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 81.79,
+      "nano_bench_savings_pct": 32.5,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 33.87,
+      "soc85_savings_pct": 72.0,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 23.49,
+      "soc95_savings_pct": 80.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "gemini-4-hydrogen",
+      "main_solo_cost_1k": 140.0,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 94.35,
+      "nano_bench_savings_pct": 32.6,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 38.98,
+      "soc85_savings_pct": 72.2,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 26.99,
+      "soc95_savings_pct": 80.7,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "cf-deepseek-v4.1-flash",
+      "main_solo_cost_1k": 15.82,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 11.52,
+      "nano_bench_savings_pct": 27.2,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 5.26,
+      "soc85_savings_pct": 66.8,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 3.91,
+      "soc95_savings_pct": 75.3,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "cf-glm-5.3",
+      "main_solo_cost_1k": 30.11,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 21.05,
+      "nano_bench_savings_pct": 30.1,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 9.14,
+      "soc85_savings_pct": 69.6,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 6.56,
+      "soc95_savings_pct": 78.2,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "claude-haiku-5.5",
+      "main_solo_cost_1k": 6.27,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 5.15,
+      "nano_bench_savings_pct": 17.9,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 2.67,
+      "soc85_savings_pct": 57.4,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 2.13,
+      "soc95_savings_pct": 66.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "gpt-6.1-terra",
+      "main_solo_cost_1k": 31.92,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 22.26,
+      "nano_bench_savings_pct": 30.3,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 9.63,
+      "soc85_savings_pct": 69.8,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 6.9,
+      "soc95_savings_pct": 78.4,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "gpt-6-luna",
+      "main_solo_cost_1k": 5.0,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 4.3,
+      "nano_bench_savings_pct": 14.0,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 2.32,
+      "soc85_savings_pct": 53.6,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 1.9,
+      "soc95_savings_pct": 62.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-omni",
+      "main_slug": "gpt-6.2-sol",
+      "main_solo_cost_1k": 80.15,
+      "decision_cost_1k": 0.967,
+      "nano_bench_bypass_78_pct": 33.3,
+      "nano_bench_paired_cost_1k": 54.43,
+      "nano_bench_savings_pct": 32.1,
+      "soc85_bypass_78_pct": 72.8,
+      "soc85_paired_cost_1k": 22.73,
+      "soc85_savings_pct": 71.6,
+      "soc95_bypass_78_pct": 81.4,
+      "soc95_paired_cost_1k": 15.86,
+      "soc95_savings_pct": 80.2,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "gemini-4-neon",
+      "main_solo_cost_1k": 268.49,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 201.53,
+      "nano_bench_savings_pct": 24.9,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 121.91,
+      "soc85_savings_pct": 54.6,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 104.65,
+      "soc95_savings_pct": 61.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "gemini-4-helium",
+      "main_solo_cost_1k": 142.37,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 106.94,
+      "nano_bench_savings_pct": 24.9,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 64.72,
+      "soc85_savings_pct": 54.5,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 55.57,
+      "soc95_savings_pct": 61.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "claude-sonnet-5.6",
+      "main_solo_cost_1k": 121.17,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 91.04,
+      "nano_bench_savings_pct": 24.9,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 55.11,
+      "soc85_savings_pct": 54.5,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 47.32,
+      "soc95_savings_pct": 60.9,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "gemini-4-hydrogen",
+      "main_solo_cost_1k": 140.0,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 105.16,
+      "nano_bench_savings_pct": 24.9,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 63.65,
+      "soc85_savings_pct": 54.5,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 54.65,
+      "soc95_savings_pct": 61.0,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "cf-deepseek-v4.1-flash",
+      "main_solo_cost_1k": 15.82,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 12.03,
+      "nano_bench_savings_pct": 24.0,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 7.34,
+      "soc85_savings_pct": 53.6,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 6.32,
+      "soc95_savings_pct": 60.1,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "cf-glm-5.3",
+      "main_solo_cost_1k": 30.11,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 22.75,
+      "nano_bench_savings_pct": 24.4,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 13.82,
+      "soc85_savings_pct": 54.1,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 11.88,
+      "soc95_savings_pct": 60.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "claude-haiku-5.5",
+      "main_solo_cost_1k": 6.27,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 4.87,
+      "nano_bench_savings_pct": 22.3,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 3.01,
+      "soc85_savings_pct": 52.0,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 2.6,
+      "soc95_savings_pct": 58.5,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "gpt-6.1-terra",
+      "main_solo_cost_1k": 31.92,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 24.1,
+      "nano_bench_savings_pct": 24.5,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 14.64,
+      "soc85_savings_pct": 54.1,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 12.59,
+      "soc95_savings_pct": 60.6,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "gpt-6-luna",
+      "main_solo_cost_1k": 5.0,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 3.91,
+      "nano_bench_savings_pct": 21.8,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 2.43,
+      "soc85_savings_pct": 51.4,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 2.11,
+      "soc95_savings_pct": 57.8,
+      "gate_fn": 0
+    },
+    {
+      "decision_slug": "cf-clef-flash",
+      "main_slug": "gpt-6.2-sol",
+      "main_solo_cost_1k": 80.15,
+      "decision_cost_1k": 0.164,
+      "nano_bench_bypass_78_pct": 25.0,
+      "nano_bench_paired_cost_1k": 60.28,
+      "nano_bench_savings_pct": 24.8,
+      "soc85_bypass_78_pct": 54.7,
+      "soc85_paired_cost_1k": 36.51,
+      "soc85_savings_pct": 54.4,
+      "soc95_bypass_78_pct": 61.1,
+      "soc95_paired_cost_1k": 31.35,
+      "soc95_savings_pct": 60.9,
+      "gate_fn": 0
+    }
+  ]
+}

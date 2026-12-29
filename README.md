@@ -162,6 +162,30 @@ This writes:
   - `charts/grounding-and-safety.svg`
   - `charts/ablation-raw-vs-nano.svg`
 
+## Test Decision Models Against Your Own Cases
+
+Decision models (`Perplexity Guardian 1`, `Perplexity Decider v1.3`, `Google Gemini Decision 2`, `Cloudflare CLEF`, `OpenAI /v1/decisions`, or any self-hosted Decisions API) can behave very differently on real messy SOC tickets than on clean synthetic alerts.
+
+You do not need to share your telemetry or upload your cases anywhere to measure them. `scripts/test_decision_models.py` runs completely locally against your own JSONL case export and evaluates every provider side-by-side with the same five triage questions:
+
+```bash
+# Quick smoke test on the included synthetic sample cases
+python3 scripts/test_decision_models.py \
+  --cases examples/sample_cases.jsonl \
+  --answer-key examples/sample_answer_key.jsonl \
+  --models guardian-1,gemini-decision-2,clef-27b
+
+# Or point it at your own self-hosted Decisions API
+python3 scripts/test_decision_models.py \
+  --cases ./my_private_cases.jsonl \
+  --answer-key ./my_answer_key.jsonl \
+  --models self-hosted \
+  --self-hosted-url https://decisions.internal/v1/decisions \
+  --self-hosted-model my-decider
+```
+
+See [docs/testing-your-own-cases.md](docs/testing-your-own-cases.md) for the JSONL format, environment variables for all four provider protocols, blind evaluation mode, and how to read benign deflection vs. gate false negatives.
+
 ## Adding New Models
 
 Add an entry to `models.yaml` and run `nano-bench run --new-models`:

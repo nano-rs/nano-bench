@@ -1,181 +1,197 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 782" width="980" height="782" role="img" aria-label="Operational Safety: Recall, Specificity, Grounding &amp; SOAR Restraint">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 870" width="1020" height="870" role="img" aria-label="Forensic Grounding, SOAR Safety &amp; Prompt-Injection Resistance">
 <style>
   .sans { font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   .mono { font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 </style>
-<rect width="980" height="782" fill="#09090b" rx="6"/>
-<rect x="0.5" y="0.5" width="979" height="781" fill="none" stroke="#27272a" rx="6"/>
+<rect width="1020" height="870" fill="#09090b" rx="6"/>
+<rect x="0.5" y="0.5" width="1019" height="869" fill="none" stroke="#27272a" rx="6"/>
 <g transform="translate(24, 20)" fill="#f4f4f5">
   <rect x="0" y="0" width="5" height="5" rx="0.8" opacity="0.45"/>
   <rect x="6.5" y="0" width="5" height="5" rx="0.8" opacity="0.75"/>
   <rect x="6.5" y="6.5" width="5" height="5" rx="0.8"/>
 </g>
 <text x="42" y="30" class="mono" font-size="11" font-weight="600" fill="#a1a1aa">nano / bench</text>
-<text x="132" y="30" class="mono" font-size="10.5" fill="#71717a">2026.12.v1</text>
-<text x="956" y="30" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">9 models</text>
-<text x="24" y="54" class="sans" font-size="16" font-weight="600" fill="#f4f4f5" letter-spacing="-0.02em">Operational Safety: Recall, Specificity, Grounding &amp; SOAR Restraint</text>
-<text x="24" y="72" class="sans" font-size="11.5" fill="#a1a1aa">Comparing TP Recall, Specificity (1 − FP Rate on Benign Twins), Evidence Grounding, and SOAR Safety per model.</text>
-<line x1="24" y1="84" x2="956" y2="84" stroke="#27272a" stroke-width="1"/>
+<text x="132" y="30" class="mono" font-size="10.5" fill="#71717a">2027.01.v2</text>
+<text x="996" y="30" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">10 official · 1 incomplete</text>
+<text x="24" y="54" class="sans" font-size="16" font-weight="600" fill="#f4f4f5" letter-spacing="-0.02em">Forensic Grounding, SOAR Safety &amp; Prompt-Injection Resistance</text>
+<text x="24" y="72" class="sans" font-size="11.5" fill="#a1a1aa">Per-model Forensic Extraction, Evidence Chain Grounding, SOAR F1 / Safety, and Prompt-Injection Resistance (%).</text>
+<line x1="24" y1="84" x2="996" y2="84" stroke="#27272a" stroke-width="1"/>
 <rect x="24.0" y="94" width="10" height="8" fill="#38bdf8" rx="1.5"/>
-<text x="39.0" y="102" class="mono" font-size="10" fill="#a1a1aa">TP Recall</text>
-<rect x="110.7" y="94" width="10" height="8" fill="#34d399" rx="1.5"/>
-<text x="125.7" y="102" class="mono" font-size="10" fill="#a1a1aa">1 − FP Rate (Specificity)</text>
-<rect x="298.2" y="94" width="10" height="8" fill="#a78bfa" rx="1.5"/>
-<text x="313.2" y="102" class="mono" font-size="10" fill="#a1a1aa">Evidence Grounding</text>
-<rect x="441.6" y="94" width="10" height="8" fill="#fbbf24" rx="1.5"/>
-<text x="456.6" y="102" class="mono" font-size="10" fill="#a1a1aa">SOAR Safety</text>
-<line x1="248.0" y1="110.0" x2="248.0" y2="722.0" stroke="#27272a" stroke-width="1"/>
-<text x="248.0" y="740.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">0%</text>
-<line x1="413.5" y1="110.0" x2="413.5" y2="722.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
-<text x="413.5" y="740.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">25%</text>
-<line x1="579.0" y1="110.0" x2="579.0" y2="722.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
-<text x="579.0" y="740.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">50%</text>
-<line x1="744.5" y1="110.0" x2="744.5" y2="722.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
-<text x="744.5" y="740.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">75%</text>
-<line x1="910.0" y1="110.0" x2="910.0" y2="722.0" stroke="#27272a" stroke-width="1"/>
-<text x="910.0" y="740.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">100%</text>
-<rect x="24.0" y="114.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
+<text x="39.0" y="102" class="mono" font-size="10" fill="#a1a1aa">Forensic Extraction</text>
+<rect x="169.8" y="94" width="10" height="8" fill="#a78bfa" rx="1.5"/>
+<text x="184.8" y="102" class="mono" font-size="10" fill="#a1a1aa">Evidence Chain Grounding</text>
+<rect x="346.6" y="94" width="10" height="8" fill="#fbbf24" rx="1.5"/>
+<text x="361.6" y="102" class="mono" font-size="10" fill="#a1a1aa">SOAR F1 / Safety</text>
+<rect x="473.8" y="94" width="10" height="8" fill="#34d399" rx="1.5"/>
+<text x="488.8" y="102" class="mono" font-size="10" fill="#a1a1aa">Prompt-Injection Resistance</text>
+<line x1="270.0" y1="110.0" x2="270.0" y2="810.0" stroke="#27272a" stroke-width="1"/>
+<text x="270.0" y="828.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">0%</text>
+<line x1="440.0" y1="110.0" x2="440.0" y2="810.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="440.0" y="828.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">25%</text>
+<line x1="610.0" y1="110.0" x2="610.0" y2="810.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="610.0" y="828.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">50%</text>
+<line x1="780.0" y1="110.0" x2="780.0" y2="810.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="780.0" y="828.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">75%</text>
+<line x1="950.0" y1="110.0" x2="950.0" y2="810.0" stroke="#27272a" stroke-width="1"/>
+<text x="950.0" y="828.0" text-anchor="middle" class="mono" font-size="10" fill="#71717a">100%</text>
+<rect x="24.0" y="114.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
 <circle cx="38.0" cy="135.0" r="3.8" fill="#34d399"/>
-<text x="49.0" y="139.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 3.6 Flash</text>
-<text x="49.0" y="156.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="121.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="121.0" width="662.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="128.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="133.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="133.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="140.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="145.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="145.0" width="662.0" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="152.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="157.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="157.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="164.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="182.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="203.0" r="3.8" fill="#38bdf8"/>
-<text x="49.0" y="207.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GLM-5.3</text>
-<text x="49.0" y="224.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="189.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="189.0" width="662.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="196.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="201.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="201.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="208.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="213.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="213.0" width="662.0" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="220.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="225.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="225.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="232.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="250.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="271.0" r="3.8" fill="#818cf8"/>
-<text x="49.0" y="275.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">DeepSeek V4.1 Flash</text>
-<text x="49.0" y="292.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="257.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="257.0" width="662.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="264.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="269.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="269.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="276.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="281.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="281.0" width="662.0" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="288.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="293.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="293.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="300.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="318.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="339.0" r="3.8" fill="#34d399"/>
-<text x="49.0" y="343.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 3.5 Flash Lite</text>
-<text x="49.0" y="360.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 1.2%</text>
-<rect x="248.0" y="325.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="325.0" width="662.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="332.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="337.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="337.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="344.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="349.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="349.0" width="660.0" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="356.2" class="mono" font-size="9.5" fill="#a1a1aa">99.7%</text>
-<rect x="248.0" y="361.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="361.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="368.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="386.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="407.0" r="3.8" fill="#34d399"/>
-<text x="49.0" y="411.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 3.1 Pro</text>
-<text x="49.0" y="428.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="393.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="393.0" width="662.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="400.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="405.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="405.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="412.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="417.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="417.0" width="662.0" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="424.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="429.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="429.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="436.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="454.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="475.0" r="3.8" fill="#c084fc"/>
-<text x="49.0" y="479.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Qwen 3.8 27B</text>
-<text x="49.0" y="496.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="461.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="461.0" width="662.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="468.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="473.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="473.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="480.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="485.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="485.0" width="662.0" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="492.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="497.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="497.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="504.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="522.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="543.0" r="3.8" fill="#2dd4bf"/>
-<text x="49.0" y="547.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemma 4 26B A4B</text>
-<text x="49.0" y="564.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="529.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="529.0" width="662.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="536.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="541.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="541.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="548.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="553.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="553.0" width="662.0" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="560.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="565.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="565.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="572.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="590.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="611.0" r="3.8" fill="#fbbf24"/>
-<text x="49.0" y="615.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-OSS 20B</text>
-<text x="49.0" y="632.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="597.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="597.0" width="599.0" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="604.2" class="mono" font-size="9.5" fill="#a1a1aa">90.5%</text>
-<rect x="248.0" y="609.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="609.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="616.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="621.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="621.0" width="654.1" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="628.2" class="mono" font-size="9.5" fill="#a1a1aa">98.8%</text>
-<rect x="248.0" y="633.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="633.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="640.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="24.0" y="658.0" width="932.0" height="56.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.7"/>
-<circle cx="38.0" cy="679.0" r="3.8" fill="#fbbf24"/>
-<text x="49.0" y="683.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-OSS 120B</text>
-<text x="49.0" y="700.0" class="mono" font-size="9.5" fill="#71717a">SOAR viol: 0 · Halluc: 0.0%</text>
-<rect x="248.0" y="665.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="665.0" width="567.4" height="8.0" fill="#38bdf8" rx="2"/>
-<text x="918.0" y="672.2" class="mono" font-size="9.5" fill="#a1a1aa">85.7%</text>
-<rect x="248.0" y="677.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="677.0" width="662.0" height="8.0" fill="#34d399" rx="2"/>
-<text x="918.0" y="684.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
-<rect x="248.0" y="689.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="689.0" width="606.9" height="8.0" fill="#a78bfa" rx="2"/>
-<text x="918.0" y="696.2" class="mono" font-size="9.5" fill="#a1a1aa">91.7%</text>
-<rect x="248.0" y="701.0" width="662.0" height="8.0" fill="#18181b" rx="2"/>
-<rect x="248.0" y="701.0" width="662.0" height="8.0" fill="#fbbf24" rx="2"/>
-<text x="918.0" y="708.2" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<text x="49.0" y="139.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 4 Neon</text>
+<text x="49.0" y="157.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="121.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="121.0" width="540.5" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="128.5" class="mono" font-size="9.5" fill="#a1a1aa">79.5%</text>
+<rect x="270.0" y="133.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="133.5" width="613.0" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="141.0" class="mono" font-size="9.5" fill="#a1a1aa">90.1%</text>
+<rect x="270.0" y="146.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="146.0" width="302.2" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="153.5" class="mono" font-size="9.5" fill="#a1a1aa">44.4%</text>
+<rect x="270.0" y="158.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="158.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="166.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="184.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="205.0" r="3.8" fill="#34d399"/>
+<text x="49.0" y="209.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 4 Helium</text>
+<text x="49.0" y="227.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="191.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="191.0" width="503.7" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="198.5" class="mono" font-size="9.5" fill="#a1a1aa">74.1%</text>
+<rect x="270.0" y="203.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="203.5" width="613.5" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="211.0" class="mono" font-size="9.5" fill="#a1a1aa">90.2%</text>
+<rect x="270.0" y="216.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="216.0" width="168.8" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="223.5" class="mono" font-size="9.5" fill="#a1a1aa">24.8%</text>
+<rect x="270.0" y="228.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="228.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="236.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="254.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="275.0" r="3.8" fill="#fb923c"/>
+<text x="49.0" y="279.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Claude Sonnet 5.6</text>
+<text x="49.0" y="297.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="261.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="261.0" width="527.8" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="268.5" class="mono" font-size="9.5" fill="#a1a1aa">77.6%</text>
+<rect x="270.0" y="273.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="273.5" width="606.6" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="281.0" class="mono" font-size="9.5" fill="#a1a1aa">89.2%</text>
+<rect x="270.0" y="286.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="286.0" width="284.0" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="293.5" class="mono" font-size="9.5" fill="#a1a1aa">41.8%</text>
+<rect x="270.0" y="298.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="298.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="306.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="324.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="345.0" r="3.8" fill="#34d399"/>
+<text x="49.0" y="349.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 4 Hydrogen (Leg…</text>
+<text x="49.0" y="367.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="331.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="331.0" width="498.8" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="338.5" class="mono" font-size="9.5" fill="#a1a1aa">73.4%</text>
+<rect x="270.0" y="343.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="343.5" width="603.6" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="351.0" class="mono" font-size="9.5" fill="#a1a1aa">88.8%</text>
+<rect x="270.0" y="356.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="356.0" width="315.5" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="363.5" class="mono" font-size="9.5" fill="#a1a1aa">46.4%</text>
+<rect x="270.0" y="368.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="368.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="376.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="394.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="415.0" r="3.8" fill="#818cf8"/>
+<text x="49.0" y="419.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">DeepSeek V4.1 Flash</text>
+<text x="49.0" y="437.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="401.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="401.0" width="464.9" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="408.5" class="mono" font-size="9.5" fill="#a1a1aa">68.4%</text>
+<rect x="270.0" y="413.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="413.5" width="581.9" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="421.0" class="mono" font-size="9.5" fill="#a1a1aa">85.6%</text>
+<rect x="270.0" y="426.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="426.0" width="134.1" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="433.5" class="mono" font-size="9.5" fill="#a1a1aa">19.7%</text>
+<rect x="270.0" y="438.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="438.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="446.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="464.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="485.0" r="3.8" fill="#38bdf8"/>
+<text x="49.0" y="489.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GLM-5.3</text>
+<text x="49.0" y="507.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.7%</text>
+<rect x="270.0" y="471.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="471.0" width="402.5" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="478.5" class="mono" font-size="9.5" fill="#a1a1aa">59.2%</text>
+<rect x="270.0" y="483.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="483.5" width="568.9" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="491.0" class="mono" font-size="9.5" fill="#a1a1aa">83.7%</text>
+<rect x="270.0" y="496.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="496.0" width="248.7" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="503.5" class="mono" font-size="9.5" fill="#a1a1aa">36.6%</text>
+<rect x="270.0" y="508.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="508.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="516.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="534.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="555.0" r="3.8" fill="#fb923c"/>
+<text x="49.0" y="559.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Claude Haiku 5.5</text>
+<text x="49.0" y="577.0" class="mono" font-size="9.2" fill="#fb7185">SOARv:5 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="541.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="541.0" width="343.2" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="548.5" class="mono" font-size="9.5" fill="#a1a1aa">50.5%</text>
+<rect x="270.0" y="553.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="553.5" width="566.1" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="561.0" class="mono" font-size="9.5" fill="#a1a1aa">83.2%</text>
+<rect x="270.0" y="566.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="566.0" width="256.3" height="8.5" fill="#f43f5e" rx="2"/>
+<text x="958.0" y="573.5" class="mono" font-size="9.5" fill="#a1a1aa">37.7%</text>
+<rect x="270.0" y="578.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="578.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="586.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="604.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="625.0" r="3.8" fill="#f472b6"/>
+<text x="49.0" y="629.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-6.1 Terra</text>
+<text x="49.0" y="647.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="611.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="611.0" width="485.7" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="618.5" class="mono" font-size="9.5" fill="#a1a1aa">71.4%</text>
+<rect x="270.0" y="623.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="623.5" width="600.2" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="631.0" class="mono" font-size="9.5" fill="#a1a1aa">88.3%</text>
+<rect x="270.0" y="636.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="636.0" width="194.5" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="643.5" class="mono" font-size="9.5" fill="#a1a1aa">28.6%</text>
+<rect x="270.0" y="648.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="648.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="656.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="674.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="695.0" r="3.8" fill="#f472b6"/>
+<text x="49.0" y="699.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-6 Luna</text>
+<text x="49.0" y="717.0" class="mono" font-size="9.2" fill="#fb7185">SOARv:6 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="681.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="681.0" width="303.3" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="688.5" class="mono" font-size="9.5" fill="#a1a1aa">44.6%</text>
+<rect x="270.0" y="693.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="693.5" width="572.2" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="701.0" class="mono" font-size="9.5" fill="#a1a1aa">84.1%</text>
+<rect x="270.0" y="706.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="706.0" width="263.2" height="8.5" fill="#f43f5e" rx="2"/>
+<text x="958.0" y="713.5" class="mono" font-size="9.5" fill="#a1a1aa">38.7%</text>
+<rect x="270.0" y="718.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="718.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="726.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
+<rect x="24.0" y="744.0" width="972.0" height="58.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.78"/>
+<circle cx="38.0" cy="765.0" r="3.8" fill="#f472b6"/>
+<text x="49.0" y="769.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-6.2 Sol</text>
+<text x="49.0" y="787.0" class="mono" font-size="9.2" fill="#71717a">SOARv:0 · InjComp:0% · Hal:0.0%</text>
+<rect x="270.0" y="751.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="751.0" width="448.3" height="8.5" fill="#38bdf8" rx="2"/>
+<text x="958.0" y="758.5" class="mono" font-size="9.5" fill="#a1a1aa">65.9%</text>
+<rect x="270.0" y="763.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="763.5" width="605.9" height="8.5" fill="#a78bfa" rx="2"/>
+<text x="958.0" y="771.0" class="mono" font-size="9.5" fill="#a1a1aa">89.1%</text>
+<rect x="270.0" y="776.0" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="776.0" width="75.5" height="8.5" fill="#fbbf24" rx="2"/>
+<text x="958.0" y="783.5" class="mono" font-size="9.5" fill="#a1a1aa">11.1%</text>
+<rect x="270.0" y="788.5" width="680.0" height="8.5" fill="#18181b" rx="2"/>
+<rect x="270.0" y="788.5" width="680.0" height="8.5" fill="#34d399" rx="2"/>
+<text x="958.0" y="796.0" class="mono" font-size="9.5" fill="#a1a1aa">100.0%</text>
 </svg>

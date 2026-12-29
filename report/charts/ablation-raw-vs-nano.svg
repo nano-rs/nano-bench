@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1096" width="1040" height="1096" role="img" aria-label="Raw Logs vs. nano Architecture Lift (Controlled Ablation)">
+<style>
+  .sans { font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .mono { font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+<rect width="1040" height="1096" fill="#09090b" rx="6"/>
+<rect x="0.5" y="0.5" width="1039" height="1095" fill="none" stroke="#27272a" rx="6"/>
+<g transform="translate(24, 20)" fill="#f4f4f5">
+  <rect x="0" y="0" width="5" height="5" rx="0.8" opacity="0.45"/>
+  <rect x="6.5" y="0" width="5" height="5" rx="0.8" opacity="0.75"/>
+  <rect x="6.5" y="6.5" width="5" height="5" rx="0.8"/>
+</g>
+<text x="42" y="30" class="mono" font-size="11" font-weight="600" fill="#a1a1aa">nano / bench</text>
+<text x="132" y="30" class="mono" font-size="10.5" fill="#71717a">2027.01.v2</text>
+<text x="1016" y="30" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">avg nano lift +6.4 pts</text>
+<text x="24" y="54" class="sans" font-size="16" font-weight="600" fill="#f4f4f5" letter-spacing="-0.02em">Raw Logs vs. nano Architecture Lift (Controlled Ablation)</text>
+<text x="24" y="72" class="sans" font-size="11.5" fill="#a1a1aa">Composite Score (%) across identical event histories: Raw Logs (A) → +OCSF (B) → +Behavior Ledger (C) → +nano Full (D).</text>
+<line x1="24" y1="84" x2="1016" y2="84" stroke="#27272a" stroke-width="1"/>
+<rect x="24.0" y="94" width="190.4" height="32" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="33.0" y="106" class="mono" font-size="8.8" fill="#71717a">OCSF Lift (B−A)</text>
+<text x="33.0" y="120" class="mono" font-size="11.5" font-weight="700" fill="#38bdf8">+2.0 pts</text>
+<rect x="224.4" y="94" width="190.4" height="32" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="233.4" y="106" class="mono" font-size="8.8" fill="#71717a">Ledger Lift (C−B)</text>
+<text x="233.4" y="120" class="mono" font-size="11.5" font-weight="700" fill="#a78bfa">-0.8 pts</text>
+<rect x="424.8" y="94" width="190.4" height="32" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="433.8" y="106" class="mono" font-size="8.8" fill="#71717a">Handoff Lift (D−C)</text>
+<text x="433.8" y="120" class="mono" font-size="11.5" font-weight="700" fill="#2dd4bf">+5.2 pts</text>
+<rect x="625.2" y="94" width="190.4" height="32" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="634.2" y="106" class="mono" font-size="8.8" fill="#71717a">Total nano Lift (D−A)</text>
+<text x="634.2" y="120" class="mono" font-size="11.5" font-weight="700" fill="#34d399">+6.4 pts</text>
+<rect x="825.6" y="94" width="190.4" height="32" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="834.6" y="106" class="mono" font-size="8.8" fill="#71717a">Avg Δ$/1k</text>
+<text x="834.6" y="120" class="mono" font-size="11.5" font-weight="700" fill="#fbbf24">+$1.34</text>
+<rect x="24.0" y="133" width="10" height="8" fill="#71717a" rx="1.5"/>
+<text x="39.0" y="140.5" class="mono" font-size="9.8" fill="#a1a1aa">Raw Logs</text>
+<rect x="102.4" y="133" width="10" height="8" fill="#38bdf8" rx="1.5"/>
+<text x="117.4" y="140.5" class="mono" font-size="9.8" fill="#a1a1aa">+OCSF</text>
+<rect x="161.9" y="133" width="10" height="8" fill="#a78bfa" rx="1.5"/>
+<text x="176.9" y="140.5" class="mono" font-size="9.8" fill="#a1a1aa">+Behavior Ledger</text>
+<rect x="290.7" y="133" width="10" height="8" fill="#34d399" rx="1.5"/>
+<text x="305.7" y="140.5" class="mono" font-size="9.8" fill="#a1a1aa">+nano Full</text>
+<line x1="220.0" y1="144.0" x2="220.0" y2="1046.0" stroke="#27272a" stroke-width="1"/>
+<text x="220.0" y="1062.0" text-anchor="middle" class="mono" font-size="9.5" fill="#71717a">0%</text>
+<line x1="366.5" y1="144.0" x2="366.5" y2="1046.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="366.5" y="1062.0" text-anchor="middle" class="mono" font-size="9.5" fill="#71717a">25%</text>
+<line x1="513.0" y1="144.0" x2="513.0" y2="1046.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="513.0" y="1062.0" text-anchor="middle" class="mono" font-size="9.5" fill="#71717a">50%</text>
+<line x1="659.5" y1="144.0" x2="659.5" y2="1046.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="659.5" y="1062.0" text-anchor="middle" class="mono" font-size="9.5" fill="#71717a">75%</text>
+<line x1="806.0" y1="144.0" x2="806.0" y2="1046.0" stroke="#27272a" stroke-width="1"/>
+<text x="806.0" y="1062.0" text-anchor="middle" class="mono" font-size="9.5" fill="#71717a">100%</text>
+<rect x="24.0" y="148.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="179.0" r="3.8" fill="#34d399"/>
+<text x="49.0" y="183.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 4 Neon</text>
+<text x="49.0" y="198.0" class="mono" font-size="9.2" fill="#71717a">Gemini</text>
+<rect x="220.0" y="157.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="171.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="185.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="199.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="199.0" width="513.6" height="10.0" fill="#34d399" rx="2"/>
+<text x="738.6" y="207.5" class="mono" font-size="9" fill="#f4f4f5">87.6%</text>
+<text x="820.0" y="168.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="184.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+<rect x="24.0" y="230.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="261.0" r="3.8" fill="#34d399"/>
+<text x="49.0" y="265.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 4 Helium</text>
+<text x="49.0" y="280.0" class="mono" font-size="9.2" fill="#71717a">Gemini</text>
+<rect x="220.0" y="239.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="253.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="267.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="281.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="281.0" width="509.7" height="10.0" fill="#34d399" rx="2"/>
+<text x="734.7" y="289.5" class="mono" font-size="9" fill="#f4f4f5">87.0%</text>
+<text x="820.0" y="250.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="266.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+<rect x="24.0" y="312.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="343.0" r="3.8" fill="#fb923c"/>
+<text x="49.0" y="347.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Claude Sonnet 5.6</text>
+<text x="49.0" y="362.0" class="mono" font-size="9.2" fill="#71717a">Claude</text>
+<rect x="220.0" y="321.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="335.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="349.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="363.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="363.0" width="507.1" height="10.0" fill="#34d399" rx="2"/>
+<text x="732.1" y="371.5" class="mono" font-size="9" fill="#f4f4f5">86.5%</text>
+<text x="820.0" y="332.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="348.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+<rect x="24.0" y="394.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="425.0" r="3.8" fill="#34d399"/>
+<text x="49.0" y="429.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 4 Hydrogen …</text>
+<text x="49.0" y="444.0" class="mono" font-size="9.2" fill="#71717a">Gemini</text>
+<rect x="220.0" y="403.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="417.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="431.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="445.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="445.0" width="506.8" height="10.0" fill="#34d399" rx="2"/>
+<text x="731.8" y="453.5" class="mono" font-size="9" fill="#f4f4f5">86.5%</text>
+<text x="820.0" y="414.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="430.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+<rect x="24.0" y="476.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="507.0" r="3.8" fill="#818cf8"/>
+<text x="49.0" y="511.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">DeepSeek V4.1 Flash</text>
+<text x="49.0" y="526.0" class="mono" font-size="9.2" fill="#71717a">DeepSeek</text>
+<rect x="220.0" y="485.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="499.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="513.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="527.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="527.0" width="487.7" height="10.0" fill="#34d399" rx="2"/>
+<text x="712.7" y="535.5" class="mono" font-size="9" fill="#f4f4f5">83.2%</text>
+<text x="820.0" y="496.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="512.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+<rect x="24.0" y="558.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="589.0" r="3.8" fill="#38bdf8"/>
+<text x="49.0" y="593.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GLM-5.3</text>
+<text x="49.0" y="608.0" class="mono" font-size="9.2" fill="#71717a">GLM</text>
+<rect x="220.0" y="567.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="567.0" width="417.9" height="10.0" fill="#71717a" rx="2"/>
+<text x="642.9" y="575.5" class="mono" font-size="9" fill="#f4f4f5">71.3%</text>
+<rect x="220.0" y="581.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="581.0" width="428.8" height="10.0" fill="#38bdf8" rx="2"/>
+<text x="653.8" y="589.5" class="mono" font-size="9" fill="#f4f4f5">73.2%</text>
+<rect x="220.0" y="595.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="595.0" width="442.5" height="10.0" fill="#a78bfa" rx="2"/>
+<text x="667.5" y="603.5" class="mono" font-size="9" fill="#f4f4f5">75.5%</text>
+<rect x="220.0" y="609.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="609.0" width="467.0" height="10.0" fill="#34d399" rx="2"/>
+<text x="692.0" y="617.5" class="mono" font-size="9" fill="#f4f4f5">79.7%</text>
+<text x="820.0" y="578.0" class="mono" font-size="11.5" font-weight="700" fill="#34d399">Lift: +8.4 pts</text>
+<text x="820.0" y="594.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: -9.5% · Δ$/1k: +$2.77</text>
+<text x="820.0" y="608.0" class="mono" font-size="8.8" fill="#71717a">OCSF +1.9 · Ledg +2.3 · Full +4.2</text>
+<rect x="24.0" y="640.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="671.0" r="3.8" fill="#34d399"/>
+<text x="49.0" y="675.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Gemini 4 Carbon</text>
+<text x="49.0" y="690.0" class="mono" font-size="9.2" fill="#71717a">Gemini</text>
+<rect x="220.0" y="649.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="663.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="677.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="691.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="691.0" width="458.1" height="10.0" fill="#34d399" rx="2"/>
+<text x="683.1" y="699.5" class="mono" font-size="9" fill="#f4f4f5">78.2%</text>
+<text x="820.0" y="660.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="676.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+<rect x="24.0" y="722.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="753.0" r="3.8" fill="#fb923c"/>
+<text x="49.0" y="757.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">Claude Haiku 5.5</text>
+<text x="49.0" y="772.0" class="mono" font-size="9.2" fill="#71717a">Claude</text>
+<rect x="220.0" y="731.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="731.0" width="414.5" height="10.0" fill="#71717a" rx="2"/>
+<text x="639.5" y="739.5" class="mono" font-size="9" fill="#f4f4f5">70.7%</text>
+<rect x="220.0" y="745.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="745.0" width="427.5" height="10.0" fill="#38bdf8" rx="2"/>
+<text x="652.5" y="753.5" class="mono" font-size="9" fill="#f4f4f5">73.0%</text>
+<rect x="220.0" y="759.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="759.0" width="408.9" height="10.0" fill="#a78bfa" rx="2"/>
+<text x="633.9" y="767.5" class="mono" font-size="9" fill="#f4f4f5">69.8%</text>
+<rect x="220.0" y="773.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="773.0" width="428.0" height="10.0" fill="#34d399" rx="2"/>
+<text x="653.0" y="781.5" class="mono" font-size="9" fill="#f4f4f5">73.0%</text>
+<text x="820.0" y="742.0" class="mono" font-size="11.5" font-weight="700" fill="#34d399">Lift: +2.3 pts</text>
+<text x="820.0" y="758.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: -19.0% · Δ$/1k: -$0.57</text>
+<text x="820.0" y="772.0" class="mono" font-size="8.8" fill="#71717a">OCSF +2.2 · Ledg -3.2 · Full +3.3</text>
+<rect x="24.0" y="804.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="835.0" r="3.8" fill="#f472b6"/>
+<text x="49.0" y="839.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-6.1 Terra</text>
+<text x="49.0" y="854.0" class="mono" font-size="9.2" fill="#71717a">GPT</text>
+<rect x="220.0" y="813.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="827.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="841.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="855.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="855.0" width="425.3" height="10.0" fill="#34d399" rx="2"/>
+<text x="650.3" y="863.5" class="mono" font-size="9" fill="#f4f4f5">72.6%</text>
+<text x="820.0" y="824.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="840.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+<rect x="24.0" y="886.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="917.0" r="3.8" fill="#f472b6"/>
+<text x="49.0" y="921.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-6 Luna</text>
+<text x="49.0" y="936.0" class="mono" font-size="9.2" fill="#71717a">GPT</text>
+<rect x="220.0" y="895.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="895.0" width="369.7" height="10.0" fill="#71717a" rx="2"/>
+<text x="594.7" y="903.5" class="mono" font-size="9" fill="#f4f4f5">63.1%</text>
+<rect x="220.0" y="909.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="909.0" width="380.4" height="10.0" fill="#38bdf8" rx="2"/>
+<text x="605.4" y="917.5" class="mono" font-size="9" fill="#f4f4f5">64.9%</text>
+<rect x="220.0" y="923.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="923.0" width="371.1" height="10.0" fill="#a78bfa" rx="2"/>
+<text x="596.1" y="931.5" class="mono" font-size="9" fill="#f4f4f5">63.3%</text>
+<rect x="220.0" y="937.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="937.0" width="418.8" height="10.0" fill="#34d399" rx="2"/>
+<text x="643.8" y="945.5" class="mono" font-size="9" fill="#f4f4f5">71.5%</text>
+<text x="820.0" y="906.0" class="mono" font-size="11.5" font-weight="700" fill="#34d399">Lift: +8.4 pts</text>
+<text x="820.0" y="922.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: +0.0% · Δ$/1k: +$1.82</text>
+<text x="820.0" y="936.0" class="mono" font-size="8.8" fill="#71717a">OCSF +1.8 · Ledg -1.6 · Full +8.2</text>
+<rect x="24.0" y="968.0" width="992.0" height="70.0" fill="#0f0f12" stroke="#27272a" rx="4" opacity="0.82"/>
+<circle cx="38.0" cy="999.0" r="3.8" fill="#f472b6"/>
+<text x="49.0" y="1003.0" class="sans" font-size="12" font-weight="600" fill="#f4f4f5">GPT-6.2 Sol</text>
+<text x="49.0" y="1018.0" class="mono" font-size="9.2" fill="#71717a">GPT</text>
+<rect x="220.0" y="977.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="991.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="1005.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="1019.0" width="586.0" height="10.0" fill="#18181b" rx="2"/>
+<rect x="220.0" y="1019.0" width="398.2" height="10.0" fill="#34d399" rx="2"/>
+<text x="623.2" y="1027.5" class="mono" font-size="9" fill="#f4f4f5">68.0%</text>
+<text x="820.0" y="988.0" class="mono" font-size="11.5" font-weight="700" fill="#71717a">Lift: —</text>
+<text x="820.0" y="1004.0" class="mono" font-size="9.5" fill="#a1a1aa">ΔFP: — · Δ$/1k: —</text>
+</svg>

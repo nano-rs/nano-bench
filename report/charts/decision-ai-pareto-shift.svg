@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 610" width="1040" height="610" role="img" aria-label="Decision AI + Main AI Hybrid — Pareto Frontier Shift (Cloudflare CLEF 27B (Decision AI))">
+<style>
+  .sans { font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .mono { font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+<rect width="1040" height="610" fill="#09090b" rx="6"/>
+<rect x="0.5" y="0.5" width="1039" height="609" fill="none" stroke="#27272a" rx="6"/>
+<g transform="translate(24, 20)" fill="#f4f4f5">
+  <rect x="0" y="0" width="5" height="5" rx="0.8" opacity="0.45"/>
+  <rect x="6.5" y="0" width="5" height="5" rx="0.8" opacity="0.75"/>
+  <rect x="6.5" y="6.5" width="5" height="5" rx="0.8"/>
+</g>
+<text x="42" y="30" class="mono" font-size="11" font-weight="600" fill="#a1a1aa">nano / bench</text>
+<text x="132" y="30" class="mono" font-size="10.5" fill="#71717a">2027.01.v2</text>
+<text x="1016" y="30" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">deflection 57.1% · TP retention 100.0% · 0 gate FN</text>
+<text x="24" y="54" class="sans" font-size="16" font-weight="600" fill="#f4f4f5" letter-spacing="-0.02em">Decision AI + Main AI Hybrid — Pareto Frontier Shift (Cloudflare CLEF 27B (Decision AI))</text>
+<text x="24" y="72" class="sans" font-size="11.5" fill="#a1a1aa">Each arrow plots a model moving from nano_full (hollow) → nano_full + CLEF 27B (solid) at threshold=0.78 (Detection Engineering stays 100% Main AI).</text>
+<line x1="24" y1="84" x2="1016" y2="84" stroke="#27272a" stroke-width="1"/>
+<rect x="24.0" y="94" width="190.4" height="34" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="33.0" y="106.5" class="mono" font-size="8.6" fill="#71717a">Benign Deflection</text>
+<text x="33.0" y="122" class="mono" font-size="11.2" font-weight="700" fill="#34d399">57.1%</text>
+<rect x="224.4" y="94" width="190.4" height="34" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="233.4" y="106.5" class="mono" font-size="8.6" fill="#71717a">TP Retention (Gate FNs)</text>
+<text x="233.4" y="122" class="mono" font-size="11.2" font-weight="700" fill="#34d399">100.0% (0 FN)</text>
+<rect x="424.8" y="94" width="190.4" height="34" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="433.8" y="106.5" class="mono" font-size="8.6" fill="#71717a">Avg $/1k Cost Reduction</text>
+<text x="433.8" y="122" class="mono" font-size="11.2" font-weight="700" fill="#38bdf8">-12.0%</text>
+<rect x="625.2" y="94" width="190.4" height="34" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="634.2" y="106.5" class="mono" font-size="8.6" fill="#71717a">Avg FP Reduction</text>
+<text x="634.2" y="122" class="mono" font-size="11.2" font-weight="700" fill="#c084fc">-29.3% (39 cut)</text>
+<rect x="825.6" y="94" width="190.4" height="34" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<text x="834.6" y="106.5" class="mono" font-size="8.6" fill="#71717a">CLEF 27B Gate Overhead</text>
+<text x="834.6" y="122" class="mono" font-size="11.2" font-weight="700" fill="#fbbf24">$1.04/1k · 1.05s</text>
+<defs>
+  <marker id="arr-gemini" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M0,1 L6,3.5 L0,6 z" fill="#34d399"/></marker>
+  <marker id="arr-claude" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M0,1 L6,3.5 L0,6 z" fill="#fb923c"/></marker>
+  <marker id="arr-deepseek" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M0,1 L6,3.5 L0,6 z" fill="#818cf8"/></marker>
+  <marker id="arr-glm" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M0,1 L6,3.5 L0,6 z" fill="#38bdf8"/></marker>
+  <marker id="arr-gpt" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto"><path d="M0,1 L6,3.5 L0,6 z" fill="#f472b6"/></marker>
+</defs>
+<rect x="76.0" y="146.0" width="930.0" height="380.0" fill="#0f0f12" stroke="#27272a" rx="4"/>
+<line x1="76.0" y1="526.0" x2="1006.0" y2="526.0" stroke="#27272a" stroke-width="1"/>
+<text x="66.0" y="529.5" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">50%</text>
+<line x1="76.0" y1="450.0" x2="1006.0" y2="450.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="66.0" y="453.5" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">60%</text>
+<line x1="76.0" y1="374.0" x2="1006.0" y2="374.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="66.0" y="377.5" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">70%</text>
+<line x1="76.0" y1="298.0" x2="1006.0" y2="298.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="66.0" y="301.5" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">80%</text>
+<line x1="76.0" y1="222.0" x2="1006.0" y2="222.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="66.0" y="225.5" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">90%</text>
+<line x1="76.0" y1="146.0" x2="1006.0" y2="146.0" stroke="#27272a" stroke-width="1"/>
+<text x="66.0" y="149.5" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">100%</text>
+<line x1="125.8" y1="146.0" x2="125.8" y2="526.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="125.8" y="544.0" text-anchor="middle" class="mono" font-size="10.5" fill="#71717a">$1</text>
+<line x1="402.6" y1="146.0" x2="402.6" y2="526.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="402.6" y="544.0" text-anchor="middle" class="mono" font-size="10.5" fill="#71717a">$10</text>
+<line x1="679.4" y1="146.0" x2="679.4" y2="526.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="679.4" y="544.0" text-anchor="middle" class="mono" font-size="10.5" fill="#71717a">$100</text>
+<line x1="956.2" y1="146.0" x2="956.2" y2="526.0" stroke="#27272a" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="956.2" y="544.0" text-anchor="middle" class="mono" font-size="10.5" fill="#71717a">$1k</text>
+<text x="541.0" y="564.0" text-anchor="middle" class="mono" font-size="10.5" fill="#a1a1aa">Stratified Equal-Weighted Cost per 1,000 Decisions (USD, log₁₀ scale)</text>
+<text x="24" y="336.0" text-anchor="middle" class="mono" font-size="10.5" fill="#a1a1aa" transform="rotate(-90, 24, 336.0)">Composite Score (%)</text>
+<text x="88.0" y="164.0" class="mono" font-size="10" fill="#71717a">↖ Left = lower cost · Up = higher Composite Score / fewer FPs (hollow = nano_full, solid = + CLEF 27B)</text>
+<polyline points="319.4,362.8 346.4,350.9 457.7,273.5 702.5,248.4 721.9,245.0 798.1,239.9" fill="none" stroke="#71717a" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.65"/>
+<polyline points="312.9,323.2 337.4,314.9 445.4,269.3 681.3,244.7 701.6,240.5 702.6,237.1 780.1,235.6" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="6 3" opacity="0.88"/>
+<circle cx="798.1" cy="239.9" r="4.2" fill="#0f0f12" stroke="#34d399" stroke-width="1.5" opacity="0.95"/>
+<line x1="793.3" y1="238.8" x2="787.1" y2="237.3" stroke="#34d399" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-gemini)"/>
+<circle cx="780.1" cy="235.6" r="8.5" fill="none" stroke="#34d399" stroke-width="1.2" opacity="0.45"/>
+<circle cx="780.1" cy="235.6" r="5.2" fill="#34d399" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="721.9" cy="245.0" r="4.2" fill="#0f0f12" stroke="#34d399" stroke-width="1.5" opacity="0.95"/>
+<line x1="717.2" y1="243.1" x2="709.2" y2="239.8" stroke="#34d399" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-gemini)"/>
+<circle cx="702.6" cy="237.1" r="8.5" fill="none" stroke="#34d399" stroke-width="1.2" opacity="0.45"/>
+<circle cx="702.6" cy="237.1" r="5.2" fill="#34d399" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="719.8" cy="248.7" r="4.2" fill="#0f0f12" stroke="#34d399" stroke-width="1.5" opacity="0.95"/>
+<line x1="715.3" y1="246.6" x2="708.1" y2="243.5" stroke="#34d399" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-gemini)"/>
+<circle cx="701.6" cy="240.5" r="8.5" fill="none" stroke="#34d399" stroke-width="1.2" opacity="0.45"/>
+<circle cx="701.6" cy="240.5" r="5.2" fill="#34d399" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="702.5" cy="248.4" r="4.2" fill="#0f0f12" stroke="#fb923c" stroke-width="1.5" opacity="0.95"/>
+<line x1="697.6" y1="247.5" x2="688.4" y2="245.9" stroke="#fb923c" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-claude)"/>
+<circle cx="681.3" cy="244.7" r="8.5" fill="none" stroke="#fb923c" stroke-width="1.2" opacity="0.45"/>
+<circle cx="681.3" cy="244.7" r="5.2" fill="#fb923c" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="457.7" cy="273.5" r="4.2" fill="#0f0f12" stroke="#818cf8" stroke-width="1.5" opacity="0.95"/>
+<line x1="453.0" y1="271.9" x2="452.2" y2="271.6" stroke="#818cf8" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-deepseek)"/>
+<circle cx="445.4" cy="269.3" r="8.5" fill="none" stroke="#818cf8" stroke-width="1.2" opacity="0.45"/>
+<circle cx="445.4" cy="269.3" r="5.2" fill="#818cf8" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="535.1" cy="300.3" r="4.2" fill="#0f0f12" stroke="#38bdf8" stroke-width="1.5" opacity="0.95"/>
+<line x1="531.8" y1="296.6" x2="525.6" y2="289.6" stroke="#38bdf8" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-glm)"/>
+<circle cx="520.8" cy="284.2" r="8.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.45"/>
+<circle cx="520.8" cy="284.2" r="5.2" fill="#38bdf8" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="346.4" cy="350.9" r="4.2" fill="#0f0f12" stroke="#fb923c" stroke-width="1.5" opacity="0.95"/>
+<line x1="345.2" y1="346.0" x2="339.2" y2="321.9" stroke="#fb923c" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-claude)"/>
+<circle cx="337.4" cy="314.9" r="8.5" fill="none" stroke="#fb923c" stroke-width="1.2" opacity="0.45"/>
+<circle cx="337.4" cy="314.9" r="5.2" fill="#fb923c" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="319.4" cy="362.8" r="4.2" fill="#0f0f12" stroke="#f472b6" stroke-width="1.5" opacity="0.95"/>
+<line x1="318.6" y1="357.9" x2="314.0" y2="330.3" stroke="#f472b6" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-gpt)"/>
+<circle cx="312.9" cy="323.2" r="8.5" fill="none" stroke="#f472b6" stroke-width="1.2" opacity="0.45"/>
+<circle cx="312.9" cy="323.2" r="5.2" fill="#f472b6" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="542.1" cy="354.4" r="4.2" fill="#0f0f12" stroke="#f472b6" stroke-width="1.5" opacity="0.95"/>
+<line x1="538.5" y1="350.9" x2="531.4" y2="343.9" stroke="#f472b6" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-gpt)"/>
+<circle cx="526.3" cy="338.8" r="8.5" fill="none" stroke="#f472b6" stroke-width="1.2" opacity="0.45"/>
+<circle cx="526.3" cy="338.8" r="5.2" fill="#f472b6" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="652.8" cy="389.6" r="4.2" fill="#0f0f12" stroke="#f472b6" stroke-width="1.5" opacity="0.95"/>
+<line x1="649.9" y1="385.5" x2="637.6" y2="368.4" stroke="#f472b6" stroke-width="1.8" opacity="0.95" marker-end="url(#arr-gpt)"/>
+<circle cx="633.4" cy="362.5" r="8.5" fill="none" stroke="#f472b6" stroke-width="1.2" opacity="0.45"/>
+<circle cx="633.4" cy="362.5" r="5.2" fill="#f472b6" stroke="#09090b" stroke-width="1.4"/>
+<circle cx="851.1" cy="311.9" r="4.2" fill="#0f0f12" stroke="#34d399" stroke-width="1.5" opacity="0.58"/>
+<line x1="846.6" y1="309.7" x2="841.3" y2="307.1" stroke="#34d399" stroke-width="1.8" opacity="0.58" marker-end="url(#arr-gemini)"/>
+<circle cx="834.9" cy="303.9" r="4.5" fill="#34d399" opacity="0.72" stroke="#09090b" stroke-width="1"/>
+<text x="780.1" y="224.6" text-anchor="middle" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">Gemini 4 Neon (+0.6pts, -14%$)</text>
+<line x1="702.6" y1="237.1" x2="686.6" y2="219.1" stroke="#3f3f46" stroke-width="0.85" opacity="0.65"/>
+<text x="686.6" y="222.1" text-anchor="end" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">Gemini 4 Helium (+1.0pts, -15%$)</text>
+<line x1="701.6" y1="240.5" x2="717.6" y2="258.5" stroke="#3f3f46" stroke-width="0.85" opacity="0.65"/>
+<text x="717.6" y="261.5" text-anchor="start" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">Gemini 4 Hydrogen (Legacy) (+1.1pts, -14%$)</text>
+<line x1="681.3" y1="244.7" x2="665.3" y2="262.7" stroke="#3f3f46" stroke-width="0.85" opacity="0.65"/>
+<text x="665.3" y="265.7" text-anchor="end" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">Claude Sonnet 5.6 (+0.5pts, -16%$)</text>
+<line x1="445.4" y1="269.3" x2="429.4" y2="251.3" stroke="#3f3f46" stroke-width="0.85" opacity="0.65"/>
+<text x="429.4" y="254.3" text-anchor="end" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">DeepSeek V4.1 Flash (+0.6pts, -10%$)</text>
+<line x1="520.8" y1="284.2" x2="536.8" y2="302.2" stroke="#3f3f46" stroke-width="0.85" opacity="0.65"/>
+<text x="536.8" y="305.2" text-anchor="start" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">GLM-5.3 (+2.1pts, -11%$)</text>
+<text x="337.4" y="303.9" text-anchor="middle" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">Claude Haiku 5.5 (+4.7pts, -7%$)</text>
+<line x1="312.9" y1="323.2" x2="328.9" y2="341.2" stroke="#3f3f46" stroke-width="0.85" opacity="0.65"/>
+<text x="328.9" y="344.2" text-anchor="start" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">GPT-6 Luna (+5.2pts, -5%$)</text>
+<text x="526.3" y="327.8" text-anchor="middle" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">GPT-6.1 Terra (+2.0pts, -12%$)</text>
+<text x="633.4" y="351.5" text-anchor="middle" class="sans" font-size="9.8" font-weight="600" fill="#f4f4f5">GPT-6.2 Sol (+3.6pts, -15%$)</text>
+<text x="834.9" y="292.9" text-anchor="middle" class="sans" font-size="9.8" font-weight="400" fill="#71717a">Gemini 4 Carbon* (+1.1pts, -13%$)</text>
+<circle cx="29.0" cy="588.5" r="3.8" fill="#0f0f12" stroke="#a1a1aa" stroke-width="1.4"/>
+<text x="38.0" y="592.0" class="mono" font-size="9.8" fill="#a1a1aa">nano_full</text>
+<circle cx="113.0" cy="588.5" r="4.2" fill="#34d399" stroke="#09090b" stroke-width="1"/>
+<text x="122.0" y="592.0" class="mono" font-size="9.8" fill="#f4f4f5">+ CLEF 27B Hybrid</text>
+<line x1="244.0" y1="588.5" x2="262.0" y2="588.5" stroke="#34d399" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="268.0" y="592.0" class="mono" font-size="9.8" fill="#34d399">Hybrid Pareto</text>
+<circle cx="360.0" cy="588.5" r="3.6" fill="#34d399"/>
+<text x="368.0" y="592.0" class="mono" font-size="9.8" fill="#a1a1aa">Gemini</text>
+<circle cx="416.0" cy="588.5" r="3.6" fill="#fb923c"/>
+<text x="424.0" y="592.0" class="mono" font-size="9.8" fill="#a1a1aa">Claude</text>
+<circle cx="472.0" cy="588.5" r="3.6" fill="#818cf8"/>
+<text x="480.0" y="592.0" class="mono" font-size="9.8" fill="#a1a1aa">DeepSeek</text>
+<circle cx="540.0" cy="588.5" r="3.6" fill="#38bdf8"/>
+<text x="548.0" y="592.0" class="mono" font-size="9.8" fill="#a1a1aa">GLM</text>
+<circle cx="578.0" cy="588.5" r="3.6" fill="#f472b6"/>
+<text x="586.0" y="592.0" class="mono" font-size="9.8" fill="#a1a1aa">GPT</text>
+</svg>

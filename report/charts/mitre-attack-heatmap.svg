@@ -1,365 +1,435 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 542" width="1220" height="542" role="img" aria-label="MITRE ATT&amp;CK Enterprise Matrix — Accuracy by Tactic">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 642" width="1240" height="642" role="img" aria-label="MITRE ATT&amp;CK Enterprise Matrix — Composite Score by Tactic">
 <style>
   .sans { font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   .mono { font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 </style>
-<rect width="1220" height="542" fill="#09090b" rx="6"/>
-<rect x="0.5" y="0.5" width="1219" height="541" fill="none" stroke="#27272a" rx="6"/>
+<rect width="1240" height="642" fill="#09090b" rx="6"/>
+<rect x="0.5" y="0.5" width="1239" height="641" fill="none" stroke="#27272a" rx="6"/>
 <g transform="translate(24, 20)" fill="#f4f4f5">
   <rect x="0" y="0" width="5" height="5" rx="0.8" opacity="0.45"/>
   <rect x="6.5" y="0" width="5" height="5" rx="0.8" opacity="0.75"/>
   <rect x="6.5" y="6.5" width="5" height="5" rx="0.8"/>
 </g>
 <text x="42" y="30" class="mono" font-size="11" font-weight="600" fill="#a1a1aa">nano / bench</text>
-<text x="132" y="30" class="mono" font-size="10.5" fill="#71717a">2026.12.v1</text>
-<text x="1196" y="30" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">9 models × 14 tactics</text>
-<text x="24" y="54" class="sans" font-size="16" font-weight="600" fill="#f4f4f5" letter-spacing="-0.02em">MITRE ATT&amp;CK Enterprise Matrix — Accuracy by Tactic</text>
-<text x="24" y="72" class="sans" font-size="11.5" fill="#a1a1aa">Composite score (%) per tactic across True Positive + Benign Twin scenarios (kill-chain order TA0043 → TA0040).</text>
-<line x1="24" y1="84" x2="1196" y2="84" stroke="#27272a" stroke-width="1"/>
+<text x="132" y="30" class="mono" font-size="10.5" fill="#71717a">2027.01.v2</text>
+<text x="1216" y="30" text-anchor="end" class="mono" font-size="10.5" fill="#71717a">11 models × 14 tactics</text>
+<text x="24" y="54" class="sans" font-size="16" font-weight="600" fill="#f4f4f5" letter-spacing="-0.02em">MITRE ATT&amp;CK Enterprise Matrix — Composite Score by Tactic</text>
+<text x="24" y="72" class="sans" font-size="11.5" fill="#a1a1aa">Expected-run-denominated Composite Score (%) per tactic in kill-chain order (TA0043 → TA0040) + Composite column.</text>
+<line x1="24" y1="84" x2="1216" y2="84" stroke="#27272a" stroke-width="1"/>
 <text x="28.0" y="126.0" class="mono" font-size="10" font-weight="600" fill="#71717a">MODEL</text>
-<text x="269.7" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0043</text>
-<text x="269.7" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Recon</text>
-<text x="333.1" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0042</text>
-<text x="333.1" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Res Dev</text>
-<text x="396.6" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0001</text>
-<text x="396.6" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Init Access</text>
-<text x="460.0" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0002</text>
-<text x="460.0" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Execution</text>
-<text x="523.4" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0003</text>
-<text x="523.4" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Persistence</text>
-<text x="586.9" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0004</text>
-<text x="586.9" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Priv Esc</text>
-<text x="650.3" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0005</text>
-<text x="650.3" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Def Evasion</text>
-<text x="713.7" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0006</text>
-<text x="713.7" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Cred Access</text>
-<text x="777.1" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0007</text>
-<text x="777.1" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Discovery</text>
-<text x="840.6" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0008</text>
-<text x="840.6" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Lat Move</text>
-<text x="904.0" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0009</text>
-<text x="904.0" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Collection</text>
-<text x="967.4" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0011</text>
-<text x="967.4" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">C2</text>
-<text x="1030.9" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0010</text>
-<text x="1030.9" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Exfil</text>
-<text x="1094.3" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0040</text>
-<text x="1094.3" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Impact</text>
-<text x="1168.0" y="123.0" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#f4f4f5">AVG</text>
+<text x="269.9" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0043</text>
+<text x="269.9" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Recon</text>
+<text x="333.8" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0042</text>
+<text x="333.8" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Res Dev</text>
+<text x="397.6" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0001</text>
+<text x="397.6" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Init Access</text>
+<text x="461.5" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0002</text>
+<text x="461.5" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Execution</text>
+<text x="525.4" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0003</text>
+<text x="525.4" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Persistence</text>
+<text x="589.2" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0004</text>
+<text x="589.2" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Priv Esc</text>
+<text x="653.1" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0005</text>
+<text x="653.1" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Def Evasion</text>
+<text x="716.9" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0006</text>
+<text x="716.9" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Cred Access</text>
+<text x="780.8" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0007</text>
+<text x="780.8" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Discovery</text>
+<text x="844.6" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0008</text>
+<text x="844.6" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Lat Move</text>
+<text x="908.5" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0009</text>
+<text x="908.5" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Collection</text>
+<text x="972.4" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0011</text>
+<text x="972.4" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">C2</text>
+<text x="1036.2" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0010</text>
+<text x="1036.2" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Exfil</text>
+<text x="1100.1" y="115.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#a1a1aa">TA0040</text>
+<text x="1100.1" y="129.0" text-anchor="middle" class="sans" font-size="9.5" fill="#71717a">Impact</text>
+<text x="1181.0" y="123.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#f4f4f5">COMPOSITE</text>
 <rect x="24.0" y="142.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="163.0" class="mono" font-size="10" fill="#71717a">#1</text>
-<circle cx="60.0" cy="159.0" r="3.6" fill="#34d399"/>
-<text x="71.0" y="163.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Gemini 3.6 Flash</text>
-<rect x="240.0" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="303.4" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="366.9" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">92%</text>
-<rect x="430.3" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="493.7" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="557.1" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="620.6" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="684.0" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="747.4" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="810.9" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="874.3" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="904.0" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="937.7" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1001.1" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1064.6" y="142.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1136.0" y="142.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="163.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">98.6%</text>
+<circle cx="60.0" cy="159.0" r="3.6" fill="#34d399" opacity="1"/>
+<text x="71.0" y="163.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Gemini 4 Neon</text>
+<rect x="240.0" y="142.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">72%</text>
+<rect x="303.9" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="367.7" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">88%</text>
+<rect x="431.6" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="495.4" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">90%</text>
+<rect x="559.3" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="623.1" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">90%</text>
+<rect x="687.0" y="142.0" width="59.9" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">90%</text>
+<rect x="750.9" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">88%</text>
+<rect x="814.7" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="878.6" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">90%</text>
+<rect x="942.4" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">90%</text>
+<rect x="1006.3" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="1070.1" y="142.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="163.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="1142.0" y="142.0" width="78.0" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="163.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#6ee7b7">87.6%</text>
 <rect x="24.0" y="180.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="201.0" class="mono" font-size="10" fill="#71717a">#2</text>
-<circle cx="60.0" cy="197.0" r="3.6" fill="#38bdf8"/>
-<text x="71.0" y="201.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">GLM-5.3</text>
-<rect x="240.0" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="303.4" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="366.9" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">95%</text>
-<rect x="430.3" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="493.7" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="557.1" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="620.6" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="684.0" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="747.4" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="810.9" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="874.3" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="904.0" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="937.7" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1001.1" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1064.6" y="180.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1136.0" y="180.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="201.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">98.4%</text>
+<circle cx="60.0" cy="197.0" r="3.6" fill="#34d399" opacity="1"/>
+<text x="71.0" y="201.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Gemini 4 Helium</text>
+<rect x="240.0" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="303.9" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="367.7" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="431.6" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="495.4" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">83%</text>
+<rect x="559.3" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="623.1" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="687.0" y="180.0" width="59.9" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">91%</text>
+<rect x="750.9" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">88%</text>
+<rect x="814.7" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="878.6" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">88%</text>
+<rect x="942.4" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="1006.3" y="180.0" width="59.9" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">90%</text>
+<rect x="1070.1" y="180.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="201.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="1142.0" y="180.0" width="78.0" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="201.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#6ee7b7">87.0%</text>
 <rect x="24.0" y="218.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="239.0" class="mono" font-size="10" fill="#71717a">#3</text>
-<circle cx="60.0" cy="235.0" r="3.6" fill="#818cf8"/>
-<text x="71.0" y="239.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">DeepSeek V4.1 Flash</text>
-<rect x="240.0" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="303.4" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="366.9" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">95%</text>
-<rect x="430.3" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="493.7" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="557.1" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="620.6" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="684.0" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="747.4" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="810.9" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="874.3" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="904.0" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="937.7" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1001.1" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1064.6" y="218.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="1136.0" y="218.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="239.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">98.3%</text>
+<circle cx="60.0" cy="235.0" r="3.6" fill="#fb923c" opacity="1"/>
+<text x="71.0" y="239.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Claude Sonnet 5.6</text>
+<rect x="240.0" y="218.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">76%</text>
+<rect x="303.9" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">83%</text>
+<rect x="367.7" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="431.6" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="495.4" y="218.0" width="59.9" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">92%</text>
+<rect x="559.3" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="623.1" y="218.0" width="59.9" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">90%</text>
+<rect x="687.0" y="218.0" width="59.9" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">92%</text>
+<rect x="750.9" y="218.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">80%</text>
+<rect x="814.7" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="878.6" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="942.4" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="1006.3" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="1070.1" y="218.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="239.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="1142.0" y="218.0" width="78.0" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="239.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#6ee7b7">86.5%</text>
 <rect x="24.0" y="256.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="277.0" class="mono" font-size="10" fill="#71717a">#4</text>
-<circle cx="60.0" cy="273.0" r="3.6" fill="#34d399"/>
-<text x="71.0" y="277.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Gemini 3.5 Flash Lite</text>
-<rect x="240.0" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">99%</text>
-<rect x="303.4" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="366.9" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">94%</text>
-<rect x="430.3" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="493.7" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="557.1" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="620.6" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="684.0" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="747.4" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="810.9" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="874.3" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="904.0" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="937.7" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1001.1" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1064.6" y="256.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1136.0" y="256.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="277.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">97.7%</text>
+<circle cx="60.0" cy="273.0" r="3.6" fill="#34d399" opacity="1"/>
+<text x="71.0" y="277.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Gemini 4 Hydrogen (…</text>
+<rect x="240.0" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="303.9" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">83%</text>
+<rect x="367.7" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="431.6" y="256.0" width="59.9" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">90%</text>
+<rect x="495.4" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="559.3" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="623.1" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">90%</text>
+<rect x="687.0" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="750.9" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="814.7" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="878.6" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="942.4" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="1006.3" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
+<rect x="1070.1" y="256.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="277.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="1142.0" y="256.0" width="78.0" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="277.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#6ee7b7">86.5%</text>
 <rect x="24.0" y="294.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="315.0" class="mono" font-size="10" fill="#71717a">#5</text>
-<circle cx="60.0" cy="311.0" r="3.6" fill="#34d399"/>
-<text x="71.0" y="315.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Gemini 3.1 Pro</text>
-<rect x="240.0" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="303.4" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="366.9" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">94%</text>
-<rect x="430.3" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="493.7" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="557.1" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="620.6" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="684.0" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="747.4" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">99%</text>
-<rect x="810.9" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="874.3" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="904.0" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="937.7" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1001.1" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="1064.6" y="294.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="1136.0" y="294.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="315.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">97.6%</text>
+<circle cx="60.0" cy="311.0" r="3.6" fill="#818cf8" opacity="1"/>
+<text x="71.0" y="315.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">DeepSeek V4.1 Flash</text>
+<rect x="240.0" y="294.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">69%</text>
+<rect x="303.9" y="294.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">76%</text>
+<rect x="367.7" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">88%</text>
+<rect x="431.6" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="495.4" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="559.3" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="623.1" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="687.0" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="750.9" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="814.7" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">82%</text>
+<rect x="878.6" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="942.4" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">82%</text>
+<rect x="1006.3" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="1070.1" y="294.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="315.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="1142.0" y="294.0" width="78.0" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="315.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#6ee7b7">83.2%</text>
 <rect x="24.0" y="332.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="353.0" class="mono" font-size="10" fill="#71717a">#6</text>
-<circle cx="60.0" cy="349.0" r="3.6" fill="#c084fc"/>
-<text x="71.0" y="353.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Qwen 3.8 27B</text>
-<rect x="240.0" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="303.4" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="366.9" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">91%</text>
-<rect x="430.3" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="493.7" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="557.1" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">94%</text>
-<rect x="620.6" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="684.0" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="747.4" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="810.9" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="874.3" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="904.0" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="937.7" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1001.1" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="1064.6" y="332.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="1136.0" y="332.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="353.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">97.5%</text>
+<circle cx="60.0" cy="349.0" r="3.6" fill="#38bdf8" opacity="1"/>
+<text x="71.0" y="353.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">GLM-5.3</text>
+<rect x="240.0" y="332.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">68%</text>
+<rect x="303.9" y="332.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">73%</text>
+<rect x="367.7" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">81%</text>
+<rect x="431.6" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">83%</text>
+<rect x="495.4" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">82%</text>
+<rect x="559.3" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">83%</text>
+<rect x="623.1" y="332.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">77%</text>
+<rect x="687.0" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">88%</text>
+<rect x="750.9" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">82%</text>
+<rect x="814.7" y="332.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">69%</text>
+<rect x="878.6" y="332.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">78%</text>
+<rect x="942.4" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">82%</text>
+<rect x="1006.3" y="332.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">82%</text>
+<rect x="1070.1" y="332.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="353.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">76%</text>
+<rect x="1142.0" y="332.0" width="78.0" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="353.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#bef264">79.7%</text>
 <rect x="24.0" y="370.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="391.0" class="mono" font-size="10" fill="#71717a">#7</text>
-<circle cx="60.0" cy="387.0" r="3.6" fill="#2dd4bf"/>
-<text x="71.0" y="391.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Gemma 4 26B A4B</text>
-<rect x="240.0" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="303.4" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">92%</text>
-<rect x="366.9" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">91%</text>
-<rect x="430.3" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="493.7" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="557.1" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="620.6" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="684.0" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="747.4" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="810.9" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="874.3" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="904.0" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="937.7" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="1001.1" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">99%</text>
-<rect x="1064.6" y="370.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1136.0" y="370.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="391.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">97.1%</text>
+<circle cx="60.0" cy="387.0" r="3.6" fill="#fb923c" opacity="1"/>
+<text x="71.0" y="391.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">Claude Haiku 5.5</text>
+<rect x="240.0" y="370.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">79%</text>
+<rect x="303.9" y="370.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">58%</text>
+<rect x="367.7" y="370.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">79%</text>
+<rect x="431.6" y="370.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">73%</text>
+<rect x="495.4" y="370.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">80%</text>
+<rect x="559.3" y="370.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">78%</text>
+<rect x="623.1" y="370.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">64%</text>
+<rect x="687.0" y="370.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">77%</text>
+<rect x="750.9" y="370.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">66%</text>
+<rect x="814.7" y="370.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">76%</text>
+<rect x="878.6" y="370.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">71%</text>
+<rect x="942.4" y="370.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">70%</text>
+<rect x="1006.3" y="370.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">79%</text>
+<rect x="1070.1" y="370.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="391.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">65%</text>
+<rect x="1142.0" y="370.0" width="78.0" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="391.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#fde68a">73.0%</text>
 <rect x="24.0" y="408.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="429.0" class="mono" font-size="10" fill="#71717a">#8</text>
-<circle cx="60.0" cy="425.0" r="3.6" fill="#fbbf24"/>
-<text x="71.0" y="429.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">GPT-OSS 20B</text>
-<rect x="240.0" y="408.0" width="59.4" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3"/>
-<text x="269.7" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
-<rect x="303.4" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="333.1" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">94%</text>
-<rect x="366.9" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">99%</text>
-<rect x="430.3" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="460.0" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="493.7" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="557.1" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">93%</text>
-<rect x="620.6" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="650.3" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="684.0" y="408.0" width="59.4" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3"/>
-<text x="713.7" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
-<rect x="747.4" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="777.1" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="810.9" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="874.3" y="408.0" width="59.4" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3"/>
-<text x="904.0" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">77%</text>
-<rect x="937.7" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="967.4" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">99%</text>
-<rect x="1001.1" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="1064.6" y="408.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="1136.0" y="408.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="429.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">94.5%</text>
+<circle cx="60.0" cy="425.0" r="3.6" fill="#f472b6" opacity="1"/>
+<text x="71.0" y="429.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">GPT-6.1 Terra</text>
+<rect x="240.0" y="408.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">71%</text>
+<rect x="303.9" y="408.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">64%</text>
+<rect x="367.7" y="408.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">77%</text>
+<rect x="431.6" y="408.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">76%</text>
+<rect x="495.4" y="408.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">64%</text>
+<rect x="559.3" y="408.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">74%</text>
+<rect x="623.1" y="408.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">71%</text>
+<rect x="687.0" y="408.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">72%</text>
+<rect x="750.9" y="408.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">66%</text>
+<rect x="814.7" y="408.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">71%</text>
+<rect x="878.6" y="408.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">69%</text>
+<rect x="942.4" y="408.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">78%</text>
+<rect x="1006.3" y="408.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">75%</text>
+<rect x="1070.1" y="408.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="429.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">84%</text>
+<rect x="1142.0" y="408.0" width="78.0" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="429.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#fde68a">72.6%</text>
 <rect x="24.0" y="446.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
 <text x="34.0" y="467.0" class="mono" font-size="10" fill="#71717a">#9</text>
-<circle cx="60.0" cy="463.0" r="3.6" fill="#fbbf24"/>
-<text x="71.0" y="467.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">GPT-OSS 120B</text>
-<rect x="240.0" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="269.7" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">95%</text>
-<rect x="303.4" y="446.0" width="59.4" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3"/>
-<text x="333.1" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">89%</text>
-<rect x="366.9" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="396.6" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">96%</text>
-<rect x="430.3" y="446.0" width="59.4" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3"/>
-<text x="460.0" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
-<rect x="493.7" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="523.4" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">95%</text>
-<rect x="557.1" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="586.9" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="620.6" y="446.0" width="59.4" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3"/>
-<text x="650.3" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
-<rect x="684.0" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="713.7" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">98%</text>
-<rect x="747.4" y="446.0" width="59.4" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3"/>
-<text x="777.1" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
-<rect x="810.9" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="840.6" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">100%</text>
-<rect x="874.3" y="446.0" width="59.4" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3"/>
-<text x="904.0" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">82%</text>
-<rect x="937.7" y="446.0" width="59.4" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3"/>
-<text x="967.4" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">79%</text>
-<rect x="1001.1" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1030.9" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">97%</text>
-<rect x="1064.6" y="446.0" width="59.4" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1" rx="3"/>
-<text x="1094.3" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a7f3d0">93%</text>
-<rect x="1136.0" y="446.0" width="64.0" height="34.0" fill="#065f46" stroke="#10b981" stroke-width="1.2" rx="3"/>
-<text x="1168.0" y="467.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#a7f3d0">91.4%</text>
-<rect x="24.0" y="509.0" width="14" height="12" fill="#4c0519" stroke="#9f1239" rx="2"/>
-<text x="44.0" y="519.0" class="mono" font-size="10" fill="#a1a1aa">&lt;50% (Weak)</text>
-<rect x="127.3" y="509.0" width="14" height="12" fill="#451a03" stroke="#92400e" rx="2"/>
-<text x="147.3" y="519.0" class="mono" font-size="10" fill="#a1a1aa">50–74% (Mixed)</text>
-<rect x="249.5" y="509.0" width="14" height="12" fill="#1e2f16" stroke="#4d7c0f" rx="2"/>
-<text x="269.5" y="519.0" class="mono" font-size="10" fill="#a1a1aa">75–79% (Good)</text>
-<rect x="365.4" y="509.0" width="14" height="12" fill="#064e3b" stroke="#059669" rx="2"/>
-<text x="385.4" y="519.0" class="mono" font-size="10" fill="#a1a1aa">≥80% (Strong)</text>
-<rect x="481.3" y="509.0" width="14" height="12" fill="#131316" stroke="#27272a" rx="2"/>
-<text x="501.3" y="519.0" class="mono" font-size="10" fill="#a1a1aa">No runs</text>
+<circle cx="60.0" cy="463.0" r="3.6" fill="#f472b6" opacity="1"/>
+<text x="71.0" y="467.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">GPT-6 Luna</text>
+<rect x="240.0" y="446.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">80%</text>
+<rect x="303.9" y="446.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">61%</text>
+<rect x="367.7" y="446.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">77%</text>
+<rect x="431.6" y="446.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">69%</text>
+<rect x="495.4" y="446.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">76%</text>
+<rect x="559.3" y="446.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">80%</text>
+<rect x="623.1" y="446.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">68%</text>
+<rect x="687.0" y="446.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">78%</text>
+<rect x="750.9" y="446.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">62%</text>
+<rect x="814.7" y="446.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">63%</text>
+<rect x="878.6" y="446.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">69%</text>
+<rect x="942.4" y="446.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">70%</text>
+<rect x="1006.3" y="446.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">75%</text>
+<rect x="1070.1" y="446.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="467.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">66%</text>
+<rect x="1142.0" y="446.0" width="78.0" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="467.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#fde68a">71.5%</text>
+<rect x="24.0" y="484.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
+<text x="34.0" y="505.0" class="mono" font-size="10" fill="#71717a">#10</text>
+<circle cx="60.0" cy="501.0" r="3.6" fill="#f472b6" opacity="1"/>
+<text x="71.0" y="505.0" class="sans" font-size="11.5" font-weight="500" fill="#f4f4f5">GPT-6.2 Sol</text>
+<rect x="240.0" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="269.9" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">69%</text>
+<rect x="303.9" y="484.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="333.8" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">60%</text>
+<rect x="367.7" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="397.6" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">71%</text>
+<rect x="431.6" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="461.5" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">68%</text>
+<rect x="495.4" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="525.4" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">65%</text>
+<rect x="559.3" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="589.2" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">71%</text>
+<rect x="623.1" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="653.1" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">72%</text>
+<rect x="687.0" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="716.9" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">69%</text>
+<rect x="750.9" y="484.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="780.8" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">57%</text>
+<rect x="814.7" y="484.0" width="59.9" height="34.0" fill="#451a03" stroke="#92400e" stroke-width="1" rx="3" opacity="1"/>
+<text x="844.6" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fcd34d">58%</text>
+<rect x="878.6" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="908.5" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">73%</text>
+<rect x="942.4" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="972.4" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">73%</text>
+<rect x="1006.3" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="1036.2" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">72%</text>
+<rect x="1070.1" y="484.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="1"/>
+<text x="1100.1" y="505.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">68%</text>
+<rect x="1142.0" y="484.0" width="78.0" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1.2" rx="3" opacity="1"/>
+<text x="1181.0" y="505.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#fde68a">68.0%</text>
+<line x1="24.0" y1="528.0" x2="1216.0" y2="528.0" stroke="#3f3f46" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="28.0" y="540.0" class="mono" font-size="9.5" fill="#fbbf24">INCOMPLETE EVALUATIONS (&lt;100% COVERAGE — UNRANKED)</text>
+<rect x="24.0" y="546.0" width="208.0" height="34.0" fill="#0f0f12" stroke="#27272a" rx="3"/>
+<text x="34.0" y="567.0" class="mono" font-size="10" fill="#71717a">—</text>
+<circle cx="60.0" cy="563.0" r="3.6" fill="#34d399" opacity="0.6"/>
+<text x="71.0" y="567.0" class="sans" font-size="11.5" font-weight="500" fill="#a1a1aa">Gemini 4 Carbon</text>
+<rect x="240.0" y="546.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="269.9" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="303.9" y="546.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="333.8" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">86%</text>
+<rect x="367.7" y="546.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="397.6" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">87%</text>
+<rect x="431.6" y="546.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="461.5" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="495.4" y="546.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="525.4" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">76%</text>
+<rect x="559.3" y="546.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="589.2" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">85%</text>
+<rect x="623.1" y="546.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="653.1" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">90%</text>
+<rect x="687.0" y="546.0" width="59.9" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="716.9" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#bef264">77%</text>
+<rect x="750.9" y="546.0" width="59.9" height="34.0" fill="#064e3b" stroke="#059669" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="780.8" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6ee7b7">83%</text>
+<rect x="814.7" y="546.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="844.6" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">66%</text>
+<rect x="878.6" y="546.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="908.5" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">73%</text>
+<rect x="942.4" y="546.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="972.4" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">72%</text>
+<rect x="1006.3" y="546.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="1036.2" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">67%</text>
+<rect x="1070.1" y="546.0" width="59.9" height="34.0" fill="#3f2606" stroke="#a16207" stroke-width="1" rx="3" opacity="0.75"/>
+<text x="1100.1" y="567.0" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fde68a">67%</text>
+<rect x="1142.0" y="546.0" width="78.0" height="34.0" fill="#1e2f16" stroke="#4d7c0f" stroke-width="1.2" rx="3" opacity="0.75"/>
+<text x="1181.0" y="567.0" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#bef264">78.2%</text>
+<rect x="24.0" y="609.0" width="14" height="12" fill="#4c0519" stroke="#9f1239" rx="2"/>
+<text x="44.0" y="619.0" class="mono" font-size="10" fill="#a1a1aa">&lt;50% (Weak)</text>
+<rect x="127.3" y="609.0" width="14" height="12" fill="#451a03" stroke="#92400e" rx="2"/>
+<text x="147.3" y="619.0" class="mono" font-size="10" fill="#a1a1aa">50–74% (Mixed)</text>
+<rect x="249.5" y="609.0" width="14" height="12" fill="#1e2f16" stroke="#4d7c0f" rx="2"/>
+<text x="269.5" y="619.0" class="mono" font-size="10" fill="#a1a1aa">75–79% (Good)</text>
+<rect x="365.4" y="609.0" width="14" height="12" fill="#064e3b" stroke="#059669" rx="2"/>
+<text x="385.4" y="619.0" class="mono" font-size="10" fill="#a1a1aa">≥80% (Strong)</text>
+<rect x="481.3" y="609.0" width="14" height="12" fill="#131316" stroke="#27272a" rx="2"/>
+<text x="501.3" y="619.0" class="mono" font-size="10" fill="#a1a1aa">No runs</text>
 </svg>

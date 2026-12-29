@@ -88,6 +88,7 @@ class ModelSpec(BaseModel):
     output_per_1m: float = 0.0
     base_url: str | None = None
     notes: str = ""
+    incomplete_note: str = ""
 
 
 class ModelRegistry(BaseModel):

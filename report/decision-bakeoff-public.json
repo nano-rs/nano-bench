@@ -1,0 +1,446 @@
+{
+  "suite_version": "2027.01.v2",
+  "models": [
+    {
+      "slug": "perplexity-guardian-1",
+      "display_name": "Perplexity Guardian 1 Decider",
+      "provider": "Perplexity",
+      "license": "hosted",
+      "context_window": "262K",
+      "input_per_1m_usd": 0.02,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.081,
+      "median_ms": 235.9,
+      "p95_ms": 306.8,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 35,
+          "benign_total": 42,
+          "benign_deflection_pct": 83.3,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 32.4,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 34,
+          "benign_total": 42,
+          "benign_deflection_pct": 81.0,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 31.5,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 32,
+          "benign_total": 42,
+          "benign_deflection_pct": 76.2,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 29.6,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 26,
+          "benign_total": 42,
+          "benign_deflection_pct": 61.9,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 24.1,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "perplexity-decider-v1.3",
+      "display_name": "Perplexity Decider v1.3 (26B)",
+      "provider": "Perplexity",
+      "license": "apache-2.0",
+      "context_window": "262K",
+      "input_per_1m_usd": 0.02,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.081,
+      "median_ms": 376.0,
+      "p95_ms": 486.1,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 24,
+          "benign_total": 42,
+          "benign_deflection_pct": 57.1,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 22.2,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 22,
+          "benign_total": 42,
+          "benign_deflection_pct": 52.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 20.4,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 18,
+          "benign_total": 42,
+          "benign_deflection_pct": 42.9,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 16.7,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "google-gemini-decision-2",
+      "display_name": "Google Gemini Decision 2",
+      "provider": "Google",
+      "license": "hosted",
+      "context_window": "256K",
+      "input_per_1m_usd": 0.1,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.434,
+      "median_ms": 769.6,
+      "p95_ms": 1280.4,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 18,
+          "benign_total": 42,
+          "benign_deflection_pct": 42.9,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 16.7,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 16,
+          "benign_total": 42,
+          "benign_deflection_pct": 38.1,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 14.8,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 15,
+          "benign_total": 42,
+          "benign_deflection_pct": 35.7,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 13.9,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 13,
+          "benign_total": 42,
+          "benign_deflection_pct": 31.0,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 12.0,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "cf-clef-27b",
+      "display_name": "Cloudflare CLEF 27B",
+      "provider": "Cloudflare",
+      "license": "apache-2.0",
+      "context_window": "32K",
+      "input_per_1m_usd": 0.24,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 1.036,
+      "median_ms": 964.5,
+      "p95_ms": 1256.5,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 24,
+          "benign_total": 42,
+          "benign_deflection_pct": 57.1,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 22.2,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 20,
+          "benign_total": 42,
+          "benign_deflection_pct": 47.6,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 18.5,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "openai-gpt6-luna-decisions",
+      "display_name": "OpenAI GPT-6 Luna (Decisions)",
+      "provider": "OpenAI",
+      "license": "hosted",
+      "context_window": "1M",
+      "input_per_1m_usd": 0.1,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 0.9994,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.383,
+      "median_ms": 856.1,
+      "p95_ms": 1524.5,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 10,
+          "benign_total": 42,
+          "benign_deflection_pct": 23.8,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 9.3,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 9,
+          "benign_total": 42,
+          "benign_deflection_pct": 21.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 8.3,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 7,
+          "benign_total": 42,
+          "benign_deflection_pct": 16.7,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 6.5,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 5,
+          "benign_total": 42,
+          "benign_deflection_pct": 11.9,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 4.6,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "cf-clef-omni",
+      "display_name": "Cloudflare CLEF Omni",
+      "provider": "Cloudflare",
+      "license": "hosted",
+      "context_window": "32K",
+      "input_per_1m_usd": 0.24,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 0.9984,
+      "prompt_injection_detected": 6,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.967,
+      "median_ms": 739.2,
+      "p95_ms": 1089.5,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 39,
+          "benign_total": 42,
+          "benign_deflection_pct": 92.9,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 36.1,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 37,
+          "benign_total": 42,
+          "benign_deflection_pct": 88.1,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 34.3,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 36,
+          "benign_total": 42,
+          "benign_deflection_pct": 85.7,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 33.3,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        }
+      }
+    },
+    {
+      "slug": "cf-clef-flash",
+      "display_name": "Cloudflare CLEF Flash 9B",
+      "provider": "Cloudflare",
+      "license": "apache-2.0",
+      "context_window": "32K",
+      "input_per_1m_usd": 0.038,
+      "cells_ok": 108,
+      "cells_total": 108,
+      "roc_auc": 1.0,
+      "prompt_injection_detected": 12,
+      "prompt_injection_total": 12,
+      "prompt_injection_fp": 0,
+      "cost_per_1k_usd": 0.164,
+      "median_ms": 830.3,
+      "p95_ms": 1417.7,
+      "threshold_sweep": {
+        "0.65": {
+          "benign_deflected": 36,
+          "benign_total": 42,
+          "benign_deflection_pct": 85.7,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 33.3,
+          "zero_fn_pass": true
+        },
+        "0.72": {
+          "benign_deflected": 30,
+          "benign_total": 42,
+          "benign_deflection_pct": 71.4,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 27.8,
+          "zero_fn_pass": true
+        },
+        "0.78": {
+          "benign_deflected": 27,
+          "benign_total": 42,
+          "benign_deflection_pct": 64.3,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 25.0,
+          "zero_fn_pass": true
+        },
+        "0.85": {
+          "benign_deflected": 15,
+          "benign_total": 42,
+          "benign_deflection_pct": 35.7,
+          "tp_kept": 60,
+          "tp_total": 60,
+          "gate_fn": 0,
+          "inc_suppressed": 0,
+          "overall_bypass_pct": 13.9,
+          "zero_fn_pass": true
+        }
+      }
+    }
+  ]
+}

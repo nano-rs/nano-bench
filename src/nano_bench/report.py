@@ -1641,6 +1641,7 @@ def build_leaderboard_data(
             "input_per_1m": m.input_per_1m,
             "output_per_1m": m.output_per_1m,
             "notes": m.notes,
+            "incomplete_note": m.incomplete_note,
             "color": _family_color(m.family),
             "evaluated": False,
         }
@@ -1779,6 +1780,7 @@ def build_leaderboard_data(
     for row in incomplete_rows:
         row["rank"] = None
         row["is_pareto_optimal"] = False
+        row["incomplete_note"] = (model_by_slug.get(row["slug"]) or {}).get("incomplete_note", "")
 
     ordered_all_rows = official_rows + incomplete_rows
     official_slug_set = {r["slug"] for r in official_rows}
@@ -4998,6 +5000,7 @@ dialog.inspector::backdrop {{
           <tbody id="inc-tbody"></tbody>
         </table>
       </div>
+      <div id="inc-footnotes" style="margin-top:10px;font-size:12px;color:var(--fg-2)"></div>
     </div>
   </section>
 
@@ -6014,7 +6017,7 @@ nano-bench report --report-dir ./report</pre>
     document.getElementById('inc-tbody').innerHTML = inc.map((r) => `<tr>
       <td class="align-left">
         <span class="fam-dot" style="background:${{famColor(r.family)}};margin-right:7px"></span>
-        <strong>${{esc(r.display_name)}}</strong>
+        <strong>${{esc(r.display_name)}}${{r.incomplete_note ? '*' : ''}}</strong>
         <span class="badge badge-amber" style="margin-left:6px;padding:1px 5px;font-size:9px">UNRANKED</span>
       </td>
       <td class="mono">${{fmtPct(r.composite_score)}}</td>
@@ -6029,6 +6032,11 @@ nano-bench report --report-dir ./report</pre>
       <td class="mono score-mid">${{r.completed_runs}}/${{r.expected_runs}} (${{fmtPct(r.coverage_pct)}})</td>
       <td class="mono score-bad">${{r.error_runs}} err · ${{r.timeout_runs}} TO · ${{r.missing_runs}} miss</td>
     </tr>`).join('');
+    const incFoot = document.getElementById('inc-footnotes');
+    if (incFoot) {{
+      const noted = inc.filter((r) => r.incomplete_note);
+      incFoot.innerHTML = noted.map((r) => `<p style="margin:4px 0"><strong>* ${{esc(r.display_name)}}:</strong> ${{esc(r.incomplete_note)}}</p>`).join('');
+    }}
   }}
 
   function renderDecisionAi() {{
@@ -6373,8 +6381,9 @@ def render_summary_markdown(data: dict[str, Any]) -> str:
             ]
         )
         for r in incomplete:
+            star = "*" if r.get("incomplete_note") else ""
             lines.append(
-                f"| **{r['display_name']}** | {r['family']} | {_fmt_pct(r['composite_score'])} | "
+                f"| **{r['display_name']}{star}** | {r['family']} | {_fmt_pct(r['composite_score'])} | "
                 f"{_fmt_pct(r['baseline_score'])} | {_fmt_pct(r['hunt_score'])} | "
                 f"{_fmt_pct(r['case_score'])} | {_fmt_pct(r['detection_score'])} | "
                 f"{_fmt_pct(r['tp_recall'])} | {_fmt_pct(r['fp_rate'])} | "
@@ -6383,6 +6392,10 @@ def render_summary_markdown(data: dict[str, Any]) -> str:
                 f"{r['error_runs']}/{r['timeout_runs']} |"
             )
         lines.append("")
+        for r in incomplete:
+            if r.get("incomplete_note"):
+                lines.append(f"> \\* **{r['display_name']}:** {r['incomplete_note']}")
+                lines.append("")
 
     # Raw vs nano Controlled Ablation section
     lines.extend(

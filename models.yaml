@@ -94,6 +94,7 @@ models:
     input_per_1m: 4.00
     output_per_1m: 20.00
     notes: "Google Gemini 4 Carbon flagship reasoning model ($4/$20 per 1M)."
+    incomplete_note: "Hit 12 hard 360s wall-clock timeouts on multi-turn Detection Engineering (10) & Autonomous Hunt (2) — P95 263s — plus 5 billing-cap (HTTP 402) errors on final retries at $417/1k runs (>1.5x–3x the cost of Neon/Helium while trailing both on completed tracks)."
 
   - id: "google-ai-studio/gemini-4-argon"
     slug: "gemini-4-argon"

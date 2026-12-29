@@ -1,0 +1,3 @@
+{"case_id": "SAMPLE-001", "label": "true_positive", "kind": "lateral"}
+{"case_id": "SAMPLE-002", "label": "not_escalated_benign", "kind": "web"}
+{"case_id": "SAMPLE-003", "label": "benign_expected", "kind": "privileged"}
